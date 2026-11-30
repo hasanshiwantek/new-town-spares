@@ -175,6 +175,12 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       router.push("/advanced-search");
     }
   };
+ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    handleAdvancedSearch();
+  }
+};
   // Navigate to selected category
   const handleSelect = (url: string) => {
     setQuery("");
@@ -214,12 +220,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
               handleOnChange(e.target.value);
               setQuery(e.target.value);
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleAdvancedSearch();
-              }
-            }}
+            onKeyDown={handleKeyDown}
             className="w-full pl-[14px] pr-[92px] border-[#d9d9d9] border rounded-sm py-[10.5px] bg-white text-[#333333] text-[14px]! focus:outline-none focus:border-[#FF482E] focus:ring-1 focus:ring-[#FF482E] h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
