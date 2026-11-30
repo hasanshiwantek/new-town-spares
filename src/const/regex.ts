@@ -66,4 +66,6 @@ export const REGEX = {
   WORDSTART: /\b\w/g,
 
   PATH_FILE_EXTENSION: /\.[^/]*$/,
+
+   HAS_LETTER_AND_NUMBER: /^(?=.*[a-zA-Z])(?=.*[0-9])/
 };
