@@ -483,13 +483,7 @@ const FooterBottom = () => {
             <p className="!text-white text-center sm:text-left w-full">
               &copy; {new Date().getFullYear()} New Town Spares Inc.
             </p>
-            {/* <div className="flex items-center gap-3 text-white text-5xl">
-              <FaCcVisa />
-              <FaCcMastercard />
-              <FaCcAmex />
-              <FaCcDiscover />
-              <FaCcStripe />
-            </div> */}
+        
           </div>
         </footer>
         <ConfirmationModal
