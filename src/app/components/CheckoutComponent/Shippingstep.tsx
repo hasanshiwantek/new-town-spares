@@ -312,11 +312,12 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   useEffect(() => {
     if (
       PRODUCT_SHIPPING_TYPES.includes(watchedShippingMethod || "") &&
-      watchedShippingMethod !== productShippingRate?.service_type
+      watchedShippingMethod !== productShippingRate?.service_type &&
+      !shippingRates?.some((r: any) => r.service_type === watchedShippingMethod)
     ) {
       setValue("shippingMethod", "");
     }
-  }, [watchedShippingMethod, productShippingRate?.service_type]);
+  }, [watchedShippingMethod, productShippingRate?.service_type, shippingRates]);
 
   useEffect(() => {
     if (productShippingRate) return;
@@ -363,11 +364,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     // Re-quote when the currency changes too: carrier rates are quoted in the
     // selected currency, so old quotes would be in the previous one
   }, [city, country, zip, state, selectedCurrency]);
-  // useEffect(() => {
-  //   if (!auth?.isAuthenticated || !userAddresses?.length) {
-  //     setAddressMode("new");
-  //   }
-  // }, [auth?.isAuthenticated, userAddresses]);
 
   useEffect(() => {
     if (!auth?.isAuthenticated || !userAddresses?.length) {
@@ -383,6 +379,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const saveShippingMethod = async (serviceType: string, rate?: any) => {
     const selectedRate =
       rate || shippingRates?.find((r: any) => r.service_type === serviceType);
+
     const shippingData: any = {
       country: country?.trim(),
       city: city?.trim(),
@@ -536,17 +533,19 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               <span className="h-4 w-4 rounded-full border-2 border-gray-300 border-t-[#FF482E] animate-spin" />
               Updating shipping rates…
             </p>
-          ) : selectedRate && (
-            <p className="mt-3 pt-3 border-t border-[#e5e5e5] text-[13px] text-[#545454]">
-              {selectedRate.is_fedex
-                ? `FedEx (${selectedRate.service_name})`
-                : selectedRate.display_name}
-              <span className="ml-3">
-                {Number(selectedRate.total_charge) === 0
-                  ? "Free"
-                  : formatRate(selectedRate)}
-              </span>
-            </p>
+          ) : (
+            selectedRate && (
+              <p className="mt-3 pt-3 border-t border-[#e5e5e5] text-[13px] text-[#545454]">
+                {selectedRate.is_fedex
+                  ? `FedEx (${selectedRate.service_name})`
+                  : selectedRate.display_name}
+                <span className="ml-3">
+                  {Number(selectedRate.total_charge) === 0
+                    ? "Free"
+                    : formatRate(selectedRate)}
+                </span>
+              </p>
+            )
           )}
         </div>
         <button
@@ -1105,6 +1104,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                       })}
                       onChange={async (e) => {
                         register("shippingMethod").onChange(e); // keep react-hook-form in sync
+
                         await saveShippingMethod(
                           e.target.value,
                           productShippingRate,
