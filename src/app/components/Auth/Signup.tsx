@@ -241,9 +241,6 @@ const SignupPage = () => {
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-              {/* {errors.password && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
-              )} */}
               {errors.password && (
                 <p className="text-[10px] text-red-500 mt-0.5">
                   {errors.password.message || "Required"}
