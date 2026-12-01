@@ -1,4 +1,3 @@
-import { ENV_CONFIG } from "@/config/envConfig";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import {
   Exact,
@@ -14,41 +13,61 @@ import {
 import { RootState } from "@/redux/store";
 import { useCallback, useMemo } from "react";
 
-// Selected currency and the USD → currency rate lookup. `ready` is false while
-// the selected currency's rate is loading or failed to load: a missing rate
-// must never be treated as 1, or GBP amounts are shown/charged at USD values.
+// Selected currency, the store default (base) currency and the
+// base → currency rate lookup. `ready` is false while the selected currency's
+// rate is loading or failed to load: a missing rate must never be treated as
+// 1, or amounts are shown/charged at base-currency values.
 function useRates() {
-  const { selectedCurrency, currencies, status, selectedCurrencyPayload } =
-    useAppSelector((state: RootState) => state.currency);
+  const {
+    selectedCurrency,
+    baseCurrency,
+    currencies,
+    status,
+    selectedCurrencyPayload,
+  } = useAppSelector((state: RootState) => state.currency);
 
-  const usdRate: RateLookup = useCallback(
+  const rateOf: RateLookup = useCallback(
     (c: string) =>
-      currencies.find((x) => x.code === c)?.rate ?? (c === "USD" ? 1 : null),
-    [currencies],
+      currencies.find((x) => x.code === c)?.rate ??
+      (c === baseCurrency ? 1 : null),
+    [currencies, baseCurrency],
   );
+
+  // Display-only: shown to the shopper, but checkout charges the default
+  const isDisplayOnly =
+    currencies.find((c) => c.code === selectedCurrency)?.isDisplayOnly ??
+    selectedCurrencyPayload?.isDisplayOnly === true;
 
   return {
     selectedCurrency,
+    baseCurrency,
+    isDisplayOnly,
     selectedCurrencyPayload: {
       id: selectedCurrencyPayload?.id,
       exchangeRate: selectedCurrencyPayload?.exchangeRate,
     },
-    usdRate,
+    rateOf,
     status,
-    ready: !!usdRate(selectedCurrency),
+    ready: !!rateOf(selectedCurrency),
   };
 }
 
+// The store default currency: product prices, discounts and frontend-built
+// shipping rates are in it
+export function useBaseCurrency() {
+  return useAppSelector((state: RootState) => state.currency.baseCurrency);
+}
+
 // Money in the shopper's display currency. Until the selected currency's rate
-// has loaded, everything is shown in USD rather than mislabelled.
+// has loaded, everything is shown in the store default rather than mislabelled.
 export function useMoney() {
-  const { selectedCurrency, usdRate, ready } = useRates();
-  const display = ready ? selectedCurrency : "USD";
+  const { selectedCurrency, baseCurrency, rateOf, ready } = useRates();
+  const display = ready ? selectedCurrency : baseCurrency;
 
   // Any Money → display currency (null if a rate is missing)
   const toDisplay = useCallback(
-    (m: Money) => convert(m, display, usdRate),
-    [display, usdRate],
+    (m: Money) => convert(m, display, rateOf),
+    [display, rateOf],
   );
 
   // A shipping rate as Money in its own currency. Untagged (older saved)
@@ -58,63 +77,72 @@ export function useMoney() {
     [selectedCurrency],
   );
 
-  // Any Money → USD major units, for the backend fields that are USD
-  const toUsd = useCallback(
+  // Any Money → store default currency major units, for the backend fields
+  // that are in the default currency
+  const toBase = useCallback(
     (m: Money) => {
-      const usd = convert(m, "USD", usdRate);
-      return usd ? toMajor(usd) : 0;
+      const base = convert(m, baseCurrency, rateOf);
+      return base ? toMajor(base) : 0;
     },
-    [usdRate],
+    [baseCurrency, rateOf],
   );
 
   // Any amount → display currency at full precision, for showing prices
   // (null if a rate is missing)
   const toDisplayExact = useCallback(
-    (amount: number | string | null | undefined, from = "USD") =>
-      convertExact(amount, from, display, usdRate),
-    [display, usdRate],
+    (amount: number | string | null | undefined, from = baseCurrency) =>
+      convertExact(amount, from, display, rateOf),
+    [display, baseCurrency, rateOf],
   );
 
-  return { display, usdRate, toDisplay, toDisplayExact, ofRate, toUsd };
+  return {
+    display,
+    baseCurrency,
+    rateOf,
+    toDisplay,
+    toDisplayExact,
+    ofRate,
+    toBase,
+  };
 }
 
-// All product/order prices in the app are stored in USD.
-// Returns a formatter that converts a USD amount to the display currency,
-// shown with the dashboard's decimal places (not rounded to the penny).
+// All product/order prices in the app are stored in the store default
+// currency. Returns a formatter that converts such an amount to the display
+// currency, shown with the dashboard's decimal places (not rounded to the penny).
 export function useFormatPrice() {
-  const { toDisplayExact } = useMoney();
+  const { toDisplayExact, baseCurrency } = useMoney();
 
   return useCallback(
-    (usdAmount: number | string | null | undefined) =>
+    (baseAmount: number | string | null | undefined) =>
       formatExact(
-        toDisplayExact(usdAmount) ?? {
-          amount: Number(usdAmount || 0),
-          currency: "USD",
+        toDisplayExact(baseAmount) ?? {
+          amount: Number(baseAmount || 0),
+          currency: baseCurrency,
         },
       ),
-    [toDisplayExact],
+    [toDisplayExact, baseCurrency],
   );
 }
 
-// Formats a cart line (USD unit price × qty) the same way as the order
-// totals: the exact unit price × qty.
+// Formats a cart line (default-currency unit price × qty) the same way as the
+// order totals: the exact unit price × qty.
 export function useFormatLine() {
-  const { toDisplayExact } = useMoney();
+  const { toDisplayExact, baseCurrency } = useMoney();
 
   return useCallback(
-    (unitUsd: number | string | null | undefined, qty: number) => {
-      const unit = toDisplayExact(unitUsd) ?? {
-        amount: Number(unitUsd || 0),
-        currency: "USD",
+    (unitBase: number | string | null | undefined, qty: number) => {
+      const unit = toDisplayExact(unitBase) ?? {
+        amount: Number(unitBase || 0),
+        currency: baseCurrency,
       };
       return formatExact({ ...unit, amount: unit.amount * (qty || 1) });
     },
-    [toDisplayExact],
+    [toDisplayExact, baseCurrency],
   );
 }
 
 // Formats a shipping rate in the display currency, whatever currency it was
-// quoted in (API rates: selected currency; frontend-built rates: USD).
+// quoted in (API rates: selected currency; frontend-built rates: default).
 export function useFormatRate() {
   const { toDisplayExact, ofRate } = useMoney();
 
@@ -134,7 +162,7 @@ export function useFormatRate() {
 
 // A shipping rate as `web/cart/add/shipping-by-rate` saves it: the amount in
 // the selected currency, whatever currency it was quoted in (fixed/free/flat
-// rates are built in USD)
+// rates are built in the store default currency)
 export function useCartRate() {
   const { toDisplay, ofRate } = useMoney();
 
@@ -230,6 +258,7 @@ export const totalsFromExact = (
   };
 };
 
+// Cart prices, discounts and tax are in the store default currency
 type OrderTotalsInput = {
   cart: { price?: unknown; quantity?: unknown }[];
   manualDiscountUsd?: number;
@@ -244,19 +273,20 @@ type OrderTotalsInput = {
 const buildTotals = (
   input: OrderTotalsInput,
   currency: string,
+  base: string,
   conv: (amount: unknown, from: string) => number | null,
   ofRate: (rate: any) => Money,
 ): OrderTotals | null => {
   const lines: number[] = [];
   for (const item of input.cart) {
     // The exact unit price × qty — matches the line shown
-    const unitPrice = conv(Number(item.price) || 0, "USD");
+    const unitPrice = conv(Number(item.price) || 0, base);
     if (unitPrice === null) return null;
     lines.push(unitPrice * (Number(item.quantity) || 1));
   }
-  const manual = conv(input.manualDiscountUsd, "USD");
-  const coupon = conv(input.couponDiscountUsd, "USD");
-  const tax = conv(input.taxUsd, "USD");
+  const manual = conv(input.manualDiscountUsd, base);
+  const coupon = conv(input.couponDiscountUsd, base);
+  const tax = conv(input.taxUsd, base);
   const shippingParts = input.shippingRates.map((r) => {
     const m = ofRate(r);
     return conv(toMajor(m), m.currency);
@@ -282,7 +312,7 @@ const buildTotals = (
 // charges in (identical when charging in the selected currency).
 // `display` / `charge` are null while a needed exchange rate is missing.
 export function useOrderTotals(input: OrderTotalsInput) {
-  const { display, usdRate, ofRate } = useMoney();
+  const { display, baseCurrency, rateOf, ofRate } = useMoney();
   const { currency: chargeCurrency } = useChargeCurrency();
 
   return useMemo(() => {
@@ -290,8 +320,9 @@ export function useOrderTotals(input: OrderTotalsInput) {
       buildTotals(
         input,
         currency,
+        baseCurrency,
         (amount, from) =>
-          convertExact(amount as number, from, currency, usdRate)?.amount ??
+          convertExact(amount as number, from, currency, rateOf)?.amount ??
           null,
         ofRate,
       );
@@ -303,7 +334,8 @@ export function useOrderTotals(input: OrderTotalsInput) {
   }, [
     display,
     chargeCurrency,
-    usdRate,
+    baseCurrency,
+    rateOf,
     ofRate,
     input.cart,
     input.manualDiscountUsd,
@@ -314,17 +346,23 @@ export function useOrderTotals(input: OrderTotalsInput) {
 }
 
 // Currency Stripe charges in (also the currency the order is placed in), and
-// converters into it. Both return 0 if a rate is missing, so payment must be
-// blocked while `notReadyMessage` is set: until the currencies have loaded (the
+// converters into it. The selected currency when it is transactional; the
+// store default when it is display-only (as the backend charges it).
+// Both converters return 0 if a rate is missing, so payment must be blocked
+// while `notReadyMessage` is set: until the currencies have loaded (the
 // default currency may still replace the selected one) and the charge
 // currency's rate is known.
 export function useChargeCurrency() {
-  const { selectedCurrency, usdRate, status, selectedCurrencyPayload } =
-    useRates();
-  const currency = ENV_CONFIG.chargeInSelectedCurrency
-    ? selectedCurrency
-    : "USD";
-  const ready = status === "succeeded" && !!usdRate(currency);
+  const {
+    selectedCurrency,
+    baseCurrency,
+    isDisplayOnly,
+    rateOf,
+    status,
+    selectedCurrencyPayload,
+  } = useRates();
+  const currency = isDisplayOnly ? baseCurrency : selectedCurrency;
+  const ready = status === "succeeded" && !!rateOf(currency);
   // Why payment is blocked, for the shopper; null when ready
   const notReadyMessage = ready
     ? null
@@ -336,21 +374,24 @@ export function useChargeCurrency() {
 
   // Any Money → Stripe minor units of the charge currency
   const toChargeMinor = useCallback(
-    (m: Money) => convert(m, currency, usdRate)?.minor ?? 0,
-    [currency, usdRate],
+    (m: Money) => convert(m, currency, rateOf)?.minor ?? 0,
+    [currency, rateOf],
   );
 
   // Any Money → major units of the charge currency, for the order payload
   const toChargeMajor = useCallback(
     (m: Money) => {
-      const charged = convert(m, currency, usdRate);
+      const charged = convert(m, currency, rateOf);
       return charged ? toMajor(charged) : 0;
     },
-    [currency, usdRate],
+    [currency, rateOf],
   );
 
   return {
     currency,
+    // true when the shopper sees one currency but pays in the default
+    isDisplayOnly: isDisplayOnly && currency !== selectedCurrency,
+    selectedCurrency,
     notReadyMessage,
     toChargeMinor,
     toChargeMajor,

@@ -76,6 +76,7 @@ import CheckoutOrderSummary from "./CheckoutOrderSummary";
 import CheckoutSkeleton from "./CheckoutSkeleton";
 import CustomerStep from "./CustomerStep";
 import PaymentStep from "./Paymentstep";
+import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import ShippingStep, {
   calculatePackage,
   getProductShippingRate,
@@ -282,15 +283,21 @@ const CheckoutForm = () => {
     return { id, code, name, symbol, exchangeRate };
   }, [selectedCurrencyPayload]);
 
-  const { display: displayCurrency, toUsd: moneyToUsd, ofRate } = useMoney();
+  const {
+    display: displayCurrency,
+    baseCurrency,
+    toBase: moneyToUsd,
+    ofRate,
+  } = useMoney();
   const {
     currency: chargeCurrency,
     notReadyMessage: ratesNotReadyMessage,
     toChargeMinor,
     toChargeMajor,
   } = useChargeCurrency();
-  // A rate in USD for the backend fields that are USD (each rate carries its
-  // own currency: API rates the quoted one, frontend-built rates USD)
+  // A rate in the store default currency, for the backend fields that are in
+  // it (each rate carries its own currency: API rates the quoted one,
+  // frontend-built rates the default)
   const rateToUsd = useCallback(
     (rate: any) => moneyToUsd(ofRate(rate)),
     [moneyToUsd, ofRate],
@@ -312,6 +319,18 @@ const CheckoutForm = () => {
 
   const watchedBillingCountry = watch("billingCountry");
   const watchedBillingState = watch("billingState");
+
+  // Payment methods come from the store's payment setup, for the currency we
+  // charge in and the customer's billing country (country rules are per
+  // billing country), falling back to the shipping country
+  const {
+    options: paymentOptions,
+    loading: paymentMethodsLoading,
+    error: paymentMethodsError,
+  } = useStorefrontPaymentMethods(
+    chargeCurrency,
+    watchedBillingCountry || watchedCountry,
+  );
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -406,7 +425,11 @@ const CheckoutForm = () => {
         if (!rate) {
           if (dest.selectedShippingMethod === "flat")
             return [
-              { service_type: "flat", total_charge: 10, currency: "USD" },
+              {
+                service_type: "flat",
+                total_charge: 10,
+                currency: baseCurrency,
+              },
             ];
           return [];
         }
@@ -437,11 +460,14 @@ const CheckoutForm = () => {
     shippingRates,
     cart,
     shippingDetail,
+    // frontend-built rates are tagged with it
+    baseCurrency,
   ]);
   const tax = 0;
 
-  // Shipping in USD — only for the backend fields that are USD (order payload,
-  // coupon check). The summary and the charge use `orderTotals` below.
+  // Shipping in the store default currency — only for the backend fields that
+  // are in it (order payload, coupon check). The summary and the charge use
+  // `orderTotals` below.
   const shipping = useMemo(
     () => selectedShippingRates.reduce((sum, r) => sum + rateToUsd(r), 0),
     [selectedShippingRates, rateToUsd],
@@ -461,10 +487,12 @@ const CheckoutForm = () => {
   // Single address: the backend prices the order, and that quote is what
   // the summary shows, Stripe charges and the order records
   const serverPricing = !isMultiAddress;
-  // What the order is priced on; place-order sends the same fields
+  // What the order is priced on; place-order sends the same fields. The
+  // selected currency is sent even when it is display-only: the backend
+  // then prices in the default currency and records what the shopper saw.
   const calcInput = useMemo<CalculateInput>(
     () => ({
-      currency: chargeCurrency,
+      currency: selectedCurrency,
       cart,
       shippingRate: selectedShippingRates[0] ?? null,
       destination: {
@@ -477,7 +505,7 @@ const CheckoutForm = () => {
       manualDiscountUsd: Number(manualDiscount) || 0,
     }),
     [
-      chargeCurrency,
+      selectedCurrency,
       cart,
       selectedShippingRates,
       watchedCountry,
@@ -494,20 +522,32 @@ const CheckoutForm = () => {
     notReadyMessage: quoteNotReadyMessage,
   } = useOrderCalculate(calcInput, serverPricing);
 
+  // The backend decides the charge currency. A quote in another currency than
+  // the one Stripe would be set up for (e.g. the dashboard switched this
+  // currency to display-only since it loaded) must never be charged.
+  const quoteCurrencyMismatch =
+    serverPricing && !!quote && quote.chargeCurrency !== chargeCurrency;
+  const serverQuote = quoteCurrencyMismatch ? null : quote;
 
-  
   // Totals in the charge currency, and as the summary shows them
   const chargeTotals = serverPricing
-    ? (quote?.totals ?? null)
+    ? (serverQuote?.totals ?? null)
     : orderTotals.charge;
+  // Display-only currency: the backend prices in the default, so the summary
+  // shows the frontend conversion into the selected currency
   const displayTotals =
     serverPricing && displayCurrency === chargeCurrency
-      ? (quote?.totals ?? null)
+      ? (serverQuote?.totals ?? null)
       : orderTotals.display;
 
   // Why payment is blocked (rates missing, or the backend total isn't in yet)
   const chargeNotReadyMessage =
-    ratesNotReadyMessage ?? (serverPricing ? quoteNotReadyMessage : null);
+    ratesNotReadyMessage ??
+    (quoteCurrencyMismatch
+      ? "This currency's payment settings have changed. Please refresh the page to pay."
+      : serverPricing
+        ? quoteNotReadyMessage
+        : null);
 
   // Total before discount
   const totalBeforeDiscount = useMemo(
@@ -524,30 +564,23 @@ const CheckoutForm = () => {
   // Exactly the total the summary shows (same rounded lines), in Stripe's
   // minor units of the charge currency
   const chargeTotalMinor =
-    chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, "USD"));
+    chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, baseCurrency));
 
   // Order total in the selected currency, for the shipping-rate request
   // (`currency: selectedCurrency` there)
   const selectedOrderTotal = displayTotals
     ? toMajor(displayTotals.total)
-    : toChargeMajor(money(finalTotal, "USD"));
+    : toChargeMajor(money(finalTotal, baseCurrency));
 
-  // USD total for the "charged in USD" note: the backend's total when it
-  // priced the order in USD
-  const usdChargeTotal =
-    chargeTotals && chargeCurrency === "USD"
-      ? toMajor(chargeTotals.total)
-      : finalTotal;
-
-  // Order payload amounts, in the charge (= selected) currency — the same
-  // rounded amounts the summary shows and Stripe charges
+  // Order payload amounts, in the charge currency — the same rounded amounts
+  // the summary shows and Stripe charges
   const chargeAmount = (
     key: "shipping" | "couponDiscount" | "manualDiscount",
-    usd: number,
+    base: number,
   ) =>
     chargeTotals
       ? toMajor(chargeTotals[key])
-      : toChargeMajor(money(usd, "USD"));
+      : toChargeMajor(money(base, baseCurrency));
   const chargeShipping = chargeAmount("shipping", shipping);
   const chargeCouponDiscount = chargeAmount(
     "couponDiscount",
@@ -558,8 +591,9 @@ const CheckoutForm = () => {
     Number(manualDiscount) || 0,
   );
 
-  // A shipping rate with its amounts in the charge currency (API rates
-  // already are; frontend-built fixed/free/flat rates are in USD)
+  // A shipping rate with its amounts in the charge currency (API rates are
+  // quoted in the selected currency; frontend-built fixed/free/flat rates are
+  // in the store default)
   const toChargeRate = useCallback(
     (rate: any) => {
       if (!rate || typeof rate !== "object") return rate;
@@ -646,6 +680,42 @@ const CheckoutForm = () => {
       });
     },
     [setValue, setCardCompletion, setCardError],
+  );
+
+  // Keep the selection on a method the store offers: when the list changes
+  // (currency/country switch) and the current one is gone, pick the first
+  useEffect(() => {
+    if (paymentMethodsLoading || paymentOptions.length === 0) return;
+    const current = getValues("paymentMethod");
+    if (!paymentOptions.some((o) => o.value === current)) {
+      handlePaymentSelection(paymentOptions[0].value);
+    }
+  }, [
+    paymentOptions,
+    paymentMethodsLoading,
+    getValues,
+    handlePaymentSelection,
+  ]);
+
+  const selectedPaymentOption = paymentOptions.find(
+    (o) => o.value === watchedPaymentMethod,
+  );
+
+  // The payment method name the order is saved with
+  const paymentMethodName = useCallback(
+    (value: string) => {
+      if (value === "credit_card") return "Credit Card (Via Stripe)";
+      if (value === "apple_pay") return "Apple Pay";
+      if (value === "google_pay") return "Google Pay";
+      return paymentOptions.find((o) => o.value === value)?.label || value;
+    },
+    [paymentOptions],
+  );
+  // The store's method code (e.g. "stripe", "bank_deposit") for the order
+  const paymentMethodCodeOf = useCallback(
+    (value: string) =>
+      paymentOptions.find((o) => o.value === value)?.methodCode ?? value,
+    [paymentOptions],
   );
 
   useEffect(() => {
@@ -803,12 +873,8 @@ const CheckoutForm = () => {
           ipAddress: ipAddress,
           email: data.email,
           paymentMethodId: data.paymentMethodId ?? "",
-          paymentMethod:
-            data.paymentMethod == "credit_card"
-              ? "Credit Card (Via Stripe)"
-              : data.paymentMethod == "apple_pay"
-                ? "Apple Pay"
-                : "Google Pay",
+          paymentMethod: paymentMethodName(data.paymentMethod),
+          paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
           manualDiscount: chargeManualDiscount,
           couponCode: appliedCoupon?.couponCode,
@@ -896,12 +962,8 @@ const CheckoutForm = () => {
         state: data.state || "",
         zip: data.zip,
         country: data.country,
-        paymentMethod:
-          data.paymentMethod == "credit_card"
-            ? "Credit Card (Via Stripe)"
-            : data.paymentMethod == "apple_pay"
-              ? "Apple Pay"
-              : "Google Pay",
+        paymentMethod: paymentMethodName(data.paymentMethod),
+        paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
         // Minor units of the selected currency — the amount Stripe charged
         amount: chargeTotalMinor,
         selectedCurrency: priced.selectedCurrency,
@@ -935,6 +997,8 @@ const CheckoutForm = () => {
       discountAmount,
       finalTotal,
       token,
+      paymentMethodName,
+      paymentMethodCodeOf,
     ],
   );
   const placeOrder = useCallback(
@@ -1214,6 +1278,12 @@ const CheckoutForm = () => {
       selectedPaymentMethod,
     );
     const isWalletMethod = walletMethods.includes(selectedPaymentMethod);
+
+    // Only methods the store currently offers for this currency/country
+    if (!paymentOptions.some((o) => o.value === selectedPaymentMethod)) {
+      errorMessage("Please select an available payment method.");
+      return;
+    }
 
     // Amounts would be 0 without the exchange rate
     if (chargeNotReadyMessage) {
@@ -1951,15 +2021,10 @@ const CheckoutForm = () => {
                     isActive={currentStep === 4}
                     isCompleted={completedSteps.includes(4)}
                     onEdit={handleEditPayment}
-                    paymentMethodLabel={
-                      watchedPaymentMethod === "credit_card"
-                        ? "Credit Card"
-                        : watchedPaymentMethod === "apple_pay"
-                          ? "Apple Pay"
-                          : watchedPaymentMethod === "google_pay"
-                            ? "Google Pay"
-                            : "Credit Card"
-                    }
+                    paymentOptions={paymentOptions}
+                    paymentMethodsLoading={paymentMethodsLoading}
+                    paymentMethodsError={paymentMethodsError}
+                    paymentMethodLabel={selectedPaymentOption?.label}
                   />
                 </div>
               )}
@@ -1975,7 +2040,8 @@ const CheckoutForm = () => {
                 shipping={shipping}
                 tax={tax}
                 total={totalBeforeDiscount}
-                finalTotal={usdChargeTotal}
+                finalTotal={finalTotal}
+                chargeTotal={chargeTotals?.total ?? null}
                 discountAmount={discountAmount}
                 appliedCoupon={appliedCoupon}
                 manualDiscount={manualDiscount}
@@ -1995,6 +2061,7 @@ const CheckoutForm = () => {
                 tax={tax}
                 total={totalBeforeDiscount}
                 finalTotal={finalTotal}
+                chargeTotal={chargeTotals?.total ?? null}
                 discountAmount={discountAmount}
                 appliedCoupon={appliedCoupon}
                 promoCode={promoCode}

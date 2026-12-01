@@ -14,6 +14,7 @@ import {
   useFormatRate,
 } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import {
   setCompletedDestinations,
@@ -97,7 +98,7 @@ function buildFedExPackages(products: any[]) {
     },
     declaredValue: {
       amount: parseFloat(p.price) || 0,
-      currency: "USD",
+      currency: getBaseCurrency(),
     },
   }));
 }
@@ -177,7 +178,7 @@ export function getProductShippingRate(products: any[]) {
       method_type: "fixed_shipping",
       display_name: "Fixed Shipping",
       total_charge: Number(total.toFixed(2)),
-      currency: "USD", // product fixedShippingCost is in the store currency
+      currency: getBaseCurrency(), // product fixedShippingCost is in the store default currency
       is_fedex: false,
     };
   }
@@ -188,7 +189,7 @@ export function getProductShippingRate(products: any[]) {
     method_type: "free_shipping",
     display_name: "Free Shipping",
     total_charge: 0,
-    currency: "USD",
+    currency: getBaseCurrency(),
     is_fedex: false,
   };
 }
@@ -485,7 +486,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     <div className="mt-1">
                       <p className="text-xs text-gray-600">{rateLabel}</p>
                       <p className="text-xs text-gray-600 ml-2">
-                        {formatRate(rate ?? { total_charge: 0, currency: "USD" })}
+                        {formatRate(rate ?? { total_charge: 0, currency: getBaseCurrency() })}
                       </p>
                     </div>
                   )} */}

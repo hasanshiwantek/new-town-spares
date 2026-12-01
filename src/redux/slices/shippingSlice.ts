@@ -6,7 +6,8 @@ export const fetchShippingRates = createAsyncThunk(
   async ({ data }: { data: any }, thunkAPI) => {
     const { destination } = data;
     const state = thunkAPI.getState() as any;
-    const currency = state?.currency?.selectedCurrency || "USD";
+    const currency =
+      state?.currency?.selectedCurrency || state?.currency?.baseCurrency;
     try {
       const res = await axiosInstance.post(`web/checkout/get-shipping-rates`, {
         destination,

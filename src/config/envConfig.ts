@@ -3,8 +3,6 @@ export const ENV_CONFIG = {
   siteURL: process.env.NEXT_PUBLIC_SITE_URL || "",
   storeId: process.env.NEXT_PUBLIC_STORE_ID || "",
   storeHash: process.env.NEXT_PUBLIC_STORE_HASH || "",
-  chargeInSelectedCurrency:
-    process.env.NEXT_PUBLIC_CHARGE_IN_SELECTED_CURRENCY === "true",
   sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "",
   secretkey: process.env.RECAPTCHA_SECRET_KEY || "",
   stripePublishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "",
