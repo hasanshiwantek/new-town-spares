@@ -48,13 +48,14 @@ import {
   getProductShippingRate,
   getSavedShippingRate,
 } from "../CheckoutComponent/Shippingstep";
+import ChargeCurrencyNote from "../productprice/ChargeCurrencyNote";
 import ProductPrice from "../productprice/ProductPrice";
 
 const OrderSummary = () => {
   const dispatch = useAppDispatch();
   const formatRate = useFormatRate();
   const toCartRate = useCartRate();
-  const { toUsd: moneyToUsd, ofRate } = useMoney();
+  const { toBase: moneyToUsd, ofRate } = useMoney();
   const selectedCurrency = useAppSelector(
     (state: RootState) => state.currency.selectedCurrency,
   );
@@ -126,7 +127,8 @@ const OrderSummary = () => {
           : [],
     [productShippingRate, savedShippingRate],
   );
-  // Shipping in USD — only for the coupon check, which works in USD
+  // Shipping in the store default currency — only for the coupon check,
+  // which works in it
   const shipping = useMemo(
     () =>
       selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
@@ -723,6 +725,7 @@ const OrderSummary = () => {
             )}
           </span>
         </div>
+        <ChargeCurrencyNote />
 
         <button
           type="button"

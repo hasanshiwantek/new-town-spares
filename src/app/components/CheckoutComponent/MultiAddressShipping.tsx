@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { PRODUCT_SHIPPING_TYPES, useFormatRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { getBaseCurrency } from "@/lib/money";
 import {
   addDestination as addDestinationAction,
   removeDestination as removeDestinationAction,
@@ -47,7 +48,7 @@ interface ShippingRate {
   service_name: string;
   display_name: string;
   total_charge: number;
-  currency?: string; // API rates: quoted currency; frontend-built: "USD"
+  currency?: string; // API rates: quoted currency; frontend-built: store default
   is_fedex: boolean;
 }
 interface AddressData {
@@ -739,7 +740,7 @@ const MultiAddressShipping = ({
       display_name:
         "Ship on my own/company shipping account (mention shipping account on order comments)",
       total_charge: 0,
-      currency: "USD",
+      currency: getBaseCurrency(),
       is_fedex: false,
     },
     {
@@ -748,7 +749,7 @@ const MultiAddressShipping = ({
       service_name: "",
       display_name: "Flat Rate for under 10 LBS*",
       total_charge: 10,
-      currency: "USD",
+      currency: getBaseCurrency(),
       is_fedex: false,
     },
   ];

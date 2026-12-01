@@ -14,6 +14,8 @@ export type CalculateDestination = {
 };
 
 export type CalculateInput = {
+  // The currency the shopper selected (sent as selectedCurrency.id). For a
+  // display-only one the backend prices and charges the store default.
   currency: string;
   cart: { id?: string | number; quantity?: number }[];
   shippingRate: any | null;
@@ -22,10 +24,24 @@ export type CalculateInput = {
   manualDiscountUsd: number;
 };
 
+type QuoteCurrency = {
+  id: number;
+  code: string;
+  name?: string;
+  symbol?: string;
+  exchangeRate: number | string;
+};
+
 type CalculateResponse = {
-  amount: number; // charged total, minor units
+  amount: number; // charged total, minor units of `currency`
   amountDecimal?: number | string; // the same total, not rounded
-  currency: { id: number; code: string; exchangeRate: number | string };
+  // The currency that will be charged (the store default for a display-only
+  // selection); every amount in the response is in it
+  currency: QuoteCurrency;
+  // The currency the shopper selected (newer backends only)
+  displayCurrency?: QuoteCurrency;
+  // true = shopper sees displayCurrency but pays in currency
+  isDisplayOnlyCurrency?: boolean;
   coupon?: { id?: number; couponCode?: string; discountAmount?: number } | null;
   manualDiscount?: number;
   convertedManualDiscount?: number;
@@ -37,7 +53,10 @@ type CalculateResponse = {
 };
 
 export type OrderQuote = {
-  totals: OrderTotals;
+  totals: OrderTotals; // in chargeCurrency
+  chargeCurrency: string;
+  displayCurrency: string;
+  isDisplayOnly: boolean;
   matchedRate: any | null;
   raw: CalculateResponse;
 };
@@ -102,6 +121,9 @@ const toQuote = (
         ? exactTotal
         : undefined,
     ),
+    chargeCurrency: currency,
+    displayCurrency: (data.displayCurrency?.code ?? currency).toUpperCase(),
+    isDisplayOnly: data.isDisplayOnlyCurrency === true,
     matchedRate: data.matchedRate ?? null,
     raw: data,
   };

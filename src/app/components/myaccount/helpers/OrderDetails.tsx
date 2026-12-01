@@ -131,6 +131,47 @@ export const orderCurrency = (order: any) => ({
   symbol: order?.currencySymbol || undefined,
 });
 
+// For the order confirmation page: the order's amounts in the currency the
+// shopper saw at checkout, for information only (the order stays in the
+// currency it was charged in). Uses the order's displayCurrency* fields
+// (rates at order time); orders without them use the shopper's selected
+// currency at the store's current rates. `factor` turns a charged amount
+// into the shown one. null when both currencies are the same or a rate is
+// missing.
+export const orderDisplayView = (
+  order: any,
+  selectedCurrency: string,
+  rateOf: (code: string) => number | null,
+): { currency: string; symbol?: string; factor: number } | null => {
+  const charged = String(order?.currencyCode || "").toUpperCase();
+  const fromOrder = Boolean(order?.displayCurrencyCode);
+  const shown = String(
+    fromOrder ? order.displayCurrencyCode : selectedCurrency || "",
+  ).toUpperCase();
+  if (!charged || !shown || shown === charged) return null;
+  const chargedRate = fromOrder ? Number(order.exchangeRate) : rateOf(charged);
+  const shownRate = fromOrder
+    ? Number(order.displayExchangeRate)
+    : rateOf(shown);
+  if (!chargedRate || !shownRate) return null;
+  return {
+    currency: shown,
+    // The store's format for the currency, unless the order kept its symbol
+    symbol: (fromOrder && order.displayCurrencySymbol) || undefined,
+    factor: shownRate / chargedRate,
+  };
+};
+
+// The currency the shopper saw at checkout, when it differs from the one the
+// order was charged in (a display-only currency); null otherwise. Older
+// orders return the charged values, so they get null too.
+export const orderDisplayCurrencyNote = (order: any): string | null => {
+  const shown = String(order?.displayCurrencyCode || "").toUpperCase();
+  const charged = String(order?.currencyCode || "").toUpperCase();
+  if (!shown || !charged || shown === charged) return null;
+  return `Prices were shown in ${shown} at checkout; this order was charged in ${charged}.`;
+};
+
 // An order's total as shown: the unrounded `amountDecimal` when the backend
 // sends it (`totalAmount` is the charged total, rounded to the penny)
 export const orderTotal = (order: any) => {

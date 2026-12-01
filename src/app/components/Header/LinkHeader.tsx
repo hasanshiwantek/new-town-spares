@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchCategories } from "@/lib/api/category";
 import { cn } from "@/lib/utils";
 import {
+  fetchCountryCurrency,
   fetchCurrencies,
   setSelectedCurrency,
 } from "@/redux/slices/currencySlice";
@@ -139,6 +140,11 @@ const LinkHeader = () => {
   useEffect(() => {
     if (status === "idle") {
       dispatch(fetchCurrencies());
+    }
+    // First visit: switch to the currency mapped to the shopper's country
+    // (the thunk skips itself once done or after the shopper picks one)
+    if (status === "succeeded") {
+      dispatch(fetchCountryCurrency());
     }
   }, [status, dispatch]);
 

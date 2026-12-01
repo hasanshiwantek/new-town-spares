@@ -51,11 +51,19 @@ const couponPersistConfig = {
   storage,
 };
 
-// ✅ only selected currency (code + whole payload) persisted
+// ✅ selected currency (code + whole payload), the store default and the
+// first-visit country pick are persisted
 const currencyPersistConfig = {
   key: "currency",
   storage,
-  whitelist: ["selectedCurrency", "selectedCurrencyPayload", "userSelected"],
+  whitelist: [
+    "baseCurrency",
+    "selectedCurrency",
+    "selectedCurrencyPayload",
+    "userSelected",
+    "countryCurrency",
+    "countryChecked",
+  ],
 };
 
 const rootReducer = combineReducers({

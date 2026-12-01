@@ -128,14 +128,18 @@ export function CartQuoteSync() {
     awaitingMethodId ||
     awaitingPricing ||
     (cart.length > 0 && !quote && !error);
+  // Display-only currency: the backend prices in the store default, not in
+  // the currency shown, so cart views keep their own conversion instead
+  const shownTotals =
+    quote && quote.totals.currency === display ? quote.totals : null;
   useEffect(() => {
     dispatch(
       setCartQuote({
-        totals: cart.length ? (quote?.totals ?? null) : null,
+        totals: cart.length ? shownTotals : null,
         loading: updating,
       }),
     );
-  }, [dispatch, quote, updating, cart.length]);
+  }, [dispatch, shownTotals, updating, cart.length]);
 
   return null;
 }
