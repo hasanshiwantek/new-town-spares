@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { readdirSync } from "node:fs";
+import path from "node:path";
 
 // Fail `next dev` / `next build` when a required env var is missing, instead of
 // shipping a build that silently calls the wrong API or drops the storeId header.
@@ -99,7 +101,25 @@ const SECURITY_HEADERS = [
   // payment is left open: Stripe's Apple Pay / Google Pay need it
 ];
 
+// ---------------------------------------------------------------- public files
+
+// URL paths of every real file in /public (e.g. "/fonts/x.woff2"). The
+// middleware skips the redirect lookup only for these; any other path, even
+// one ending in .png, can be an old URL with a redirect.
+// Read once at startup: restart `next dev` after adding files to /public.
+const listPublicFiles = (dir: string, base = ""): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? listPublicFiles(path.join(dir, entry.name), `${base}/${entry.name}`)
+      : // Encoded the way it arrives in the request path ("support 2.png" → "support%202.png")
+        [encodeURI(`${base}/${entry.name}`)],
+  );
+const PUBLIC_FILE_PATHS = listPublicFiles(path.join(process.cwd(), "public"));
+
 const nextConfig: NextConfig = {
+  env: {
+    PUBLIC_FILE_PATHS: JSON.stringify(PUBLIC_FILE_PATHS),
+  },
   reactStrictMode: true,
   poweredByHeader: false, // don't advertise "X-Powered-By: Next.js"
   compress: true,

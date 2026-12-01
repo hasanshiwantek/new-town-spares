@@ -43,7 +43,7 @@ const { groupedBrands, letters, loading } = useBrandsContainer();
                   {groupedBrands[letter].map((brand, idx) => (
                     <li key={idx}>
                       <Link
-                        href={`/brands/${brand.slug}`}
+                        href={`/brand/${brand.slug}`}
                         className="text-brand text-[12px] hover:text-heading transition-colors"
                       >
                         {brand.name}
