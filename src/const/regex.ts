@@ -51,6 +51,8 @@ export const REGEX = {
 
   // HTTPS URL
   HTTPS_PREFIX: /^https:\/\//i,
+  // Absolute URL (http or https)
+  HTTP_PREFIX: /^https?:\/\//i,
 
   // CamelCase boundary (e.g. "orderCount" → "order_Count")
   CAMEL_CASE_BOUNDARY: /([a-z0-9])([A-Z])/g,
