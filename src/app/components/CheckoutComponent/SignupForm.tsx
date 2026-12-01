@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { REGEX } from "@/const/regex";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { transferCart } from "@/lib/api/transferCart";
 import { registerUser } from "@/redux/slices/authSlice";
@@ -47,7 +48,12 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
     }
 
     if (!state.password) {
-      newErrors.password = "Password is required";
+      newErrors.password = "You must enter a password.";
+    } else if (state.password.length < 7) {
+      newErrors.password = "Password must be at least 7 characters.";
+    } else if (!REGEX.HAS_LETTER_AND_NUMBER.test(state.password)) {
+      newErrors.password =
+        "Password must contain both alphabetic and numeric characters.";
     }
 
     setErrors(newErrors);

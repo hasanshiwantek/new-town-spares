@@ -224,7 +224,6 @@ const nextConfig: NextConfig = {
       ],
       afterFiles: [
         // Real nested routes — keep untouched
-        { source: "/category/:path+", destination: "/category/:path+" },
         { source: "/blogs/:path+", destination: "/blogs/:path+" },
         { source: "/brand/:path+", destination: "/brand/:path+" },
         { source: "/auth/:path+", destination: "/auth/:path+" },
@@ -234,7 +233,7 @@ const nextConfig: NextConfig = {
         { source: "/about-us/:path+", destination: "/about-us/:path+" },
         { source: "/my-account/:path+", destination: "/my-account/:path+" },
         { source: "/wishlist/:path+", destination: "/wishlist/:path+" },
-        { source: "/products/:path+", destination: "/products/:path+" },
+        { source: "/products/:path+", destination: "/:path+" },
         {
           source: "/order-success/:path+",
           destination: "/order-success/:path+",

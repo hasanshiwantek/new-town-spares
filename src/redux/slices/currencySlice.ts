@@ -16,6 +16,7 @@ export interface ApiCurrency extends CurrencyFormat {
   name: string;
   exchangeRate: string;
   isDefault: boolean;
+  enabled?: boolean | number | string;
   [key: string]: unknown;
 }
 
@@ -37,13 +38,18 @@ const initialState: CurrencyState = {
   status: "idle",
 };
 
+// `enabled` may come back as a boolean, 1/0 or "true"/"1"
+const isEnabled = (c: ApiCurrency) =>
+  c.enabled === true || c.enabled === 1 || c.enabled === "1" || c.enabled === "true";
+
 // Fetch the store's currencies (default first, then additional) from the backend
 export const fetchCurrencies = createAsyncThunk(
   "currency/fetchCurrencies",
   async (): Promise<Currency[]> => {
     const res = await axiosInstance.get("web/currencies");
-    const data: ApiCurrency[] = res.data?.data ?? [];
-    const currencies = data.filter(Boolean).map((c: ApiCurrency) => ({
+    const data: ApiCurrency[] = (res.data?.data ?? []).filter(Boolean);
+    // Only currencies enabled on the dashboard are offered to shoppers
+    const currencies = data.filter(isEnabled).map((c: ApiCurrency) => ({
       code: c.code,
       name: c.name,
       rate: Number(c.exchangeRate),
@@ -55,8 +61,19 @@ export const fetchCurrencies = createAsyncThunk(
       decimalPlaces: Number(c.decimalPlaces),
       payload: c,
     }));
-    // formatMoney() reads these, so every price uses the store's settings
-    setCurrencyFormats(currencies);
+    // formatMoney() reads these, so every price uses the store's settings.
+    // Disabled currencies keep their format so past orders placed in them
+    // still display correctly.
+    setCurrencyFormats(
+      data.map((c) => ({
+        code: c.code,
+        symbol: c.symbol,
+        symbolLocation: c.symbolLocation,
+        decimalToken: c.decimalToken,
+        thousandsToken: c.thousandsToken,
+        decimalPlaces: Number(c.decimalPlaces),
+      })),
+    );
     return currencies;
   },
   {

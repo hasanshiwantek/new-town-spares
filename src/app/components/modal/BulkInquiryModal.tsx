@@ -71,7 +71,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
     const result = await dispatch(bulkInquiry(payload));
     try {
       if (bulkInquiry.fulfilled.match(result)) {
-        successMessage(result.payload?.message || "Inquiry submitted successfully")
+      successMessage(result?.payload?.message);
         setTimeout(() => {
           onClose();
         }, 2000);

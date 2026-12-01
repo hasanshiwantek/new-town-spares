@@ -65,4 +65,8 @@ export const REGEX = {
   HYPHEN: /-/g,
   WORDSTART: /\b\w/g,
   EMAIL_REGEX : /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+
+  PATH_FILE_EXTENSION: /\.[^/]*$/,
+
+  HAS_LETTER_AND_NUMBER: /^(?=.*[a-zA-Z])(?=.*[0-9])/,
 };
