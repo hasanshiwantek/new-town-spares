@@ -1,11 +1,13 @@
 import ProductCard from "@/app/components/Product/ProductCard";
 import { ENV_CONFIG } from "@/config/envConfig";
+import { fetchCategories } from "@/lib/api/category";
 import {
   fetchProductBySlugAndUrl,
   fetchRelatedProducts,
   fetchWebPages,
 } from "@/lib/api/products";
 import { toJsonLd } from "@/lib/jsonLd";
+import { findCategoryBySlug, getCategorySlugFromPath } from "@/lib/utils";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { headers } from "next/headers";
@@ -14,9 +16,6 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Suspense } from "react";
 import ProductRecent from "../components/Product/ProductRecent";
-import { findCategoryBySlug, getCategorySlugFromPath } from "@/lib/utils";
-import { fetchCategories } from "@/lib/api/category";
-import { REGEX } from "@/const/regex";
 import ProductsPageContent from "../components/Product/ProductsPageContent";
 
 const DynamicWebPage = dynamic(
@@ -35,7 +34,6 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const routeSlug = slug;
   const headersList = await headers();
   const pathname: any = headersList.get("x-pathname");
 
@@ -48,7 +46,6 @@ export async function generateMetadata({
   const webPages = await fetchWebPages(pathname);
   const title = `${formattedCategory} | NewTown Spares`;
   const description = `Browse our collection of ${formattedCategory}. Genuine components, affordable prices, and fast shipping.`;
-
   if (!product && !webPages && !category) {
     notFound();
   }
@@ -183,7 +180,6 @@ export default async function ProductPage({
   const webPages = await fetchWebPages(pathname);
   const categoryId =
     product?.categoryHierarchy?.at(-1)?.id ?? product?.categoryIds?.[0];
-
   const products = product?.relatedProductsEnabled
     ? await fetchRelatedProducts(product?.brandId, categoryId)
     : [];
