@@ -75,7 +75,7 @@ const Page = async () => {
           title="New Products"
         />
         <AuthorizedSupplier />
-        <Testimonials />
+        {/* <Testimonials /> */}  
         <BlogHome />
       </main>
     </>
