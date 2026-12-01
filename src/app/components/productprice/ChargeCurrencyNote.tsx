@@ -1,21 +1,23 @@
-import { ENV_CONFIG } from "@/config/envConfig";
-import { useAppSelector } from "@/hooks/useReduxHooks";
-import { formatMoney, money } from "@/lib/money";
-import { RootState } from "@/redux/store";
+import { useChargeCurrency } from "@/hooks/useFormatPrice";
+import { formatMoney, Money } from "@/lib/money";
 
-// Payments are always charged in USD; when another display currency is
-// selected, show the exact USD amount the card will be charged.
-const ChargeCurrencyNote = ({ usdTotal }: { usdTotal: number }) => {
-  const selectedCurrency = useAppSelector(
-    (state: RootState) => state.currency.selectedCurrency,
-  );
+// Display-only currency: prices are shown in the selected currency, but
+// checkout charges the store default. Says so, with the exact amount charged
+// when it is known.
+const ChargeCurrencyNote = ({ chargeTotal }: { chargeTotal?: Money | null }) => {
+  const { currency, isDisplayOnly, selectedCurrency } = useChargeCurrency();
 
-  if (selectedCurrency === "USD" || ENV_CONFIG.chargeInSelectedCurrency) return null;
+  if (!isDisplayOnly) return null;
+
+  const amount =
+    chargeTotal && chargeTotal.currency === currency
+      ? `: ${formatMoney(chargeTotal)}`
+      : "";
 
   return (
     <p className="mt-2 text-[12px] text-[#757575] text-right">
-      Your card will be charged in USD: {formatMoney(money(usdTotal, "USD"))}.{" "}
-      {selectedCurrency} amounts are estimates.
+      You will be billed in {currency}
+      {amount}. {selectedCurrency} prices are shown for reference.
     </p>
   );
 };

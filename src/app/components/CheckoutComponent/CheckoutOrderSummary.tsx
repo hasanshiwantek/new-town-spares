@@ -19,6 +19,8 @@ interface OrderSummaryProps {
   tax: number;
   total: number;
   finalTotal: number;
+  // The total Stripe charges, in the charge currency (for the billing note)
+  chargeTotal?: Money | null;
   discountAmount: number;
   appliedCoupon: any;
   manualDiscount: number;
@@ -38,6 +40,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   tax,
   total,
   finalTotal,
+  chargeTotal,
   discountAmount,
   appliedCoupon,
   manualDiscount,
@@ -262,7 +265,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             {shippingUpdating ? spinner : amount((t) => t.exact.total, finalTotal)}
           </span>
         </div>
-        <ChargeCurrencyNote usdTotal={finalTotal} />
+        <ChargeCurrencyNote chargeTotal={chargeTotal} />
       </div>
     </div>
   );

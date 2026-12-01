@@ -58,19 +58,28 @@ export const money = (
 
 export const toMajor = (m: Money) => m.minor / unit(m.currency);
 
-// USD → currency rate lookup; null when the rate isn't known.
+// Store default (base) currency → currency rate lookup: the dashboard's
+// exchangeRate, "1 default = X of this currency". null when the rate isn't known.
 export type RateLookup = (currency: string) => number | null;
+
+// The store's default currency. Product prices, discounts and frontend-built
+// shipping rates are all in it. Set once /web/currencies loads; "USD" until then.
+let baseCurrencyCode = "USD";
+export const setBaseCurrency = (code: string | null | undefined) => {
+  if (code) baseCurrencyCode = code.toUpperCase();
+};
+export const getBaseCurrency = () => baseCurrencyCode;
 
 // Converts with one float step and one rounding; null if a rate is missing.
 export const convert = (
   m: Money,
   to: string,
-  usdRate: RateLookup,
+  rateOf: RateLookup,
 ): Money | null => {
   const target = to.toUpperCase();
   if (m.currency === target) return m;
-  const fromRate = usdRate(m.currency);
-  const toRate = usdRate(target);
+  const fromRate = rateOf(m.currency);
+  const toRate = rateOf(target);
   if (!fromRate || !toRate) return null;
   return money((toMajor(m) / fromRate) * toRate, target);
 };
@@ -86,14 +95,14 @@ export const convertExact = (
   amount: number | string | null | undefined,
   from: string,
   to: string,
-  usdRate: RateLookup,
+  rateOf: RateLookup,
 ): Exact | null => {
   const source = from.toUpperCase();
   const target = to.toUpperCase();
   const value = Number(amount || 0);
   if (source === target) return { amount: value, currency: target };
-  const fromRate = usdRate(source);
-  const toRate = usdRate(target);
+  const fromRate = rateOf(source);
+  const toRate = rateOf(target);
   if (!fromRate || !toRate) return null;
   return { amount: (value / fromRate) * toRate, currency: target };
 };
@@ -198,7 +207,8 @@ export const formatShown = (x: Money | Exact) =>
   "minor" in x ? formatMoney(x) : formatExact(x);
 
 // Currency of a shipping rate. API rates carry `currency`; rates built on the
-// frontend (fixed/free/flat/own) are tagged "USD". Older saved rates have no
+// frontend (fixed/free/flat/own) are tagged with the store default currency
+// (getBaseCurrency()). Older saved rates have no
 // tag — those were quoted in the shopper's selected currency.
 export const rateCurrency = (rate: any, fallback: string) =>
   String(rate?.currency || fallback).toUpperCase();

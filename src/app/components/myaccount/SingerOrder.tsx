@@ -11,6 +11,7 @@ import ProductPrice from "../productprice/ProductPrice";
 import {
   Invoice,
   orderCurrency,
+  orderDisplayCurrencyNote,
   orderLine,
   orderSubtotal,
   orderTotal,
@@ -23,6 +24,10 @@ interface OrderData {
   shippingCost: string;
   currencyCode?: string;
   currencySymbol?: string;
+  // Currency the shopper saw at checkout (differs for display-only currencies)
+  displayCurrencyCode?: string;
+  displayCurrencySymbol?: string;
+  displayExchangeRate?: string;
   manualDiscount?: number;
   discountAmount?: number;
   couponCode?: string;
@@ -179,6 +184,7 @@ const SingleOrder = () => {
   const total = orderTotal(order);
   // Amounts are shown in the order's own currency, not converted
   const currencyProps = orderCurrency(order);
+  const displayCurrencyNote = orderDisplayCurrencyNote(order);
   const subtotal = orderSubtotal(
     order,
     order.products.reduce((sum, item) => {
@@ -233,6 +239,11 @@ const SingleOrder = () => {
                 <ProductPrice price={total} inline={true} {...currencyProps} />
               </dd>
             </div>
+            {displayCurrencyNote && (
+              <p className="clear-both text-[12px] text-[#757575] m-0">
+                {displayCurrencyNote}
+              </p>
+            )}
           </dl>
         </section>
 
