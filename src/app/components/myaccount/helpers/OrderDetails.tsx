@@ -155,14 +155,17 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   );
 };
 
-// A product's quantity and unit price as ordered. The order's `products` hold
-// the current catalog price (USD); the ordered price is on the destinations.
+// A product's quantity and unit price as ordered. When the order has
+// destinations, the ordered price and quantity are on them; otherwise they're
+// on `products[]` itself.
 export const orderLine = (order: any, product: any) => {
   const lines = (order?.shippingDestinations ?? [])
     .flatMap((d: any) => d?.products ?? [])
     .filter((p: any) => p?.productId === product?.id);
+  // Without destinations, the ordered quantity is on `products[].quantity`
   const quantity =
     lines.reduce((sum: number, p: any) => sum + (Number(p?.quantity) || 0), 0) ||
+    Number(product?.quantity) ||
     1;
   const price = Number(lines[0]?.price ?? product?.price) || 0;
   return { quantity, price };
