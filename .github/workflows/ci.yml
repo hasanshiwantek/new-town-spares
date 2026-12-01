@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  NEXT_PUBLIC_API_URL: https://xlcommerce-api.wexldigital.com/api/
+  NEXT_PUBLIC_SITE_URL: https://nts.wexldigital.com
+  NEXT_PUBLIC_STORE_ID: "4"
+  NEXT_PUBLIC_STORE_HASH: store-zeg5dpw5cz6j
+  NEXT_PUBLIC_CHARGE_IN_SELECTED_CURRENCY: "true"
+  NEXT_PUBLIC_RECAPTCHA_SITE_KEY: 6LevlOItAAAAAD_SVHBRhmnrQHmTjkaKLGiorihY
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_51TTnoo8vkezGA3pyz8ekc5xIQNyhweCnxiumTB1si5Dejq5YWPGHDJIJPpBHMLw9hYRkbSkOGpdCzPrlW8g59HZ600cueNQymh
+  # Build only checks this is set; the real value is in the server .env
+  GEONAMES_USERNAME: set-on-server
+
+# A full build needs the live API (prerendered pages), which PR runs cannot reach, so PRs get the type check that also fails the deploy build
+jobs:
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        id: install
+        run: |
+          set -o pipefail
+          npm install --no-audit --no-fund 2>&1 | tee "$RUNNER_TEMP/install.log"
+
+      - name: Type check
+        id: check
+        run: |
+          set -o pipefail
+          { npx next typegen && npx tsc --noEmit; } 2>&1 | tee "$RUNNER_TEMP/check.log"
+
+      - name: Explain failure
+        if: failure() && (steps.install.outcome == 'failure' || steps.check.outcome == 'failure')
+        env:
+          STEP: ${{ steps.install.outcome == 'failure' && 'install' || 'check' }}
+        run: |
+          clean=$(perl -pe 's/\e\[[0-9;]*[A-Za-z]//g' "$RUNNER_TEMP/$STEP.log" 2>/dev/null || true)
+          reason=""
+          for p in 'error TS[0-9]+' 'Missing required' 'npm error' 'ERR!' 'Error:'; do
+            reason=$(printf '%s\n' "$clean" | grep -m1 -B1 -A1 -E "$p" | tr '\n' ' ' | tr -s ' ' | cut -c1-500 || true)
+            [ -z "$reason" ] || break
+          done
+          { echo "### ${STEP} failed"; echo '```'; printf '%s\n' "$clean" | grep -E 'error TS[0-9]+' | head -n 30; printf '%s\n' "$clean" | tail -n 10; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          reason=${reason//%/%25}
+          echo "::error title=${STEP} failed::${reason:-see the ${STEP} step log}"
