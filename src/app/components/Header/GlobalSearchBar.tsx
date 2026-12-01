@@ -27,8 +27,15 @@ const SearchResultItem = ({
   item: ProductInfoSource;
   onSelect: (url: string) => void;
 }) => {
-  const { productName, sku, productUrl, brandName, images, price, availableForSale } =
-    getProductInfo(item);
+  const {
+    productName,
+    sku,
+    productUrl,
+    brandName,
+    images,
+    price,
+    availableForSale,
+  } = getProductInfo(item);
   const displayPrice = availableForSale ? price : 0;
   const formatPrice = useFormatPrice();
 
@@ -155,6 +162,25 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       setShowDropdown(true);
     }
   };
+  const handleAdvancedSearch = () => {
+    const q = query.trim();
+    if (!q) return;
+
+    setInStorage("advancedSearchFilters", { q });
+    window.dispatchEvent(new Event("searchFiltersUpdated"));
+
+    if (pathname === "/advanced-search") {
+      window.location.reload();
+    } else {
+      router.push("/advanced-search");
+    }
+  };
+ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    handleAdvancedSearch();
+  }
+};
   // Navigate to selected category
   const handleSelect = (url: string) => {
     setQuery("");
@@ -194,21 +220,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
               handleOnChange(e.target.value);
               setQuery(e.target.value);
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const q = query.trim();
-                if (q) {
-                  setInStorage("advancedSearchFilters", { q });
-                  window.dispatchEvent(new Event("searchFiltersUpdated"));
-                  if (pathname === "/advanced-search") {
-                    window.location.reload();
-                  } else {
-                    router.push(`/advanced-search`);
-                  }
-                }
-              }
-            }}
+            onKeyDown={handleKeyDown}
             className="w-full pl-[14px] pr-[92px] border-[#d9d9d9] border rounded-sm py-[10.5px] bg-white text-[#333333] text-[14px]! focus:outline-none focus:border-[#FF482E] focus:ring-1 focus:ring-[#FF482E] h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
@@ -231,16 +243,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
               name="search"
               onClick={(e) => {
                 e.preventDefault();
-                const q = query.trim();
-                if (q) {
-                  setInStorage("advancedSearchFilters", { q });
-                  window.dispatchEvent(new Event("searchFiltersUpdated"));
-                  if (pathname === "/advanced-search") {
-                    window.location.reload();
-                  } else {
-                    router.push(`/advanced-search`);
-                  }
-                }
+                handleAdvancedSearch();
               }}
               className="bg-[#FF482E] w-16 lg:w-14 xl:w-[52px] h-[42px] rounded-r-sm flex items-center justify-center"
             >
