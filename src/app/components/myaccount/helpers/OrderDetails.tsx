@@ -131,34 +131,53 @@ export const orderCurrency = (order: any) => ({
   symbol: order?.currencySymbol || undefined,
 });
 
-// For the order confirmation page: the order's amounts in the currency the
-// shopper saw at checkout, for information only (the order stays in the
-// currency it was charged in). Uses the order's displayCurrency* fields
-// (rates at order time); orders without them use the shopper's selected
-// currency at the store's current rates. `factor` turns a charged amount
-// into the shown one. null when both currencies are the same or a rate is
-// missing.
-export const orderDisplayView = (
-  order: any,
-  selectedCurrency: string,
-  rateOf: (code: string) => number | null,
-): { currency: string; symbol?: string; factor: number } | null => {
+// A display-only order (shopper saw one currency, was charged in another):
+// its amounts in the currency the shopper saw, as order-detail sends them
+// (displayTotalAmount, displayShippingCost, products[].displayPrice, at the
+// rates of order time). For the order confirmation page, for information
+// only. null for orders charged in the currency shown, and older orders
+// without these fields.
+export const orderDisplayAmounts = (order: any) => {
+  const currency = String(order?.displayCurrencyCode || "").toUpperCase();
   const charged = String(order?.currencyCode || "").toUpperCase();
-  const fromOrder = Boolean(order?.displayCurrencyCode);
-  const shown = String(
-    fromOrder ? order.displayCurrencyCode : selectedCurrency || "",
-  ).toUpperCase();
-  if (!charged || !shown || shown === charged) return null;
-  const chargedRate = fromOrder ? Number(order.exchangeRate) : rateOf(charged);
-  const shownRate = fromOrder
-    ? Number(order.displayExchangeRate)
-    : rateOf(shown);
-  if (!chargedRate || !shownRate) return null;
+  const total = Number(order?.displayTotalAmount);
+  if (
+    !order?.isDisplayOnlyCurrency ||
+    !currency ||
+    currency === charged ||
+    order?.displayTotalAmount == null ||
+    !Number.isFinite(total)
+  )
+    return null;
+
+  // Charged → shown, for the amounts without a display field (discounts,
+  // and a line without displayPrice)
+  const chargedRate = Number(order?.exchangeRate) || 0;
+  const shownRate = Number(order?.displayExchangeRate) || 0;
+  const factor = chargedRate && shownRate ? shownRate / chargedRate : 0;
+  const shown = (amount: unknown) => (Number(amount) || 0) * factor;
+
+  const shipping =
+    order?.displayShippingCost != null
+      ? Number(order.displayShippingCost) || 0
+      : shown(order?.shippingCost);
+  const discountAmount = shown(order?.discountAmount);
+  const manualDiscount = shown(order?.manualDiscount);
+
   return {
-    currency: shown,
-    // The store's format for the currency, unless the order kept its symbol
-    symbol: (fromOrder && order.displayCurrencySymbol) || undefined,
-    factor: shownRate / chargedRate,
+    currency,
+    symbol: order?.displayCurrencySymbol || undefined,
+    total,
+    shipping,
+    discountAmount,
+    manualDiscount,
+    // Worked back from the total, the same way orderSubtotal() does
+    subtotal: total - shipping + discountAmount + manualDiscount,
+    // A product's unit price as shown
+    linePrice: (product: any) =>
+      product?.displayPrice != null
+        ? Number(product.displayPrice) || 0
+        : shown(product?.price),
   };
 };
 

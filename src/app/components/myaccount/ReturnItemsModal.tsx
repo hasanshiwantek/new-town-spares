@@ -1,8 +1,9 @@
 "use client";
-import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useAlert } from "@/hooks/useAlert";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
+import { formatAmount } from "@/lib/money";
+import { orderCurrency } from "./helpers/OrderDetails";
 import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
 import { X } from "lucide-react";
 import React, { useEffect, useState } from "react";
@@ -21,6 +22,9 @@ interface OrderData {
   status: string;
   totalAmount: string;
   shippingCost: string;
+  // Currency the order was charged in; its amounts are stored in it
+  currencyCode?: string;
+  currencySymbol?: string;
   billingInformation: {
     firstName: string;
     lastName: string;
@@ -83,8 +87,13 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
   }>({});
 
   const dispatch = useAppDispatch();
-  const formatPrice = useFormatPrice();
   const [order, setOrder] = useState<OrderData | null>(null);
+  // Amounts are shown in the currency the order was charged in, as stored —
+  // never converted to the currency currently selected in the header
+  const formatPrice = (amount: number | string) => {
+    const { currency, symbol } = orderCurrency(order);
+    return formatAmount(Number(amount) || 0, currency, symbol);
+  };
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -300,7 +309,18 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                           <span className="min-[801px]:hidden text-[13px]">
                             Price
                           </span>
-                          <span>{formatPrice(item.price)}</span>
+                          {/* Unit price × the quantity being returned */}
+                          <span className="text-right min-[801px]:text-center">
+                            {formatPrice(
+                              (Number(item.price) || 0) *
+                                (selectedQuantities[item.productId] || 0),
+                            )}
+                            {(selectedQuantities[item.productId] || 0) !== 1 && (
+                              <span className="block text-[12px] text-[#757575]">
+                                {formatPrice(item.price)} each
+                              </span>
+                            )}
+                          </span>
                         </div>
 
                         <div className="min-[801px]:col-span-3 p-[11px] pt-0 min-[801px]:pt-[11px] flex justify-between items-center min-[801px]:justify-end">

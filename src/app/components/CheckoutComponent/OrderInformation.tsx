@@ -11,12 +11,10 @@ import { orderDetailById } from "@/redux/slices/OrderMessage";
 import { CONTACT_INFO } from "@/const/contact";
 import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
 import { Button } from "@/components/ui/button";
-import { useMoney } from "@/hooks/useFormatPrice";
 import { formatAmount } from "@/lib/money";
 import {
   orderCurrency,
-  orderDisplayCurrencyNote,
-  orderDisplayView,
+  orderDisplayAmounts,
   orderLine,
   orderSubtotal,
 } from "../myaccount/helpers/OrderDetails";
@@ -102,22 +100,41 @@ const CheckoutForm = () => {
     ],
   );
 
-  // The summary is shown in the currency the shopper selected, for
-  // information; the order was charged in its own currency (e.g. the store
-  // default, for a display-only selection)
-  const selectedCurrency = useAppSelector(
-    (state: RootState) => state.currency.selectedCurrency,
-  );
-  const { rateOf } = useMoney();
+  // Display-only order: the summary shows the backend's amounts in the
+  // currency the shopper saw, and a note says what was actually charged.
+  // Otherwise the order's own (charged) amounts.
   const charged = orderCurrency(customerOrderDetail);
-  const view = orderDisplayView(customerOrderDetail, selectedCurrency, rateOf);
-  const shown = (amount: number) => amount * (view?.factor ?? 1);
-  const shownCart = view
-    ? cart.map((item: any) => ({ ...item, price: shown(Number(item.price)) }))
-    : cart;
-  const displayCurrencyNote = view
-    ? `You were charged ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}). ${view.currency} amounts are shown for reference.`
-    : orderDisplayCurrencyNote(customerOrderDetail);
+  const shownOrder = orderDisplayAmounts(orderCustomer);
+  const summary = shownOrder
+    ? {
+        cart: cart.map((item: any) => ({
+          ...item,
+          price: shownOrder.linePrice(item),
+        })),
+        subtotal: shownOrder.subtotal,
+        shipping: shownOrder.shipping,
+        total: shownOrder.subtotal + shownOrder.shipping + tax,
+        finalTotal: shownOrder.total,
+        discountAmount: shownOrder.discountAmount,
+        manualDiscount: shownOrder.manualDiscount,
+        discountTotal: shownOrder.discountAmount + shownOrder.manualDiscount,
+        currency: shownOrder.currency,
+        symbol: shownOrder.symbol,
+      }
+    : {
+        cart,
+        subtotal,
+        shipping,
+        total: totalBeforeDiscount,
+        finalTotal,
+        discountAmount: Number(orderCustomer?.discountAmount),
+        manualDiscount: Number(orderCustomer?.manualDiscount),
+        discountTotal,
+        ...charged,
+      };
+  const chargedNote = shownOrder
+    ? `*You were charged and invoiced ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}) for this order.`
+    : null;
 
   useEffect(() => {
     if (!orderId) return;
@@ -183,25 +200,24 @@ const CheckoutForm = () => {
             {/* RIGHT SIDE */}
             <div className="lg:col-span-1 lg:sticky lg:top-6">
               <OrderInformationSummary
-                cart={shownCart}
-                subtotal={shown(subtotal)}
-                shipping={shown(shipping)}
-                tax={shown(tax)}
-                total={shown(totalBeforeDiscount)}
-                finalTotal={shown(finalTotal)}
-                discountAmount={shown(Number(orderCustomer?.discountAmount))}
+                cart={summary.cart}
+                subtotal={summary.subtotal}
+                shipping={summary.shipping}
+                tax={tax}
+                total={summary.total}
+                finalTotal={summary.finalTotal}
+                discountAmount={summary.discountAmount}
                 appliedCoupon={orderCustomer?.couponCode}
-                manualDiscount={shown(Number(orderCustomer?.manualDiscount))}
-                discountTotal={shown(discountTotal)}
+                manualDiscount={summary.manualDiscount}
+                discountTotal={summary.discountTotal}
                 promoCode={promoCode}
                 setPromoCode={setPromoCode}
-                {...(view
-                  ? { currency: view.currency, symbol: view.symbol }
-                  : charged)}
+                currency={summary.currency}
+                symbol={summary.symbol}
               />
-              {displayCurrencyNote && (
+              {chargedNote && (
                 <p className="mt-2 text-[12px] text-[#757575] text-right">
-                  {displayCurrencyNote}
+                  {chargedNote}
                 </p>
               )}
             </div>
