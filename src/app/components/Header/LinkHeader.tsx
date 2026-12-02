@@ -256,19 +256,24 @@ const LinkHeader = () => {
           ref={currencyRef}
         >
           <div className="flex flex-col leading-tight relative">
-            <button
-              aria-label="currency"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-              className={cn("flex items-center gap-1 hover:text-confirmation", {
-                "text-confirmation": open,
-              })}
-            >
-              <span className="text-sm sm:text-base md:text-lg lg:text-xl">
-                {selectedCurrency}
-              </span>
-              <FaChevronDown className="text-[10px] transition-transform" />
-            </button>
+         {currencies?.length > 1 && (
+              <button
+                aria-label="currency"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                className={cn(
+                  "flex items-center gap-1 hover:text-confirmation",
+                  {
+                    "text-confirmation": open,
+                  },
+                )}
+              >
+                <span className="text-sm sm:text-base md:text-lg lg:text-xl">
+                  {selectedCurrency}
+                </span>
+                <FaChevronDown className="text-[10px] transition-transform" />
+              </button>
+            )}
 
             {open && (
               <div className="absolute right-0 top-full mt-3 z-20 bg-white border border-[#ebebeb] rounded shadow-[0_2px_12px_rgba(0,0,0,0.12)] py-2 min-w-[160px] max-h-72 overflow-y-auto">
