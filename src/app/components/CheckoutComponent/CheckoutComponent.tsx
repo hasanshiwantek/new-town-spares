@@ -76,7 +76,10 @@ import CheckoutOrderSummary from "./CheckoutOrderSummary";
 import CheckoutSkeleton from "./CheckoutSkeleton";
 import CustomerStep from "./CustomerStep";
 import PaymentStep from "./Paymentstep";
+import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
+import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
+import type { StripeConfirm } from "./StripeCheckoutSection";
 import ShippingStep, {
   calculatePackage,
   getProductShippingRate,
@@ -105,26 +108,8 @@ const stripeElementsOptions: StripeElementsOptions = {
   currency: "usd",
   paymentMethodCreation: "manual",
   excludedPaymentMethodTypes: ["klarna"],
-  appearance: {
-    theme: "stripe",
-    variables: {
-      colorPrimary: "#333333",
-      colorText: "#333333",
-      borderRadius: "8px",
-      fontSizeBase: "15px",
-    },
-    rules: {
-      ".AccordionItem": {
-        border: "1px solid #d9d9d9",
-        boxShadow: "none",
-        padding: "16px 20px",
-      },
-      ".AccordionItem--selected": {
-        borderColor: "#333333",
-        backgroundColor: "#f5f5f5",
-      },
-    },
-  },
+  fonts: stripeFonts,
+  appearance: stripeAppearance,
 };
 
 // Pre-compute country list at module level
@@ -155,6 +140,8 @@ interface CheckoutFormValues {
   orderComment: string;
   paymentMethod: string;
   paymentMethodId?: string;
+  // Checkout Sessions flow: the Stripe Checkout Session that was paid
+  checkoutSessionId?: string;
   addressLine1: string;
   addressLine2: string;
 
@@ -923,6 +910,9 @@ const CheckoutForm = () => {
           ipAddress: ipAddress,
           email: data.email,
           paymentMethodId: data.paymentMethodId ?? "",
+        ...(data.checkoutSessionId
+          ? { checkoutSessionId: data.checkoutSessionId }
+          : {}),
           paymentMethod: paymentMethodName(data.paymentMethod),
           paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
@@ -994,6 +984,9 @@ const CheckoutForm = () => {
       });
       return {
         paymentMethodId: data.paymentMethodId ?? "",
+        ...(data.checkoutSessionId
+          ? { checkoutSessionId: data.checkoutSessionId }
+          : {}),
         userType: token ? null : "guest",
         deviceType: getDeviceType(),
         ipAddress,
@@ -1090,6 +1083,40 @@ const CheckoutForm = () => {
     },
     [buildOrderPayload, calcInput, orderCurrency],
   );
+
+  // Checkout Sessions flow: the backend makes a Stripe Checkout Session for
+  // the order total once the payment step is open and the total is final,
+  // and a new one whenever the total, currency or email changes
+  const payViaCheckoutSession = ENV_CONFIG.stripeCheckoutSessions;
+  const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
+  const stripeConfirmRef = useRef<StripeConfirm | null>(null);
+  const watchedEmail = watch("email");
+  const stripeSession = useStripeCheckoutSession({
+    enabled:
+      payViaCheckoutSession &&
+      currentStep === 4 &&
+      !!stripeOption &&
+      cart.length > 0 &&
+      chargeTotalMinor > 0 &&
+      !chargeNotReadyMessage &&
+      !shippingUpdating,
+    sessionKey: [
+      chargeTotalMinor,
+      chargeCurrency,
+      watchedEmail,
+      JSON.stringify(stripeOption?.stripe ?? null),
+    ].join("|"),
+    // The order as place-order will get it, so the backend can keep it with
+    // the session (and finish the order from a webhook if the tab closes)
+    buildRequest: () => ({
+      ...buildOrderPayload({
+        ...(getValues() as CheckoutFormValues),
+        paymentMethod: "stripe",
+      }),
+      currency: chargeCurrency,
+      stripeCurrency: stripeOption?.stripe?.stripeCurrency ?? null,
+    }),
+  });
 
   useEffect(() => {
     if (!paymentRequest) {
@@ -1347,10 +1374,46 @@ const CheckoutForm = () => {
 
     setIsProcessing(true);
 
+    // Set once Stripe has taken the payment, so a later failure doesn't
+    // send the customer back to pay again
+    let paidSessionId: string | null = null;
+
     try {
       let paymentMethodId: string | null = null;
 
-      if (paysWithStripe) {
+      if (paysWithStripe && payViaCheckoutSession) {
+        const confirm = stripeConfirmRef.current;
+        const sessionId = stripeSession.session?.sessionId;
+        if (!confirm || !sessionId) {
+          errorMessage("Payment service is not ready yet. Please try again.");
+          setIsProcessing(false);
+          return;
+        }
+
+        const result = await confirm({
+          email: data.email,
+          phone: data.billingPhone || undefined,
+          billingAddress: data.billingCountry
+            ? {
+                name: `${data.billingFirstName} ${data.billingLastName}`.trim(),
+                address: {
+                  country: data.billingCountry,
+                  line1: data.billingAddress1 || null,
+                  line2: data.billingAddress2 || null,
+                  city: data.billingCity || null,
+                  state: data.billingState || null,
+                  postal_code: data.billingZip || null,
+                },
+              }
+            : undefined,
+        });
+        if (!result.ok) {
+          errorMessage(result.message);
+          setIsProcessing(false);
+          return;
+        }
+        paidSessionId = sessionId;
+      } else if (paysWithStripe) {
         if (!stripe || !elements) {
           errorMessage("Payment service is not ready yet. Please try again.");
           setIsProcessing(false);
@@ -1399,6 +1462,7 @@ const CheckoutForm = () => {
       const orderData = await placeOrder({
         ...data,
         paymentMethodId: paymentMethodId ?? undefined,
+        checkoutSessionId: paidSessionId ?? undefined,
       });
       const orderNumber = orderData?.[0]?.orderNumber;
       if (!orderNumber) {
@@ -1476,7 +1540,15 @@ const CheckoutForm = () => {
         err.message ||
         "An error occurred while processing your order.";
 
-      errorMessage(message);
+      if (paidSessionId) {
+        // The card was charged; the backend finishes the order from Stripe's
+        // webhook, so paying again would charge twice
+        errorMessage(
+          `Your payment went through, but we couldn't finish your order (${message}). Please don't pay again; contact us with reference ${paidSessionId}.`,
+        );
+      } else {
+        errorMessage(message);
+      }
       setIsProcessing(false);
     }
   };
@@ -2003,7 +2075,7 @@ const CheckoutForm = () => {
               {/* STEP 4: Payment */}
               {cart?.length > 0 && (
                 <div className="p-6  border-b-[1px] border-b-[#8b8b8b]">
-                  <h2 className="text-[1.92308rem] font-normal mb-4 text-[#545454]">
+                  <h2 className="text-[1.92308rem] font-semibold mb-6 text-[#333333]">
                     Payment
                   </h2>
                   <PaymentStep
@@ -2021,6 +2093,11 @@ const CheckoutForm = () => {
                     paymentOptions={paymentOptions}
                     paymentMethodsLoading={paymentMethodsLoading}
                     paymentMethodsError={paymentMethodsError}
+                    checkoutSession={
+                      payViaCheckoutSession
+                        ? { ...stripeSession, confirmRef: stripeConfirmRef }
+                        : null
+                    }
                     paymentMethodLabel={
                       selectedPaymentOption
                         ? paymentMethodName(watchedPaymentMethod)

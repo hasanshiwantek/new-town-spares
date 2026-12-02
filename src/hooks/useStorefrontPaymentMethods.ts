@@ -15,12 +15,32 @@ export interface StorefrontPaymentMethod {
   supportedCurrencies?: string[];
   paymentInstructions?: string | null;
   // Stripe only: the options enabled under it
-  paymentOptions?: {
-    card?: boolean;
-    applePay?: boolean;
-    googlePay?: boolean;
-    link?: boolean;
-  } | null;
+  paymentOptions?: StripePaymentOptions | null;
+  // Stripe only: which Stripe account to load Stripe.js for
+  publishableKey?: string | null;
+  stripeAccountId?: string | null;
+  stripeAccountMode?: string | null;
+  stripeEnvironment?: string | null;
+  // The currency Stripe payments are created in (Adaptive Pricing converts
+  // from it)
+  stripeCurrency?: string | null;
+}
+
+export interface StripePaymentOptions {
+  card?: boolean;
+  applePay?: boolean;
+  googlePay?: boolean;
+  link?: boolean;
+  // Proposed: show Stripe's local-currency selector (Phase 2)
+  adaptivePricing?: boolean;
+}
+
+// What checkout needs to run Stripe for this store
+export interface StripeCheckoutConfig {
+  publishableKey: string | null;
+  stripeAccountId: string | null;
+  stripeCurrency: string | null;
+  options: Required<StripePaymentOptions>;
 }
 
 export type CheckoutPaymentKind = "stripe" | "offline";
@@ -36,11 +56,30 @@ export interface CheckoutPaymentOption {
   methodCode: string;
   // Offline methods: what the customer is told to do (bank details, ...)
   instructions?: string | null;
+  // Stripe: account and which of its options the store turned on
+  stripe?: StripeCheckoutConfig;
 }
 
+const stripeConfigOf = (m: StorefrontPaymentMethod): StripeCheckoutConfig => {
+  // Card only when the API doesn't say
+  const po = m.paymentOptions ?? { card: true };
+  return {
+    publishableKey: m.publishableKey || null,
+    stripeAccountId: m.stripeAccountId || null,
+    stripeCurrency: m.stripeCurrency || null,
+    options: {
+      card: !!po.card,
+      applePay: !!po.applePay,
+      googlePay: !!po.googlePay,
+      link: !!po.link,
+      adaptivePricing: !!po.adaptivePricing,
+    },
+  };
+};
+
 // Turn the API's methods into the options checkout can actually pay with.
-// Stripe is one option: the Payment Element lists the methods enabled in the
-// Stripe Dashboard. Other online methods (e.g. PayPal) have no storefront
+// Stripe is one option: the Payment Element lists its methods, limited to the
+// options the store turned on. Other online methods (e.g. PayPal) have no storefront
 // flow yet, so they're left out.
 export const toCheckoutOptions = (
   methods: StorefrontPaymentMethod[],
@@ -57,11 +96,16 @@ export const toCheckoutOptions = (
         instructions: m.paymentInstructions,
       });
     } else if (m.methodCode === "stripe") {
+      const stripe = stripeConfigOf(m);
+      const { card, applePay, googlePay, link } = stripe.options;
+      // Nothing to pay with when every Stripe option is off
+      if (!card && !applePay && !googlePay && !link) continue;
       options.push({
         value: "stripe",
         kind: "stripe",
         label: m.displayName || "Stripe",
         methodCode: m.methodCode,
+        stripe,
       });
     }
   }
