@@ -709,7 +709,7 @@ const Navbar: React.FC = () => {
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/category/${cat.slug}`}
+                  href={`/${cat.slug}`}
                   onClick={() => setBurgerMenuOpen(false)}
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 hover:bg-gray-50">
