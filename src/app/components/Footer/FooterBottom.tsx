@@ -348,48 +348,53 @@ const FooterBottom = () => {
                 </ul>
               </nav>
 
-              {/* CATEGORIES */}
-              <nav className="hidden lg:block">
-                <h4 className="text-[18px] font-noraml text-footer-text mb-4">
-                  Categories
-                </h4>
+             {/* CATEGORIES */}
+{categories?.length > 0 && (
+  <nav className="hidden lg:block">
+    <h4 className="text-[18px] font-normal text-footer-text mb-4">
+      Categories
+    </h4>
 
-                <ul className="space-y-3 text-footer-text text-[14px]!">
-                  {categories?.slice(0, 8).map((category) => (
-                    <li key={category.id}>
-                      <Link href={`/${category.slug}`}>
-                        {category.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+    <ul className="space-y-3 text-footer-text text-[14px]!">
+      {categories.slice(0, 8).map((category) => (
+        <li key={category.id}>
+          <Link href={`/${category.slug}`}>
+            {category.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
 
-              {/* BRANDS */}
-              <nav className="hidden lg:block">
-                <h4 className="text-[18px] font-normal text-footer-text mb-4">
-                  Brands
-                </h4>
-                <ul className="space-y-3 text-footer-text text-[14px]!">
-                  {getBrand?.data?.slice(0, 7)?.map((item: any) => (
-                    <li key={item?.brand?.id}>
-                      <Link href={`/brand/${item?.brand?.slug || ""}`}>
-                        {item?.brand?.name}
-                      </Link>
-                    </li>
-                  ))}
+             {/* BRANDS */}
+{getBrand?.data?.length > 0 && (
+  <nav className="hidden lg:block">
+    <h4 className="text-[18px] font-normal text-footer-text mb-4">
+      Brands
+    </h4>
 
-                  {/* All Brands Link */}
-                  <li>
-                    <Link
-                      href="/brands"
-                      className="font-medium text-footer-text hover:underline"
-                    >
-                      View All
-                    </Link>
-                  </li>
-                </ul>
-              </nav>
+    <ul className="space-y-3 text-footer-text text-[14px]!">
+      {getBrand.data.slice(0, 7).map((item: any) => (
+        <li key={item?.brand?.id}>
+          <Link href={`/brand/${item?.brand?.slug || ""}`}>
+            {item?.brand?.name}
+          </Link>
+        </li>
+      ))}
+
+      {/* All Brands Link */}
+      <li>
+        <Link
+          href="/brands"
+          className="font-medium text-footer-text hover:underline"
+        >
+          View All
+        </Link>
+      </li>
+    </ul>
+  </nav>
+)}
 
               <nav>
                 <h4 className="text-[18px] font-noraml text-footer-text mb-4">
