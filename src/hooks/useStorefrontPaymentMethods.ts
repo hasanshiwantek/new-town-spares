@@ -23,29 +23,25 @@ export interface StorefrontPaymentMethod {
   } | null;
 }
 
-export type CheckoutPaymentKind =
-  "card" | "apple_pay" | "google_pay" | "offline";
+export type CheckoutPaymentKind = "stripe" | "offline";
 
 // A radio option on the checkout payment step. `value` is what the form's
-// `paymentMethod` holds: "credit_card" / "apple_pay" / "google_pay" for the
-// Stripe flows, the method code for offline methods.
+// `paymentMethod` holds: "stripe" for everything Stripe's Payment Element
+// offers (card, Google Pay, Apple Pay, bank...), the method code for offline
+// methods.
 export interface CheckoutPaymentOption {
   value: string;
   kind: CheckoutPaymentKind;
   label: string;
   methodCode: string;
+  // Offline methods: what the customer is told to do (bank details, ...)
+  instructions?: string | null;
 }
 
-const walletKind = (code: string): CheckoutPaymentKind | null => {
-  const c = code.toLowerCase();
-  if (c.includes("apple")) return "apple_pay";
-  if (c.includes("google")) return "google_pay";
-  return null;
-};
-
 // Turn the API's methods into the options checkout can actually pay with.
-// Online methods other than Stripe (e.g. PayPal) have no storefront flow yet,
-// so they're left out.
+// Stripe is one option: the Payment Element lists the methods enabled in the
+// Stripe Dashboard. Other online methods (e.g. PayPal) have no storefront
+// flow yet, so they're left out.
 export const toCheckoutOptions = (
   methods: StorefrontPaymentMethod[],
 ): CheckoutPaymentOption[] => {
@@ -58,48 +54,17 @@ export const toCheckoutOptions = (
         kind: "offline",
         label: m.displayName,
         methodCode: m.methodCode,
+        instructions: m.paymentInstructions,
       });
-    } else if (m.category === "wallet") {
-      const kind = walletKind(m.methodCode);
-      if (kind) {
-        options.push({
-          value: kind,
-          kind,
-          label: m.displayName,
-          methodCode: m.methodCode,
-        });
-      }
     } else if (m.methodCode === "stripe") {
-      // Which Stripe options the store turned on; card only when not sent
-      const po = m.paymentOptions ?? { card: true };
-      if (po.card) {
-        options.push({
-          value: "credit_card",
-          kind: "card",
-          label: "Credit Card",
-          methodCode: m.methodCode,
-        });
-      }
-      if (po.applePay) {
-        options.push({
-          value: "apple_pay",
-          kind: "apple_pay",
-          label: "Apple Pay",
-          methodCode: m.methodCode,
-        });
-      }
-      if (po.googlePay) {
-        options.push({
-          value: "google_pay",
-          kind: "google_pay",
-          label: "Google Pay",
-          methodCode: m.methodCode,
-        });
-      }
-      // `link` (Stripe Link) has no checkout flow yet
+      options.push({
+        value: "stripe",
+        kind: "stripe",
+        label: m.displayName || "Stripe",
+        methodCode: m.methodCode,
+      });
     }
   }
-  // Same value twice (e.g. two wallet rows for Apple Pay): keep the first
   return options.filter(
     (o, i, list) => list.findIndex((x) => x.value === o.value) === i,
   );

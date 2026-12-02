@@ -51,7 +51,6 @@ import {
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import {
-  CardNumberElement,
   Elements,
   PaymentRequestButtonElement,
   useElements,
@@ -59,6 +58,7 @@ import {
 } from "@stripe/react-stripe-js";
 import type { PaymentRequest as StripePaymentRequest } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import type { StripeElementsOptions } from "@stripe/stripe-js";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -94,6 +94,38 @@ function splitName(fullName: string) {
 }
 // Stripe publishable key
 const stripePromise = loadStripe(ENV_CONFIG.stripePublishableKey);
+
+// Payment Element without a PaymentIntent up front: checkout keeps the
+// amount/currency current (elements.update) and turns the customer's choice
+// into a PaymentMethod for place-order. Methods come from the Stripe
+// Dashboard, minus Klarna.
+const stripeElementsOptions: StripeElementsOptions = {
+  mode: "payment",
+  amount: 100,
+  currency: "usd",
+  paymentMethodCreation: "manual",
+  excludedPaymentMethodTypes: ["klarna"],
+  appearance: {
+    theme: "stripe",
+    variables: {
+      colorPrimary: "#333333",
+      colorText: "#333333",
+      borderRadius: "8px",
+      fontSizeBase: "15px",
+    },
+    rules: {
+      ".AccordionItem": {
+        border: "1px solid #d9d9d9",
+        boxShadow: "none",
+        padding: "16px 20px",
+      },
+      ".AccordionItem--selected": {
+        borderColor: "#333333",
+        backgroundColor: "#f5f5f5",
+      },
+    },
+  },
+};
 
 // Pre-compute country list at module level
 // const countryList = countries
@@ -174,12 +206,10 @@ const CheckoutForm = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [ipAddress, setIpAddress] = useState("");
   const [orderPlaceCountry, setOrderPlaceCountry] = useState("");
-  const [cardCompletion, setCardCompletion] = useState({
-    number: false,
-    expiry: false,
-    cvc: false,
-  });
-  const [cardError, setCardError] = useState<string | null>(null);
+  // The method open in Stripe's Payment Element ("card", "google_pay", ...)
+  const [stripeMethodType, setStripeMethodType] = useState<string | null>(
+    null,
+  );
   const [paymentRequest, setPaymentRequest] =
     useState<StripePaymentRequest | null>(null);
   const [walletSupport, setWalletSupport] = useState<{
@@ -241,7 +271,7 @@ const CheckoutForm = () => {
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     defaultValues: {
-      paymentMethod: "credit_card",
+      paymentMethod: "",
       billingSame: isMultiAddress ? false : true,
       email: auth?.user?.email || "",
       firstName: auth?.user?.firstName || "",
@@ -257,10 +287,8 @@ const CheckoutForm = () => {
   const watchedCountry = watch("country");
   const watchedState = watch("state");
 
-  const watchedPaymentMethod = watch("paymentMethod") || "credit_card";
+  const watchedPaymentMethod = watch("paymentMethod") || "";
   const watchedBillingSame = watch("billingSame");
-  const stripeCardMethods = ["credit_card"];
-  const walletMethods = ["google_pay", "apple_pay"];
   const {
     shippingRates,
     ratesLoader,
@@ -672,23 +700,18 @@ const CheckoutForm = () => {
   const handlePaymentSelection = useCallback(
     (method: CheckoutFormValues["paymentMethod"]) => {
       setValue("paymentMethod", method);
-      setCardError(null);
-      setCardCompletion({
-        number: false,
-        expiry: false,
-        cvc: false,
-      });
     },
-    [setValue, setCardCompletion, setCardError],
+    [setValue],
   );
 
   // Keep the selection on a method the store offers: when the list changes
-  // (currency/country switch) and the current one is gone, pick the first
+  // (currency/country switch) and the current one is gone, clear it so the
+  // customer picks again
   useEffect(() => {
-    if (paymentMethodsLoading || paymentOptions.length === 0) return;
+    if (paymentMethodsLoading) return;
     const current = getValues("paymentMethod");
-    if (!paymentOptions.some((o) => o.value === current)) {
-      handlePaymentSelection(paymentOptions[0].value);
+    if (current && !paymentOptions.some((o) => o.value === current)) {
+      handlePaymentSelection("");
     }
   }, [
     paymentOptions,
@@ -704,19 +727,40 @@ const CheckoutForm = () => {
   // The payment method name the order is saved with
   const paymentMethodName = useCallback(
     (value: string) => {
-      if (value === "credit_card") return "Credit Card (Via Stripe)";
-      if (value === "apple_pay") return "Apple Pay";
-      if (value === "google_pay") return "Google Pay";
+      // Stripe: the method picked in the Payment Element
+      const stripeType = value === "stripe" ? stripeMethodType : value;
+      if (stripeType === "card" || stripeType === "credit_card")
+        return "Credit Card (Via Stripe)";
+      if (stripeType === "apple_pay") return "Apple Pay";
+      if (stripeType === "google_pay") return "Google Pay";
+      if (stripeType === "us_bank_account") return "Bank (Via Stripe)";
+      if (value === "stripe") return "Stripe";
       return paymentOptions.find((o) => o.value === value)?.label || value;
+    },
+    [paymentOptions, stripeMethodType],
+  );
+  // The store's method code (e.g. "stripe", "bank_deposit") for the order.
+  // The express wallet buttons pay through Stripe too.
+  const paymentMethodCodeOf = useCallback(
+    (value: string) => {
+      if (["stripe", "credit_card", "apple_pay", "google_pay"].includes(value))
+        return "stripe";
+      return (
+        paymentOptions.find((o) => o.value === value)?.methodCode ?? value
+      );
     },
     [paymentOptions],
   );
-  // The store's method code (e.g. "stripe", "bank_deposit") for the order
-  const paymentMethodCodeOf = useCallback(
-    (value: string) =>
-      paymentOptions.find((o) => o.value === value)?.methodCode ?? value,
-    [paymentOptions],
-  );
+
+  // The Payment Element lists the methods Stripe offers for this amount and
+  // currency, so keep it on the amount we'll charge
+  useEffect(() => {
+    if (!elements || !chargeCurrency || !(chargeTotalMinor > 0)) return;
+    elements.update({
+      amount: chargeTotalMinor,
+      currency: chargeCurrency.toLowerCase(),
+    });
+  }, [elements, chargeTotalMinor, chargeCurrency]);
 
   useEffect(() => {
     if (!stripe || cart.length === 0) {
@@ -1272,12 +1316,8 @@ const CheckoutForm = () => {
   };
 
   const onSubmit = async (data: CheckoutFormValues) => {
-    const selectedPaymentMethod = data.paymentMethod || "credit_card";
-
-    const requiresStripeCard = stripeCardMethods.includes(
-      selectedPaymentMethod,
-    );
-    const isWalletMethod = walletMethods.includes(selectedPaymentMethod);
+    const selectedPaymentMethod = data.paymentMethod || "";
+    const paysWithStripe = selectedPaymentMethod === "stripe";
 
     // Only methods the store currently offers for this currency/country
     if (!paymentOptions.some((o) => o.value === selectedPaymentMethod)) {
@@ -1299,67 +1339,23 @@ const CheckoutForm = () => {
       return;
     }
 
-    if (requiresStripeCard) {
-      if (
-        !cardCompletion.number ||
-        !cardCompletion.expiry ||
-        !cardCompletion.cvc
-      ) {
-        const message =
-          "Please complete your card details before placing the order.";
-        setCardError(message);
-        errorMessage(message);
-        return;
-      }
-
-      if (cardError) {
-        errorMessage(cardError);
-        return;
-      }
-    }
-
-    if (isWalletMethod) {
-      const walletAvailable =
-        selectedPaymentMethod === "apple_pay"
-          ? walletSupport.applePay
-          : walletSupport.googlePay;
-
-      if (!paymentRequest || !walletAvailable) {
-        errorMessage("This wallet is not available on your device.");
-        return;
-      }
-
-      setPendingWalletForm(data);
-      setIsProcessing(true);
-
-      try {
-        paymentRequest.show();
-      } catch (err: any) {
-        errorMessage("Could not open the wallet sheet. Please try again.");
-        setIsProcessing(false);
-        setPendingWalletForm(null);
-      }
-
-      return;
-    }
-
     setIsProcessing(true);
 
     try {
       let paymentMethodId: string | null = null;
 
-      if (requiresStripeCard) {
+      if (paysWithStripe) {
         if (!stripe || !elements) {
           errorMessage("Payment service is not ready yet. Please try again.");
           setIsProcessing(false);
           return;
         }
 
-        const cardNumberElement = elements.getElement(CardNumberElement);
-
-        if (!cardNumberElement) {
+        // Validates the fields, and opens the wallet sheet for Google/Apple Pay
+        const { error: submitError } = await elements.submit();
+        if (submitError) {
           errorMessage(
-            "Payment form is not ready. Please refresh and try again.",
+            submitError.message || "Please check your payment details.",
           );
           setIsProcessing(false);
           return;
@@ -1367,32 +1363,31 @@ const CheckoutForm = () => {
 
         const { error: pmError, paymentMethod } =
           await stripe.createPaymentMethod({
-            type: "card",
-            card: cardNumberElement,
-            billing_details: {
-              name: `${data.billingFirstName} ${data.billingLastName}`,
-              email: data.email,
-              phone: data.billingPhone,
-              address: {
-                line1: data.billingAddress1,
-                line2: data.billingAddress2,
-                city: data.billingCity,
-                state: data.billingState,
-                postal_code: data.billingZip,
-                country: data.billingCountry,
+            elements,
+            params: {
+              billing_details: {
+                name: `${data.billingFirstName} ${data.billingLastName}`,
+                email: data.email,
+                phone: data.billingPhone,
+                address: {
+                  line1: data.billingAddress1,
+                  line2: data.billingAddress2,
+                  city: data.billingCity,
+                  state: data.billingState,
+                  postal_code: data.billingZip,
+                  country: data.billingCountry,
+                },
               },
             },
           });
 
-        if (pmError) {
-          errorMessage(pmError.message || "Unable to create payment method.");
+        if (pmError || !paymentMethod) {
+          errorMessage(pmError?.message || "Unable to create payment method.");
           setIsProcessing(false);
           return;
         }
 
-        if (paymentMethod) {
-          paymentMethodId = paymentMethod.id;
-        }
+        paymentMethodId = paymentMethod.id;
       }
 
       const orderData = await placeOrder({
@@ -2010,11 +2005,7 @@ const CheckoutForm = () => {
                     errors={errors}
                     watchedPaymentMethod={watchedPaymentMethod}
                     handlePaymentSelection={handlePaymentSelection}
-                    cardCompletion={cardCompletion}
-                    setCardCompletion={setCardCompletion}
-                    cardError={cardError}
-                    setCardError={setCardError}
-                    walletSupport={walletSupport}
+                    onStripeMethodChange={setStripeMethodType}
                     isProcessing={isProcessing}
                     stripe={stripe}
                     notReadyMessage={chargeNotReadyMessage}
@@ -2024,7 +2015,11 @@ const CheckoutForm = () => {
                     paymentOptions={paymentOptions}
                     paymentMethodsLoading={paymentMethodsLoading}
                     paymentMethodsError={paymentMethodsError}
-                    paymentMethodLabel={selectedPaymentOption?.label}
+                    paymentMethodLabel={
+                      selectedPaymentOption
+                        ? paymentMethodName(watchedPaymentMethod)
+                        : undefined
+                    }
                   />
                 </div>
               )}
@@ -2110,7 +2105,7 @@ const CheckoutForm = () => {
 // Main component with Stripe Elements provider
 const CheckoutComponent = () => {
   return (
-    <Elements stripe={stripePromise}>
+    <Elements stripe={stripePromise} options={stripeElementsOptions}>
       <CheckoutForm />
     </Elements>
   );
