@@ -1,6 +1,7 @@
 import { totalsFromExact, type OrderTotals } from "@/hooks/useFormatPrice";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
+import { money } from "@/lib/money";
 import { RootState } from "@/redux/store";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -42,6 +43,10 @@ type CalculateResponse = {
   displayCurrency?: QuoteCurrency;
   // true = shopper sees displayCurrency but pays in currency
   isDisplayOnlyCurrency?: boolean;
+  // Display-only: the total and shipping in displayCurrency, as the order
+  // records them (displayTotalAmount / displayShippingCost on the order)
+  displayAmountDecimal?: number | string;
+  displayShippingCost?: number | string;
   coupon?: { id?: number; couponCode?: string; discountAmount?: number } | null;
   manualDiscount?: number;
   convertedManualDiscount?: number;
@@ -54,6 +59,10 @@ type CalculateResponse = {
 
 export type OrderQuote = {
   totals: OrderTotals; // in chargeCurrency
+  // Display-only currency: the same order in displayCurrency, for showing
+  // (null when it is charged in the currency shown, or the backend doesn't
+  // send display amounts)
+  displayTotals: OrderTotals | null;
   chargeCurrency: string;
   displayCurrency: string;
   isDisplayOnly: boolean;
@@ -85,6 +94,52 @@ export const buildCalculateRequest = (
   })),
 });
 
+// Display-only currency: the order in the currency shown. The total and
+// shipping are the backend's (displayAmountDecimal / displayShippingCost);
+// lines, discounts and tax have no display fields, so they're the charged
+// amounts at the quote's rates (displayCurrency ÷ currency exchangeRate).
+const toDisplayTotals = (
+  data: CalculateResponse,
+  charged: {
+    lines: number[];
+    couponDiscount: number;
+    manualDiscount: number;
+    shipping: number;
+    tax: number;
+  },
+): OrderTotals | null => {
+  const total = Number(data.displayAmountDecimal);
+  if (
+    !data.isDisplayOnlyCurrency ||
+    !data.displayCurrency?.code ||
+    data.displayAmountDecimal == null ||
+    !Number.isFinite(total)
+  )
+    return null;
+  const chargedRate = Number(data.currency.exchangeRate) || 0;
+  const shownRate = Number(data.displayCurrency.exchangeRate) || 0;
+  if (!chargedRate || !shownRate) return null;
+  const factor = shownRate / chargedRate;
+  const code = data.displayCurrency.code.toUpperCase();
+  const shipping =
+    data.displayShippingCost != null
+      ? Number(data.displayShippingCost) || 0
+      : charged.shipping * factor;
+
+  return totalsFromExact(
+    code,
+    {
+      lines: charged.lines.map((l) => l * factor),
+      couponDiscount: charged.couponDiscount * factor,
+      manualDiscount: charged.manualDiscount * factor,
+      shipping,
+      tax: charged.tax * factor,
+    },
+    money(total, code).minor,
+    total,
+  );
+};
+
 const toQuote = (
   data: CalculateResponse,
   cart: CalculateInput["cart"],
@@ -102,25 +157,26 @@ const toQuote = (
     );
     return Number(line?.lineTotal) || 0;
   });
+  const amounts = {
+    lines,
+    couponDiscount: Number(data.convertedCouponDiscount) || 0,
+    manualDiscount:
+      Number(data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate) ||
+      0,
+    shipping: Number(data.shippingCost) || 0,
+    tax: Number(data.convertedTax) || 0,
+  };
 
   return {
     totals: totalsFromExact(
       currency,
-      {
-        lines,
-        couponDiscount: Number(data.convertedCouponDiscount) || 0,
-        manualDiscount:
-          Number(
-            data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate,
-          ) || 0,
-        shipping: Number(data.shippingCost) || 0,
-        tax: Number(data.convertedTax) || 0,
-      },
+      amounts,
       Number(data.amount) || 0,
       data.amountDecimal != null && Number.isFinite(exactTotal)
         ? exactTotal
         : undefined,
     ),
+    displayTotals: toDisplayTotals(data, amounts),
     chargeCurrency: currency,
     displayCurrency: (data.displayCurrency?.code ?? currency).toUpperCase(),
     isDisplayOnly: data.isDisplayOnlyCurrency === true,

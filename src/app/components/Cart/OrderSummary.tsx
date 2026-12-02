@@ -155,7 +155,11 @@ const OrderSummary = () => {
   // The cart priced by the backend (<CartQuoteSync />), the same quote the
   // header cart and sidebars show, so the grand total matches everywhere and
   // is the total checkout will charge
-  const { totals: quoteTotals, loading: quoteLoading } = useCartQuote();
+  const {
+    totals: quoteTotals,
+    chargeTotal: quoteChargeTotal,
+    loading: quoteLoading,
+  } = useCartQuote();
   const totals = quoteTotals ?? localTotals;
   // Currency switched: the saved carrier rate was quoted in the previous
   // currency. Re-quote it for the saved address and save the same method at
@@ -725,7 +729,9 @@ const OrderSummary = () => {
             )}
           </span>
         </div>
-        <ChargeCurrencyNote />
+        <ChargeCurrencyNote
+          chargeTotal={quoteLoading || requoting ? null : quoteChargeTotal}
+        />
 
         <button
           type="button"
