@@ -533,12 +533,18 @@ const CheckoutForm = () => {
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
     : orderTotals.charge;
-  // Display-only currency: the backend prices in the default, so the summary
-  // shows the frontend conversion into the selected currency
-  const displayTotals =
-    serverPricing && displayCurrency === chargeCurrency
+  // Display-only currency: the backend's display amounts (displayAmountDecimal
+  // / displayShippingCost) — what the order records. The frontend conversion
+  // only for multi-address, or a backend without display amounts.
+  const serverDisplayTotals =
+    serverQuote?.displayTotals?.currency === displayCurrency
+      ? serverQuote.displayTotals
+      : null;
+  const displayTotals = !serverPricing
+    ? orderTotals.display
+    : displayCurrency === chargeCurrency
       ? (serverQuote?.totals ?? null)
-      : orderTotals.display;
+      : (serverDisplayTotals ?? orderTotals.display);
 
   // Why payment is blocked (rates missing, or the backend total isn't in yet)
   const chargeNotReadyMessage =
