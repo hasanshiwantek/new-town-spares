@@ -86,10 +86,15 @@ const SingleOrder = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const invoiceRef = useRef<HTMLDivElement>(null);
-  const handlePrint = async (orderNumber: string) => {
+  // The invoices endpoint takes the order's database id, not its order number
+  const handlePrint = async (orderId: number | undefined) => {
+    if (!orderId) {
+      errorMessage("Unable to print invoice.");
+      return;
+    }
     try {
       const response = await axiosInstance.get(
-        `web/orders/customer/invoices/${orderNumber}`,
+        `web/orders/customer/invoices/${orderId}`,
         {
           responseType: "blob",
         },
@@ -422,7 +427,7 @@ const SingleOrder = () => {
 
           <button
             className="mt-[5px] w-full bg-white text-[#333333] border border-[#ebebeb] rounded-[4px] h-[39px] text-[14px]"
-            onClick={() => handlePrint(orderNumber)}
+            onClick={() => handlePrint(order?.id)}
           >
             Print Invoice
           </button>
