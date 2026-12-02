@@ -142,10 +142,11 @@ export function CartQuoteSync() {
     dispatch(
       setCartQuote({
         totals: cart.length ? shownTotals : null,
+        chargeTotal: cart.length && shownTotals ? (quote?.totals.total ?? null) : null,
         loading: updating,
       }),
     );
-  }, [dispatch, shownTotals, updating, cart.length]);
+  }, [dispatch, shownTotals, quote, updating, cart.length]);
 
   return null;
 }
@@ -154,7 +155,7 @@ export function CartQuoteSync() {
 // until the first quote arrives (show the frontend's totals meanwhile).
 // `loading` is true while a new quote is coming.
 export function useCartQuote() {
-  const { totals, loading } = useAppSelector(
+  const { totals, chargeTotal, loading } = useAppSelector(
     (state: RootState) => state.cartQuote,
   );
   const { display } = useMoney();
@@ -163,6 +164,7 @@ export function useCartQuote() {
   const stale = !!totals && totals.currency !== display;
   return {
     totals: stale ? null : totals,
+    chargeTotal: stale ? null : (chargeTotal ?? null),
     loading: loading || stale,
   };
 }
