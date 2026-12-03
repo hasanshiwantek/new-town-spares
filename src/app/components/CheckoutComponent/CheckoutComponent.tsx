@@ -82,10 +82,7 @@ import PaymentStep from "./Paymentstep";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
-import {
-  stripeInstanceFor,
-  type StripeConfirm,
-} from "./StripeCheckoutSection";
+import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import LinkExpressCheckout, {
   type LinkExpressAddress,
   type LinkExpressResult,
@@ -228,9 +225,7 @@ const CheckoutForm = () => {
   const [ipAddress, setIpAddress] = useState("");
   const [orderPlaceCountry, setOrderPlaceCountry] = useState("");
   // The method open in Stripe's Payment Element ("card", "google_pay", ...)
-  const [stripeMethodType, setStripeMethodType] = useState<string | null>(
-    null,
-  );
+  const [stripeMethodType, setStripeMethodType] = useState<string | null>(null);
   const [paymentRequest, setPaymentRequest] =
     useState<StripePaymentRequest | null>(null);
   const [walletSupport, setWalletSupport] = useState<{
@@ -376,10 +371,8 @@ const CheckoutForm = () => {
     options: paymentOptions,
     loading: paymentMethodsLoading,
     error: paymentMethodsError,
-  } = useStorefrontPaymentMethods(
-    chargeCurrency,
-    watchedBillingCountry || watchedCountry,
-  );
+  } = useStorefrontPaymentMethods(chargeCurrency);
+  
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -773,9 +766,7 @@ const CheckoutForm = () => {
     (value: string) => {
       if (["stripe", "credit_card", "apple_pay", "google_pay"].includes(value))
         return "stripe";
-      return (
-        paymentOptions.find((o) => o.value === value)?.methodCode ?? value
-      );
+      return paymentOptions.find((o) => o.value === value)?.methodCode ?? value;
     },
     [paymentOptions],
   );
@@ -945,9 +936,9 @@ const CheckoutForm = () => {
           ipAddress: ipAddress,
           email: data.email,
           paymentMethodId: data.paymentMethodId ?? "",
-        ...(data.checkoutSessionId
-          ? { checkoutSessionId: data.checkoutSessionId }
-          : {}),
+          ...(data.checkoutSessionId
+            ? { checkoutSessionId: data.checkoutSessionId }
+            : {}),
           paymentMethod: paymentMethodName(data.paymentMethod),
           paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
@@ -1467,7 +1458,13 @@ const CheckoutForm = () => {
         displayName: rate.display_name || String(rate.service_type),
       }));
     },
-    [productShippingRate, selectedCurrency, baseCurrency, toChargeMinor, ofRate],
+    [
+      productShippingRate,
+      selectedCurrency,
+      baseCurrency,
+      toChargeMinor,
+      ofRate,
+    ],
   );
 
   const handleLinkPaid = async ({
@@ -1480,7 +1477,9 @@ const CheckoutForm = () => {
       (r: any) => String(r.service_type) === shippingRate?.id,
     );
     if (!shippingAddress || !billingDetails?.email || !shippingRate || !rate) {
-      throw new Error("Link didn't send your shipping details. Please try again.");
+      throw new Error(
+        "Link didn't send your shipping details. Please try again.",
+      );
     }
 
     const [firstName = "", ...lastNames] = (
@@ -1516,7 +1515,11 @@ const CheckoutForm = () => {
         .trim()
         .split(/\s+/);
       setValue("billingFirstName", billFirst || firstName, opts);
-      setValue("billingLastName", billLast.join(" ") || lastNames.join(" "), opts);
+      setValue(
+        "billingLastName",
+        billLast.join(" ") || lastNames.join(" "),
+        opts,
+      );
       setValue("billingPhone", billingDetails.phone || "", opts);
       setValue("billingAddress1", bill.line1 || "", opts);
       setValue("billingAddress2", bill.line2 || "", opts);

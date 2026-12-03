@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import axiosInstance from "@/lib/axiosInstance";
 import { ENV_CONFIG } from "@/config/envConfig";
+import axiosInstance from "@/lib/axiosInstance";
+import { useEffect, useMemo, useState } from "react";
 
 // One method as GET web/payment-methods returns it
 export interface StorefrontPaymentMethod {
@@ -73,7 +73,8 @@ const stripeConfigOf = (m: StorefrontPaymentMethod): StripeCheckoutConfig => {
   };
   return {
     // Local testing can swap in another test account's key
-    publishableKey: ENV_CONFIG.stripeDevPublishableKey || m.publishableKey || null,
+    publishableKey:
+      ENV_CONFIG.stripeDevPublishableKey || m.publishableKey || null,
     stripeAccountId: ENV_CONFIG.stripeDevPublishableKey
       ? null
       : m.stripeAccountId || null,
@@ -134,10 +135,7 @@ export const toCheckoutOptions = (
 
 // Payment methods the store has enabled for `currency` (and `country`, when
 // known). Refetches when either changes; a stale response is dropped.
-const useStorefrontPaymentMethods = (
-  currency: string | null | undefined,
-  country: string | null | undefined,
-) => {
+const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
   const [methods, setMethods] = useState<StorefrontPaymentMethod[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -149,7 +147,7 @@ const useStorefrontPaymentMethods = (
     setError(null);
     axiosInstance
       .get("web/payment-methods", {
-        params: { currency, ...(country ? { country } : {}) },
+        params: { currency },
         headers: { Accept: "application/json" },
       })
       .then((res) => {
@@ -171,7 +169,7 @@ const useStorefrontPaymentMethods = (
     return () => {
       cancelled = true;
     };
-  }, [currency, country]);
+  }, [currency]);
 
   const options = useMemo(() => toCheckoutOptions(methods), [methods]);
 
