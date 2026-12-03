@@ -76,6 +76,7 @@ import CheckoutOrderSummary from "./CheckoutOrderSummary";
 import CheckoutSkeleton from "./CheckoutSkeleton";
 import CustomerStep from "./CustomerStep";
 import PaymentStep from "./Paymentstep";
+import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import ShippingStep, {
   calculatePackage,
   getProductShippingRate,
@@ -318,6 +319,18 @@ const CheckoutForm = () => {
 
   const watchedBillingCountry = watch("billingCountry");
   const watchedBillingState = watch("billingState");
+
+  // Payment methods come from the store's payment setup, for the currency we
+  // charge in and the customer's billing country (country rules are per
+  // billing country), falling back to the shipping country
+  const {
+    options: paymentOptions,
+    loading: paymentMethodsLoading,
+    error: paymentMethodsError,
+  } = useStorefrontPaymentMethods(
+    chargeCurrency,
+    watchedBillingCountry || watchedCountry,
+  );
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -520,12 +533,18 @@ const CheckoutForm = () => {
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
     : orderTotals.charge;
-  // Display-only currency: the backend prices in the default, so the summary
-  // shows the frontend conversion into the selected currency
-  const displayTotals =
-    serverPricing && displayCurrency === chargeCurrency
+  // Display-only currency: the backend's display amounts (displayAmountDecimal
+  // / displayShippingCost) — what the order records. The frontend conversion
+  // only for multi-address, or a backend without display amounts.
+  const serverDisplayTotals =
+    serverQuote?.displayTotals?.currency === displayCurrency
+      ? serverQuote.displayTotals
+      : null;
+  const displayTotals = !serverPricing
+    ? orderTotals.display
+    : displayCurrency === chargeCurrency
       ? (serverQuote?.totals ?? null)
-      : orderTotals.display;
+      : (serverDisplayTotals ?? orderTotals.display);
 
   // Why payment is blocked (rates missing, or the backend total isn't in yet)
   const chargeNotReadyMessage =
@@ -667,6 +686,42 @@ const CheckoutForm = () => {
       });
     },
     [setValue, setCardCompletion, setCardError],
+  );
+
+  // Keep the selection on a method the store offers: when the list changes
+  // (currency/country switch) and the current one is gone, pick the first
+  useEffect(() => {
+    if (paymentMethodsLoading || paymentOptions.length === 0) return;
+    const current = getValues("paymentMethod");
+    if (!paymentOptions.some((o) => o.value === current)) {
+      handlePaymentSelection(paymentOptions[0].value);
+    }
+  }, [
+    paymentOptions,
+    paymentMethodsLoading,
+    getValues,
+    handlePaymentSelection,
+  ]);
+
+  const selectedPaymentOption = paymentOptions.find(
+    (o) => o.value === watchedPaymentMethod,
+  );
+
+  // The payment method name the order is saved with
+  const paymentMethodName = useCallback(
+    (value: string) => {
+      if (value === "credit_card") return "Credit Card (Via Stripe)";
+      if (value === "apple_pay") return "Apple Pay";
+      if (value === "google_pay") return "Google Pay";
+      return paymentOptions.find((o) => o.value === value)?.label || value;
+    },
+    [paymentOptions],
+  );
+  // The store's method code (e.g. "stripe", "bank_deposit") for the order
+  const paymentMethodCodeOf = useCallback(
+    (value: string) =>
+      paymentOptions.find((o) => o.value === value)?.methodCode ?? value,
+    [paymentOptions],
   );
 
   useEffect(() => {
@@ -824,12 +879,8 @@ const CheckoutForm = () => {
           ipAddress: ipAddress,
           email: data.email,
           paymentMethodId: data.paymentMethodId ?? "",
-          paymentMethod:
-            data.paymentMethod == "credit_card"
-              ? "Credit Card (Via Stripe)"
-              : data.paymentMethod == "apple_pay"
-                ? "Apple Pay"
-                : "Google Pay",
+          paymentMethod: paymentMethodName(data.paymentMethod),
+          paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
           manualDiscount: chargeManualDiscount,
           couponCode: appliedCoupon?.couponCode,
@@ -917,12 +968,8 @@ const CheckoutForm = () => {
         state: data.state || "",
         zip: data.zip,
         country: data.country,
-        paymentMethod:
-          data.paymentMethod == "credit_card"
-            ? "Credit Card (Via Stripe)"
-            : data.paymentMethod == "apple_pay"
-              ? "Apple Pay"
-              : "Google Pay",
+        paymentMethod: paymentMethodName(data.paymentMethod),
+        paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
         // Minor units of the selected currency — the amount Stripe charged
         amount: chargeTotalMinor,
         selectedCurrency: priced.selectedCurrency,
@@ -956,6 +1003,8 @@ const CheckoutForm = () => {
       discountAmount,
       finalTotal,
       token,
+      paymentMethodName,
+      paymentMethodCodeOf,
     ],
   );
   const placeOrder = useCallback(
@@ -1235,6 +1284,12 @@ const CheckoutForm = () => {
       selectedPaymentMethod,
     );
     const isWalletMethod = walletMethods.includes(selectedPaymentMethod);
+
+    // Only methods the store currently offers for this currency/country
+    if (!paymentOptions.some((o) => o.value === selectedPaymentMethod)) {
+      errorMessage("Please select an available payment method.");
+      return;
+    }
 
     // Amounts would be 0 without the exchange rate
     if (chargeNotReadyMessage) {
@@ -1972,15 +2027,10 @@ const CheckoutForm = () => {
                     isActive={currentStep === 4}
                     isCompleted={completedSteps.includes(4)}
                     onEdit={handleEditPayment}
-                    paymentMethodLabel={
-                      watchedPaymentMethod === "credit_card"
-                        ? "Credit Card"
-                        : watchedPaymentMethod === "apple_pay"
-                          ? "Apple Pay"
-                          : watchedPaymentMethod === "google_pay"
-                            ? "Google Pay"
-                            : "Credit Card"
-                    }
+                    paymentOptions={paymentOptions}
+                    paymentMethodsLoading={paymentMethodsLoading}
+                    paymentMethodsError={paymentMethodsError}
+                    paymentMethodLabel={selectedPaymentOption?.label}
                   />
                 </div>
               )}

@@ -192,21 +192,23 @@ const LinkHeader = () => {
           ref={menuRef}
           onMouseLeave={() => setIsOpen(false)}
         >
-          <button
-            onClick={toggleDropdown}
-            onMouseEnter={toggleDropdown}
-            className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-[#FF482E]"
-          >
-            <span className="text-sm md:text-xl font-light text-[#333333]">
-              All Categories
-            </span>
-            <ChevronDown
-              className={cn(
-                "w-4 h-4 md:w-5 md:h-5 ml-1 mt-1 2xl:w-[20px] 2xl:h-[20px] transition-transform duration-200",
-                isOpen && "rotate-180",
-              )}
-            />
-          </button>
+         {categories?.length > 0 && (
+  <button
+    onClick={toggleDropdown}
+    onMouseEnter={() => setIsOpen(true)}
+    className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-[#FF482E]"
+  >
+    <span className="text-sm md:text-xl font-light text-[#333333]">
+      All Categories
+    </span>
+    <ChevronDown
+      className={cn(
+        "w-4 h-4 md:w-5 md:h-5 ml-1 mt-1 2xl:w-[20px] 2xl:h-[20px] transition-transform duration-200",
+        isOpen && "rotate-180",
+      )}
+    />
+  </button>
+)}
 
           {/* Mega Menu */}
           {isOpen && (
@@ -254,19 +256,24 @@ const LinkHeader = () => {
           ref={currencyRef}
         >
           <div className="flex flex-col leading-tight relative">
-            <button
-              aria-label="currency"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-              className={cn("flex items-center gap-1 hover:text-confirmation", {
-                "text-confirmation": open,
-              })}
-            >
-              <span className="text-sm sm:text-base md:text-lg lg:text-xl">
-                {selectedCurrency}
-              </span>
-              <FaChevronDown className="text-[10px] transition-transform" />
-            </button>
+         {currencies?.length > 1 && (
+              <button
+                aria-label="currency"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                className={cn(
+                  "flex items-center gap-1 hover:text-confirmation",
+                  {
+                    "text-confirmation": open,
+                  },
+                )}
+              >
+                <span className="text-sm sm:text-base md:text-lg lg:text-xl">
+                  {selectedCurrency}
+                </span>
+                <FaChevronDown className="text-[10px] transition-transform" />
+              </button>
+            )}
 
             {open && (
               <div className="absolute right-0 top-full mt-3 z-20 bg-white border border-[#ebebeb] rounded shadow-[0_2px_12px_rgba(0,0,0,0.12)] py-2 min-w-[160px] max-h-72 overflow-y-auto">
