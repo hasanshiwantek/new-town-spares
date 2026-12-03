@@ -485,63 +485,64 @@ const Navbar: React.FC = () => {
                     )}
 
                     {cart.length > 0 && (
-                      <div className="relative max-h-[420px] overflow-y-auto">
-                        {cart.map((item) => {
-                          const { productName, sku, imageSrc, price } =
-                            getProductInfo(item);
-                          return (
-                            <div
-                              key={item.id}
-                              className=" px-5 py-4  border-gray-200 flex gap-4"
-                            >
-                              <div className="shrink-0">
-                                <Image
-                                  src={imageSrc}
-                                  alt={productName}
-                                  width={56}
-                                  height={56}
-                                  className="object-contain w-18 h-18"
-                                />
-                              </div>
+                     <div className="relative max-h-[420px] overflow-y-auto overflow-x-hidden">
+  {cart.map((item) => {
+    const { productName, sku, imageSrc, price } =
+      getProductInfo(item);
 
-                              <div className="flex-1 min-w-0">
-                                <p className="text-[#333333] text-[14px] leading-snug line-clamp-2">
-                                  {productName}
-                                </p>
-                                <p className="text-[#333333] text-[14px] mt-1">
-                                  {sku}
-                                </p>
+    return (
+      <div
+        key={item.id}
+        className="px-3 py-4 border-gray-200 flex gap-3 min-w-0 w-full"
+      >
+        <div className="shrink-0">
+          <Image
+            src={imageSrc}
+            alt={productName}
+            width={56}
+            height={56}
+            className="object-contain w-18 h-18"
+          />
+        </div>
 
-                                <div className="mt-2 flex items-center gap-2">
-                                  <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
-                                    {qtyInput(item)}
-                                  </div>
-                                  <span className="text-[#333333]">×</span>
-                                  <span className="text-[#FD5430] text-[14px]">
-                                    <ProductPrice
-                                      price={price}
-                                      // price={originalPrice}
-                                      inline={true}
-                                    />
-                                  </span>
-                                  <div className="flex-1" />
-                                  <button
-                                    type="button"
-                                    onClick={() => confirmDelete(item)}
-                                    className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
-                                    aria-label="Remove item"
-                                  >
-                                    <X size={14} strokeWidth={3} />
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                        {(loading || updatingQty || cartLoading) && (
-                          <CartLoadingOverlay />
-                        )}
-                      </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 break-words">
+            {productName}
+          </p>
+
+          <p className="text-[#333333] text-[14px] mt-1 truncate">
+            {sku}
+          </p>
+
+          <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
+            <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+              {qtyInput(item)}
+            </div>
+
+            <span className="text-[#333333] shrink-0">×</span>
+
+            <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
+              <ProductPrice price={price} inline={true} />
+            </span>
+
+            <button
+              type="button"
+              onClick={() => confirmDelete(item)}
+              className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
+              aria-label="Remove item"
+            >
+              <X size={14} strokeWidth={3} />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+
+  {(loading || updatingQty || cartLoading) && (
+    <CartLoadingOverlay />
+  )}
+</div>
                     )}
 
                     <div className="px-5 py-4 space-y-3 text-[14px] text-[#333333]">
