@@ -60,12 +60,11 @@ const Banner = () => {
       >
         {/* Left Image Section */}
         <div
-          className={`relative w-full aspect-[2/1] cursor-pointer ${
+          className={`relative w-full aspect-[2/1] ${
             isLoggedIn
               ? "min-[801px]:aspect-[1133/400] min-[801px]:w-full"
               : "min-[801px]:aspect-auto min-[801px]:h-[417px] min-[1640px]:h-[400px] min-[801px]:w-[63.7%] min-[1025px]:w-[74.6%]"
           }`}
-          onClick={() => router.push("/category/pc-servers")}
         >
           <Image
             src="/server-banner.jpg"
