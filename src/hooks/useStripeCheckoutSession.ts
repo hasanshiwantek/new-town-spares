@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axiosInstance from "@/lib/axiosInstance";
+import { ENV_CONFIG } from "@/config/envConfig";
 
 export interface StripeCheckoutSession {
   clientSecret: string;
@@ -54,8 +55,12 @@ const useStripeCheckoutSession = ({
     let cancelled = false;
     setLoading(true);
     const timer = setTimeout(() => {
+      // Local testing: the app's own stand-in route instead of the backend
+      const url = ENV_CONFIG.stripeDevSession
+        ? `${window.location.origin}/api/dev/stripe-session`
+        : "web/checkout/stripe-session";
       axiosInstance
-        .post("web/checkout/stripe-session", buildRequestRef.current())
+        .post(url, buildRequestRef.current())
         .then((res) => {
           if (cancelled) return;
           const created = readSession(res.data);

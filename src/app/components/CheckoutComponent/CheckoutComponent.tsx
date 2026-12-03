@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { ENV_CONFIG } from "@/config/envConfig";
 import {
+  useCartRate,
   useChargeCurrency,
   useMoney,
   useOrderTotals,
@@ -42,12 +43,14 @@ import {
 } from "@/redux/slices/multiAddressSlice";
 import { setLastOrder } from "@/redux/slices/orderslice";
 import {
+  addShippingCost,
   checkoutFormSave,
   fetchShippingRate,
   fetchShippingRates,
   getCheckoutForm,
   removeShippingRate,
   resetShippingRates,
+  setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import {
@@ -79,7 +82,14 @@ import PaymentStep from "./Paymentstep";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
-import type { StripeConfirm } from "./StripeCheckoutSection";
+import {
+  stripeInstanceFor,
+  type StripeConfirm,
+} from "./StripeCheckoutSection";
+import LinkExpressCheckout, {
+  type LinkExpressAddress,
+  type LinkExpressResult,
+} from "./LinkExpressCheckout";
 import ShippingStep, {
   calculatePackage,
   getProductShippingRate,
@@ -111,6 +121,30 @@ const stripeElementsOptions: StripeElementsOptions = {
   fonts: stripeFonts,
   appearance: stripeAppearance,
 };
+
+// Billing name, phone and address for Stripe. The Payment Element doesn't
+// collect name or address (paymentElementFields), so Stripe needs every field
+// here. Billing fields can be empty when billing is the same as shipping, so
+// fall back to the shipping address.
+function billingContactOf(data: CheckoutFormValues) {
+  const useBilling = !!data.billingCountry;
+  const pick = (billing?: string, shipping?: string) =>
+    ((useBilling ? billing : shipping) || "").trim();
+  return {
+    name: useBilling
+      ? `${data.billingFirstName || ""} ${data.billingLastName || ""}`.trim()
+      : `${data.firstName || ""} ${data.lastName || ""}`.trim(),
+    phone: pick(data.billingPhone, data.phone),
+    address: {
+      line1: pick(data.billingAddress1, data.address1),
+      line2: pick(data.billingAddress2, data.address2),
+      city: pick(data.billingCity, data.city),
+      state: pick(data.billingState, data.state),
+      postal_code: pick(data.billingZip, data.zip),
+      country: pick(data.billingCountry, data.country) || "US",
+    },
+  };
+}
 
 // Pre-compute country list at module level
 // const countryList = countries
@@ -726,6 +760,7 @@ const CheckoutForm = () => {
         return "Credit Card (Via Stripe)";
       if (stripeType === "apple_pay") return "Apple Pay";
       if (stripeType === "google_pay") return "Google Pay";
+      if (stripeType === "link") return "Link (Via Stripe)";
       if (stripeType === "us_bank_account") return "Bank (Via Stripe)";
       if (value === "stripe") return "Stripe";
       return paymentOptions.find((o) => o.value === value)?.label || value;
@@ -1348,6 +1383,242 @@ const CheckoutForm = () => {
     }
   };
 
+  // The order is placed: clear the cart and checkout state, open the order
+  const finishOrder = (orderData: any, data: CheckoutFormValues) => {
+    skipEmptyCartCheckRef.current = true;
+    if (data?.newsletter) {
+      dispatch(subscribeNewsletter({ email: data.email.trim() }));
+    }
+
+    dispatch(removeShippingRate());
+    dispatch(fetchShippingRate());
+    dispatch(setLastOrder(orderData));
+    dispatch(clearCart());
+    removeFromSessionStorage("quoteToken");
+    dispatch(removeManualDiscount());
+    dispatch(removeCoupon());
+    dispatch(resetMultiAddress());
+    dispatch(resetShippingRates());
+    dispatch(setIsMultiAddress(false));
+    dispatch(fetchCartList());
+    removeFromStorage("sessionId");
+    window.location.href = `/checkout/order-information/${orderData?.[0]?.orderNumber}`;
+  };
+
+  // --- "Pay securely with Link" at the top of checkout ---
+  // Like BigCommerce: guests only, until the payment step. Link collects the
+  // email, phone, addresses and shipping rate; the order is then placed the
+  // same way as a card order (a PaymentMethod + place-order).
+  const toCartRate = useCartRate();
+  const productShippingRate = useMemo(
+    () => getProductShippingRate(cart),
+    [cart],
+  );
+  // The rates last offered in Link's window, as the API returned them
+  const linkRatesRef = useRef<any[]>([]);
+  // Paid in Link: waiting for the order total to settle on Link's address
+  // and rate before placing the order
+  const [pendingLinkOrder, setPendingLinkOrder] = useState<{
+    paymentMethodId: string;
+    serviceType: string;
+    expectedMinor: number;
+  } | null>(null);
+  const linkOrderStartedRef = useRef(false);
+
+  const shippingMinor =
+    chargeTotals?.shipping.minor ??
+    toChargeMinor(money(shipping, baseCurrency));
+  const linkAmountWithoutShipping = Math.max(
+    chargeTotalMinor - shippingMinor,
+    0,
+  );
+  const showLinkExpress =
+    !!stripeOption?.stripe?.options.link &&
+    !auth?.isAuthenticated &&
+    currentStep !== 4 &&
+    !isMultiAddress &&
+    cart.length > 0 &&
+    linkAmountWithoutShipping > 0;
+
+  const getLinkShippingRates = useCallback(
+    async (address: LinkExpressAddress) => {
+      let rates: any[];
+      if (productShippingRate) {
+        rates = [productShippingRate];
+      } else {
+        const res = await axiosInstance.post(
+          "web/checkout/get-shipping-rates",
+          {
+            destination: {
+              country_code: address.country,
+              ...(address.state && { state: address.state }),
+              ...(address.postalCode && { postal_code: address.postalCode }),
+              ...(address.city && { city: address.city }),
+            },
+            currency: selectedCurrency || baseCurrency,
+          },
+        );
+        rates = res.data?.data?.rates?.rates ?? [];
+      }
+      linkRatesRef.current = rates;
+      return rates.map((rate: any) => ({
+        id: String(rate.service_type),
+        amount: toChargeMinor(ofRate(rate)),
+        displayName: rate.display_name || String(rate.service_type),
+      }));
+    },
+    [productShippingRate, selectedCurrency, baseCurrency, toChargeMinor, ofRate],
+  );
+
+  const handleLinkPaid = async ({
+    paymentMethodId,
+    billingDetails,
+    shippingAddress,
+    shippingRate,
+  }: LinkExpressResult) => {
+    const rate = linkRatesRef.current.find(
+      (r: any) => String(r.service_type) === shippingRate?.id,
+    );
+    if (!shippingAddress || !billingDetails?.email || !shippingRate || !rate) {
+      throw new Error("Link didn't send your shipping details. Please try again.");
+    }
+
+    const [firstName = "", ...lastNames] = (
+      shippingAddress.name ||
+      billingDetails.name ||
+      ""
+    )
+      .trim()
+      .split(/\s+/);
+    const ship = shippingAddress.address;
+    const bill = billingDetails.address;
+    const opts = { shouldDirty: true };
+    setValue("email", billingDetails.email, opts);
+    setValue("firstName", firstName, opts);
+    setValue("lastName", lastNames.join(" "), opts);
+    setValue("phone", billingDetails.phone || "", opts);
+    setValue("address1", ship.line1 || "", opts);
+    setValue("address2", ship.line2 || "", opts);
+    setValue("city", ship.city || "", opts);
+    setValue("state", ship.state || "", opts);
+    setValue("zip", ship.postal_code || "", opts);
+    setValue("country", ship.country || "", opts);
+    setValue("shippingMethod", String(rate.service_type), opts);
+
+    const sameBilling =
+      !bill ||
+      (bill.line1 === ship.line1 &&
+        bill.postal_code === ship.postal_code &&
+        bill.country === ship.country);
+    setValue("billingSame", sameBilling, opts);
+    if (!sameBilling) {
+      const [billFirst = "", ...billLast] = (billingDetails.name || "")
+        .trim()
+        .split(/\s+/);
+      setValue("billingFirstName", billFirst || firstName, opts);
+      setValue("billingLastName", billLast.join(" ") || lastNames.join(" "), opts);
+      setValue("billingPhone", billingDetails.phone || "", opts);
+      setValue("billingAddress1", bill.line1 || "", opts);
+      setValue("billingAddress2", bill.line2 || "", opts);
+      setValue("billingCity", bill.city || "", opts);
+      setValue("billingState", bill.state || "", opts);
+      setValue("billingZip", bill.postal_code || "", opts);
+      setValue("billingCountry", bill.country || "", opts);
+    }
+    setValue("paymentMethod", "stripe", opts);
+    setStripeMethodType("link");
+
+    // The rate goes on the cart, as when it's picked in the shipping step
+    if (!productShippingRate) dispatch(setShippingRates(linkRatesRef.current));
+    await dispatch(
+      addShippingCost({
+        country: ship.country,
+        city: ship.city,
+        state: ship.state,
+        zip: ship.postal_code,
+        cartId: cart.map((item: any) => item.cartItemId),
+        rate: toCartRate(rate),
+      } as any),
+    ).unwrap();
+    dispatch(fetchShippingRate());
+
+    setCompletedSteps([1, 2, 3]);
+    setIsProcessing(true);
+    linkOrderStartedRef.current = false;
+    setPendingLinkOrder({
+      paymentMethodId,
+      serviceType: String(rate.service_type),
+      expectedMinor: linkAmountWithoutShipping + shippingRate.amount,
+    });
+  };
+
+  // Couldn't place it from Link: the details are filled in, so the shopper
+  // checks the total and pays on the payment step
+  const fallBackFromLink = (message: string) => {
+    setPendingLinkOrder(null);
+    setIsProcessing(false);
+    setStripeMethodType(null);
+    setValue("paymentMethod", "");
+    setCurrentStep(4);
+    errorMessage(message);
+  };
+
+  // Place the Link order once the total matches what Link showed
+  useEffect(() => {
+    if (!pendingLinkOrder || linkOrderStartedRef.current) return;
+    const settled =
+      !shippingUpdating &&
+      !quoteLoading &&
+      !chargeNotReadyMessage &&
+      selectedShippingRates[0]?.service_type === pendingLinkOrder.serviceType &&
+      chargeTotalMinor === pendingLinkOrder.expectedMinor;
+    if (!settled) return;
+
+    linkOrderStartedRef.current = true;
+    const data = {
+      ...(getValues() as CheckoutFormValues),
+      paymentMethod: "stripe",
+      paymentMethodId: pendingLinkOrder.paymentMethodId,
+    };
+    placeOrder(data)
+      .then((orderData) => {
+        if (!orderData?.[0]?.orderNumber) {
+          throw new Error("Unable to identify the placed order.");
+        }
+        finishOrder(orderData, data);
+      })
+      .catch((err: any) => {
+        fallBackFromLink(
+          err?.response?.data?.message ||
+            err?.message ||
+            "We couldn't place your order. Please try again.",
+        );
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    pendingLinkOrder,
+    shippingUpdating,
+    quoteLoading,
+    chargeNotReadyMessage,
+    selectedShippingRates,
+    chargeTotalMinor,
+    placeOrder,
+  ]);
+
+  // The total never matched Link's (e.g. the backend priced shipping
+  // differently): don't charge an amount the shopper didn't see
+  useEffect(() => {
+    if (!pendingLinkOrder) return;
+    const timer = setTimeout(() => {
+      if (linkOrderStartedRef.current) return;
+      fallBackFromLink(
+        "Your order total changed. We've filled in your details from Link; please check the total and pay.",
+      );
+    }, 15000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingLinkOrder]);
+
   const onSubmit = async (data: CheckoutFormValues) => {
     const selectedPaymentMethod = data.paymentMethod || "";
     const paysWithStripe = selectedPaymentMethod === "stripe";
@@ -1390,22 +1661,10 @@ const CheckoutForm = () => {
           return;
         }
 
+        const billing = billingContactOf(data);
         const result = await confirm({
           email: data.email,
-          phone: data.billingPhone || undefined,
-          billingAddress: data.billingCountry
-            ? {
-                name: `${data.billingFirstName} ${data.billingLastName}`.trim(),
-                address: {
-                  country: data.billingCountry,
-                  line1: data.billingAddress1 || null,
-                  line2: data.billingAddress2 || null,
-                  city: data.billingCity || null,
-                  state: data.billingState || null,
-                  postal_code: data.billingZip || null,
-                },
-              }
-            : undefined,
+          billingAddress: { name: billing.name, address: billing.address },
         });
         if (!result.ok) {
           errorMessage(result.message);
@@ -1430,22 +1689,16 @@ const CheckoutForm = () => {
           return;
         }
 
+        const billing = billingContactOf(data);
         const { error: pmError, paymentMethod } =
           await stripe.createPaymentMethod({
             elements,
             params: {
               billing_details: {
-                name: `${data.billingFirstName} ${data.billingLastName}`,
+                name: billing.name,
                 email: data.email,
-                phone: data.billingPhone,
-                address: {
-                  line1: data.billingAddress1,
-                  line2: data.billingAddress2,
-                  city: data.billingCity,
-                  state: data.billingState,
-                  postal_code: data.billingZip,
-                  country: data.billingCountry,
-                },
+                phone: billing.phone,
+                address: billing.address,
               },
             },
           });
@@ -1516,24 +1769,7 @@ const CheckoutForm = () => {
       //     );
       //   }
       // }
-      if (data?.newsletter) {
-        const email = data?.email;
-        dispatch(subscribeNewsletter({ email: email.trim() }));
-      }
-
-      dispatch(removeShippingRate());
-      dispatch(fetchShippingRate());
-      dispatch(setLastOrder(orderData));
-      dispatch(clearCart());
-      removeFromSessionStorage("quoteToken");
-      dispatch(removeManualDiscount());
-      dispatch(removeCoupon());
-      dispatch(resetMultiAddress());
-      dispatch(resetShippingRates());
-      dispatch(setIsMultiAddress(false));
-      dispatch(fetchCartList());
-      removeFromStorage("sessionId");
-      window.location.href = `/checkout/order-information/${orderNumber}`;
+      finishOrder(orderData, data);
     } catch (err: any) {
       const message =
         err.response?.data?.message ||
@@ -1969,7 +2205,40 @@ const CheckoutForm = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* LEFT SECTION - Multi-step form */}
             <div className="lg:col-span-2 space-y-0">
-              {/* STEP 1: Customer */}
+              {/* Pay securely with Link (guests, before the payment step) */}
+              {showLinkExpress && (
+                <LinkExpressCheckout
+                  // The store's connected account for this currency: the
+                  // payment method must be made there for place-order.
+                  // Local testing can swap in another test account's key
+                  // (NEXT_PUBLIC_STRIPE_DEV_PUBLISHABLE_KEY); place-order then
+                  // only works if the backend charges on that account too.
+                  stripe={
+                    ENV_CONFIG.stripeDevPublishableKey
+                      ? stripeInstanceFor(
+                          ENV_CONFIG.stripeDevPublishableKey,
+                          null,
+                        )
+                      : stripeInstanceFor(
+                          stripeOption!.stripe!.storeAccount.publishableKey,
+                          stripeOption!.stripe!.storeAccount.stripeAccountId,
+                        )
+                  }
+                  currency={chargeCurrency}
+                  amountWithoutShipping={linkAmountWithoutShipping}
+                  getShippingRates={getLinkShippingRates}
+                  onPaid={handleLinkPaid}
+                />
+              )}
+              {pendingLinkOrder && (
+                <p
+                  role="status"
+                  className="mb-4 rounded-[10px] bg-[#f4f4f4] px-4 py-3 text-center text-sm text-[#333333]"
+                >
+                  Placing your order...
+                </p>
+              )}
+
               {/* STEP 1: Customer */}
               <div
                 className={cn(
@@ -2095,7 +2364,11 @@ const CheckoutForm = () => {
                     paymentMethodsError={paymentMethodsError}
                     checkoutSession={
                       payViaCheckoutSession
-                        ? { ...stripeSession, confirmRef: stripeConfirmRef }
+                        ? {
+                            ...stripeSession,
+                            confirmRef: stripeConfirmRef,
+                            email: (watchedEmail || "").trim(),
+                          }
                         : null
                     }
                     paymentMethodLabel={

@@ -64,6 +64,14 @@ export const paymentElementLayout = {
   spacedAccordionItems: true,
 };
 
+// Name and address come from the billing step (sent with confirm /
+// createPaymentMethod), so the Payment Element doesn't ask for them again.
+// With "never", every one of those fields must be sent: see
+// billingContactOf in CheckoutComponent.
+export const paymentElementFields = {
+  billingDetails: { name: "never" as const, address: "never" as const },
+};
+
 // Apple Pay, Google Pay and Link only when the store turned them on
 export const walletsFor = (
   options?: StripePaymentOptions | null,

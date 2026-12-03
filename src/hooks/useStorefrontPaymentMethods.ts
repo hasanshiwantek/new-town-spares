@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axiosInstance from "@/lib/axiosInstance";
+import { ENV_CONFIG } from "@/config/envConfig";
 
 // One method as GET web/payment-methods returns it
 export interface StorefrontPaymentMethod {
@@ -40,6 +41,10 @@ export interface StripeCheckoutConfig {
   publishableKey: string | null;
   stripeAccountId: string | null;
   stripeCurrency: string | null;
+  storeAccount: {
+    publishableKey: string | null;
+    stripeAccountId: string | null;
+  };
   options: Required<StripePaymentOptions>;
 }
 
@@ -61,12 +66,25 @@ export interface CheckoutPaymentOption {
 }
 
 const stripeConfigOf = (m: StorefrontPaymentMethod): StripeCheckoutConfig => {
-  // Card only when the API doesn't say
-  const po = m.paymentOptions ?? { card: true };
+  // Card only when the API doesn't say; local testing can override flags
+  const po = {
+    ...(m.paymentOptions ?? { card: true }),
+    ...(ENV_CONFIG.stripeDevOptions ?? {}),
+  };
   return {
-    publishableKey: m.publishableKey || null,
-    stripeAccountId: m.stripeAccountId || null,
+    // Local testing can swap in another test account's key
+    publishableKey: ENV_CONFIG.stripeDevPublishableKey || m.publishableKey || null,
+    stripeAccountId: ENV_CONFIG.stripeDevPublishableKey
+      ? null
+      : m.stripeAccountId || null,
     stripeCurrency: m.stripeCurrency || null,
+    // The store's own account for this currency, as the API sent it (never
+    // the local-testing override): payment methods sent to place-order must
+    // be made on it
+    storeAccount: {
+      publishableKey: m.publishableKey || null,
+      stripeAccountId: m.stripeAccountId || null,
+    },
     options: {
       card: !!po.card,
       applePay: !!po.applePay,

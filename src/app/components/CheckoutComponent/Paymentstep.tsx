@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { PaymentElement, useElements } from "@stripe/react-stripe-js";
 import type {
   StripePaymentElement,
@@ -9,7 +9,11 @@ import { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { CheckoutPaymentOption } from "@/hooks/useStorefrontPaymentMethods";
 import type { StripeCheckoutSession } from "@/hooks/useStripeCheckoutSession";
 import StripeCheckoutSection, { StripeConfirm } from "./StripeCheckoutSection";
-import { paymentElementLayout, walletsFor } from "./stripeElementStyles";
+import {
+  paymentElementFields,
+  paymentElementLayout,
+  walletsFor,
+} from "./stripeElementStyles";
 
 // Stripe through a Checkout Session (NEXT_PUBLIC_STRIPE_CHECKOUT_SESSIONS)
 export interface CheckoutSessionState {
@@ -18,6 +22,8 @@ export interface CheckoutSessionState {
   error: string | null;
   refresh: () => void;
   confirmRef: React.MutableRefObject<StripeConfirm | null>;
+  // Given to Stripe from the page so Link can recognise a returning shopper
+  email: string;
 }
 
 interface PaymentStepProps {
@@ -67,9 +73,14 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   // The mounted Payment Element, to collapse it when an offline method is
   // picked (same for both flows)
   const paymentElementRef = useRef<StripePaymentElement | null>(null);
+  // Adaptive Pricing: the shopper is paying in their local currency, which
+  // only Stripe can charge
+  const [payingInLocalCurrency, setPayingInLocalCurrency] = useState(false);
   const selected = paymentOptions.find((o) => o.value === watchedPaymentMethod);
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
-  const offlineOptions = paymentOptions.filter((o) => o.kind === "offline");
+  const offlineOptions = payingInLocalCurrency
+    ? []
+    : paymentOptions.filter((o) => o.kind === "offline");
   // Offline methods don't go through Stripe, so they don't wait for it
   const needsStripe = selected?.kind === "stripe";
   const stripeReady = checkoutSession
@@ -103,6 +114,22 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
     }
   };
 
+  const handleLocalCurrencyChange = useCallback(
+    (isLocal: boolean) => {
+      setPayingInLocalCurrency(isLocal);
+      // An offline method can't be paid in the local currency
+      if (
+        isLocal &&
+        paymentOptions.some(
+          (o) => o.kind === "offline" && o.value === watchedPaymentMethod,
+        )
+      ) {
+        handlePaymentSelection("");
+      }
+    },
+    [paymentOptions, watchedPaymentMethod, handlePaymentSelection],
+  );
+
   const selectOffline = (value: string) => {
     handlePaymentSelection(value);
     onStripeMethodChange(null);
@@ -119,6 +146,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           options={{
             layout: paymentElementLayout,
             wallets: walletsFor(stripeOption.stripe?.options),
+            fields: paymentElementFields,
           }}
           onChange={handleStripeChange}
           onReady={handleStripeReady}
@@ -133,8 +161,10 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           clientSecret={checkoutSession.session.clientSecret}
           config={stripeOption.stripe}
           confirmRef={checkoutSession.confirmRef}
+          email={checkoutSession.email}
           onChange={handleStripeChange}
           onReady={handleStripeReady}
+          onLocalCurrencyChange={handleLocalCurrencyChange}
         />
       );
     }
