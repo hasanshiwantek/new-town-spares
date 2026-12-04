@@ -111,23 +111,24 @@ const FooterBottom = () => {
     if (t) dispatch(checkAuthToken());
     setToken(t);
   }, []);
+  // Runs before the data-fetch effect below so a brand-new visitor's first
+  // requests already carry the X-Session-ID header.
   useEffect(() => {
-    dispatch(getWebPages({ page: 1, perPage: 100 }));
-    dispatch(getBrands());
-    dispatch(fetchCartList());
-  }, []);
-
-  useEffect(() => {
-    const existingSession = getSessionId();
-    if (existingSession) {
-      dispatch(visitorSession({ sessionId: existingSession }));
-    } else {
+    let sessionId = getSessionId();
+    if (!sessionId) {
       const bytes = crypto.getRandomValues(new Uint8Array(16));
-      const sessionId = Array.from(bytes, (b) =>
+      sessionId = Array.from(bytes, (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
       setInStorage("sessionId", sessionId);
     }
+    dispatch(visitorSession({ sessionId }));
+  }, []);
+
+  useEffect(() => {
+    dispatch(getWebPages({ page: 1, perPage: 100 }));
+    dispatch(getBrands());
+    dispatch(fetchCartList());
   }, []);
 
   useEffect(() => {
