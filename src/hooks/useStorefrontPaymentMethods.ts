@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { ENV_CONFIG } from "@/config/envConfig";
 import axiosInstance from "@/lib/axiosInstance";
+import { useEffect, useMemo, useState } from "react";
 
 // One method as GET web/payment-methods returns it
 export interface StorefrontPaymentMethod {
@@ -15,37 +16,90 @@ export interface StorefrontPaymentMethod {
   supportedCurrencies?: string[];
   paymentInstructions?: string | null;
   // Stripe only: the options enabled under it
-  paymentOptions?: {
-    card?: boolean;
-    applePay?: boolean;
-    googlePay?: boolean;
-    link?: boolean;
-  } | null;
+  paymentOptions?: StripePaymentOptions | null;
+  // Stripe only: which Stripe account to load Stripe.js for
+  publishableKey?: string | null;
+  stripeAccountId?: string | null;
+  stripeAccountMode?: string | null;
+  stripeEnvironment?: string | null;
+  // The currency Stripe payments are created in (Adaptive Pricing converts
+  // from it)
+  stripeCurrency?: string | null;
 }
 
-export type CheckoutPaymentKind =
-  "card" | "apple_pay" | "google_pay" | "offline";
+export interface StripePaymentOptions {
+  card?: boolean;
+  applePay?: boolean;
+  googlePay?: boolean;
+  link?: boolean;
+  // Proposed: show Stripe's local-currency selector (Phase 2)
+  adaptivePricing?: boolean;
+}
+
+// What checkout needs to run Stripe for this store
+export interface StripeCheckoutConfig {
+  publishableKey: string | null;
+  stripeAccountId: string | null;
+  stripeCurrency: string | null;
+  storeAccount: {
+    publishableKey: string | null;
+    stripeAccountId: string | null;
+  };
+  options: Required<StripePaymentOptions>;
+}
+
+export type CheckoutPaymentKind = "stripe" | "offline";
 
 // A radio option on the checkout payment step. `value` is what the form's
-// `paymentMethod` holds: "credit_card" / "apple_pay" / "google_pay" for the
-// Stripe flows, the method code for offline methods.
+// `paymentMethod` holds: "stripe" for everything Stripe's Payment Element
+// offers (card, Google Pay, Apple Pay, bank...), the method code for offline
+// methods.
 export interface CheckoutPaymentOption {
   value: string;
   kind: CheckoutPaymentKind;
   label: string;
   methodCode: string;
+  // Offline methods: what the customer is told to do (bank details, ...)
+  instructions?: string | null;
+  // Stripe: account and which of its options the store turned on
+  stripe?: StripeCheckoutConfig;
 }
 
-const walletKind = (code: string): CheckoutPaymentKind | null => {
-  const c = code.toLowerCase();
-  if (c.includes("apple")) return "apple_pay";
-  if (c.includes("google")) return "google_pay";
-  return null;
+const stripeConfigOf = (m: StorefrontPaymentMethod): StripeCheckoutConfig => {
+  // Card only when the API doesn't say; local testing can override flags
+  const po = {
+    ...(m.paymentOptions ?? { card: true }),
+    ...(ENV_CONFIG.stripeDevOptions ?? {}),
+  };
+  return {
+    // Local testing can swap in another test account's key
+    publishableKey:
+      ENV_CONFIG.stripeDevPublishableKey || m.publishableKey || null,
+    stripeAccountId: ENV_CONFIG.stripeDevPublishableKey
+      ? null
+      : m.stripeAccountId || null,
+    stripeCurrency: m.stripeCurrency || null,
+    // The store's own account for this currency, as the API sent it (never
+    // the local-testing override): payment methods sent to place-order must
+    // be made on it
+    storeAccount: {
+      publishableKey: m.publishableKey || null,
+      stripeAccountId: m.stripeAccountId || null,
+    },
+    options: {
+      card: !!po.card,
+      applePay: !!po.applePay,
+      googlePay: !!po.googlePay,
+      link: !!po.link,
+      adaptivePricing: !!po.adaptivePricing,
+    },
+  };
 };
 
 // Turn the API's methods into the options checkout can actually pay with.
-// Online methods other than Stripe (e.g. PayPal) have no storefront flow yet,
-// so they're left out.
+// Stripe is one option: the Payment Element lists its methods, limited to the
+// options the store turned on. Other online methods (e.g. PayPal) have no storefront
+// flow yet, so they're left out.
 export const toCheckoutOptions = (
   methods: StorefrontPaymentMethod[],
 ): CheckoutPaymentOption[] => {
@@ -58,59 +112,31 @@ export const toCheckoutOptions = (
         kind: "offline",
         label: m.displayName,
         methodCode: m.methodCode,
+        instructions: m.paymentInstructions,
       });
-    } else if (m.category === "wallet") {
-      const kind = walletKind(m.methodCode);
-      if (kind) {
-        options.push({
-          value: kind,
-          kind,
-          label: m.displayName,
-          methodCode: m.methodCode,
-        });
-      }
     } else if (m.methodCode === "stripe") {
-      // Which Stripe options the store turned on; card only when not sent
-      const po = m.paymentOptions ?? { card: true };
-      if (po.card) {
-        options.push({
-          value: "credit_card",
-          kind: "card",
-          label: "Credit Card",
-          methodCode: m.methodCode,
-        });
-      }
-      if (po.applePay) {
-        options.push({
-          value: "apple_pay",
-          kind: "apple_pay",
-          label: "Apple Pay",
-          methodCode: m.methodCode,
-        });
-      }
-      if (po.googlePay) {
-        options.push({
-          value: "google_pay",
-          kind: "google_pay",
-          label: "Google Pay",
-          methodCode: m.methodCode,
-        });
-      }
-      // `link` (Stripe Link) has no checkout flow yet
+      const stripe = stripeConfigOf(m);
+      const { card, applePay, googlePay, link } = stripe.options;
+      // Nothing to pay with when every Stripe option is off
+      if (!card && !applePay && !googlePay && !link) continue;
+      options.push({
+        value: "stripe",
+        kind: "stripe",
+        label: m.displayName || "Stripe",
+        methodCode: m.methodCode,
+        stripe,
+      });
     }
   }
-  // Same value twice (e.g. two wallet rows for Apple Pay): keep the first
   return options.filter(
     (o, i, list) => list.findIndex((x) => x.value === o.value) === i,
   );
 };
 
-// Payment methods the store has enabled for `currency` (and `country`, when
-// known). Refetches when either changes; a stale response is dropped.
-const useStorefrontPaymentMethods = (
-  currency: string | null | undefined,
-  country: string | null | undefined,
-) => {
+// Payment methods the store has enabled for `currency`. Pass null until the
+// currency is final (nothing is fetched). Refetches when it changes; a stale
+// response is dropped.
+const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
   const [methods, setMethods] = useState<StorefrontPaymentMethod[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -122,7 +148,7 @@ const useStorefrontPaymentMethods = (
     setError(null);
     axiosInstance
       .get("web/payment-methods", {
-        params: { currency, ...(country ? { country } : {}) },
+        params: { currency },
         headers: { Accept: "application/json" },
       })
       .then((res) => {
@@ -144,11 +170,12 @@ const useStorefrontPaymentMethods = (
     return () => {
       cancelled = true;
     };
-  }, [currency, country]);
+  }, [currency]);
 
   const options = useMemo(() => toCheckoutOptions(methods), [methods]);
 
-  return { methods, options, loading, error };
+  // Waiting for the currency counts as loading, not as "no methods"
+  return { methods, options, loading: loading || !currency, error };
 };
 
 export default useStorefrontPaymentMethods;

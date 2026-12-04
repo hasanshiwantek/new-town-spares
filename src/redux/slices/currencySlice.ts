@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import axiosInstance from "@/lib/axiosInstance";
+import { getDetectedCountry } from "@/lib/detectCountry";
 import {
   CurrencyFormat,
   setBaseCurrency,
@@ -115,7 +116,7 @@ export const fetchCurrencies = createAsyncThunk(
 export const fetchCountryCurrency = createAsyncThunk(
   "currency/fetchCountryCurrency",
   async (): Promise<string | null> => {
-    const geo = await fetch("/api/detect-country").then((r) => r.json());
+    const geo = await getDetectedCountry();
     const country = String(geo?.country_code || "").toUpperCase();
     if (!/^[A-Z]{2}$/.test(country)) return null;
     const res = await axiosInstance.get("web/currencies/for-country", {

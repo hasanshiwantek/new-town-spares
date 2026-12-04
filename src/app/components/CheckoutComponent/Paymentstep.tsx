@@ -1,37 +1,39 @@
 "use client";
-import React from "react";
-import Image from "next/image";
-import {
-  CardNumberElement,
-  CardExpiryElement,
-  CardCvcElement,
-} from "@stripe/react-stripe-js";
+import React, { useCallback, useRef, useState } from "react";
+import { PaymentElement, useElements } from "@stripe/react-stripe-js";
+import type {
+  StripePaymentElement,
+  StripePaymentElementChangeEvent,
+} from "@stripe/stripe-js";
 import { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { CheckoutPaymentOption } from "@/hooks/useStorefrontPaymentMethods";
+import type { StripeCheckoutSession } from "@/hooks/useStripeCheckoutSession";
+import StripeCheckoutSection, { StripeConfirm } from "./StripeCheckoutSection";
+import {
+  paymentElementFields,
+  paymentElementLayout,
+  walletsFor,
+} from "./stripeElementStyles";
+
+// Stripe through a Checkout Session (NEXT_PUBLIC_STRIPE_CHECKOUT_SESSIONS)
+export interface CheckoutSessionState {
+  session: StripeCheckoutSession | null;
+  loading: boolean;
+  error: string | null;
+  refresh: () => void;
+  confirmRef: React.MutableRefObject<StripeConfirm | null>;
+  // Given to Stripe from the page so Link can recognise a returning shopper
+  email: string;
+}
 
 interface PaymentStepProps {
   register: UseFormRegister<any>;
   errors: FieldErrors;
   watchedPaymentMethod: string;
   handlePaymentSelection: (method: string) => void;
-  cardCompletion: {
-    number: boolean;
-    expiry: boolean;
-    cvc: boolean;
-  };
-  setCardCompletion: React.Dispatch<
-    React.SetStateAction<{
-      number: boolean;
-      expiry: boolean;
-      cvc: boolean;
-    }>
-  >;
-  cardError: string | null;
-  setCardError: React.Dispatch<React.SetStateAction<string | null>>;
-  walletSupport: {
-    applePay: boolean;
-    googlePay: boolean;
-  };
+  // The Stripe method open in the Payment Element ("card", "google_pay", ...),
+  // null when none is
+  onStripeMethodChange: (type: string | null) => void;
   isProcessing: boolean;
   stripe: any;
   // Why payment is blocked (e.g. exchange rates still loading); null when ready
@@ -44,32 +46,17 @@ interface PaymentStepProps {
   paymentOptions: CheckoutPaymentOption[];
   paymentMethodsLoading: boolean;
   paymentMethodsError: string | null;
+  // Set when paying through a Checkout Session; null for the Payment Element
+  // + PaymentMethod flow
+  checkoutSession: CheckoutSessionState | null;
 }
-
-const stripeElementOptions = {
-  style: {
-    base: {
-      fontSize: "16px",
-      color: "#333",
-      "::placeholder": {
-        color: "#aaa",
-      },
-    },
-    invalid: {
-      color: "#fa755a",
-    },
-  },
-};
 
 const PaymentStep: React.FC<PaymentStepProps> = ({
   register,
   errors,
   watchedPaymentMethod,
   handlePaymentSelection,
-  setCardCompletion,
-  cardError,
-  setCardError,
-  walletSupport,
+  onStripeMethodChange,
   isProcessing,
   stripe,
   notReadyMessage,
@@ -80,26 +67,129 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   paymentOptions,
   paymentMethodsLoading,
   paymentMethodsError,
+  checkoutSession,
 }) => {
+  const elements = useElements();
+  // The mounted Payment Element, to collapse it when an offline method is
+  // picked (same for both flows)
+  const paymentElementRef = useRef<StripePaymentElement | null>(null);
+  // Adaptive Pricing: the shopper is paying in their local currency, which
+  // only Stripe can charge
+  const [payingInLocalCurrency, setPayingInLocalCurrency] = useState(false);
   const selected = paymentOptions.find((o) => o.value === watchedPaymentMethod);
+  const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
+  const offlineOptions = payingInLocalCurrency
+    ? []
+    : paymentOptions.filter((o) => o.kind === "offline");
   // Offline methods don't go through Stripe, so they don't wait for it
-  const needsStripe = !!selected && selected.kind !== "offline";
+  const needsStripe = selected?.kind === "stripe";
+  const stripeReady = checkoutSession
+    ? !!checkoutSession.session
+    : !!stripe && !!elements;
   const disabled =
     isProcessing ||
     !!notReadyMessage ||
     paymentMethodsLoading ||
     !selected ||
-    (needsStripe && !stripe);
+    (needsStripe && !stripeReady);
 
-  const optionFor = (value: string) =>
-    paymentOptions.find((o) => o.value === value);
-  const cardOption = optionFor("credit_card");
-  const appleOption = optionFor("apple_pay");
-  const googleOption = optionFor("google_pay");
-  const offlineOptions = paymentOptions.filter((o) => o.kind === "offline");
+  const handleStripeChange = (event: StripePaymentElementChangeEvent) => {
+    // Collapsed only because an offline method was picked, which
+    // selectOffline already stored
+    if (event.collapsed || !event.value?.type) {
+      onStripeMethodChange(null);
+      return;
+    }
+    handlePaymentSelection("stripe");
+    onStripeMethodChange(event.value.type);
+  };
+
+  // The Payment Element mounts collapsed, so a "stripe" left over from an
+  // earlier visit to this step no longer matches what's on screen
+  const handleStripeReady = (element: StripePaymentElement) => {
+    paymentElementRef.current = element;
+    if (watchedPaymentMethod === "stripe") {
+      handlePaymentSelection("");
+      onStripeMethodChange(null);
+    }
+  };
+
+  const handleLocalCurrencyChange = useCallback(
+    (isLocal: boolean) => {
+      setPayingInLocalCurrency(isLocal);
+      // An offline method can't be paid in the local currency
+      if (
+        isLocal &&
+        paymentOptions.some(
+          (o) => o.kind === "offline" && o.value === watchedPaymentMethod,
+        )
+      ) {
+        handlePaymentSelection("");
+      }
+    },
+    [paymentOptions, watchedPaymentMethod, handlePaymentSelection],
+  );
+
+  const selectOffline = (value: string) => {
+    handlePaymentSelection(value);
+    onStripeMethodChange(null);
+    paymentElementRef.current?.collapse();
+  };
+
+  const renderStripe = () => {
+    if (!stripeOption) return null;
+
+    // Payment Element + PaymentMethod for place-order
+    if (!checkoutSession) {
+      return (
+        <PaymentElement
+          options={{
+            layout: paymentElementLayout,
+            wallets: walletsFor(stripeOption.stripe?.options),
+            fields: paymentElementFields,
+          }}
+          onChange={handleStripeChange}
+          onReady={handleStripeReady}
+        />
+      );
+    }
+
+    // Checkout Session: one per order total, made by the backend
+    if (checkoutSession.session && stripeOption.stripe) {
+      return (
+        <StripeCheckoutSection
+          clientSecret={checkoutSession.session.clientSecret}
+          config={stripeOption.stripe}
+          confirmRef={checkoutSession.confirmRef}
+          email={checkoutSession.email}
+          onChange={handleStripeChange}
+          onReady={handleStripeReady}
+          onLocalCurrencyChange={handleLocalCurrencyChange}
+        />
+      );
+    }
+    if (checkoutSession.error) {
+      return (
+        <div className="rounded-[10px] border border-[#d9d9d9] px-[22px] py-5 text-sm">
+          <p className="text-red-500">{checkoutSession.error}</p>
+          <button
+            type="button"
+            onClick={checkoutSession.refresh}
+            className="mt-2 font-semibold text-[#333333] underline"
+          >
+            Try again
+          </button>
+        </div>
+      );
+    }
+    return (
+      <p role="status" className="text-sm text-[#757575]">
+        Loading card payment...
+      </p>
+    );
+  };
 
   if (isCompleted && !isActive) {
-    // Show completed state with payment method and edit button
     return (
       <div className="flex items-center justify-between gap-4">
         <span className="text-[13px] text-[#333333]">
@@ -119,9 +209,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   if (!isActive) return null;
 
   return (
-    <div className="space-y-4">
-      <p className="text-[15px] text-[#333333]">Payment Methods</p>
-
+    <div className="space-y-3">
       {paymentMethodsLoading && paymentOptions.length === 0 && (
         <p role="status" className="text-sm text-[#757575]">
           Loading payment methods...
@@ -135,152 +223,8 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         </p>
       )}
 
-      {/* Credit Card (Stripe) */}
-      {cardOption && (
-        <label className="flex flex-col bg-[#ebebeb] rounded p-[22px] cursor-pointer">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-6">
-              <input
-                type="radio"
-                value="credit_card"
-                {...register("paymentMethod", {
-                  required: "Please select a payment method",
-                })}
-                checked={watchedPaymentMethod === "credit_card"}
-                onChange={() => handlePaymentSelection("credit_card")}
-                className="accent-[#FF482E] scale-[2]"
-              />
-              <span className="text-[15px] font-bold text-[#333333]">
-                {cardOption.label}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Image
-                src="/checkouticon/card.png"
-                alt="Cards"
-                width={200}
-                height={80}
-              />
-            </div>
-          </div>
-
-          {watchedPaymentMethod === "credit_card" && (
-            <div className="space-y-4 mt-4 pl-[30px]">
-              <div>
-                <label className="text-[13px] font-medium mb-2 block text-[#333333]">
-                  Credit Card Number
-                </label>
-                <div className="border border-[#ebebeb] rounded p-3 bg-white  hover:border-gray-400 focus-within:border-red-600">
-                  <CardNumberElement
-                    onChange={(event) => {
-                      setCardCompletion((prev) => ({
-                        ...prev,
-                        number: event.complete,
-                      }));
-                      setCardError(event.error?.message || null);
-                    }}
-                    options={stripeElementOptions}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-[13px] font-medium mb-2 block text-[#333333]">
-                    Expiration
-                  </label>
-                  <div className="border  border-[#ebebeb] rounded p-3 bg-white hover:border-gray-400 focus-within:border-red-600">
-                    <CardExpiryElement
-                      onChange={(event) => {
-                        setCardCompletion((prev) => ({
-                          ...prev,
-                          expiry: event.complete,
-                        }));
-                        setCardError(event.error?.message || null);
-                      }}
-                      options={stripeElementOptions}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[13px] font-medium mb-2 block text-[#333333]">
-                    CVV
-                  </label>
-                  <div className="border  border-[#ebebeb] rounded p-3 bg-white hover:border-gray-400 focus-within:border-red-600">
-                    <CardCvcElement
-                      onChange={(event) => {
-                        setCardCompletion((prev) => ({
-                          ...prev,
-                          cvc: event.complete,
-                        }));
-                        setCardError(event.error?.message || null);
-                      }}
-                      options={stripeElementOptions}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {cardError && <p className="text-sm text-red-500">{cardError}</p>}
-            </div>
-          )}
-        </label>
-      )}
-
-      {/* Apple Pay (only where the device supports it) */}
-      {appleOption && walletSupport.applePay && (
-        <label className="flex items-center justify-between border-[1px] border-gray-400 rounded-lg p-4 cursor-pointer bg-white hover:border-red-600 transition-colors">
-          <div className="flex items-center gap-3">
-            <input
-              type="radio"
-              value="apple_pay"
-              {...register("paymentMethod")}
-              checked={watchedPaymentMethod === "apple_pay"}
-              onChange={() => handlePaymentSelection("apple_pay")}
-            />
-            <Image
-              src="/checkouticon/Apple-icon.svg"
-              alt={appleOption.label}
-              width={30}
-              height={30}
-            />
-          </div>
-          <Image
-            src="/checkouticon/card.png"
-            alt="Cards"
-            width={100}
-            height={30}
-          />
-        </label>
-      )}
-
-      {/* Google Pay (only where the device supports it) */}
-      {googleOption && walletSupport.googlePay && (
-        <label className="flex items-center justify-between border-[1px] border-gray-400 rounded-lg p-4 cursor-pointer bg-white hover:border-red-600 transition-colors">
-          <div className="flex items-center gap-3">
-            <input
-              type="radio"
-              value="google_pay"
-              {...register("paymentMethod")}
-              checked={watchedPaymentMethod === "google_pay"}
-              onChange={() => handlePaymentSelection("google_pay")}
-            />
-            <Image
-              src="/checkouticon/googlepay.png"
-              alt={googleOption.label}
-              width={60}
-              height={30}
-            />
-          </div>
-          <Image
-            src="/checkouticon/card.png"
-            alt="Cards"
-            width={100}
-            height={30}
-          />
-        </label>
-      )}
+      {/* Card, Google Pay, Apple Pay, Link... as the store turned them on */}
+      {renderStripe()}
 
       {/* Offline methods (bank deposit, cash on delivery, ...) */}
       {offlineOptions.map((option) => {
@@ -288,20 +232,40 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         return (
           <label
             key={option.value}
-            className={`flex flex-col border-[1px] rounded-lg p-4 cursor-pointer bg-white hover:border-red-600 transition-colors ${isSelected ? "border-red-600" : "border-gray-400"}`}
+            className={`block rounded-[10px] border px-[22px] py-5 cursor-pointer transition-colors ${
+              isSelected
+                ? "border-[#333333] bg-[#f4f4f4]"
+                : "border-[#d9d9d9] bg-white hover:border-[#999999]"
+            }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-[18px]">
               <input
                 type="radio"
                 value={option.value}
                 {...register("paymentMethod")}
                 checked={isSelected}
-                onChange={() => handlePaymentSelection(option.value)}
+                onChange={() => selectOffline(option.value)}
+                className="sr-only peer"
               />
-              <span className="text-[15px] font-bold text-[#333333]">
+              <span
+                aria-hidden
+                className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#333333]/40 ${
+                  isSelected ? "border-[#333333]" : "border-[#d9d9d9]"
+                }`}
+              >
+                {isSelected && (
+                  <span className="h-3 w-3 rounded-full bg-[#333333]" />
+                )}
+              </span>
+              <span className="text-[15px] font-semibold text-[#333333]">
                 {option.label}
               </span>
             </div>
+            {isSelected && option.instructions && (
+              <p className="mt-3 pl-11 whitespace-pre-line text-[13px] text-[#545454]">
+                {option.instructions}
+              </p>
+            )}
           </label>
         );
       })}
@@ -321,9 +285,9 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
       <button
         type="submit"
         disabled={disabled}
-        className="h-[54px] w-full bg-[#FD5430] text-[18px] text-white rounded-sm disabled:opacity-60 disabled:cursor-not-allowed!"
+        className="mt-4 h-[52px] w-full rounded-[10px] bg-[#333333] text-[16px] font-semibold text-white transition-colors hover:bg-[#1f1f1f] disabled:opacity-60 disabled:cursor-not-allowed!"
       >
-        {isProcessing ? "Processing..." : "PLACE YOUR ORDER"}
+        {isProcessing ? "Processing..." : "Place order"}
       </button>
     </div>
   );

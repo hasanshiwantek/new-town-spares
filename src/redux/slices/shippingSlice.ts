@@ -39,6 +39,11 @@ export const addShippingCost = createAsyncThunk(
     }
   },
 );
+// The saved shipping detail in a shipping-by-rate save response, if the
+// backend returns it in the same shape as `get/shipping-by-rate`
+export const savedDetailOf = (payload: any) =>
+  payload?.data?.rate && payload?.data?.country ? payload.data : null;
+
 export const fetchShippingRate = createAsyncThunk(
   "cart/fetchShippingDetails",
   async (_, thunkAPI) => {
@@ -100,6 +105,9 @@ const initialState = {
   shippingDetail: null,
   saveDetail: null as any,
   ratesLoader: false,
+  // A carrier quote has come back (or failed) at least once this page load.
+  // Until then the rates list is empty only because it hasn't loaded yet.
+  ratesQuoted: false,
   loading: false,
   error: null as string | null,
 };
@@ -116,6 +124,7 @@ const shippingZoneSlice = createSlice({
     setShippingRates: (state, action) => {
       state.shippingRates = action.payload;
       state.ratesLoader = false;
+      state.ratesQuoted = true;
       state.error = null;
     },
     // Show the rates loader as soon as a re-quote is scheduled (address typing
@@ -132,10 +141,12 @@ const shippingZoneSlice = createSlice({
       })
       .addCase(fetchShippingRates.fulfilled, (state, action) => {
         state.ratesLoader = false;
+        state.ratesQuoted = true;
         state.shippingRates = action.payload?.data?.rates?.rates;
       })
       .addCase(fetchShippingRates.rejected, (state, action) => {
         state.ratesLoader = false;
+        state.ratesQuoted = true;
         state.error = "Shipping is not available in your region.";
       })
 
@@ -145,6 +156,11 @@ const shippingZoneSlice = createSlice({
       })
       .addCase(addShippingCost.fulfilled, (state, action) => {
         state.loading = false;
+        // When the save response already carries the saved shipping detail,
+        // use it, so callers can skip re-reading it with fetchShippingRate
+        if (savedDetailOf(action.payload)) {
+          state.shippingDetail = action.payload.data;
+        }
       })
       .addCase(addShippingCost.rejected, (state, action) => {
         state.loading = false;
