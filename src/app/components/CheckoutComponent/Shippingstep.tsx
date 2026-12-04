@@ -25,6 +25,7 @@ import {
   fetchShippingRate,
   fetchShippingRates,
   resetShippingRates,
+  savedDetailOf,
   setRatesLoading,
   setShippingRates,
 } from "@/redux/slices/shippingSlice";
@@ -320,6 +321,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     }
   }, [watchedShippingMethod, productShippingRate?.service_type, shippingRates]);
 
+  const hasCart = (cart?.length ?? 0) > 0;
   useEffect(() => {
     if (productShippingRate) return;
     if (!city?.trim() && !country?.trim() && !zip?.trim() && !state?.trim())
@@ -363,8 +365,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       };
     }
     // Re-quote when the currency changes too: carrier rates are quoted in the
-    // selected currency, so old quotes would be in the previous one
-  }, [city, country, zip, state, selectedCurrency]);
+    // selected currency, so old quotes would be in the previous one.
+    // hasCart: on load the address is often filled before the cart arrives;
+    // the quote has to go out once the cart loads, or the restored shipping
+    // method matches no rate and shipping shows 0.
+  }, [city, country, zip, state, selectedCurrency, hasCart]);
 
   useEffect(() => {
     if (!auth?.isAuthenticated || !userAddresses?.length) {
@@ -391,8 +396,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     };
     await dispatch(addShippingCost(shippingData))
       .unwrap()
-      .then(() => {
-        dispatch(fetchShippingRate());
+      .then((res: any) => {
+        // The save response already updated the saved detail: no re-read
+        if (!savedDetailOf(res)) dispatch(fetchShippingRate());
       });
   };
 
@@ -1238,9 +1244,15 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             onClick={() => {
               onContinue();
             }}
-            className="btn-primary"
+            className="btn-primary inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed!"
           >
-            CONTINUE
+            {(ratesLoader || shippingCostLoading) && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 rounded-full border-2 border-white/40 border-t-white animate-spin"
+              />
+            )}
+            {ratesLoader || shippingCostLoading ? "LOADING..." : "CONTINUE"}
           </button>
         </>
       )}

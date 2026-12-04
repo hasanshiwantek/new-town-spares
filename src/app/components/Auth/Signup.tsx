@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import { useForm } from "react-hook-form";
+import { getDetectedCountry } from "@/lib/detectCountry";
 interface SignupFormValues {
   firstName: string;
   lastName: string;
@@ -160,8 +161,7 @@ const SignupPage = () => {
   useEffect(() => {
     const detectCountry = async () => {
       try {
-        const res = await fetch("/api/detect-country"); // apna Next.js route
-        const data = await res.json();
+        const data = await getDetectedCountry();
 
         if (data.country_code) {
           setValue("country", data.country_code);

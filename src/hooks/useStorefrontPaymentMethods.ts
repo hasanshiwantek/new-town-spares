@@ -133,8 +133,9 @@ export const toCheckoutOptions = (
   );
 };
 
-// Payment methods the store has enabled for `currency` (and `country`, when
-// known). Refetches when either changes; a stale response is dropped.
+// Payment methods the store has enabled for `currency`. Pass null until the
+// currency is final (nothing is fetched). Refetches when it changes; a stale
+// response is dropped.
 const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
   const [methods, setMethods] = useState<StorefrontPaymentMethod[]>([]);
   const [loading, setLoading] = useState(false);
@@ -173,7 +174,8 @@ const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
 
   const options = useMemo(() => toCheckoutOptions(methods), [methods]);
 
-  return { methods, options, loading, error };
+  // Waiting for the currency counts as loading, not as "no methods"
+  return { methods, options, loading: loading || !currency, error };
 };
 
 export default useStorefrontPaymentMethods;

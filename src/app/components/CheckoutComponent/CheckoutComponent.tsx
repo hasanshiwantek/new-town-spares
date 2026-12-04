@@ -59,14 +59,15 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import type { PaymentRequest as StripePaymentRequest } from "@stripe/stripe-js";
+import type { StripeElementsOptions, PaymentRequest as StripePaymentRequest } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import type { StripeElementsOptions } from "@stripe/stripe-js";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
+import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
+import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { fetchCustomerAddress } from "@/redux/slices/myaccountSlice";
@@ -78,20 +79,21 @@ import CheckoutMultipleOrderSummary from "./CheckoutMultipleOrderSummary";
 import CheckoutOrderSummary from "./CheckoutOrderSummary";
 import CheckoutSkeleton from "./CheckoutSkeleton";
 import CustomerStep from "./CustomerStep";
-import PaymentStep from "./Paymentstep";
-import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
-import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
-import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
-import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import LinkExpressCheckout, {
   type LinkExpressAddress,
   type LinkExpressResult,
 } from "./LinkExpressCheckout";
+import PaymentStep from "./Paymentstep";
 import ShippingStep, {
   calculatePackage,
   getProductShippingRate,
   getSavedShippingRate,
 } from "./Shippingstep";
+import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
+import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
+import { getDetectedCountry } from "@/lib/detectCountry";
+import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
+import { countriesWithoutPostalCode } from "@/const/country-level";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 function splitName(fullName: string) {
@@ -199,9 +201,13 @@ interface CheckoutFormValues {
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state?.carts?.items);
-  const { loading, redirectToCart } = useAppSelector(
+  const { loading, redirectToCart, cartLoading } = useAppSelector(
     (state: RootState) => state?.carts,
   );
+  // The cart has loaded: it has items, or the fetch came back empty/failed
+  // (the slice sets redirectToCart then)
+  const cartReady =
+    cart?.length > 0 || (!cartLoading && redirectToCart === "true");
   const auth = useAppSelector((state: RootState) => state?.auth);
 
   // ADD COUPON STATE FROM REDUX
@@ -211,6 +217,8 @@ const CheckoutForm = () => {
   const discountTotal = Number(discountAmount) + Number(manualDiscount);
 
   const hasRestoredRef = useRef(false);
+  // The saved-rate request started on mount, for the restore to reuse
+  const savedRatePromiseRef = useRef<Promise<any> | null>(null);
   const isRestoringRef = useRef(true);
   // Show skeleton until the saved checkout form has been restored
   const [isCheckoutReady, setIsCheckoutReady] = useState(false);
@@ -218,6 +226,23 @@ const CheckoutForm = () => {
   const [promoCode, setPromoCode] = useState("");
 
   const [currentStep, setCurrentStep] = useState(1);
+
+  // When a step completes, the previous one collapses to a summary and the
+  // page gets much shorter, so the browser clamps the scroll position and
+  // leaves the shopper at the footer. Bring the newly active step into view.
+  const stepRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const prevStep = useRef(currentStep);
+  useEffect(() => {
+    if (prevStep.current === currentStep) return;
+    prevStep.current = currentStep;
+    // Wait a frame so the collapsed layout is in place before measuring
+    requestAnimationFrame(() => {
+      const el = stepRefs.current[currentStep];
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+    });
+  }, [currentStep]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [itemToDelete, setItemToDelete] = useState<any | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -308,6 +333,7 @@ const CheckoutForm = () => {
   const {
     shippingRates,
     ratesLoader,
+    ratesQuoted,
     loading: shippingSaving,
   } = useAppSelector((state) => state.shippingZone);
   // Shipping is being re-quoted or re-saved (address edit, currency switch):
@@ -365,13 +391,14 @@ const CheckoutForm = () => {
   const watchedBillingState = watch("billingState");
 
   // Payment methods come from the store's payment setup, for the currency we
-  // charge in and the customer's billing country (country rules are per
-  // billing country), falling back to the shipping country
+  // charge in. Wait for the currencies to load: until then the charge
+  // currency can still change (e.g. a display-only currency → the default),
+  // and each change would fetch the methods again.
   const {
     options: paymentOptions,
     loading: paymentMethodsLoading,
     error: paymentMethodsError,
-  } = useStorefrontPaymentMethods(chargeCurrency);
+  } = useStorefrontPaymentMethods(ratesNotReadyMessage ? null : chargeCurrency);
   
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
@@ -411,8 +438,7 @@ const CheckoutForm = () => {
   useEffect(() => {
     const detectCountry = async () => {
       try {
-        const res = await fetch("/api/detect-country"); // apna Next.js route
-        const data = await res.json();
+        const data = await getDetectedCountry();
         if (data.country_code && !hasRestoredRef.current) {
           if (!hasRestoredRef.current) {
             setValue("country", data.country_code);
@@ -430,8 +456,12 @@ const CheckoutForm = () => {
       }
     };
     const getShippingRates = async () => {
+      // Shared with the saved-form restore below, which needs the same
+      // saved rate on load: one request instead of two.
+      const savedRate = dispatch(fetchShippingRate()).unwrap();
+      savedRatePromiseRef.current = savedRate;
       try {
-        await dispatch(fetchShippingRate()).unwrap();
+        await savedRate;
       } catch (err) {
         detectCountry();
       }
@@ -558,11 +588,31 @@ const CheckoutForm = () => {
       manualDiscount,
     ],
   );
+  // A shipping method is chosen but its rate isn't here yet (rates still
+  // loading or being re-saved). Pricing now would send no shipping rate and
+  // the backend rejects it (422), so wait for the rate.
+  // Also wait for:
+  // - the saved form to be restored (pricing before that uses a partial address)
+  // - the first carrier quote for a quotable address: until it returns, the
+  //   only rate is the one saved on the cart, and pricing with it is redone
+  //   moments later with the fresh rate
+  const addressQuotable =
+    !!watchedCountry?.trim() &&
+    !!watchedState?.trim() &&
+    (countriesWithoutPostalCode.includes(watchedCountry) ||
+      !!watchedZip?.trim());
+  const shippingRatePending =
+    serverPricing &&
+    (!isCheckoutReady ||
+      (!getProductShippingRate(cart) &&
+        (shippingUpdating ||
+          (addressQuotable && !ratesQuoted) ||
+          (!!watchedShippingMethod && selectedShippingRates.length === 0))));
   const {
     quote,
     loading: quoteLoading,
     notReadyMessage: quoteNotReadyMessage,
-  } = useOrderCalculate(calcInput, serverPricing);
+  } = useOrderCalculate(calcInput, serverPricing && !shippingRatePending);
 
   // The backend decides the charge currency. A quote in another currency than
   // the one Stripe would be set up for (e.g. the dashboard switched this
@@ -570,6 +620,35 @@ const CheckoutForm = () => {
   const quoteCurrencyMismatch =
     serverPricing && !!quote && quote.chargeCurrency !== chargeCurrency;
   const serverQuote = quoteCurrencyMismatch ? null : quote;
+
+  // Publish this quote as the cart's quote, for the header cart and other
+  // cart totals: <CartQuoteSync /> stands down on single-address checkout so
+  // the order isn't priced twice (same shape it would publish)
+  useEffect(() => {
+    if (!serverPricing) return;
+    const shown = !quote
+      ? null
+      : quote.totals.currency === displayCurrency
+        ? quote.totals
+        : quote.displayTotals?.currency === displayCurrency
+          ? quote.displayTotals
+          : null;
+    dispatch(
+      setCartQuote({
+        totals: cart.length ? shown : null,
+        chargeTotal: cart.length && shown ? quote!.totals.total : null,
+        loading: quoteLoading || shippingRatePending,
+      }),
+    );
+  }, [
+    dispatch,
+    serverPricing,
+    quote,
+    displayCurrency,
+    cart.length,
+    quoteLoading,
+    shippingRatePending,
+  ]);
 
   // Totals in the charge currency, and as the summary shows them
   const chargeTotals = serverPricing
@@ -594,7 +673,9 @@ const CheckoutForm = () => {
     (quoteCurrencyMismatch
       ? "This currency's payment settings have changed. Please refresh the page to pay."
       : serverPricing
-        ? quoteNotReadyMessage
+        ? shippingRatePending
+          ? "Updating your order total…"
+          : quoteNotReadyMessage
         : null);
 
   // Total before discount
@@ -1837,8 +1918,78 @@ const CheckoutForm = () => {
 
   const isRestored = useRef(false); // ✅ NEW
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Last checkout-form payload sent, so unrelated re-renders don't resave it
+  const lastSavedFormRef = useRef<string | null>(null);
+
+  // The checkout-form/save payload for the given form values; null while
+  // there isn't enough shipping data to be worth saving
+  const buildFormPayload = useCallback(
+    (values: Partial<CheckoutFormValues>) => {
+      // ✅ Shipping guard — pehle check karo
+      if (!(values.firstName && values.email && values.address1)) return null;
+
+      const shippingFormData = {
+        email: auth?.user?.email || values.email || "",
+        firstName: values.firstName || "",
+        lastName: values.lastName || "",
+        company: values.company || "",
+        phone: values.phone || "",
+        address1: values.address1 || "",
+        address2: values.address2 || "",
+        city: values.city || "",
+        country: values.country || "",
+        state: values.state || "",
+        zip: values.zip || "",
+        newsletter: values.newsletter || false,
+        shippingMethod: values.shippingMethod || "",
+        billingSame: values.billingSame || false,
+        orderComment: values.orderComment || "",
+      };
+
+      // ✅ billingSame true → shipping se copy karo
+      // billingSame false → actual billing values use karo (sirf agar filled hain)
+      const billingFormData = values.billingSame
+        ? {
+            billingFirstName: values.firstName || "",
+            billingLastName: values.lastName || "",
+            billingCompany: values.company || "",
+            billingPhone: values.phone || "",
+            billingAddress1: values.address1 || "",
+            billingAddress2: values.address2 || "",
+            billingCity: values.city || "",
+            billingCountry: values.country || "",
+            billingState: values.state || "",
+            billingZip: values.zip || "",
+          }
+        : {
+            billingFirstName: values.billingFirstName || "",
+            billingLastName: values.billingLastName || "",
+            billingCompany: values.billingCompany || "",
+            billingPhone: values.billingPhone || "",
+            billingAddress1: values.billingAddress1 || "",
+            billingAddress2: values.billingAddress2 || "",
+            billingCity: values.billingCity || "",
+            billingCountry: values.billingCountry || "",
+            billingState: values.billingState || "",
+            billingZip: values.billingZip || "",
+          };
+
+      return { shippingFormData, billingFormData };
+    },
+    [auth?.user?.email],
+  );
+  const cartKey = useMemo(
+    () =>
+      (cart || [])
+        .map((i: any) => `${i.cartItemId ?? i.id}:${i.quantity ?? 1}`)
+        .join(","),
+    [cart],
+  );
 
   useEffect(() => {
+    // Wait for the cart: restoring against the empty initial cart only to
+    // restore again when it arrives sent get-checkout-form twice on load
+    if (!cartReady) return;
     const restoreData = async () => {
       try {
         const result = await dispatch(getCheckoutForm()).unwrap();
@@ -1852,8 +2003,14 @@ const CheckoutForm = () => {
           // may be from an earlier cart. Restore it only if this cart still
           // has it (the cart's saved rate is removed whenever its items
           // change), or the products' fixed/free shipping is that method.
-          const cartRate = await dispatch(fetchShippingRate())
-            .unwrap()
+          // First run: reuse the saved-rate request already in flight from
+          // mount. Later runs (cart changed) fetch it fresh, since changing
+          // the cart's items removes its saved rate.
+          const savedRateRequest =
+            savedRatePromiseRef.current ??
+            dispatch(fetchShippingRate()).unwrap();
+          savedRatePromiseRef.current = null;
+          const cartRate = await savedRateRequest
             .then((res: any) => res?.data?.rate ?? null)
             .catch(() => null);
           const methodStillSaved =
@@ -1862,26 +2019,9 @@ const CheckoutForm = () => {
               shipping.shippingMethod ===
                 getProductShippingRate(cart)?.service_type);
 
-          if (
-            shipping.country &&
-            shipping.zip &&
-            shipping.state &&
-            cart?.length
-          ) {
-            dispatch(
-              fetchShippingRates({
-                data: {
-                  destination: {
-                    country_code: shipping.country,
-                    state: shipping.state,
-                    postal_code: shipping.zip,
-                    ...(shipping.city && { city: shipping.city }),
-                  },
-                  package: calculatePackage(cart),
-                },
-              }),
-            );
-          }
+          // No carrier quote here: restoring country/state/zip/city below
+          // triggers ShippingStep's debounced quote, which would otherwise
+          // send a second identical get-shipping-rates request.
           // ✅ Shipping fields restore
           const shippingFields: (keyof CheckoutFormValues)[] = [
             "email",
@@ -1980,6 +2120,10 @@ const CheckoutForm = () => {
         }
       } catch (e) {
       } finally {
+        // What was just restored is what the server already has: record it
+        // as saved, so the autosave doesn't send it straight back
+        const restored = buildFormPayload(getValues());
+        if (restored) lastSavedFormRef.current = JSON.stringify(restored);
         isRestored.current = true;
         setIsCheckoutReady(true);
         setTimeout(() => {
@@ -1989,7 +2133,10 @@ const CheckoutForm = () => {
     };
 
     restoreData();
-  }, [dispatch, setValue, cart]);
+    // Keyed on the cart's contents, not its array reference: every cart
+    // refetch returns a new array and would re-run the whole restore
+    // (get-checkout-form + saved shipping rate) for an unchanged cart.
+  }, [dispatch, setValue, cartKey, cartReady]);
 
   // ✅ Save to localStorage on form changes (debounced)
   const watchedValues = watch();
@@ -2001,66 +2148,16 @@ const CheckoutForm = () => {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
 
     saveTimeoutRef.current = setTimeout(() => {
-      const shippingFormData = {
-        email: auth?.user?.email || watchedValues.email || "",
-        firstName: watchedValues.firstName || "",
-        lastName: watchedValues.lastName || "",
-        company: watchedValues.company || "",
-        phone: watchedValues.phone || "",
-        address1: watchedValues.address1 || "",
-        address2: watchedValues.address2 || "",
-        city: watchedValues.city || "",
-        country: watchedValues.country || "",
-        state: watchedValues.state || "",
-        zip: watchedValues.zip || "",
-        newsletter: watchedValues.newsletter || false,
-        shippingMethod: watchedValues.shippingMethod || "",
-        billingSame: watchedValues.billingSame || false,
-        orderComment: watchedValues.orderComment || "",
-      };
+      const payload = buildFormPayload(watchedValues);
+      if (!payload) return;
 
-      // ✅ Shipping guard — pehle check karo
-      const hasShippingData = !!(
-        watchedValues.firstName &&
-        watchedValues.email &&
-        watchedValues.address1
-      );
+      // watch() is a new object every render, so this effect re-runs on any
+      // render (rates, totals, cart). Only save when the form actually changed.
+      const serialized = JSON.stringify(payload);
+      if (serialized === lastSavedFormRef.current) return;
+      lastSavedFormRef.current = serialized;
 
-      if (!hasShippingData) {
-        return;
-      }
-
-      // ✅ billingSame true → shipping se copy karo
-      // billingSame false → actual billing values use karo (sirf agar filled hain)
-      const billingFormData = watchedValues.billingSame
-        ? {
-            billingFirstName: watchedValues.firstName || "",
-            billingLastName: watchedValues.lastName || "",
-            billingCompany: watchedValues.company || "",
-            billingPhone: watchedValues.phone || "",
-            billingAddress1: watchedValues.address1 || "",
-            billingAddress2: watchedValues.address2 || "",
-            billingCity: watchedValues.city || "",
-            billingCountry: watchedValues.country || "",
-            billingState: watchedValues.state || "",
-            billingZip: watchedValues.zip || "",
-          }
-        : {
-            billingFirstName: watchedValues.billingFirstName || "",
-            billingLastName: watchedValues.billingLastName || "",
-            billingCompany: watchedValues.billingCompany || "",
-            billingPhone: watchedValues.billingPhone || "",
-            billingAddress1: watchedValues.billingAddress1 || "",
-            billingAddress2: watchedValues.billingAddress2 || "",
-            billingCity: watchedValues.billingCity || "",
-            billingCountry: watchedValues.billingCountry || "",
-            billingState: watchedValues.billingState || "",
-            billingZip: watchedValues.billingZip || "",
-          };
-
-      dispatch(
-        checkoutFormSave({ data: { shippingFormData, billingFormData } }),
-      );
+      dispatch(checkoutFormSave({ data: payload }));
     }, 800);
     return () => {
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
@@ -2164,9 +2261,9 @@ const CheckoutForm = () => {
     fetch("/api/get-ip")
       .then((res) => res.json())
       .then((data) => setIpAddress(data.ip));
-    fetch("/api/detect-country")
-      .then((res) => res.json())
-      .then((data) => setOrderPlaceCountry(data?.country_code));
+    getDetectedCountry()
+      .then((data) => setOrderPlaceCountry(data?.country_code || ""))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -2244,6 +2341,9 @@ const CheckoutForm = () => {
 
               {/* STEP 1: Customer */}
               <div
+                ref={(el) => {
+                  stepRefs.current[1] = el;
+                }}
                 className={cn(
                   "p-6 border-b-[1px] border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
@@ -2274,6 +2374,9 @@ const CheckoutForm = () => {
 
               {/* STEP 2: Shipping */}
               <div
+                ref={(el) => {
+                  stepRefs.current[2] = el;
+                }}
                 className={cn(
                   "p-6 border-b-[1px] border-b-[#8b8b8b]",
                   currentStep >= 3 &&
@@ -2304,12 +2407,14 @@ const CheckoutForm = () => {
                   onEdit={handleEditShipping}
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
-                  watchedShippingMethod={watchedShippingMethod}
-                />
+                  watchedShippingMethod={watchedShippingMethod}                />
               </div>
 
               {/* STEP 3: Billing */}
               <div
+                ref={(el) => {
+                  stepRefs.current[3] = el;
+                }}
                 className={cn(
                   "p-6 border-b-[1px] border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
@@ -2346,8 +2451,13 @@ const CheckoutForm = () => {
 
               {/* STEP 4: Payment */}
               {cart?.length > 0 && (
-                <div className="p-6  border-b-[1px] border-b-[#8b8b8b]">
-                  <h2 className="text-[1.92308rem] font-semibold mb-6 text-[#333333]">
+                <div
+                  ref={(el) => {
+                    stepRefs.current[4] = el;
+                  }}
+                  className="p-6  border-b border-b-[#8b8b8b]"
+                >
+                  <h2 className="text-[1.92308rem] font-normal mb-4 text-[#545454]">
                     Payment
                   </h2>
                   <PaymentStep

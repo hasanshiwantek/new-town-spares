@@ -33,6 +33,14 @@ export function CartQuoteSync() {
     (state: any) => state.shippingZone,
   );
   const { display } = useMoney();
+  // Single-address checkout prices the order itself (with the shipping being
+  // chosen, not just the one saved on the cart) and publishes that quote to
+  // the store; pricing here too would be a second order-calculate for the
+  // same order. Multi-address checkout doesn't use order-calculate.
+  const isMultiAddress = useAppSelector(
+    (state: any) => state.multiAddress?.isMultiAddress,
+  );
+  const checkoutPrices = pathname === "/checkout" && !isMultiAddress;
 
   // Load the saved rate and coupon for a changed cart (the backend drops the
   // saved rate whenever the cart's items change)
@@ -72,7 +80,11 @@ export function CartQuoteSync() {
     ? { ...cartRate, method_id: quotedRate.method_id }
     : cartRate;
   const methodIdKey =
-    cartRate && cartRate.method_id == null && !quotedRate && shippingDetail?.country
+    !checkoutPrices &&
+    cartRate &&
+    cartRate.method_id == null &&
+    !quotedRate &&
+    shippingDetail?.country
       ? [
           cartRate.service_type,
           shippingDetail.country,
@@ -118,7 +130,7 @@ export function CartQuoteSync() {
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
     },
-    !awaitingMethodId && !awaitingPricing,
+    !awaitingMethodId && !awaitingPricing && !checkoutPrices,
   );
 
   // Also "updating" in the render between the inputs becoming ready and the
@@ -139,6 +151,7 @@ export function CartQuoteSync() {
         ? quote.displayTotals
         : null;
   useEffect(() => {
+    if (checkoutPrices) return; // checkout publishes its own quote
     dispatch(
       setCartQuote({
         totals: cart.length ? shownTotals : null,
@@ -146,7 +159,7 @@ export function CartQuoteSync() {
         loading: updating,
       }),
     );
-  }, [dispatch, shownTotals, quote, updating, cart.length]);
+  }, [dispatch, shownTotals, quote, updating, cart.length, checkoutPrices]);
 
   return null;
 }
