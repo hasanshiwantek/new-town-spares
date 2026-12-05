@@ -204,10 +204,10 @@ export default function ProductListCartSidebar() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-[#333333] text-[14px] leading-snug line-clamp-2">
+                    <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 min-w-0 break-words">
                       {productName}
                     </p>
-                    <p className="text-[#333333] text-[14px] mt-1">
+                    <p className="text-[#333333] text-[14px] mt-1 truncate">
                       {sku}
                     </p>
 
@@ -216,7 +216,7 @@ export default function ProductListCartSidebar() {
                         {qtyInput(item)}
                       </div>
                       <span className="text-[#333333]">×</span>
-                      <span className="text-[#FD5430] text-[14px]">
+                      <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
                         <ProductPrice price={price} inline={true} />
                       </span>
                       <div className="flex-1" />
