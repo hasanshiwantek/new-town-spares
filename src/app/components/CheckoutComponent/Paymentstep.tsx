@@ -287,11 +287,6 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
                 {option.label}
               </span>
             </div>
-            {isSelected && option.instructions && (
-              <p className="mt-3 pl-11 whitespace-pre-line text-[13px] text-[#545454]">
-                {option.instructions}
-              </p>
-            )}
           </label>
         );
       })}
@@ -311,7 +306,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
       <button
         type="submit"
         disabled={disabled}
-        className="mt-4 h-[52px] w-full rounded-[10px] bg-[#333333] text-[16px] font-semibold text-white transition-colors hover:bg-[#1f1f1f] disabled:opacity-60 disabled:cursor-not-allowed!"
+        className="mt-4 h-[52px] w-full rounded-[10px] bg-[#FD5430] text-[16px] font-semibold text-white transition-colors hover:opacity-50 disabled:opacity-60 disabled:cursor-not-allowed!"
       >
         {isProcessing ? "Processing..." : "Place order"}
       </button>
