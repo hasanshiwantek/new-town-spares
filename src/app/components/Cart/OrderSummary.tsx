@@ -50,6 +50,7 @@ import {
 } from "../CheckoutComponent/Shippingstep";
 import ChargeCurrencyNote from "../productprice/ChargeCurrencyNote";
 import ProductPrice from "../productprice/ProductPrice";
+import { getDetectedCountry } from "@/lib/detectCountry";
 
 const OrderSummary = () => {
   const dispatch = useAppDispatch();
@@ -296,8 +297,7 @@ const OrderSummary = () => {
     const detectCountry = async () => {
       setLoadingDetectCountry(true);
       try {
-        const res = await fetch("/api/detect-country");
-        const data = await res.json();
+        const data = await getDetectedCountry();
         if (data.country_code) {
           setShowShipping(false);
           // dispatch(fetchShippingRate({}))
@@ -407,7 +407,15 @@ const OrderSummary = () => {
               onClick={() => setShowShipping(!showShipping)}
             >
               {!showShipping ? (
-                formatRate(savedShippingRate)
+                // The backend's priced shipping, in the currency shown. The
+                // saved rate itself carries no currency tag (shipping-by-rate
+                // doesn't return one), so formatting it would read its
+                // amount as the selected currency: 59.43 USD shown as 59.43 RS.
+                quoteTotals ? (
+                  formatShown(quoteTotals.exact.shipping)
+                ) : (
+                  formatRate(savedShippingRate)
+                )
               ) : (
                 ""
               )}
