@@ -1,20 +1,20 @@
 "use client";
-import React, { useEffect, useMemo } from "react";
+import { ENV_CONFIG } from "@/config/envConfig";
+import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import {
   CheckoutProvider,
   CurrencySelectorElement,
   PaymentElement,
   useCheckout,
 } from "@stripe/react-stripe-js/checkout";
-import { loadStripe } from "@stripe/stripe-js";
 import type {
   Stripe,
   StripeCheckoutContact,
   StripePaymentElement,
   StripePaymentElementChangeEvent,
 } from "@stripe/stripe-js";
-import { ENV_CONFIG } from "@/config/envConfig";
-import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
+import { loadStripe } from "@stripe/stripe-js";
+import React, { useEffect, useMemo } from "react";
 import {
   paymentElementFields,
   paymentElementLayout,
@@ -31,9 +31,7 @@ export interface StripeConfirmDetails {
   billingAddress?: StripeCheckoutContact;
 }
 
-export type StripeConfirmResult =
-  | { ok: true }
-  | { ok: false; message: string };
+export type StripeConfirmResult = { ok: true } | { ok: false; message: string };
 
 export type StripeConfirm = (
   details: StripeConfirmDetails,
@@ -51,7 +49,10 @@ export const stripeInstanceFor = (
   const cacheKey = `${key}|${account}`;
   let instance = stripeInstances.get(cacheKey);
   if (!instance) {
-    instance = loadStripe(key, account ? { stripeAccount: account } : undefined);
+    instance = loadStripe(
+      key,
+      account ? { stripeAccount: account } : undefined,
+    );
     stripeInstances.set(cacheKey, instance);
   }
   return instance;
@@ -69,6 +70,8 @@ interface Props {
   email: string;
   onChange: (event: StripePaymentElementChangeEvent) => void;
   onReady: (element: StripePaymentElement) => void;
+  // The form couldn't load (bad session, Stripe error): shown instead
+  onLoadError?: () => void;
   // Adaptive Pricing: true while the shopper pays in their local currency
   // (only Stripe can convert, so offline methods are hidden meanwhile)
   onLocalCurrencyChange?: (isLocal: boolean) => void;
@@ -80,9 +83,15 @@ const Inner = ({
   email,
   onChange,
   onReady,
+  onLoadError,
   onLocalCurrencyChange,
 }: Omit<Props, "clientSecret">) => {
   const checkoutState = useCheckout();
+
+  const sessionFailed = checkoutState.type === "error";
+  useEffect(() => {
+    if (sessionFailed) onLoadError?.();
+  }, [sessionFailed, onLoadError]);
 
   // Give Stripe the email as soon as the session loads (unless the session
   // already has one), so Link can look the shopper up
@@ -111,7 +120,10 @@ const Inner = ({
   useEffect(() => {
     onLocalCurrencyChange?.(isLocalCurrency);
   }, [isLocalCurrency, onLocalCurrencyChange]);
-  useEffect(() => () => onLocalCurrencyChange?.(false), [onLocalCurrencyChange]);
+  useEffect(
+    () => () => onLocalCurrencyChange?.(false),
+    [onLocalCurrencyChange],
+  );
 
   useEffect(() => {
     if (checkoutState.type !== "success") {
@@ -159,6 +171,7 @@ const Inner = ({
         }}
         onChange={onChange}
         onReady={onReady}
+        onLoadError={onLoadError}
       />
     </div>
   );

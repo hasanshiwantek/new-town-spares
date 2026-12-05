@@ -1,13 +1,14 @@
 "use client";
-import React, { useCallback, useRef, useState } from "react";
+import type { CheckoutPaymentOption } from "@/hooks/useStorefrontPaymentMethods";
+import type { StripeCheckoutSession } from "@/hooks/useStripeCheckoutSession";
 import { PaymentElement, useElements } from "@stripe/react-stripe-js";
 import type {
   StripePaymentElement,
   StripePaymentElementChangeEvent,
 } from "@stripe/stripe-js";
-import { UseFormRegister, FieldErrors } from "react-hook-form";
-import type { CheckoutPaymentOption } from "@/hooks/useStorefrontPaymentMethods";
-import type { StripeCheckoutSession } from "@/hooks/useStripeCheckoutSession";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FieldErrors, UseFormRegister } from "react-hook-form";
+import PaymentSkeleton from "./PaymentSkeleton";
 import StripeCheckoutSection, { StripeConfirm } from "./StripeCheckoutSection";
 import {
   paymentElementFields,
@@ -76,6 +77,13 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   // Adaptive Pricing: the shopper is paying in their local currency, which
   // only Stripe can charge
   const [payingInLocalCurrency, setPayingInLocalCurrency] = useState(false);
+  // Stripe's card form has rendered (or failed to); a skeleton shows until then
+  const [stripeFormReady, setStripeFormReady] = useState(false);
+  // A new Checkout Session mounts a new form
+  const sessionSecret = checkoutSession?.session?.clientSecret;
+  useEffect(() => {
+    setStripeFormReady(false);
+  }, [sessionSecret]);
   const selected = paymentOptions.find((o) => o.value === watchedPaymentMethod);
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
   const offlineOptions = payingInLocalCurrency
@@ -108,6 +116,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   // earlier visit to this step no longer matches what's on screen
   const handleStripeReady = (element: StripePaymentElement) => {
     paymentElementRef.current = element;
+    setStripeFormReady(true);
     if (watchedPaymentMethod === "stripe") {
       handlePaymentSelection("");
       onStripeMethodChange(null);
@@ -136,12 +145,32 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
     paymentElementRef.current?.collapse();
   };
 
+  // Stripe's form stays mounted (it has to, to load) but invisible under the
+  // skeleton until it's ready
+  const withSkeleton = (form: React.ReactNode) => (
+    <div className="relative">
+      {!stripeFormReady && <PaymentSkeleton label="Loading card payment" />}
+      <div
+        aria-hidden={!stripeFormReady}
+        className={
+          stripeFormReady
+            ? undefined
+            : "pointer-events-none absolute inset-x-0 top-0 opacity-0"
+        }
+      >
+        {form}
+      </div>
+    </div>
+  );
+  // Show Stripe's own error instead of a skeleton that never ends
+  const handleStripeLoadError = () => setStripeFormReady(true);
+
   const renderStripe = () => {
     if (!stripeOption) return null;
 
     // Payment Element + PaymentMethod for place-order
     if (!checkoutSession) {
-      return (
+      return withSkeleton(
         <PaymentElement
           options={{
             layout: paymentElementLayout,
@@ -150,13 +179,14 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           }}
           onChange={handleStripeChange}
           onReady={handleStripeReady}
-        />
+          onLoadError={handleStripeLoadError}
+        />,
       );
     }
 
     // Checkout Session: one per order total, made by the backend
     if (checkoutSession.session && stripeOption.stripe) {
-      return (
+      return withSkeleton(
         <StripeCheckoutSection
           clientSecret={checkoutSession.session.clientSecret}
           config={stripeOption.stripe}
@@ -164,8 +194,9 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           email={checkoutSession.email}
           onChange={handleStripeChange}
           onReady={handleStripeReady}
+          onLoadError={handleStripeLoadError}
           onLocalCurrencyChange={handleLocalCurrencyChange}
-        />
+        />,
       );
     }
     if (checkoutSession.error) {
@@ -182,11 +213,8 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         </div>
       );
     }
-    return (
-      <p role="status" className="text-sm text-[#757575]">
-        Loading card payment...
-      </p>
-    );
+    // The session is being created
+    return <PaymentSkeleton label="Loading card payment" />;
   };
 
   if (isCompleted && !isActive) {
@@ -211,9 +239,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   return (
     <div className="space-y-3">
       {paymentMethodsLoading && paymentOptions.length === 0 && (
-        <p role="status" className="text-sm text-[#757575]">
-          Loading payment methods...
-        </p>
+        <PaymentSkeleton />
       )}
 
       {!paymentMethodsLoading && paymentOptions.length === 0 && (

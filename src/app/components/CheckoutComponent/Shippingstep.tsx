@@ -962,10 +962,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         rules={{ required: "State/Province is required" }}
                         render={({ field }) => (
                           <Select
-                            onValueChange={(val: any) => {
-                              field.onChange(val);
-                              register("state").onChange(val);
-                            }}
+                            // field.onChange sets the value; register's onChange
+                            // wants a DOM event, not the picked code
+                            onValueChange={field.onChange}
                             value={field.value}
                           >
                             <SelectTrigger
