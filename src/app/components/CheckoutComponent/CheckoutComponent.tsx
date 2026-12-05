@@ -21,6 +21,7 @@ import {
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
 import { money, rateCurrency, toMajor } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -58,19 +59,20 @@ import type {
   StripeElements,
   StripeElementsOptions,
 } from "@stripe/stripe-js";
-import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
+import { countriesWithoutPostalCode } from "@/const/country-level";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
+import { getDetectedCountry } from "@/lib/detectCountry";
+import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { fetchCustomerAddress } from "@/redux/slices/myaccountSlice";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
-import { removeFromSessionStorage, removeFromStorage } from "@/utils/storage";
 import BillingStep from "./Billingstep";
 import CheckoutMultipleOrderSummary from "./CheckoutMultipleOrderSummary";
 import CheckoutOrderSummary from "./CheckoutOrderSummary";
@@ -88,9 +90,6 @@ import ShippingStep, {
 } from "./Shippingstep";
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
-import { getDetectedCountry } from "@/lib/detectCountry";
-import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
-import { countriesWithoutPostalCode } from "@/const/country-level";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 function splitName(fullName: string) {
@@ -427,7 +426,7 @@ const CheckoutForm = () => {
     loading: paymentMethodsLoading,
     error: paymentMethodsError,
   } = useStorefrontPaymentMethods(ratesNotReadyMessage ? null : chargeCurrency);
-  
+
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -1051,7 +1050,7 @@ const CheckoutForm = () => {
       // Re-run order-calculate for the placed order, tagged with its id.
       // The order is already placed, so a failure here must not fail checkout.
       const placed = Array.isArray(orderData) ? orderData[0] : orderData;
-      const orderId = placed?.orderNumber;
+      const orderId = Number(placed?.orderNumber);
       if (orderId) {
         const priced = buildCalculateRequest(calcInput, {
           id: orderCurrency?.id,
@@ -1115,7 +1114,6 @@ const CheckoutForm = () => {
       stripeCurrency: stripeOption?.stripe?.stripeCurrency ?? null,
     }),
   });
-
 
   // Step navigation handlers
   // const handleContinueToShipping = async () => {
@@ -1235,7 +1233,6 @@ const CheckoutForm = () => {
     setCurrentStep(4);
   };
 
-
   // The order is placed: clear the cart and checkout state, open the order
   const finishOrder = (orderData: any, data: CheckoutFormValues) => {
     skipEmptyCartCheckRef.current = true;
@@ -1247,14 +1244,12 @@ const CheckoutForm = () => {
     dispatch(fetchShippingRate());
     dispatch(setLastOrder(orderData));
     dispatch(clearCart());
-    removeFromSessionStorage("quoteToken");
     dispatch(removeManualDiscount());
     dispatch(removeCoupon());
     dispatch(resetMultiAddress());
     dispatch(resetShippingRates());
     dispatch(setIsMultiAddress(false));
     dispatch(fetchCartList());
-    removeFromStorage("sessionId");
     window.location.href = `/checkout/order-information/${orderData?.[0]?.orderNumber}`;
   };
 
@@ -2061,7 +2056,7 @@ const CheckoutForm = () => {
   }, [auth?.isAuthenticated]);
 
   return (
-    <div className="min-h-screen py-10md:px-[6%]  xl:px-0 2xl:px-0   w-full max-w-[1170px] mx-auto px-4 lg:px-0 ">
+    <div className="min-h-screen py-10md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0 ">
       {!isCheckoutReady && <CheckoutSkeleton />}
 
       {/* Kept mounted while loading so form values and Stripe elements persist */}
@@ -2100,7 +2095,7 @@ const CheckoutForm = () => {
                   stepRefs.current[1] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 2 && "md:flex md:items-start md:gap-6",
                 )}
@@ -2131,7 +2126,7 @@ const CheckoutForm = () => {
                   stepRefs.current[2] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   currentStep >= 3 &&
                     "relative md:flex md:items-start md:gap-6",
                 )}
@@ -2160,7 +2155,8 @@ const CheckoutForm = () => {
                   onEdit={handleEditShipping}
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
-                  watchedShippingMethod={watchedShippingMethod}                />
+                  watchedShippingMethod={watchedShippingMethod}
+                />
               </div>
 
               {/* STEP 3: Billing */}
@@ -2169,7 +2165,7 @@ const CheckoutForm = () => {
                   stepRefs.current[3] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 4 &&
                     "relative md:flex md:items-start md:gap-6",
@@ -2220,37 +2216,37 @@ const CheckoutForm = () => {
                     stripe={storeStripe?.stripe ?? null}
                     options={stripeElementsOptions}
                   >
-                  <StripeHandlesBridge onChange={setCardStripe} />
-                  <PaymentStep
-                    register={register}
-                    errors={errors}
-                    watchedPaymentMethod={watchedPaymentMethod}
-                    handlePaymentSelection={handlePaymentSelection}
-                    onStripeMethodChange={setStripeMethodType}
-                    isProcessing={isProcessing}
-                    stripe={cardStripe.stripe}
-                    notReadyMessage={chargeNotReadyMessage}
-                    isActive={currentStep === 4}
-                    isCompleted={completedSteps.includes(4)}
-                    onEdit={handleEditPayment}
-                    paymentOptions={paymentOptions}
-                    paymentMethodsLoading={paymentMethodsLoading}
-                    paymentMethodsError={paymentMethodsError}
-                    checkoutSession={
-                      payViaCheckoutSession
-                        ? {
-                            ...stripeSession,
-                            confirmRef: stripeConfirmRef,
-                            email: (watchedEmail || "").trim(),
-                          }
-                        : null
-                    }
-                    paymentMethodLabel={
-                      selectedPaymentOption
-                        ? paymentMethodName(watchedPaymentMethod)
-                        : undefined
-                    }
-                  />
+                    <StripeHandlesBridge onChange={setCardStripe} />
+                    <PaymentStep
+                      register={register}
+                      errors={errors}
+                      watchedPaymentMethod={watchedPaymentMethod}
+                      handlePaymentSelection={handlePaymentSelection}
+                      onStripeMethodChange={setStripeMethodType}
+                      isProcessing={isProcessing}
+                      stripe={cardStripe.stripe}
+                      notReadyMessage={chargeNotReadyMessage}
+                      isActive={currentStep === 4}
+                      isCompleted={completedSteps.includes(4)}
+                      onEdit={handleEditPayment}
+                      paymentOptions={paymentOptions}
+                      paymentMethodsLoading={paymentMethodsLoading}
+                      paymentMethodsError={paymentMethodsError}
+                      checkoutSession={
+                        payViaCheckoutSession
+                          ? {
+                              ...stripeSession,
+                              confirmRef: stripeConfirmRef,
+                              email: (watchedEmail || "").trim(),
+                            }
+                          : null
+                      }
+                      paymentMethodLabel={
+                        selectedPaymentOption
+                          ? paymentMethodName(watchedPaymentMethod)
+                          : undefined
+                      }
+                    />
                   </Elements>
                 </div>
               )}
@@ -2315,14 +2311,14 @@ const CheckoutForm = () => {
             <Button
               variant="outline"
               onClick={() => setIsDialogOpen(false)}
-              className="!p-4 !text-lg"
+              className="p-4! text-lg!"
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={confirmDelete}
-              className="!p-4 !text-lg"
+              className="p-4! text-lg!"
             >
               Confirm
             </Button>
