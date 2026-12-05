@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
-import Image from "next/image";
 import { UseFormRegister, FieldErrors } from "react-hook-form";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { RootState } from "@/redux/store";
@@ -13,11 +12,6 @@ interface CustomerStepProps {
   register: UseFormRegister<any>;
   errors: FieldErrors;
   onContinue: () => void;
-  walletSupport: {
-    applePay: boolean;
-    googlePay: boolean;
-  };
-  onWalletClick: (method: string) => void;
   isActive: boolean;
   isCompleted: boolean;
   onEdit?: () => void;
@@ -28,8 +22,6 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
   register,
   errors,
   onContinue,
-  walletSupport,
-  onWalletClick,
   isActive,
   isCompleted,
   onEdit,
@@ -149,34 +141,8 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
             </div>
           )}
 
-          {/* Apple Pay Button */}
-          <button
-            type="button"
-            onClick={() => onWalletClick("apple_pay")}
-            className={`w-full h-[48px] bg-white border text-white rounded flex items-center justify-center transition ${!walletSupport.applePay ? "hidden" : ""}`}
-          >
-            <Image
-              src="/checkouticon/Apple-icon.svg"
-              alt="Apple Pay"
-              className=""
-              width={30}
-              height={30}
-            />
-          </button>
-
-          {/* Google Pay Button */}
-          <button
-            type="button"
-            onClick={() => onWalletClick("google_pay")}
-            className={`w-full h-[48px] bg-black text-white rounded flex items-center justify-center hover:bg-gray-900 transition ${!walletSupport.googlePay ? "hidden" : ""}`}
-          >
-            <Image
-              src="/checkouticon/googlepay.png"
-              alt="Google Pay"
-              width={80}
-              height={30}
-            />
-          </button>
+          {/* Apple Pay, Google Pay and Link: in the payment step's Stripe
+              form, and the Link button at the top of checkout */}
         </div>
       ) : null}
     </>

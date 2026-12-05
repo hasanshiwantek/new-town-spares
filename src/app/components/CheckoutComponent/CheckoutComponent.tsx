@@ -21,7 +21,7 @@ import {
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
-import { apiFetch } from "@/lib/apiFetch";
+import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
 import { money, rateCurrency, toMajor } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -53,29 +53,26 @@ import {
   setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
-import {
-  Elements,
-  PaymentRequestButtonElement,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
+import { Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import type {
+  Stripe,
+  StripeElements,
   StripeElementsOptions,
-  PaymentRequest as StripePaymentRequest,
 } from "@stripe/stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
+import { countriesWithoutPostalCode } from "@/const/country-level";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
+import { getDetectedCountry } from "@/lib/detectCountry";
+import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { fetchCustomerAddress } from "@/redux/slices/myaccountSlice";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
-import type { PaymentRequestPaymentMethodEvent } from "@stripe/stripe-js";
 import BillingStep from "./Billingstep";
 import CheckoutMultipleOrderSummary from "./CheckoutMultipleOrderSummary";
 import CheckoutOrderSummary from "./CheckoutOrderSummary";
@@ -93,9 +90,6 @@ import ShippingStep, {
 } from "./Shippingstep";
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
-import { getDetectedCountry } from "@/lib/detectCountry";
-import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
-import { countriesWithoutPostalCode } from "@/const/country-level";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 function splitName(fullName: string) {
@@ -106,8 +100,6 @@ function splitName(fullName: string) {
     lastName: parts.join(" "),
   };
 }
-// Stripe publishable key
-const stripePromise = loadStripe(ENV_CONFIG.stripePublishableKey);
 
 // Payment Element without a PaymentIntent up front: checkout keeps the
 // amount/currency current (elements.update) and turns the customer's choice
@@ -121,6 +113,42 @@ const stripeElementsOptions: StripeElementsOptions = {
   excludedPaymentMethodTypes: ["klarna"],
   fonts: stripeFonts,
   appearance: stripeAppearance,
+};
+
+// The Stripe instance and Elements of the payment step's own provider (on the
+// store's Stripe account), handed up to the form for submit and amount updates
+type StripeHandles = { stripe: Stripe | null; elements: StripeElements | null };
+const StripeHandlesBridge = ({
+  onChange,
+}: {
+  onChange: (handles: StripeHandles) => void;
+}) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  useEffect(() => {
+    onChange({ stripe, elements });
+    return () => onChange({ stripe: null, elements: null });
+  }, [stripe, elements, onChange]);
+  return null;
+};
+
+// Stripe for payment methods that place-order charges: the store's account for
+// this currency (publishableKey + stripeAccountId from web/payment-methods).
+// Local testing can swap in another test account's key
+// (NEXT_PUBLIC_STRIPE_DEV_PUBLISHABLE_KEY); place-order then only works if the
+// backend charges on that account too.
+const storeStripeAccountOf = (config?: StripeCheckoutConfig | null) => {
+  if (!config) return null;
+  const publishableKey = ENV_CONFIG.stripeDevPublishableKey
+    ? ENV_CONFIG.stripeDevPublishableKey
+    : config.storeAccount.publishableKey;
+  const stripeAccountId = ENV_CONFIG.stripeDevPublishableKey
+    ? null
+    : config.storeAccount.stripeAccountId;
+  return {
+    key: `${publishableKey || ""}|${stripeAccountId || ""}`,
+    stripe: stripeInstanceFor(publishableKey, stripeAccountId),
+  };
 };
 
 // Billing name, phone and address for Stripe. The Payment Element doesn't
@@ -253,14 +281,6 @@ const CheckoutForm = () => {
   const [orderPlaceCountry, setOrderPlaceCountry] = useState("");
   // The method open in Stripe's Payment Element ("card", "google_pay", ...)
   const [stripeMethodType, setStripeMethodType] = useState<string | null>(null);
-  const [paymentRequest, setPaymentRequest] =
-    useState<StripePaymentRequest | null>(null);
-  const [walletSupport, setWalletSupport] = useState<{
-    applePay: boolean;
-    googlePay: boolean;
-  }>({ applePay: false, googlePay: false });
-  const [pendingWalletForm, setPendingWalletForm] =
-    useState<CheckoutFormValues | null>(null);
   const {
     isMultiAddress,
     completedDestinations,
@@ -268,8 +288,13 @@ const CheckoutForm = () => {
     destShippingRates,
     destRatesLoading,
   } = useAppSelector((state) => state.multiAddress);
-  const stripe = useStripe();
-  const elements = useElements();
+  // The payment step's provider, on the store's Stripe account: the card
+  // form and submit use these
+  const [cardStripe, setCardStripe] = useState<StripeHandles>({
+    stripe: null,
+    elements: null,
+  });
+  const cardElements = cardStripe.elements;
   const router = useRouter();
   const emptyCartWarningShownRef = useRef(false);
   const skipEmptyCartCheckRef = useRef(false);
@@ -697,12 +722,6 @@ const CheckoutForm = () => {
   const chargeTotalMinor =
     chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, baseCurrency));
 
-  // Order total in the selected currency, for the shipping-rate request
-  // (`currency: selectedCurrency` there)
-  const selectedOrderTotal = displayTotals
-    ? toMajor(displayTotals.total)
-    : toChargeMajor(money(finalTotal, baseCurrency));
-
   // Order payload amounts, in the charge currency — the same rounded amounts
   // the summary shows and Stripe charges
   const chargeAmount = (
@@ -857,147 +876,13 @@ const CheckoutForm = () => {
   // The Payment Element lists the methods Stripe offers for this amount and
   // currency, so keep it on the amount we'll charge
   useEffect(() => {
-    if (!elements || !chargeCurrency || !(chargeTotalMinor > 0)) return;
-    elements.update({
+    if (!cardElements || !chargeCurrency || !(chargeTotalMinor > 0)) return;
+    cardElements.update({
       amount: chargeTotalMinor,
       currency: chargeCurrency.toLowerCase(),
     });
-  }, [elements, chargeTotalMinor, chargeCurrency]);
+  }, [cardElements, chargeTotalMinor, chargeCurrency]);
 
-  useEffect(() => {
-    if (!stripe || cart.length === 0) {
-      setPaymentRequest(null);
-      setWalletSupport({ applePay: false, googlePay: false });
-      return;
-    }
-
-    // const pr = stripe.paymentRequest({
-    //   country: "US",
-    //   currency: "usd",
-    //   total: {
-    //     label: "Order Total",
-    //     amount: Math.max(0, Math.round(finalTotal * 100)), // USE finalTotal
-    //   },
-    //   requestPayerName: true,
-    //   requestPayerEmail: true,
-    //   requestPayerPhone: true,
-    // });
-
-    // const pr = stripe.paymentRequest({
-    //   country: "US",
-    //   currency: "usd",
-
-    //   total: {
-    //     label: "Order Total",
-    //     amount: Math.max(0, Math.round(finalTotal * 100)),
-    //   },
-
-    //   requestPayerName: true,
-    //   requestPayerEmail: true,
-    //   requestPayerPhone: true,
-
-    //   requestShipping: true,
-    // });
-    const pr = stripe.paymentRequest({
-      country: "US",
-      currency: chargeCurrency.toLowerCase(),
-      total: {
-        label: "Order Total",
-        amount: Math.max(0, chargeTotalMinor),
-      },
-    });
-    pr.on("shippingaddresschange", async (event) => {
-      try {
-        const response = await apiFetch("web/checkout/get-shipping-rates", {
-          method: "POST",
-          json: {
-            destination: {
-              state: event.shippingAddress.region,
-              country_code: event.shippingAddress.country,
-              postal_code: event.shippingAddress.postalCode,
-            },
-
-            package: {
-              total_weight: calculatePackage(cart).total_weight,
-              weight_unit: "LB",
-              order_total: selectedOrderTotal,
-              item_count: calculatePackage(cart).item_count,
-              package_value: selectedOrderTotal,
-            },
-            currency: selectedCurrency,
-          },
-        });
-
-        const data = await response.json();
-
-        if (!data.success || !data.rates?.length) {
-          event.updateWith({
-            status: "invalid_shipping_address",
-          });
-
-          return;
-        }
-
-        event.updateWith({
-          status: "success",
-
-          shippingOptions: data.rates.map((rate: any) => ({
-            id: String(rate.method_id),
-            label: rate.display_name,
-            detail: rate.display_name,
-            amount: toChargeMinor(ofRate(rate)),
-          })),
-        });
-      } catch (err) {
-        event.updateWith({
-          status: "fail",
-        });
-      }
-    });
-
-    pr.on("shippingoptionchange", (event) => {
-      const shippingCost = Number(event.shippingOption.amount || 0);
-
-      event.updateWith({
-        status: "success",
-
-        total: {
-          label: "Order Total",
-          amount: chargeTotalMinor + shippingCost,
-        },
-      });
-    });
-
-    let isMounted = true;
-
-    pr.canMakePayment().then((result) => {
-      if (!isMounted) return;
-      if (result) {
-        setPaymentRequest(pr);
-        setWalletSupport({
-          applePay: Boolean(result.applePay),
-          googlePay: Boolean(result.googlePay || result.browserPay),
-        });
-      } else {
-        setPaymentRequest(null);
-        setWalletSupport({ applePay: true, googlePay: true });
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [
-    stripe,
-    cart,
-    finalTotal,
-    selectedOrderTotal,
-    selectedCurrency,
-    chargeCurrency,
-    chargeTotalMinor,
-    toChargeMinor,
-    ofRate,
-  ]); // DEPENDENCY: finalTotal instead of total
   const getDeviceType = () => {
     if (typeof window === "undefined") return "New Town Spares (Desktop)";
 
@@ -1198,6 +1083,9 @@ const CheckoutForm = () => {
   // and a new one whenever the total, currency or email changes
   const payViaCheckoutSession = ENV_CONFIG.stripeCheckoutSessions;
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
+  // Stripe on the store's account, for the card form and the Link button
+  // (cached per key + account, so the same promise each render)
+  const storeStripe = storeStripeAccountOf(stripeOption?.stripe);
   const stripeConfirmRef = useRef<StripeConfirm | null>(null);
   const watchedEmail = watch("email");
   const stripeSession = useStripeCheckoutSession({
@@ -1226,76 +1114,6 @@ const CheckoutForm = () => {
       stripeCurrency: stripeOption?.stripe?.stripeCurrency ?? null,
     }),
   });
-
-  useEffect(() => {
-    if (!paymentRequest) {
-      return;
-    }
-
-    const handlePaymentMethod = async (
-      event: PaymentRequestPaymentMethodEvent,
-    ) => {
-      if (!pendingWalletForm) {
-        event.complete("fail");
-        errorMessage("Unable to process wallet payment. Please try again.");
-        setIsProcessing(false);
-        return;
-      }
-
-      try {
-        const orderData = await placeOrder({
-          ...pendingWalletForm,
-          paymentMethodId: event.paymentMethod.id,
-        });
-        const orderId = orderData?.[0]?.orderNumber;
-        if (!orderId) {
-          event.complete("fail");
-          errorMessage("Unable to identify the placed order.");
-          setIsProcessing(false);
-          return;
-        }
-
-        event.complete("success");
-
-        skipEmptyCartCheckRef.current = true;
-        const orderNumber = orderData?.[0]?.orderNumber;
-
-        dispatch(removeShippingRate());
-        dispatch(fetchShippingRate());
-        dispatch(setLastOrder(orderData));
-        dispatch(clearCart());
-        dispatch(removeManualDiscount());
-        dispatch(removeCoupon());
-        dispatch(resetMultiAddress()); // ✅ ADD
-        dispatch(resetShippingRates()); // ✅ ADD
-        dispatch(setIsMultiAddress(false));
-        dispatch(fetchCartList());
-        window.location.href = `/checkout/order-information/${orderNumber}`;
-      } catch (err: any) {
-        event.complete("fail");
-        const message =
-          err?.response?.data?.message || err?.message || "Payment failed.";
-
-        errorMessage(message);
-        setIsProcessing(false);
-      } finally {
-        setPendingWalletForm(null);
-      }
-    };
-
-    const handleCancel = () => {
-      setIsProcessing(false);
-      setPendingWalletForm(null);
-    };
-
-    paymentRequest.on("paymentmethod", handlePaymentMethod);
-    paymentRequest.on("cancel", handleCancel);
-
-    return () => {
-      paymentRequest.off("paymentmethod", handlePaymentMethod);
-      paymentRequest.off("cancel", handleCancel);
-    };
-  }, [paymentRequest, pendingWalletForm, placeOrder, dispatch, router]);
 
   // Step navigation handlers
   // const handleContinueToShipping = async () => {
@@ -1415,46 +1233,6 @@ const CheckoutForm = () => {
     setCurrentStep(4);
   };
 
-  const handleWalletClick = (method: string) => {
-    handlePaymentSelection(method);
-
-    // Amounts would be 0 without the exchange rate
-    if (chargeNotReadyMessage) {
-      errorMessage(chargeNotReadyMessage);
-      return;
-    }
-
-    if (shippingUpdating) {
-      errorMessage(
-        "Shipping rates are updating. Please try again in a moment.",
-      );
-      return;
-    }
-
-    if (!paymentRequest) {
-      const methodName = method === "apple_pay" ? "Apple Pay" : "Google Pay";
-      errorMessage(
-        `${methodName} is not available. Please use a supported device/browser or try credit card payment.`,
-      );
-      return;
-    }
-
-    const formData = watch();
-    setPendingWalletForm(formData as CheckoutFormValues);
-    setIsProcessing(true);
-
-    try {
-      paymentRequest.show();
-    } catch (err: any) {
-      const methodName = method === "apple_pay" ? "Apple Pay" : "Google Pay";
-      errorMessage(
-        `Could not open ${methodName}. Please ensure you have a card set up in your wallet or try credit card payment.`,
-      );
-      setIsProcessing(false);
-      setPendingWalletForm(null);
-    }
-  };
-
   // The order is placed: clear the cart and checkout state, open the order
   const finishOrder = (orderData: any, data: CheckoutFormValues) => {
     skipEmptyCartCheckRef.current = true;
@@ -1503,6 +1281,7 @@ const CheckoutForm = () => {
     0,
   );
   const showLinkExpress =
+    !!storeStripe &&
     !!stripeOption?.stripe?.options.link &&
     !auth?.isAuthenticated &&
     currentStep !== 4 &&
@@ -1755,6 +1534,8 @@ const CheckoutForm = () => {
         }
         paidSessionId = sessionId;
       } else if (paysWithStripe) {
+        // The payment step's Stripe, on the store's account
+        const { stripe, elements } = cardStripe;
         if (!stripe || !elements) {
           errorMessage("Payment service is not ready yet. Please try again.");
           setIsProcessing(false);
@@ -2275,30 +2056,11 @@ const CheckoutForm = () => {
   }, [auth?.isAuthenticated]);
 
   return (
-    <div className="min-h-screen py-10md:px-[6%]  xl:px-0 2xl:px-0   w-full max-w-[1170px] mx-auto px-4 lg:px-0 ">
+    <div className="min-h-screen py-10md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0 ">
       {!isCheckoutReady && <CheckoutSkeleton />}
 
       {/* Kept mounted while loading so form values and Stripe elements persist */}
       <div className={cn(!isCheckoutReady && "hidden")}>
-        {paymentRequest && (
-          <div>
-            {paymentRequest && (
-              <PaymentRequestButtonElement
-                options={{
-                  paymentRequest,
-                }}
-                onClick={(event) => {
-                  // Amounts would be 0 without the exchange rate
-                  if (chargeNotReadyMessage) {
-                    event.preventDefault();
-                    errorMessage(chargeNotReadyMessage);
-                  }
-                }}
-              />
-            )}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* LEFT SECTION - Multi-step form */}
@@ -2311,17 +2073,7 @@ const CheckoutForm = () => {
                   // Local testing can swap in another test account's key
                   // (NEXT_PUBLIC_STRIPE_DEV_PUBLISHABLE_KEY); place-order then
                   // only works if the backend charges on that account too.
-                  stripe={
-                    ENV_CONFIG.stripeDevPublishableKey
-                      ? stripeInstanceFor(
-                          ENV_CONFIG.stripeDevPublishableKey,
-                          null,
-                        )
-                      : stripeInstanceFor(
-                          stripeOption!.stripe!.storeAccount.publishableKey,
-                          stripeOption!.stripe!.storeAccount.stripeAccountId,
-                        )
-                  }
+                  stripe={storeStripe!.stripe}
                   currency={chargeCurrency}
                   amountWithoutShipping={linkAmountWithoutShipping}
                   getShippingRates={getLinkShippingRates}
@@ -2343,7 +2095,7 @@ const CheckoutForm = () => {
                   stepRefs.current[1] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 2 && "md:flex md:items-start md:gap-6",
                 )}
@@ -2361,8 +2113,6 @@ const CheckoutForm = () => {
                   register={register}
                   errors={errors}
                   onContinue={handleContinueToShipping}
-                  walletSupport={walletSupport}
-                  onWalletClick={handleWalletClick}
                   isActive={currentStep === 1}
                   isCompleted={completedSteps.includes(1)}
                   onEdit={handleEditCustomer}
@@ -2376,7 +2126,7 @@ const CheckoutForm = () => {
                   stepRefs.current[2] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   currentStep >= 3 &&
                     "relative md:flex md:items-start md:gap-6",
                 )}
@@ -2415,7 +2165,7 @@ const CheckoutForm = () => {
                   stepRefs.current[3] = el;
                 }}
                 className={cn(
-                  "p-6 border-b-[1px] border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-[#8b8b8b]",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 4 &&
                     "relative md:flex md:items-start md:gap-6",
@@ -2459,36 +2209,45 @@ const CheckoutForm = () => {
                   <h2 className="text-[1.92308rem] font-normal mb-4 text-[#545454]">
                     Payment
                   </h2>
-                  <PaymentStep
-                    register={register}
-                    errors={errors}
-                    watchedPaymentMethod={watchedPaymentMethod}
-                    handlePaymentSelection={handlePaymentSelection}
-                    onStripeMethodChange={setStripeMethodType}
-                    isProcessing={isProcessing}
-                    stripe={stripe}
-                    notReadyMessage={chargeNotReadyMessage}
-                    isActive={currentStep === 4}
-                    isCompleted={completedSteps.includes(4)}
-                    onEdit={handleEditPayment}
-                    paymentOptions={paymentOptions}
-                    paymentMethodsLoading={paymentMethodsLoading}
-                    paymentMethodsError={paymentMethodsError}
-                    checkoutSession={
-                      payViaCheckoutSession
-                        ? {
-                            ...stripeSession,
-                            confirmRef: stripeConfirmRef,
-                            email: (watchedEmail || "").trim(),
-                          }
-                        : null
-                    }
-                    paymentMethodLabel={
-                      selectedPaymentOption
-                        ? paymentMethodName(watchedPaymentMethod)
-                        : undefined
-                    }
-                  />
+                  {/* The card form's own Stripe, on the store's account (a
+                      new account remounts just this step) */}
+                  <Elements
+                    key={storeStripe?.key ?? "none"}
+                    stripe={storeStripe?.stripe ?? null}
+                    options={stripeElementsOptions}
+                  >
+                    <StripeHandlesBridge onChange={setCardStripe} />
+                    <PaymentStep
+                      register={register}
+                      errors={errors}
+                      watchedPaymentMethod={watchedPaymentMethod}
+                      handlePaymentSelection={handlePaymentSelection}
+                      onStripeMethodChange={setStripeMethodType}
+                      isProcessing={isProcessing}
+                      stripe={cardStripe.stripe}
+                      notReadyMessage={chargeNotReadyMessage}
+                      isActive={currentStep === 4}
+                      isCompleted={completedSteps.includes(4)}
+                      onEdit={handleEditPayment}
+                      paymentOptions={paymentOptions}
+                      paymentMethodsLoading={paymentMethodsLoading}
+                      paymentMethodsError={paymentMethodsError}
+                      checkoutSession={
+                        payViaCheckoutSession
+                          ? {
+                              ...stripeSession,
+                              confirmRef: stripeConfirmRef,
+                              email: (watchedEmail || "").trim(),
+                            }
+                          : null
+                      }
+                      paymentMethodLabel={
+                        selectedPaymentOption
+                          ? paymentMethodName(watchedPaymentMethod)
+                          : undefined
+                      }
+                    />
+                  </Elements>
                 </div>
               )}
             </div>
@@ -2552,14 +2311,14 @@ const CheckoutForm = () => {
             <Button
               variant="outline"
               onClick={() => setIsDialogOpen(false)}
-              className="!p-4 !text-lg"
+              className="p-4! text-lg!"
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={confirmDelete}
-              className="!p-4 !text-lg"
+              className="p-4! text-lg!"
             >
               Confirm
             </Button>
@@ -2570,13 +2329,8 @@ const CheckoutForm = () => {
   );
 };
 
-// Main component with Stripe Elements provider
-const CheckoutComponent = () => {
-  return (
-    <Elements stripe={stripePromise} options={stripeElementsOptions}>
-      <CheckoutForm />
-    </Elements>
-  );
-};
+// Stripe is loaded where it's used, on the store's account: the payment step
+// and the Link button each have their own provider
+const CheckoutComponent = () => <CheckoutForm />;
 
 export default CheckoutComponent;
