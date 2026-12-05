@@ -72,7 +72,6 @@ import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { fetchCustomerAddress } from "@/redux/slices/myaccountSlice";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
-import { removeFromSessionStorage, removeFromStorage } from "@/utils/storage";
 import type { PaymentRequestPaymentMethodEvent } from "@stripe/stripe-js";
 import BillingStep from "./Billingstep";
 import CheckoutMultipleOrderSummary from "./CheckoutMultipleOrderSummary";
@@ -1262,14 +1261,12 @@ const CheckoutForm = () => {
         dispatch(fetchShippingRate());
         dispatch(setLastOrder(orderData));
         dispatch(clearCart());
-        removeFromSessionStorage("quoteToken");
         dispatch(removeManualDiscount());
         dispatch(removeCoupon());
         dispatch(resetMultiAddress()); // ✅ ADD
         dispatch(resetShippingRates()); // ✅ ADD
         dispatch(setIsMultiAddress(false));
         dispatch(fetchCartList());
-        removeFromStorage("sessionId");
         window.location.href = `/checkout/order-information/${orderNumber}`;
       } catch (err: any) {
         event.complete("fail");
@@ -1466,14 +1463,12 @@ const CheckoutForm = () => {
     dispatch(fetchShippingRate());
     dispatch(setLastOrder(orderData));
     dispatch(clearCart());
-    removeFromSessionStorage("quoteToken");
     dispatch(removeManualDiscount());
     dispatch(removeCoupon());
     dispatch(resetMultiAddress());
     dispatch(resetShippingRates());
     dispatch(setIsMultiAddress(false));
     dispatch(fetchCartList());
-    removeFromStorage("sessionId");
     window.location.href = `/checkout/order-information/${orderData?.[0]?.orderNumber}`;
   };
 
