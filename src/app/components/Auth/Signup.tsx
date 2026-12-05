@@ -105,13 +105,13 @@ const SignupPage = () => {
   }, [watchedCountry]);
   const hasPostalCode = !countriesWithoutPostalCode.includes(watchedCountry);
   const onSubmit = async (data: SignupFormValues) => {
-    // if (!captchaToken) {
-    //   showAlert({
-    //     title: "Captcha Required",
-    //     message: "Please verify the captcha.",
-    //   });
-    //   return;
-    // }
+    if (!captchaToken) {
+      showAlert({
+        title: "Captcha Required",
+        message: "Please verify the captcha.",
+      });
+      return;
+    }
     try {
       const payload = {
         userRole: 2,
