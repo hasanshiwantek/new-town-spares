@@ -35,7 +35,10 @@ const SearchResultItem = ({
     images,
     price,
     availableForSale,
+    msrp,
+    hasMsrp,
   } = getProductInfo(item);
+
   const displayPrice = availableForSale ? price : 0;
   const formatPrice = useFormatPrice();
 
@@ -63,7 +66,8 @@ const SearchResultItem = ({
             {brandName} | <span>SKU: {sku || "N/A"}</span>
           </p>
           <p className="line-clamp-2">{productName}</p>
-          <p className="text-[#FF482E]">{formatPrice(displayPrice)}</p>
+          <p>Price: {formatPrice(displayPrice)}</p>
+          {hasMsrp && <p className="text-orange-600">{formatPrice(msrp)}</p>}
         </div>
       </div>
     </div>
@@ -175,12 +179,12 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       router.push("/advanced-search");
     }
   };
- const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    handleAdvancedSearch();
-  }
-};
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAdvancedSearch();
+    }
+  };
   // Navigate to selected category
   const handleSelect = (url: string) => {
     setQuery("");
