@@ -59,7 +59,10 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import type { StripeElementsOptions, PaymentRequest as StripePaymentRequest } from "@stripe/stripe-js";
+import type {
+  StripeElementsOptions,
+  PaymentRequest as StripePaymentRequest,
+} from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
@@ -72,7 +75,6 @@ import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { fetchCustomerAddress } from "@/redux/slices/myaccountSlice";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
-import { removeFromSessionStorage, removeFromStorage } from "@/utils/storage";
 import type { PaymentRequestPaymentMethodEvent } from "@stripe/stripe-js";
 import BillingStep from "./Billingstep";
 import CheckoutMultipleOrderSummary from "./CheckoutMultipleOrderSummary";
@@ -399,7 +401,7 @@ const CheckoutForm = () => {
     loading: paymentMethodsLoading,
     error: paymentMethodsError,
   } = useStorefrontPaymentMethods(ratesNotReadyMessage ? null : chargeCurrency);
-  
+
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -1163,7 +1165,7 @@ const CheckoutForm = () => {
       // Re-run order-calculate for the placed order, tagged with its id.
       // The order is already placed, so a failure here must not fail checkout.
       const placed = Array.isArray(orderData) ? orderData[0] : orderData;
-      const orderId = placed?.orderNumber;
+      const orderId = Number(placed?.orderNumber);
       if (orderId) {
         const priced = buildCalculateRequest(calcInput, {
           id: orderCurrency?.id,
@@ -1262,14 +1264,12 @@ const CheckoutForm = () => {
         dispatch(fetchShippingRate());
         dispatch(setLastOrder(orderData));
         dispatch(clearCart());
-        removeFromSessionStorage("quoteToken");
         dispatch(removeManualDiscount());
         dispatch(removeCoupon());
         dispatch(resetMultiAddress()); // ✅ ADD
         dispatch(resetShippingRates()); // ✅ ADD
         dispatch(setIsMultiAddress(false));
         dispatch(fetchCartList());
-        removeFromStorage("sessionId");
         window.location.href = `/checkout/order-information/${orderNumber}`;
       } catch (err: any) {
         event.complete("fail");
@@ -1466,14 +1466,12 @@ const CheckoutForm = () => {
     dispatch(fetchShippingRate());
     dispatch(setLastOrder(orderData));
     dispatch(clearCart());
-    removeFromSessionStorage("quoteToken");
     dispatch(removeManualDiscount());
     dispatch(removeCoupon());
     dispatch(resetMultiAddress());
     dispatch(resetShippingRates());
     dispatch(setIsMultiAddress(false));
     dispatch(fetchCartList());
-    removeFromStorage("sessionId");
     window.location.href = `/checkout/order-information/${orderData?.[0]?.orderNumber}`;
   };
 
@@ -2407,7 +2405,8 @@ const CheckoutForm = () => {
                   onEdit={handleEditShipping}
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
-                  watchedShippingMethod={watchedShippingMethod}                />
+                  watchedShippingMethod={watchedShippingMethod}
+                />
               </div>
 
               {/* STEP 3: Billing */}
