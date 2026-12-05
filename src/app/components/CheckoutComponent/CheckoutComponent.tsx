@@ -59,7 +59,10 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import type { StripeElementsOptions, PaymentRequest as StripePaymentRequest } from "@stripe/stripe-js";
+import type {
+  StripeElementsOptions,
+  PaymentRequest as StripePaymentRequest,
+} from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { City, Country, State } from "country-state-city";
 import { useRouter } from "next/navigation";
@@ -398,7 +401,7 @@ const CheckoutForm = () => {
     loading: paymentMethodsLoading,
     error: paymentMethodsError,
   } = useStorefrontPaymentMethods(ratesNotReadyMessage ? null : chargeCurrency);
-  
+
   const watchedFirstName = watch("firstName");
   const watchedLastName = watch("lastName");
   const watchedCompany = watch("company");
@@ -1162,7 +1165,7 @@ const CheckoutForm = () => {
       // Re-run order-calculate for the placed order, tagged with its id.
       // The order is already placed, so a failure here must not fail checkout.
       const placed = Array.isArray(orderData) ? orderData[0] : orderData;
-      const orderId = placed?.orderNumber;
+      const orderId = Number(placed?.orderNumber);
       if (orderId) {
         const priced = buildCalculateRequest(calcInput, {
           id: orderCurrency?.id,
@@ -2402,7 +2405,8 @@ const CheckoutForm = () => {
                   onEdit={handleEditShipping}
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
-                  watchedShippingMethod={watchedShippingMethod}                />
+                  watchedShippingMethod={watchedShippingMethod}
+                />
               </div>
 
               {/* STEP 3: Billing */}
