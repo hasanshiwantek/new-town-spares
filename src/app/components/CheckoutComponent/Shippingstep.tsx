@@ -79,8 +79,10 @@ interface ShippingStepProps {
     address1: string;
     address2: string;
     phone: string;
+  
   };
   watchedShippingMethod?: string;
+    shippingError?: string | null;
   onAddressSelect?: (address: any) => void;
 }
 
@@ -210,6 +212,8 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   shippingInfo,
   watchedShippingMethod,
   onAddressSelect,
+    shippingError
+  
 }) => {
   const { shippingRates, ratesLoader } = useAppSelector(
     (state) => state.shippingZone,
@@ -1090,6 +1094,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 shipping method.
               </p>
             )}
+            {shippingError && (
+  <p className="text-[12px] text-red-500 mb-3">
+    {shippingError}
+  </p>
+)}
 
             {(productShippingRate ||
               ratesLoader ||

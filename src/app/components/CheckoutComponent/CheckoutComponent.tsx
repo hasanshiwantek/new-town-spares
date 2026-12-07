@@ -362,6 +362,7 @@ const CheckoutForm = () => {
     ratesLoader,
     ratesQuoted,
     loading: shippingSaving,
+      error,
   } = useAppSelector((state) => state.shippingZone);
   // Shipping is being re-quoted or re-saved (address edit, currency switch):
   // the shipping line and total aren't final yet
@@ -2156,6 +2157,7 @@ const CheckoutForm = () => {
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
                   watchedShippingMethod={watchedShippingMethod}
+                   shippingError={error}
                 />
               </div>
 
