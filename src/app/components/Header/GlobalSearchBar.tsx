@@ -66,8 +66,9 @@ const SearchResultItem = ({
             {brandName} | <span>SKU: {sku || "N/A"}</span>
           </p>
           <p className="line-clamp-2">{productName}</p>
-          <p>Price: {formatPrice(displayPrice)}</p>
-          {hasMsrp && <p className="text-orange-600">{formatPrice(msrp)}</p>}
+            {hasMsrp && <p >Price:{formatPrice(msrp)}</p>}
+          <p className="text-orange-600"> {formatPrice(displayPrice)}</p>
+        
         </div>
       </div>
     </div>

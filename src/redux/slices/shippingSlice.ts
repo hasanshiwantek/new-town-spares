@@ -147,7 +147,9 @@ const shippingZoneSlice = createSlice({
       .addCase(fetchShippingRates.rejected, (state, action) => {
         state.ratesLoader = false;
         state.ratesQuoted = true;
-        state.error = "Shipping is not available in your region.";
+         state.error =
+    (action.payload as string) ||
+    "Shipping is not available in your region.";
       })
 
       // add shipping rate
