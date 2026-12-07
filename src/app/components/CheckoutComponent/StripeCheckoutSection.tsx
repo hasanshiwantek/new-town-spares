@@ -57,6 +57,9 @@ export const stripeInstanceFor = (
   }
   return instance;
 };
+// The backend creates the session on the store's account for this currency,
+// so Stripe.js must load on that account (another key or account gives
+// "No such checkout.session")
 const stripeFor = (config: StripeCheckoutConfig) =>
   stripeInstanceFor(config.publishableKey, config.stripeAccountId);
 
