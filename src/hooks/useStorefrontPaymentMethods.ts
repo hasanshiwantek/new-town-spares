@@ -1,4 +1,3 @@
-import { ENV_CONFIG } from "@/config/envConfig";
 import axiosInstance from "@/lib/axiosInstance";
 import { useEffect, useMemo, useState } from "react";
 
@@ -25,6 +24,9 @@ export interface StorefrontPaymentMethod {
   // The currency Stripe payments are created in (Adaptive Pricing converts
   // from it)
   stripeCurrency?: string | null;
+  // The store's Stripe Payment Method Configuration: when set, the card form
+  // must offer exactly its methods (place-order charges with it)
+  paymentMethodConfigurationId?: string | null;
 }
 
 export interface StripePaymentOptions {
@@ -41,10 +43,7 @@ export interface StripeCheckoutConfig {
   publishableKey: string | null;
   stripeAccountId: string | null;
   stripeCurrency: string | null;
-  storeAccount: {
-    publishableKey: string | null;
-    stripeAccountId: string | null;
-  };
+  paymentMethodConfigurationId: string | null;
   options: Required<StripePaymentOptions>;
 }
 
@@ -66,26 +65,15 @@ export interface CheckoutPaymentOption {
 }
 
 const stripeConfigOf = (m: StorefrontPaymentMethod): StripeCheckoutConfig => {
-  // Card only when the API doesn't say; local testing can override flags
-  const po = {
-    ...(m.paymentOptions ?? { card: true }),
-    ...(ENV_CONFIG.stripeDevOptions ?? {}),
-  };
+  // Card only when the API doesn't say
+  const po = m.paymentOptions ?? { card: true };
   return {
-    // Local testing can swap in another test account's key
-    publishableKey:
-      ENV_CONFIG.stripeDevPublishableKey || m.publishableKey || null,
-    stripeAccountId: ENV_CONFIG.stripeDevPublishableKey
-      ? null
-      : m.stripeAccountId || null,
+    // The store's account for this currency: payment methods and sessions
+    // must be made on it for place-order to charge them
+    publishableKey: m.publishableKey || null,
+    stripeAccountId: m.stripeAccountId || null,
     stripeCurrency: m.stripeCurrency || null,
-    // The store's own account for this currency, as the API sent it (never
-    // the local-testing override): payment methods sent to place-order must
-    // be made on it
-    storeAccount: {
-      publishableKey: m.publishableKey || null,
-      stripeAccountId: m.stripeAccountId || null,
-    },
+    paymentMethodConfigurationId: m.paymentMethodConfigurationId || null,
     options: {
       card: !!po.card,
       applePay: !!po.applePay,

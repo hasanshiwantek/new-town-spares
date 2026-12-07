@@ -68,6 +68,10 @@ import { countriesWithoutPostalCode } from "@/const/country-level";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
 import { getDetectedCountry } from "@/lib/detectCountry";
+import {
+  completeCheckoutSession,
+  rememberCheckoutSession,
+} from "@/lib/stripeCheckoutCompletion";
 import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
@@ -103,17 +107,42 @@ function splitName(fullName: string) {
 
 // Payment Element without a PaymentIntent up front: checkout keeps the
 // amount/currency current (elements.update) and turns the customer's choice
-// into a PaymentMethod for place-order. Methods come from the Stripe
-// Dashboard, minus Klarna.
-const stripeElementsOptions: StripeElementsOptions = {
-  mode: "payment",
-  amount: 100,
-  currency: "usd",
-  paymentMethodCreation: "manual",
-  excludedPaymentMethodTypes: ["klarna"],
-  fonts: stripeFonts,
-  appearance: stripeAppearance,
+// into a PaymentMethod for place-order.
+// The methods offered must be the ones place-order charges: the store's
+// Payment Method Configuration when it has one, otherwise card (which also
+// carries Apple Pay / Google Pay) plus Link when the store turned it on.
+// Anything else (bank redirects, BNPL) would be refused at place-order.
+const stripeElementsOptionsFor = (
+  config?: StripeCheckoutConfig | null,
+): StripeElementsOptions => {
+  const base = {
+    mode: "payment" as const,
+    amount: 100,
+    currency: "usd",
+    paymentMethodCreation: "manual" as const,
+    fonts: stripeFonts,
+    appearance: stripeAppearance,
+  };
+  const configurationId = config?.paymentMethodConfigurationId;
+  if (configurationId) {
+    return {
+      ...base,
+      paymentMethodConfiguration: configurationId,
+      excludedPaymentMethodTypes: ["klarna"],
+    };
+  }
+  return {
+    ...base,
+    paymentMethodTypes: config?.options.link ? ["card", "link"] : ["card"],
+  };
 };
+
+// One per place-order attempt (the backend replays, never repeats, a request
+// sent again with the same key)
+const newIdempotencyKey = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 // The Stripe instance and Elements of the payment step's own provider (on the
 // store's Stripe account), handed up to the form for submit and amount updates
@@ -133,18 +162,10 @@ const StripeHandlesBridge = ({
 };
 
 // Stripe for payment methods that place-order charges: the store's account for
-// this currency (publishableKey + stripeAccountId from web/payment-methods).
-// Local testing can swap in another test account's key
-// (NEXT_PUBLIC_STRIPE_DEV_PUBLISHABLE_KEY); place-order then only works if the
-// backend charges on that account too.
+// this currency (publishableKey + stripeAccountId from web/payment-methods)
 const storeStripeAccountOf = (config?: StripeCheckoutConfig | null) => {
   if (!config) return null;
-  const publishableKey = ENV_CONFIG.stripeDevPublishableKey
-    ? ENV_CONFIG.stripeDevPublishableKey
-    : config.storeAccount.publishableKey;
-  const stripeAccountId = ENV_CONFIG.stripeDevPublishableKey
-    ? null
-    : config.storeAccount.stripeAccountId;
+  const { publishableKey, stripeAccountId } = config;
   return {
     key: `${publishableKey || ""}|${stripeAccountId || ""}`,
     stripe: stripeInstanceFor(publishableKey, stripeAccountId),
@@ -1038,17 +1059,11 @@ const CheckoutForm = () => {
       paymentMethodCodeOf,
     ],
   );
-  const placeOrder = useCallback(
-    async (data: CheckoutFormValues) => {
+  // Re-run order-calculate for the placed order, tagged with its id.
+  // The order is already placed, so a failure here must not fail checkout.
+  const afterOrderPlaced = useCallback(
+    async (data: CheckoutFormValues, orderData: any) => {
       const orderPayload = buildOrderPayload(data);
-      const orderResponse = await axiosInstance.post(
-        "web/orders/place-order",
-        orderPayload,
-      );
-      const orderData = orderResponse.data?.data || orderResponse.data;
-
-      // Re-run order-calculate for the placed order, tagged with its id.
-      // The order is already placed, so a failure here must not fail checkout.
       const placed = Array.isArray(orderData) ? orderData[0] : orderData;
       const orderId = Number(placed?.orderNumber);
       if (orderId) {
@@ -1073,9 +1088,66 @@ const CheckoutForm = () => {
       }
 
       dispatch(fetchShippingRate());
+    },
+    [buildOrderPayload, calcInput, orderCurrency, dispatch],
+  );
+
+  // `stripe`: the Stripe.js instance that made the PaymentMethod, for a card
+  // that asks for 3D Secure (it must be the same key + account)
+  const placeOrder = useCallback(
+    async (
+      data: CheckoutFormValues,
+      stripe?: Stripe | Promise<Stripe | null> | null,
+    ) => {
+      const orderPayload = buildOrderPayload(data);
+      // One key per attempt, reused for the 3D Secure resubmission, so a
+      // retry never charges or orders twice
+      const headers = { "Idempotency-Key": newIdempotencyKey() };
+      let orderResponse = await axiosInstance.post(
+        "web/orders/place-order",
+        orderPayload,
+        { headers },
+      );
+
+      // 3D Secure: nothing is saved yet. The shopper authenticates with their
+      // bank, then the same order is sent again with the PaymentIntent id.
+      if (orderResponse.data?.requiresAction) {
+        const body = orderResponse.data;
+        const clientSecret =
+          body.nextAction?.clientSecret ?? body.paymentIntentClientSecret;
+        const paymentIntentId =
+          body.nextAction?.resubmitWith?.paymentIntentId ??
+          body.paymentIntentId;
+        const stripeJs = await stripe;
+        if (!stripeJs || !clientSecret || !paymentIntentId) {
+          throw new Error(
+            "Your card needs extra verification that couldn't be started. Please try again.",
+          );
+        }
+        const { error } = await stripeJs.handleCardAction(clientSecret);
+        if (error) {
+          throw new Error(
+            error.message ||
+              "Your card couldn't be verified. Please try again or use another card.",
+          );
+        }
+        orderResponse = await axiosInstance.post(
+          "web/orders/place-order",
+          { ...orderPayload, paymentIntentId },
+          { headers },
+        );
+        if (orderResponse.data?.requiresAction) {
+          throw new Error(
+            "Your card couldn't be verified. Please try again or use another card.",
+          );
+        }
+      }
+
+      const orderData = orderResponse.data?.data || orderResponse.data;
+      await afterOrderPlaced(data, orderData);
       return orderData || null;
     },
-    [buildOrderPayload, calcInput, orderCurrency],
+    [buildOrderPayload, afterOrderPlaced],
   );
 
   // Checkout Sessions flow: the backend makes a Stripe Checkout Session for
@@ -1086,6 +1158,18 @@ const CheckoutForm = () => {
   // Stripe on the store's account, for the card form and the Link button
   // (cached per key + account, so the same promise each render)
   const storeStripe = storeStripeAccountOf(stripeOption?.stripe);
+  // The card form's methods, as place-order will charge them. Elements can't
+  // change them once loaded, so a different set remounts the form.
+  const cardMethodsKey = JSON.stringify([
+    stripeOption?.stripe?.paymentMethodConfigurationId ?? null,
+    !!stripeOption?.stripe?.options.link,
+  ]);
+  const cardElementsOptions = useMemo(
+    () => stripeElementsOptionsFor(stripeOption?.stripe),
+    // Rebuilt only when the methods change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cardMethodsKey],
+  );
   const stripeConfirmRef = useRef<StripeConfirm | null>(null);
   const watchedEmail = watch("email");
   const stripeSession = useStripeCheckoutSession({
@@ -1097,6 +1181,9 @@ const CheckoutForm = () => {
       chargeTotalMinor > 0 &&
       !chargeNotReadyMessage &&
       !shippingUpdating,
+    // Placing the order re-reads the saved shipping rate, which would
+    // otherwise switch this off and on and make a new session mid-order
+    hold: isProcessing,
     sessionKey: [
       chargeTotalMinor,
       chargeCurrency,
@@ -1441,7 +1528,8 @@ const CheckoutForm = () => {
       paymentMethod: "stripe",
       paymentMethodId: pendingLinkOrder.paymentMethodId,
     };
-    placeOrder(data)
+    // The Link button's Stripe made the PaymentMethod, so it runs any 3DS
+    placeOrder(data, storeStripe?.stripe)
       .then((orderData) => {
         if (!orderData?.[0]?.orderNumber) {
           throw new Error("Unable to identify the placed order.");
@@ -1522,6 +1610,9 @@ const CheckoutForm = () => {
           return;
         }
 
+        // Kept for the tab: a redirect-based method comes back to
+        // /checkout/complete, which finishes the order with it
+        rememberCheckoutSession(sessionId, data.email);
         const billing = billingContactOf(data);
         const result = await confirm({
           email: data.email,
@@ -1575,11 +1666,22 @@ const CheckoutForm = () => {
         paymentMethodId = paymentMethod.id;
       }
 
-      const orderData = await placeOrder({
-        ...data,
-        paymentMethodId: paymentMethodId ?? undefined,
-        checkoutSessionId: paidSessionId ?? undefined,
-      });
+      const orderData = paidSessionId
+        ? // Paid: the backend makes the order from the session (or its
+          // webhook already did); waits if Stripe hasn't confirmed yet
+          await completeCheckoutSession(paidSessionId, data.email).then(
+            async (orders) => {
+              await afterOrderPlaced(data, orders);
+              return orders;
+            },
+          )
+        : await placeOrder(
+            {
+              ...data,
+              paymentMethodId: paymentMethodId ?? undefined,
+            },
+            cardStripe.stripe,
+          );
       const orderNumber = orderData?.[0]?.orderNumber;
       if (!orderNumber) {
         errorMessage("Unable to identify the placed order.");
@@ -2069,10 +2171,7 @@ const CheckoutForm = () => {
               {showLinkExpress && (
                 <LinkExpressCheckout
                   // The store's connected account for this currency: the
-                  // payment method must be made there for place-order.
-                  // Local testing can swap in another test account's key
-                  // (NEXT_PUBLIC_STRIPE_DEV_PUBLISHABLE_KEY); place-order then
-                  // only works if the backend charges on that account too.
+                  // payment method must be made there for place-order
                   stripe={storeStripe!.stripe}
                   currency={chargeCurrency}
                   amountWithoutShipping={linkAmountWithoutShipping}
@@ -2212,9 +2311,9 @@ const CheckoutForm = () => {
                   {/* The card form's own Stripe, on the store's account (a
                       new account remounts just this step) */}
                   <Elements
-                    key={storeStripe?.key ?? "none"}
+                    key={`${storeStripe?.key ?? "none"}|${cardMethodsKey}`}
                     stripe={storeStripe?.stripe ?? null}
-                    options={stripeElementsOptions}
+                    options={cardElementsOptions}
                   >
                     <StripeHandlesBridge onChange={setCardStripe} />
                     <PaymentStep
