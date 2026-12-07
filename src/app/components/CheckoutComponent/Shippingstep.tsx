@@ -79,10 +79,9 @@ interface ShippingStepProps {
     address1: string;
     address2: string;
     phone: string;
-  
   };
   watchedShippingMethod?: string;
-    shippingError?: string | null;
+  shippingError?: string | null;
   onAddressSelect?: (address: any) => void;
 }
 
@@ -212,8 +211,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   shippingInfo,
   watchedShippingMethod,
   onAddressSelect,
-    shippingError
-  
+  shippingError,
 }) => {
   const { shippingRates, ratesLoader } = useAppSelector(
     (state) => state.shippingZone,
@@ -276,6 +274,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const zip = useWatch({ control, name: "zip" });
   const state = useWatch({ control, name: "state" });
   const hasPostalCode = !countriesWithoutPostalCode.includes(country);
+  console.log("stateList", stateList);
 
   const getDestRate = (dest: any) => {
     if (!dest.selectedShippingMethod) return null;
@@ -328,14 +327,8 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const hasCart = (cart?.length ?? 0) > 0;
   useEffect(() => {
     if (productShippingRate) return;
-    if (!city?.trim() && !country?.trim() && !zip?.trim() && !state?.trim())
-      return;
-    if (
-      country?.trim() &&
-      state?.trim() &&
-      cart?.length &&
-      (!hasPostalCode || zip?.trim())
-    ) {
+    if (!city?.trim() && !country?.trim() && !zip?.trim()) return;
+    if (country?.trim() && cart?.length && (!hasPostalCode || zip?.trim())) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -349,7 +342,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             data: {
               destination: {
                 country_code: country?.trim(),
-                state: state?.trim(),
+                ...(state?.trim() && {
+                  state: state.trim(),
+                }),
                 ...(zip?.trim() && {
                   postal_code: zip.trim(),
                 }),
@@ -998,6 +993,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         {...register("state")}
                       />
                     )}
+                    {errors.state && (
+                      <p className="text-sm text-red-500 mt-1">
+                        {errors.state.message as string}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-col">
@@ -1095,10 +1095,8 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               </p>
             )}
             {shippingError && (
-  <p className="text-[12px] text-red-500 mb-3">
-    {shippingError}
-  </p>
-)}
+              <p className="text-[12px] text-red-500 mb-3">{shippingError}</p>
+            )}
 
             {(productShippingRate ||
               ratesLoader ||

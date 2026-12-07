@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ENV_CONFIG } from "@/config/envConfig";
-import { countriesWithoutPostalCode } from "@/const/country-level";
+import {
+  countriesWithoutPostalCode,
+  countriesWithoutState,
+} from "@/const/country-level";
 import { REGEX } from "@/const/regex";
 import { useAlert } from "@/hooks/useAlert";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -97,7 +100,8 @@ const SignupPage = () => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const { showAlert, Alert } = useAlert();
   const stateList = useMemo(() => {
-    if (!watchedCountry) return [];
+    if (!watchedCountry || countriesWithoutState.includes(watchedCountry))
+      return [];
     return State.getStatesOfCountry(watchedCountry).map((s) => ({
       name: s.name,
       code: s.isoCode,
@@ -384,6 +388,9 @@ const SignupPage = () => {
                   required: true,
                   onChange: (e) => {
                     const country = e.target.value;
+                    // The old state belongs to the previous country
+                    // (e.g. "CA" must not carry over to United Kingdom)
+                    setValue("state", "");
 
                     if (countriesWithoutPostalCode.includes(country)) {
                       clearErrors("zip");
@@ -403,26 +410,33 @@ const SignupPage = () => {
               )}
             </div>
             <div>
-              <FieldLabel htmlFor="state" required>
+              <FieldLabel htmlFor="state" required={stateList.length > 0}>
                 State/Province
               </FieldLabel>
-              {/* <Input
-                id="state"
-                className={inputClass}
-                {...register("state", { required: true })}
-              /> */}
-              <select
-                id="state"
-                className={`${inputClass} cursor-pointer`}
-                {...register("state", { required: true })}
-              >
-                <option value="">Choose a State</option>
-                {stateList.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              {/* State is required only when the country has states to pick;
+                  otherwise (e.g. United Kingdom) it's an optional text field */}
+              {stateList.length > 0 ? (
+                <select
+                  key="state-select"
+                  id="state"
+                  className={`${inputClass} cursor-pointer`}
+                  {...register("state", { required: true })}
+                >
+                  <option value="">Choose a State</option>
+                  {stateList.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  key="state-input"
+                  id="state"
+                  className={inputClass}
+                  {...register("state", { required: false })}
+                />
+              )}
               {errors.state && (
                 <p className="text-[10px] text-red-500 mt-0.5">Required</p>
               )}
