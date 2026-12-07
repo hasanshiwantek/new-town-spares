@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import axiosInstance from "@/lib/axiosInstance";
-import { ENV_CONFIG } from "@/config/envConfig";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface StripeCheckoutSession {
   clientSecret: string;
@@ -15,6 +14,10 @@ interface Options {
   sessionKey: string;
   // The request body for POST web/checkout/stripe-session (read when sending)
   buildRequest: () => Record<string, unknown>;
+  // While true (an order is being placed) the current session stays as it
+  // is: changes that happen meanwhile (e.g. the saved shipping rate being
+  // re-read after place-order) must not make a new one
+  hold?: boolean;
 }
 
 // Waits this long after the last change before creating a session, so typing
@@ -35,6 +38,7 @@ const useStripeCheckoutSession = ({
   enabled,
   sessionKey,
   buildRequest,
+  hold = false,
 }: Options) => {
   const [session, setSession] = useState<StripeCheckoutSession | null>(null);
   const [loading, setLoading] = useState(false);
@@ -43,11 +47,18 @@ const useStripeCheckoutSession = ({
 
   const buildRequestRef = useRef(buildRequest);
   buildRequestRef.current = buildRequest;
+  // What the last finished request was for (enabled|key|attempt): once the
+  // hold ends, the same inputs keep the session instead of making a new one
+  const settledForRef = useRef<string | null>(null);
 
   useEffect(() => {
+    const requestFor = `${enabled}|${sessionKey}|${attempt}`;
+    if (hold || requestFor === settledForRef.current) return;
+
     setSession(null);
     setError(null);
     if (!enabled) {
+      settledForRef.current = requestFor;
       setLoading(false);
       return;
     }
@@ -56,9 +67,7 @@ const useStripeCheckoutSession = ({
     setLoading(true);
     const timer = setTimeout(() => {
       // Local testing: the app's own stand-in route instead of the backend
-      const url = ENV_CONFIG.stripeDevSession
-        ? `${window.location.origin}/api/dev/stripe-session`
-        : "web/checkout/stripe-session";
+      const url = "web/checkout/stripe-session";
       axiosInstance
         .post(url, buildRequestRef.current())
         .then((res) => {
@@ -81,7 +90,9 @@ const useStripeCheckoutSession = ({
           setError("Could not load card payment. Please try again.");
         })
         .finally(() => {
-          if (!cancelled) setLoading(false);
+          if (cancelled) return;
+          settledForRef.current = requestFor;
+          setLoading(false);
         });
     }, DEBOUNCE_MS);
 
@@ -89,7 +100,7 @@ const useStripeCheckoutSession = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [enabled, sessionKey, attempt]);
+  }, [enabled, sessionKey, attempt, hold]);
 
   // A fresh session, e.g. after a payment failed or the old one expired
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
