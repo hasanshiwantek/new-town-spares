@@ -27,6 +27,7 @@ const ProductMiddle = ({ product }: any) => {
     savings,
     callForPricingTel,
     availableForSale,
+    hasMsrp,
   } = getProductInfo(product);
   const hasBothPrices = price > 0 && retailPrice > 0;
 
@@ -51,7 +52,8 @@ const ProductMiddle = ({ product }: any) => {
           </h1>
 
           <p className="text-[14px] leading-[21px] text-[#333333] mt-1">
-            Brand: <Link href={brandUrl || "#"}>{hasBrand ? brandName : "N/A"}</Link>
+            Brand:{" "}
+            <Link href={brandUrl || "#"}>{hasBrand ? brandName : "N/A"}</Link>
           </p>
           <p className="text-[14px] leading-[21px] text-[#333333]">
             SKU: <span>{sku || "N/A"}</span>
@@ -65,7 +67,7 @@ const ProductMiddle = ({ product }: any) => {
                 onClick={() => setIsReviewModalOpen(true)}
                 className="underline font-semibold"
               >
-                Write a Review 
+                Write a Review
               </button>
             </>
           </div>
@@ -75,24 +77,16 @@ const ProductMiddle = ({ product }: any) => {
         <div className="flex flex-col 2xl:gap-[4px] xl:gap-[3.1px] mt-6 ">
           {availableForSale ? (
             <div className="hidden min-[1261px]:flex flex-col items-start">
-              <p className="text-[15px] text-[#333333]">
-                Price:{" "}
-                {hasBothPrices ? (
-                  <span className=" text-[#333333]">
-                    <ProductPrice
-                      price={msrp}
-                      inline={true}
-                      className="text-[15px]! text-[#333333]"
-                    />
-                  </span>
-                ) : (
+              {hasMsrp && (
+                <p className="text-[15px] text-[#333333]">
+                  Price:{" "}
                   <ProductPrice
                     price={msrp}
                     inline={true}
                     className="text-[15px]! text-[#333333]"
                   />
-                )}
-              </p>
+                </p>
+              )}
               <h2 className="text-[20px] text-[#FF482E]">
                 {price > 0 && (
                   <ProductPrice
