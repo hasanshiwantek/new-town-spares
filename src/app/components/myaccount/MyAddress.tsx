@@ -13,7 +13,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ConfirmationModal from "../modal/confirmationModal";
 import { addrInputCls, addrSelectCls, FieldLabel } from "./addressFormHelpers";
-import { countriesWithoutPostalCode } from "@/const/country-level";
+import {
+  countriesWithoutPostalCode,
+  countriesWithoutState,
+} from "@/const/country-level";
 
 const MyAddress = () => {
   const dispatch = useAppDispatch();
@@ -41,7 +44,11 @@ const MyAddress = () => {
   }));
 
   const stateList = useMemo(() => {
-    if (!editData?.country) return [];
+    if (
+      !editData?.country ||
+      countriesWithoutState.includes(editData?.country)
+    )
+      return [];
 
     return State?.getStatesOfCountry(editData?.country).map((s) => ({
       name: s.name,
@@ -86,7 +93,9 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
       lastName: editData.lastName ? "" : "Last Name is required",
       addressLine1: editData.addressLine1 ? "" : "Address Line 1 is required",
       city: editData.city ? "" : "City is required",
-      state: editData.state ? "" : "State is required",
+      // Required only when the country has states to pick from
+      state:
+        stateList.length > 0 && !editData.state ? "State is required" : "",
        zip: hasPostalCode && !editData.zip ? "Zip is required" : "",
       country: editData.country ? "" : "Country is required",
     };
@@ -330,30 +339,47 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
               </div>
               {/* State */}
               <div>
-                <FieldLabel htmlFor="edit-state" required>
+                <FieldLabel
+                  htmlFor="edit-state"
+                  required={stateList.length > 0}
+                >
                   State/Province
                 </FieldLabel>
-                <select
-                  id="edit-state"
-                  className={addrInputCls()}
-                  value={editData?.state || ""}
-                  defaultValue=""
-                  onChange={(e) =>
-                    setEditData({
-                      ...editData,
-                      state: e.target.value,
-                    })
-                  }
-                >
-                  <option value="" disabled>
-                    Choose a State/Province
-                  </option>
-                  {stateList.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.name}
+                {stateList.length > 0 ? (
+                  <select
+                    id="edit-state"
+                    className={addrInputCls()}
+                    value={editData?.state || ""}
+                    onChange={(e) =>
+                      setEditData({
+                        ...editData,
+                        state: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="" disabled>
+                      Choose a State/Province
                     </option>
-                  ))}
-                </select>
+                    {stateList.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id="edit-state"
+                    type="text"
+                    className={addrInputCls()}
+                    value={editData?.state || ""}
+                    onChange={(e) =>
+                      setEditData({
+                        ...editData,
+                        state: e.target.value,
+                      })
+                    }
+                  />
+                )}
                 {errors.state && (
                   <p className="text-red-500 text-[14px] mt-1">
                     {errors.state}
