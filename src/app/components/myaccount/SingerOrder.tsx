@@ -15,6 +15,8 @@ import {
   orderLine,
   orderSubtotal,
   orderTotal,
+  paymentInstructionsOf,
+  paymentLabel,
 } from "./helpers/OrderDetails";
 interface OrderData {
   id: number;
@@ -31,6 +33,10 @@ interface OrderData {
   manualDiscount?: number;
   discountAmount?: number;
   couponCode?: string;
+  createdAtIso?: string | null;
+  // Name only ("Bank deposit", "Google Pay"); the offline instructions come
+  // from web/orders/order-detail
+  paymentMethod?: { method?: string | null; [key: string]: any } | null;
   billingInformation: {
     firstName: string;
     lastName: string;
@@ -43,6 +49,7 @@ interface OrderData {
     zip: string;
     country: string;
     email: string;
+    paymentMethod?: string | null;
   };
   products: Array<{
     id: number;
@@ -86,6 +93,10 @@ const SingleOrder = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const invoiceRef = useRef<HTMLDivElement>(null);
+  // Offline methods: how to pay (bank details, check or delivery notes)
+  const [paymentInstructions, setPaymentInstructions] = useState<
+    string | null
+  >(null);
   // The invoices endpoint takes the order's database id, not its order number
   const handlePrint = async (orderId: number | undefined) => {
     if (!orderId) {
@@ -137,7 +148,27 @@ const SingleOrder = () => {
         ).unwrap();
 
         if (res?.order?.length > 0) {
-          setOrder(res.order[0]); // ✔ correctly set order
+          const loaded = res.order[0];
+          setOrder(loaded); // ✔ correctly set order
+          // order-details has only the method's name: the instructions
+          // are on order-detail (used if order-details ever sends them)
+          const own = paymentInstructionsOf(loaded?.paymentMethod);
+          if (own) {
+            setPaymentInstructions(own);
+          } else {
+            axiosInstance
+              .get("web/orders/order-detail", {
+                params: { orderId: orderNumber },
+              })
+              .then((detail) =>
+                setPaymentInstructions(
+                  paymentInstructionsOf(detail?.data?.data?.paymentMethod),
+                ),
+              )
+              .catch(() => {
+                // No instructions to show: the rest of the order is there
+              });
+          }
         } else {
           setError("Order not found");
         }
@@ -198,12 +229,18 @@ const SingleOrder = () => {
     }, 0),
   );
 
-  // Format date
-  const orderDate = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
+  // The order's own date (not today's)
+  const createdAt = order.createdAtIso ? new Date(order.createdAtIso) : null;
+  const orderDate =
+    createdAt && !Number.isNaN(createdAt.getTime())
+      ? createdAt.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        })
+      : "";
+  const paymentMethodName =
+    order.paymentMethod?.method || order.billingInformation?.paymentMethod;
 
   const shippingAddress = order.shippingDestinations[0]?.address;
   const billingAddress = order.billingInformation;
@@ -244,12 +281,26 @@ const SingleOrder = () => {
                 <ProductPrice price={total} inline={true} {...currencyProps} />
               </dd>
             </div>
+            {paymentMethodName && (
+              <div className="clear-both">
+                <dt className="float-left mr-[5px]">Payment method:</dt>
+                <dd className="m-0">{paymentLabel(paymentMethodName)}</dd>
+              </div>
+            )}
             {displayCurrencyNote && (
               <p className="clear-both text-[12px] text-[#757575] m-0">
                 {displayCurrencyNote}
               </p>
             )}
           </dl>
+          {paymentInstructions && (
+            <div className="clear-both mt-[15px] pr-[11px]">
+              <p className="m-0 mb-[5px] text-[#757575]">
+                Here&apos;s how to pay for your order:
+              </p>
+              <p className="m-0 whitespace-pre-line">{paymentInstructions}</p>
+            </div>
+          )}
         </section>
 
         {/* Ship To */}
