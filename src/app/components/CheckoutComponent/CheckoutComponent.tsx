@@ -97,6 +97,7 @@ import ShippingStep, {
 } from "./Shippingstep";
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
+import PlacingOrderOverlay from "./PlacingOrderOverlay";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 function splitName(fullName: string) {
@@ -1376,9 +1377,18 @@ const CheckoutForm = () => {
     chargeTotalMinor - shippingMinor,
     0,
   );
+  // Express buttons at the top: the wallets the store turned on (each still
+  // shows only where the browser/device supports it)
+  const expressWallets = {
+    link: !!stripeOption?.stripe?.options.link,
+    googlePay: !!stripeOption?.stripe?.options.googlePay,
+    applePay: !!stripeOption?.stripe?.options.applePay,
+  };
   const showLinkExpress =
     !!storeStripe &&
-    !!stripeOption?.stripe?.options.link &&
+    (expressWallets.link ||
+      expressWallets.googlePay ||
+      expressWallets.applePay) &&
     !auth?.isAuthenticated &&
     currentStep !== 4 &&
     !isMultiAddress &&
@@ -1423,6 +1433,7 @@ const CheckoutForm = () => {
 
   const handleLinkPaid = async ({
     paymentMethodId,
+    walletType,
     billingDetails,
     shippingAddress,
     shippingRate,
@@ -1432,7 +1443,7 @@ const CheckoutForm = () => {
     );
     if (!shippingAddress || !billingDetails?.email || !shippingRate || !rate) {
       throw new Error(
-        "Link didn't send your shipping details. Please try again.",
+        "The wallet didn't send your shipping details. Please try again.",
       );
     }
 
@@ -1483,7 +1494,8 @@ const CheckoutForm = () => {
       setValue("billingCountry", bill.country || "", opts);
     }
     setValue("paymentMethod", "stripe", opts);
-    setStripeMethodType("link");
+    // Saved as "Google Pay", "Apple Pay" or "Link (Via Stripe)"
+    setStripeMethodType(walletType || "link");
 
     // The rate goes on the cart, as when it's picked in the shipping step
     if (!productShippingRate) dispatch(setShippingRates(linkRatesRef.current));
@@ -2176,26 +2188,21 @@ const CheckoutForm = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* LEFT SECTION - Multi-step form */}
             <div className="lg:col-span-2 space-y-0">
-              {/* Pay securely with Link (guests, before the payment step) */}
+              {/* Express wallets: Google Pay, Apple Pay, Link (guests, before
+                  the payment step) */}
               {showLinkExpress && (
                 <LinkExpressCheckout
                   // The store's connected account for this currency: the
                   // payment method must be made there for place-order
                   stripe={storeStripe!.stripe}
                   currency={chargeCurrency}
+                  wallets={expressWallets}
                   amountWithoutShipping={linkAmountWithoutShipping}
                   getShippingRates={getLinkShippingRates}
                   onPaid={handleLinkPaid}
                 />
               )}
-              {pendingLinkOrder && (
-                <p
-                  role="status"
-                  className="mb-4 rounded-[10px] bg-[#f4f4f4] px-4 py-3 text-center text-sm text-[#333333]"
-                >
-                  Placing your order...
-                </p>
-              )}
+              {(pendingLinkOrder || isProcessing) && <PlacingOrderOverlay />}
 
               {/* STEP 1: Customer */}
               <div

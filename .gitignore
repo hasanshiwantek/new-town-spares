@@ -51,3 +51,6 @@ CLAUDE.md
 
 # security audit: local only, never commit
 SECURITY_AUDIT.md
+
+# Local HTTPS dev certificate (npm run dev:https)
+certificates
