@@ -183,7 +183,7 @@ const myAccountSlice = createSlice({
         fetchCustomerAddress.fulfilled,
         (state, action: PayloadAction<any>) => {
           state.loading = false;
-          state.customerAddresses = action.payload?.data?.customer_addresses;
+          state.customerAddresses = action.payload?.data?.customerAddresses;
         },
       )
       .addCase(fetchCustomerAddress.rejected, (state, action) => {

@@ -44,10 +44,7 @@ const MyAddress = () => {
   }));
 
   const stateList = useMemo(() => {
-    if (
-      !editData?.country ||
-      countriesWithoutState.includes(editData?.country)
-    )
+    if (!editData?.country || countriesWithoutState.includes(editData?.country))
       return [];
 
     return State?.getStatesOfCountry(editData?.country).map((s) => ({
@@ -55,7 +52,7 @@ const MyAddress = () => {
       code: s.isoCode,
     }));
   }, [editData?.country]);
-const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
+  const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
   const handleDelete = async () => {
     if (deleteId == null) return;
     setDeleting(true);
@@ -72,16 +69,16 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
   const openEditModal = (item: any) => {
     setEditData({
       addressId: item.id,
-      addressLine1: item.address_line_1,
-      addressLine2: item.address_line_2,
+      addressLine1: item.addressLine1,
+      addressLine2: item.addressLine2,
       city: item.city,
       state: item.state,
       zip: item.zip,
       country: item.country,
-      firstName: item.first_name,
-      lastName: item.last_name,
-      companyName: item.company_name,
-      phone: item.phone_number,
+      firstName: item.firstName,
+      lastName: item.lastName,
+      companyName: item.companyName,
+      phone: item.phoneNumber,
     });
 
     setShowModal(true);
@@ -94,9 +91,8 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
       addressLine1: editData.addressLine1 ? "" : "Address Line 1 is required",
       city: editData.city ? "" : "City is required",
       // Required only when the country has states to pick from
-      state:
-        stateList.length > 0 && !editData.state ? "State is required" : "",
-       zip: hasPostalCode && !editData.zip ? "Zip is required" : "",
+      state: stateList.length > 0 && !editData.state ? "State is required" : "",
+      zip: hasPostalCode && !editData.zip ? "Zip is required" : "",
       country: editData.country ? "" : "Country is required",
     };
 
@@ -107,16 +103,16 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
     }
 
     const payload = {
-      address_line_1: editData.addressLine1,
-      address_line_2: editData.addressLine2,
+      addressLine1: editData.addressLine1,
+      addressLine2: editData.addressLine2,
       city: editData.city,
       state: editData.state,
       zip: editData.zip,
       country: editData.country,
-      first_name: editData.firstName,
-      last_name: editData.lastName,
-      company_name: editData.companyName,
-      phone_number: editData.phone,
+      firstName: editData.firstName,
+      lastName: editData.lastName,
+      companyName: editData.companyName,
+      phoneNumber: editData.phone,
     };
 
     try {
@@ -291,7 +287,9 @@ const hasPostalCode = !countriesWithoutPostalCode.includes(editData?.country);
                       ...editData,
                       country: e.target.value,
                       state: "",
-                       ...(countriesWithoutPostalCode.includes(e.target.value) && { zip: "" }),
+                      ...(countriesWithoutPostalCode.includes(
+                        e.target.value,
+                      ) && { zip: "" }),
                     });
                     // setEditData({
                     //   ...editData,

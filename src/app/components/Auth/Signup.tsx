@@ -180,7 +180,6 @@ const SignupPage = () => {
   }, [setValue]);
 
   return (
-    
     <section className="w-full mt-[9px] mb-20">
       {/* Breadcrumb (live hides it below 551px) */}
       <div className="hidden min-[551px]:block mb-0 text-sm">
@@ -191,7 +190,6 @@ const SignupPage = () => {
         <span className="text-[#333333] text-[13px]">Create Account</span>
       </div>
       <div className="max-w-full mx-auto w-full">
-
         <h1 className="text-[28px] leading-[34px] tracking-[0.25px] text-[#333333] mt-[26.25px] mb-[26.25px]">
           New Account
         </h1>
