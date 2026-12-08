@@ -12,7 +12,11 @@ import {
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { getBrands } from "@/redux/slices/homeSlice";
-import { getWebPages, visitorSession } from "@/redux/slices/storeFrontSlice";
+import {
+  getWebPages,
+  visitorSession,
+  getStoreProfile,
+} from "@/redux/slices/storeFrontSlice";
 import { RootState } from "@/redux/store";
 
 import ConfirmationModal from "../modal/confirmationModal";
@@ -24,13 +28,8 @@ import { transferCart } from "@/lib/api/transferCart";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FaCcAmex,
-  FaCcDiscover,
-  FaCcMastercard,
-  FaCcStripe,
-  FaCcVisa,
-} from "react-icons/fa";
+import useContactInfo from "@/hooks/useContactInfo";
+
 interface Category {
   id: number;
   name: string;
@@ -62,9 +61,8 @@ const FooterBottom = () => {
 
   const { newsletterLoading, newsletterSuccess, newsletterError } =
     useAppSelector((state: any) => state.contact);
-  const { webPages, error, loading } = useAppSelector(
-    (state: any) => state.storeFront,
-  );
+  const { webPages, error, loading, storeProfile, storeProfileLoading } =
+    useAppSelector((state: any) => state.storeFront);
   const pagesList = webPages?.data || [];
   const visiblePages = pagesList
     ?.filter((page: any) => !page.restrictToCustomersOnly || token)
@@ -73,6 +71,8 @@ const FooterBottom = () => {
   const handleSelect = (url: string) => {
     router.push(url);
   };
+
+  const contactInfo = useContactInfo();
   const handleLogout = () => {
     setShowLogoutModal(true);
   };
@@ -129,6 +129,7 @@ const FooterBottom = () => {
     dispatch(getWebPages({ page: 1, perPage: 100 }));
     dispatch(getBrands());
     dispatch(fetchCartList());
+    dispatch(getStoreProfile());
   }, []);
 
   useEffect(() => {
@@ -295,31 +296,24 @@ const FooterBottom = () => {
               {/* INFO */}
               <address className="not-italic text-footer-text text-[14px]! mt-3 sm:mt-0">
                 <h4 className="text-[18px] font-normal mb-4">Info</h4>
+                <p className="mb-2">{storeProfile?.name}</p>
 
-                <p className="mb-2 text-[14px]">
-                  Address : NEW TOWN SPARES UK LTD
+                <p className="text-[14px] whitespace-pre-line leading-6">
+                  {storeProfile?.storeAddressFull || ""}
                 </p>
-                <p className="text-[13px] mb-3">Company number 14631799</p>
-
-                <p className="text-[13px]">
-                  Lytchett House 13 Freeland Park, Wareham
-                  <br />
-                  Road, Poole, Dorset, United Kingdom, BH16
-                  <br />
-                  6FA
-                </p>
-
                 <div className="h-6" />
 
                 <p className="mb-1">Hours of Operations:</p>
                 <p className="text-[13px]">Mon - Fri 8:00AM - 5:00PM GMT+1</p>
 
-                <p className="mt-4">
-                  Call us:{" "}
-                  <a href={CONTACT_INFO.phone.href}>
-                    {CONTACT_INFO.phone.display}
-                  </a>
-                </p>
+                {contactInfo.phone.display && (
+                  <p className="mt-4">
+                    Call us:{" "}
+                    <a href={contactInfo.phone.href}>
+                      {contactInfo.phone.display}
+                    </a>
+                  </p>
+                )}
               </address>
 
               {/* PAGES */}
@@ -349,53 +343,51 @@ const FooterBottom = () => {
                 </ul>
               </nav>
 
-             {/* CATEGORIES */}
-{categories?.length > 0 && (
-  <nav className="hidden lg:block">
-    <h4 className="text-[18px] font-normal text-footer-text mb-4">
-      Categories
-    </h4>
+              {/* CATEGORIES */}
+              {categories?.length > 0 && (
+                <nav className="hidden lg:block">
+                  <h4 className="text-[18px] font-normal text-footer-text mb-4">
+                    Categories
+                  </h4>
 
-    <ul className="space-y-3 text-footer-text text-[14px]!">
-      {categories.slice(0, 8).map((category) => (
-        <li key={category.id}>
-          <Link href={`/${category.slug}`}>
-            {category.name}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </nav>
-)}
+                  <ul className="space-y-3 text-footer-text text-[14px]!">
+                    {categories.slice(0, 8).map((category) => (
+                      <li key={category.id}>
+                        <Link href={`/${category.slug}`}>{category.name}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
 
-             {/* BRANDS */}
-{getBrand?.data?.length > 0 && (
-  <nav className="hidden lg:block">
-    <h4 className="text-[18px] font-normal text-footer-text mb-4">
-      Brands
-    </h4>
+              {/* BRANDS */}
+              {getBrand?.data?.length > 0 && (
+                <nav className="hidden lg:block">
+                  <h4 className="text-[18px] font-normal text-footer-text mb-4">
+                    Brands
+                  </h4>
 
-    <ul className="space-y-3 text-footer-text text-[14px]!">
-      {getBrand.data.slice(0, 7).map((item: any) => (
-        <li key={item?.brand?.id}>
-          <Link href={`/brand/${item?.brand?.slug || ""}`}>
-            {item?.brand?.name}
-          </Link>
-        </li>
-      ))}
+                  <ul className="space-y-3 text-footer-text text-[14px]!">
+                    {getBrand.data.slice(0, 7).map((item: any) => (
+                      <li key={item?.brand?.id}>
+                        <Link href={`/brand/${item?.brand?.slug || ""}`}>
+                          {item?.brand?.name}
+                        </Link>
+                      </li>
+                    ))}
 
-      {/* All Brands Link */}
-      <li>
-        <Link
-          href="/brands"
-          className="font-medium text-footer-text hover:underline"
-        >
-          View All
-        </Link>
-      </li>
-    </ul>
-  </nav>
-)}
+                    {/* All Brands Link */}
+                    <li>
+                      <Link
+                        href="/brands"
+                        className="font-medium text-footer-text hover:underline"
+                      >
+                        View All
+                      </Link>
+                    </li>
+                  </ul>
+                </nav>
+              )}
 
               <nav>
                 <h4 className="text-[18px] font-noraml text-footer-text mb-4">
@@ -489,7 +481,6 @@ const FooterBottom = () => {
             <p className="!text-white text-center sm:text-left w-full">
               &copy; {new Date().getFullYear()} New Town Spares Inc.
             </p>
-        
           </div>
         </footer>
         <ConfirmationModal
