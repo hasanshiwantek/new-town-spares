@@ -18,14 +18,23 @@ import type {
 } from "@stripe/stripe-js";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 
-// "Check out faster with: Pay securely with Link" at the top of checkout,
-// like BigCommerce's Stripe Link button: guests only, before the payment
-// step. Link collects email, phone, addresses and the shipping rate in its
-// own window, and the order is placed from there.
+// "Check out faster with:" at the top of checkout, like BigCommerce's express
+// buttons (Google Pay, Apple Pay, "Pay securely with Link"): guests only,
+// before the payment step. The wallet collects email, phone, addresses and the
+// shipping rate in its own window, and the order is placed from there.
 
-// What Link hands back once the shopper pays
+// The wallets the store turned on (paymentOptions from web/payment-methods)
+export interface ExpressWallets {
+  link: boolean;
+  googlePay: boolean;
+  applePay: boolean;
+}
+
+// What the wallet hands back once the shopper pays
 export interface LinkExpressResult {
   paymentMethodId: string;
+  // Which button paid: "link", "google_pay" or "apple_pay"
+  walletType: string;
   billingDetails?: BillingDetails;
   shippingAddress?: ShippingAddress;
   shippingRate?: ShippingRate;
@@ -41,6 +50,7 @@ export interface LinkExpressAddress {
 interface Props {
   stripe: Promise<Stripe | null>;
   currency: string;
+  wallets: ExpressWallets;
   // The order total without shipping, in minor units of `currency`
   amountWithoutShipping: number;
   // Shipping rates for an address (amounts in minor units of `currency`);
@@ -58,7 +68,8 @@ const PENDING_RATE: ShippingRate = {
   displayName: "Pending rates",
 };
 
-const LinkButton = ({
+const ExpressButtons = ({
+  wallets,
   amountWithoutShipping,
   getShippingRates,
   onPaid,
@@ -66,7 +77,8 @@ const LinkButton = ({
 }: Omit<Props, "stripe" | "currency">) => {
   const stripe = useStripe();
   const elements = useElements();
-  // Hidden until Stripe says Link can show here
+  // Hidden until Stripe says one of the wallets can show here (browser,
+  // device and account allowing)
   const [available, setAvailable] = useState(false);
   // Link's window is open: its total includes the shipping picked there
   const openRef = useRef(false);
@@ -100,7 +112,7 @@ const LinkButton = ({
       setTotal(rates[0].amount);
       event.resolve({ shippingRates: rates });
     } catch (err) {
-      console.error("Link: shipping rates failed", err);
+      console.error("Express checkout: shipping rates failed", err);
       event.reject();
     }
   };
@@ -137,6 +149,7 @@ const LinkButton = ({
     try {
       await onPaid({
         paymentMethodId: paymentMethod.id,
+        walletType: event.expressPaymentType,
         billingDetails: event.billingDetails,
         shippingAddress: event.shippingAddress,
         shippingRate: event.shippingRate,
@@ -162,13 +175,13 @@ const LinkButton = ({
       <p className="mb-3 text-center text-[15px] font-semibold text-[#333333]">
         Check out faster with:
       </p>
-      <div className="mx-auto max-w-[320px]">
+      <div className="mx-auto max-w-[680px]">
         <ExpressCheckoutElement
           options={{
             paymentMethods: {
-              link: "auto",
-              applePay: "never",
-              googlePay: "never",
+              link: wallets.link ? "auto" : "never",
+              applePay: wallets.applePay ? "always" : "never",
+              googlePay: wallets.googlePay ? "always" : "never",
               amazonPay: "never",
               paypal: "never",
               klarna: "never",
@@ -179,8 +192,20 @@ const LinkButton = ({
             shippingAddressRequired: true,
             shippingRates: [PENDING_RATE],
             buttonHeight: 44,
+            // Side by side on wide screens, stacked on phones. Don't add
+            // maxRows/overflow "never": with them the element never fires
+            // ready, so the buttons stay hidden.
+            layout: { maxColumns: 2 },
           }}
-          onReady={(e) => setAvailable(!!e.availablePaymentMethods?.link)}
+          onReady={(e) => {
+            const shown = e.availablePaymentMethods;
+            setAvailable(
+              !!shown &&
+                ((wallets.link && !!shown.link) ||
+                  (wallets.googlePay && !!shown.googlePay) ||
+                  (wallets.applePay && !!shown.applePay)),
+            );
+          }}
           onShippingAddressChange={handleShippingAddressChange}
           onShippingRateChange={handleShippingRateChange}
           onConfirm={handleConfirm}
@@ -215,7 +240,7 @@ const LinkExpressCheckout = ({ stripe, currency, ...rest }: Props) => {
   return (
     // A new currency needs new Elements
     <Elements key={currency} stripe={stripe} options={options}>
-      <LinkButton {...rest} />
+      <ExpressButtons {...rest} />
     </Elements>
   );
 };
