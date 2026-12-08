@@ -45,6 +45,21 @@ export const visitorSession = createAsyncThunk(
     }
   }
 );
+// GET STORE PROFILE
+export const getStoreProfile = createAsyncThunk(
+  "storeFront/getStoreProfile",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("web/store/profile");
+
+      return res.data;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || "Failed to fetch store profile"
+      );
+    }
+  }
+);
 
 export const getBlogById = createAsyncThunk(
   "storeFront/getBlogById",
@@ -117,6 +132,8 @@ const initialState = {
   loading: false,
   error: null as string | null,
   reviews: [] as any[],
+  storeProfile: null,
+  storeProfileLoading: false,
 };
 
 // 3. Slice
@@ -211,7 +228,19 @@ const storeFrontSlice = createSlice({
       .addCase(fetchProductReviews.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch reviews";
-      });
+      })
+      // GET STORE PROFILE
+.addCase(getStoreProfile.pending, (state) => {
+  state.storeProfileLoading = true;
+})
+.addCase(getStoreProfile.fulfilled, (state, action) => {
+  state.storeProfileLoading = false;
+  state.storeProfile = action.payload?.data ?? action.payload;
+})
+.addCase(getStoreProfile.rejected, (state, action) => {
+  state.storeProfileLoading = false;
+  state.error = action.payload as string;
+});
   },
 });
 
