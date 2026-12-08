@@ -64,7 +64,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
-import { countriesWithoutPostalCode } from "@/const/country-level";
+import {
+  countriesWithoutPostalCode,
+  countriesWithoutState,
+} from "@/const/country-level";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
 import { getDetectedCountry } from "@/lib/detectCountry";
@@ -423,7 +426,8 @@ const CheckoutForm = () => {
     [moneyToUsd, ofRate],
   );
   const stateList = useMemo(() => {
-    if (!watchedCountry) return [];
+    if (!watchedCountry || countriesWithoutState.includes(watchedCountry))
+      return [];
     return State.getStatesOfCountry(watchedCountry).map((s) => ({
       name: s.name,
       code: s.isoCode,
@@ -459,7 +463,11 @@ const CheckoutForm = () => {
   const watchedCity = watch("city");
   const watchedZip = watch("zip");
   const billingStateList = useMemo(() => {
-    if (!watchedBillingCountry) return [];
+    if (
+      !watchedBillingCountry ||
+      countriesWithoutState.includes(watchedBillingCountry)
+    )
+      return [];
     return State.getStatesOfCountry(watchedBillingCountry).map((s) => ({
       name: s.name,
       code: s.isoCode,
