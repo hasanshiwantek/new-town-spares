@@ -136,11 +136,16 @@ export const applyCoupon = createAsyncThunk(
       total,
       productIds,
     }: { couponCode: string; total: number; productIds?: (string | number)[] },
-    { rejectWithValue },
+    { getState, rejectWithValue },
   ) => {
     try {
+      // Coupons work only in the currency they were created in: with the
+      // selected currency the backend rejects a wrong-currency coupon here
+      // (400 + message) instead of later at order-calculate / place-order
+      const currencyId = (getState() as RootState).currency
+        ?.selectedCurrencyPayload?.id;
       const response = await axiosInstance.get("/web/coupons/get-couponcode", {
-        params: { couponCode, productIds },
+        params: { couponCode, productIds, currencyId },
       });
 
       const coupon = response?.data?.data;
