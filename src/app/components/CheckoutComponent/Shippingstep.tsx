@@ -248,21 +248,21 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const userAddresses = Array.isArray(customerAddresses)
     ? customerAddresses?.map((item: any) => ({
         id: item.id,
-        storeId: item.store_id,
-        customerId: item.customer_id,
-        firstName: item.first_name,
-        lastName: item.last_name,
-        companyName: item.company_name,
-        phone: item.phone_number,
-        addressLine1: item.address_line_1,
-        addressLine2: item.address_line_2,
+        storeId: item.storeId,
+        customerId: item.customerId,
+        firstName: item.firstName,
+        lastName: item.lastName,
+        companyName: item.companyName,
+        phone: item.phoneNumber,
+        addressLine1: item.addressLine1,
+        addressLine2: item.addressLine2,
         city: item.city,
         state: item.state,
         zip: item.zip,
         country: item.country,
-        isDefault: item.is_default,
-        createdAt: item.created_at,
-        updatedAt: item.updated_at,
+        isDefault: item.isDefault,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
       }))
     : [];
   // Watch form values to check if shipping address is complete
@@ -274,7 +274,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const zip = useWatch({ control, name: "zip" });
   const state = useWatch({ control, name: "state" });
   const hasPostalCode = !countriesWithoutPostalCode.includes(country);
-  console.log("stateList", stateList);
 
   const getDestRate = (dest: any) => {
     if (!dest.selectedShippingMethod) return null;

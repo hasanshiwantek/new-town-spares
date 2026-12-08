@@ -36,7 +36,7 @@ const AddressForm = () => {
     watch,
     setValue,
     handleSubmit,
-      clearErrors,
+    clearErrors,
     formState: { errors },
     reset,
   } = useForm<AddressFormValues>();
@@ -59,12 +59,11 @@ const AddressForm = () => {
       code: s.isoCode,
     }));
   }, [selectedCountry]);
-  
+
   const hasPostalCode = !countriesWithoutPostalCode.includes(selectedCountry);
   const onSubmit = async (data: AddressFormValues) => {
     try {
       const mergedData = {
-
         firstName: data.firstName,
         lastName: data.lastName,
         companyName: data.companyName || "",
@@ -72,7 +71,7 @@ const AddressForm = () => {
         addressLine1: data.address1 || "",
         addressLine2: data.address2 || "",
         city: data.suburb,
-        state: data.state,
+        ...(data.state && { state: data.state }),
         zip: data.postcode,
         country: data.country,
       };
@@ -200,9 +199,9 @@ const AddressForm = () => {
                 onChange: (e) => {
                   const country = e.target.value;
                   setValue("state", "");
-                   if (countriesWithoutPostalCode.includes(country)) {
-                      clearErrors("postcode");
-                    }
+                  if (countriesWithoutPostalCode.includes(country)) {
+                    clearErrors("postcode");
+                  }
                 },
               })}
             >
@@ -262,10 +261,10 @@ const AddressForm = () => {
             <input
               id="postcode"
               className={addrInputCls(!!errors.postcode)}
-               {...register("postcode", {
-      validate: (value) =>
-        !hasPostalCode || !!value || "Zip/Postcode is required",
-    })}
+              {...register("postcode", {
+                validate: (value) =>
+                  !hasPostalCode || !!value || "Zip/Postcode is required",
+              })}
             />
             <ErrorMsg show={!!errors.postcode} label="Zip/Postcode" />
           </div>
@@ -293,4 +292,3 @@ const AddressForm = () => {
 };
 
 export default AddressForm;
-
