@@ -105,6 +105,7 @@ const toDisplayTotals = (
     couponDiscount: number;
     manualDiscount: number;
     shipping: number;
+    handling: number | null;
     tax: number;
   },
 ): OrderTotals | null => {
@@ -133,6 +134,7 @@ const toDisplayTotals = (
       couponDiscount: charged.couponDiscount * factor,
       manualDiscount: charged.manualDiscount * factor,
       shipping,
+      handling: charged.handling == null ? null : charged.handling * factor,
       tax: charged.tax * factor,
     },
     money(total, code).minor,
@@ -164,6 +166,9 @@ const toQuote = (
       Number(data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate) ||
       0,
     shipping: Number(data.shippingCost) || 0,
+    handling: data.matchedRate?.showHandlingFeeSeparately
+      ? Number(data.matchedRate.handlingFee) || 0
+      : null,
     tax: Number(data.convertedTax) || 0,
   };
 
