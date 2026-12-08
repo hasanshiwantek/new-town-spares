@@ -120,7 +120,6 @@ const BillingStep: React.FC<BillingStepProps> = ({
     isCompleted &&
     !isActive &&
     billingInfo?.firstName &&
-    billingInfo?.city &&
     billingInfo?.country &&
     (!countriesWithoutPostalCode.includes(billingInfo.country)
       ? billingInfo?.zip
@@ -465,7 +464,12 @@ const BillingStep: React.FC<BillingStepProps> = ({
                 htmlFor="billingState"
                 className="text-[13px] font-medium mb-2 text-[#333333]"
               >
-                State/Province
+                State/Province{" "}
+                {stateList.length > 0 ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span className="text-gray-400">(Optional)</span>
+                )}
               </label>
               {stateList.length > 0 ? (
                 <Controller
@@ -483,7 +487,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                     >
                       <SelectTrigger
                         className={`w-full !max-w-full h-[40px] ${
-                          errors.state ? "border-red-500" : ""
+                          errors.billingState ? "border-red-500" : ""
                         }`}
                       >
                         <SelectValue placeholder="Select state/province" />
@@ -505,6 +509,11 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   className="w-full !max-w-full h-[40px]"
                   {...register("billingState")}
                 />
+              )}
+              {errors.billingState && (
+                <p className="text-sm text-red-500 mt-1">
+                  {errors.billingState.message as string}
+                </p>
               )}
             </div>
 

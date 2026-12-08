@@ -13,7 +13,10 @@ import {
 } from "./addressFormHelpers";
 import { Country, State, City } from "country-state-city";
 import { useMemo } from "react";
-import { countriesWithoutPostalCode } from "@/const/country-level";
+import {
+  countriesWithoutPostalCode,
+  countriesWithoutState,
+} from "@/const/country-level";
 interface AddressFormValues {
   firstName: string;
   lastName: string;
@@ -48,7 +51,8 @@ const AddressForm = () => {
     code: c.isoCode,
   }));
   const stateList = useMemo(() => {
-    if (!selectedCountry) return [];
+    if (!selectedCountry || countriesWithoutState.includes(selectedCountry))
+      return [];
 
     return State.getStatesOfCountry(selectedCountry).map((s) => ({
       name: s.name,
@@ -218,24 +222,37 @@ const AddressForm = () => {
         {/* Row 5: State/Province | Zip/Postcode */}
         <div className={rowClass}>
           <div>
-            <FieldLabel htmlFor="state" required>
+            <FieldLabel htmlFor="state" required={stateList.length > 0}>
               State/Province
             </FieldLabel>
-            <select
-              id="state"
-              className={addrSelectCls(!!errors.state)}
-              defaultValue=""
-              {...register("state", { required: true })}
-            >
-              <option value="" disabled>
-                Choose a State/Province
-              </option>
-              {stateList.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
+            {/* Required only when the country has states to pick; otherwise
+                (e.g. United Kingdom) it's an optional text field */}
+            {stateList.length > 0 ? (
+              <select
+                key="state-select"
+                id="state"
+                className={addrSelectCls(!!errors.state)}
+                defaultValue=""
+                {...register("state", { required: true })}
+              >
+                <option value="" disabled>
+                  Choose a State/Province
                 </option>
-              ))}
-            </select>
+                {stateList.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                key="state-input"
+                id="state"
+                type="text"
+                className={addrInputCls(!!errors.state)}
+                {...register("state", { required: false })}
+              />
+            )}
             <ErrorMsg show={!!errors.state} label="State/Province" />
           </div>
           <div>

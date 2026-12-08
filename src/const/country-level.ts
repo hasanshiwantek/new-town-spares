@@ -144,6 +144,14 @@ export const countryZipPatterns: Record<string, { pattern: RegExp; example: stri
   TT: { pattern: /^\d{6}$/, example: "100101" },
   BB: { pattern: /^BB\d{5}$/, example: "BB11000" },
 };
+
+// Countries whose addresses don't use a state/province. The country-state-city
+// library still returns subdivisions for them (e.g. ~200 UK counties), so skip
+// the dropdown and let the optional free-text field show instead.
+export const countriesWithoutState = [
+  "GB", // United Kingdom
+];
+
 export const countriesWithoutPostalCode = [
   "AG", // Antigua and Barbuda
   "AO", // Angola

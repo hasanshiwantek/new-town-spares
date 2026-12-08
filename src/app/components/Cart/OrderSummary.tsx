@@ -35,6 +35,7 @@ import {
 import { RootState } from "@/redux/store";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
 import { Country, State } from "country-state-city";
+import { countriesWithoutState } from "@/const/country-level";
 import { useRouter } from "next/navigation";
 import React, {
   useCallback,
@@ -98,7 +99,11 @@ const OrderSummary = () => {
     code: c.isoCode,
   }));
   const stateList = useMemo(() => {
-    if (!shippingData.country) return [];
+    if (
+      !shippingData.country ||
+      countriesWithoutState.includes(shippingData.country)
+    )
+      return [];
     return State.getStatesOfCountry(shippingData.country).map((s) => ({
       name: s.name,
       code: s.isoCode,
@@ -445,7 +450,9 @@ const OrderSummary = () => {
               <Select
                 value={shippingData.country}
                 onValueChange={(value) => {
-                  setShippingData({ ...shippingData, country: value });
+                  // The old state belongs to the previous country
+                  // (e.g. "CA" must not carry over to United Kingdom)
+                  setShippingData({ ...shippingData, country: value, state: "" });
                 }}
               >
                 <SelectTrigger className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] ">
@@ -485,6 +492,7 @@ const OrderSummary = () => {
               ) : (
                 <Input
                   className="w-full !h-[30px]  max-w-none"
+                  value={shippingData.state || ""}
                   onChange={(e) =>
                     setShippingData({ ...shippingData, state: e.target.value })
                   }
