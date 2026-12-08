@@ -245,7 +245,7 @@ const formatDate = (iso?: string) => {
   });
 };
 
-const paymentLabel = (method: string) => {
+export const paymentLabel = (method: string) => {
   const map: Record<string, string> = {
     credit_card: "Credit Card",
     paypal: "PayPal",
@@ -253,6 +253,19 @@ const paymentLabel = (method: string) => {
     custom_label: "Custom",
   };
   return map[method] ?? method.replace(/_/g, " ");
+};
+
+// An offline method's "how to pay" text from an order's `paymentMethod`
+// (web/orders/order-detail): bank deposit → accountInformation, check →
+// paymentInformation, cash on delivery → deliveryInformation
+export const paymentInstructionsOf = (method: any): string | null => {
+  if (!method || method.code === "stripe") return null;
+  const text =
+    method.accountInformation ||
+    method.paymentInformation ||
+    method.deliveryInformation ||
+    method.paymentInstructions;
+  return typeof text === "string" && text.trim() ? text.trim() : null;
 };
 
 interface InvoiceProps {
