@@ -1,4 +1,5 @@
 import axiosInstance from "@/lib/axiosInstance";
+import { getDetectedCountry } from "@/lib/detectCountry";
 import { useEffect, useMemo, useState } from "react";
 
 // One method as GET web/payment-methods returns it
@@ -121,9 +122,10 @@ export const toCheckoutOptions = (
   );
 };
 
-// Payment methods the store has enabled for `currency`. Pass null until the
-// currency is final (nothing is fetched). Refetches when it changes; a stale
-// response is dropped.
+// Payment methods the store has enabled for `currency` and the shopper's
+// country (ISO-2, detected from their IP; left out if detection fails). Pass
+// null until the currency is final (nothing is fetched). Refetches when it
+// changes; a stale response is dropped.
 const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
   const [methods, setMethods] = useState<StorefrontPaymentMethod[]>([]);
   const [loading, setLoading] = useState(false);
@@ -134,11 +136,16 @@ const useStorefrontPaymentMethods = (currency: string | null | undefined) => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    axiosInstance
-      .get("web/payment-methods", {
-        params: { currency },
-        headers: { Accept: "application/json" },
-      })
+    // One shared /api/detect-country request per page load
+    getDetectedCountry()
+      .then((d) => d?.country_code || null)
+      .catch(() => null)
+      .then((country) =>
+        axiosInstance.get("web/payment-methods", {
+          params: country ? { currency, country } : { currency },
+          headers: { Accept: "application/json" },
+        }),
+      )
       .then((res) => {
         if (cancelled) return;
         const list = res.data?.data?.paymentMethods;
