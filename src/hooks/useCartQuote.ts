@@ -1,7 +1,4 @@
-import {
-  getProductShippingRate,
-  getSavedShippingRate,
-} from "@/app/components/CheckoutComponent/Shippingstep";
+import { getSavedShippingRate } from "@/app/components/CheckoutComponent/Shippingstep";
 import { useMoney } from "@/hooks/useFormatPrice";
 import { useOrderCalculate } from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -13,7 +10,7 @@ import {
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // These pages load the saved rate and coupon themselves
 const PAGES_THAT_LOAD_CART_PRICING = ["/cart", "/checkout"];
@@ -63,9 +60,9 @@ export function CartQuoteSync() {
   const awaitingPricing =
     !loadsOwnPricing && cart.length > 0 && loadedFor !== cartKey;
 
-  const productRate = useMemo(() => getProductShippingRate(cart), [cart]);
-  const cartRate =
-    productRate ?? getSavedShippingRate(shippingDetail, productRate) ?? null;
+  // The rate saved on the cart (fixed and free shipping come from the
+  // shipping API like any other rate)
+  const cartRate = getSavedShippingRate(shippingDetail);
 
   // `shipping-by-rate` doesn't store method_id, and order-calculate won't
   // price shipping without it: take it from the rates quoted for the saved
