@@ -78,13 +78,9 @@ const CheckoutForm = () => {
       const savedCost = customerOrderDetail?.shippingCost;
       if (savedCost) return Number(savedCost);
     }
-
-    if (cart.length === 0) return 0;
-    return cart.reduce(
-      (sum: any, item: any) => sum + Number(item.fixedShippingCost || 0),
-      0,
-    );
-  }, [cart]);
+    // Shipping is priced by the backend; no frontend fallback
+    return 0;
+  }, [customerOrderDetail]);
 
   const tax = 0;
 
