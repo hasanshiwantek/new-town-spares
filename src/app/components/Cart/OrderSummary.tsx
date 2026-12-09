@@ -250,7 +250,7 @@ const OrderSummary = () => {
         applyCoupon({
           couponCode,
           total: totalBeforeDiscount,
-          productIds: cart.map((item) => item.id),
+          cart,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());

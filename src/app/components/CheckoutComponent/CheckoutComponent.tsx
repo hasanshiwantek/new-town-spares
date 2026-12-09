@@ -799,7 +799,7 @@ const CheckoutForm = () => {
         applyCoupon({
           couponCode: promoCode,
           total: totalBeforeDiscount,
-          productIds: cart.map((item) => item.id),
+          cart,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());

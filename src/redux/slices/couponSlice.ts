@@ -134,8 +134,12 @@ export const applyCoupon = createAsyncThunk(
     {
       couponCode,
       total,
-      productIds,
-    }: { couponCode: string; total: number; productIds?: (string | number)[] },
+      cart,
+    }: {
+      couponCode: string;
+      total: number;
+      cart: { id?: string | number; quantity?: number }[];
+    },
     { getState, rejectWithValue },
   ) => {
     try {
@@ -144,9 +148,17 @@ export const applyCoupon = createAsyncThunk(
       // (400 + message) instead of later at order-calculate / place-order
       const currencyId = (getState() as RootState).currency
         ?.selectedCurrencyPayload?.id;
-      const response = await axiosInstance.get("/web/coupons/get-couponcode", {
-        params: { couponCode, productIds, currencyId },
-      });
+      const response = await axiosInstance.post(
+        "/web/coupons/apply-couponcode",
+        {
+          couponCode,
+          cart: cart.map((item) => ({
+            productId: Number(item.id),
+            quantity: item.quantity || 1,
+          })),
+          currencyId,
+        },
+      );
 
       const coupon = response?.data?.data;
 
