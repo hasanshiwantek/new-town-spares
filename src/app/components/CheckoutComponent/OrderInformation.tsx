@@ -191,14 +191,14 @@ const CheckoutForm = () => {
                 </h6>
 
               {paymentInstructions ? (
-  <p className="text-[#545454] leading-7 mb-8">
+  <p className="text-gray-600 leading-7 mb-8">
     Your order was sent to us but is currently awaiting payment. Once we
     receive the payment for your order, it will be completed. If you've
     already provided payment details then we will process your order
     manually and send you an email when it's completed.
   </p>
 ) : (
-  <p className="text-[#545454] leading-7 mb-8">
+  <p className="text-gray-600 leading-7 mb-8">
     An email will be sent containing information about your purchase. If
     you have any questions about your purchase, email us at{" "}
     <a
