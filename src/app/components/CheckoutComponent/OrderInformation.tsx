@@ -190,24 +190,32 @@ const CheckoutForm = () => {
                   </span>
                 </h6>
 
-                <p className="text-[#545454] leading-7 mb-8">
-                  An email will be sent containing information about your
-                  purchase. If you have any questions about your purchase, email
-                  us at{" "}
-                  <a
-                    href="mailto:orders@newtownspares.com"
-                    className="font-semibold text-[#fd5430] hover:underline"
-                  >
-                    orders@newtownspares.com
-                  </a>{" "}
-                  or call us at{" "}
-                  <span className="font-semibold text-[#fd5430]">
-                    <a href={CONTACT_INFO.phone.href}>
-                      {CONTACT_INFO.phone.display}
-                    </a>
-                  </span>
-                  .
-                </p>
+              {paymentInstructions ? (
+  <p className="text-gray-600 leading-7 mb-8">
+    Your order was sent to us but is currently awaiting payment. Once we
+    receive the payment for your order, it will be completed. If you've
+    already provided payment details then we will process your order
+    manually and send you an email when it's completed.
+  </p>
+) : (
+  <p className="text-gray-600 leading-7 mb-8">
+    An email will be sent containing information about your purchase. If
+    you have any questions about your purchase, email us at{" "}
+    <a
+      href="mailto:orders@newtownspares.com"
+      className="font-semibold text-[#fd5430] hover:underline"
+    >
+      orders@newtownspares.com
+    </a>{" "}
+    or call us at{" "}
+    <span className="font-semibold text-[#fd5430]">
+      <a href={CONTACT_INFO.phone.href}>
+        {CONTACT_INFO.phone.display}
+      </a>
+    </span>
+    .
+  </p>
+)}
 
                 {paymentInstructions && (
                   <div className="mb-8 rounded-[10px] border border-[#d9d9d9] bg-[#f9f9f9] p-5">
