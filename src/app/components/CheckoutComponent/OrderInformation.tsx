@@ -1,17 +1,13 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
-import { RootState } from "@/redux/store";
-import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
-import LoadTrustpilotScript from "./TrustpilotWidget";
-import OrderInformationSummary from "./OrderInformationSummary";
-import { orderDetailById } from "@/redux/slices/OrderMessage";
-import { CONTACT_INFO } from "@/const/contact";
-import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
 import { Button } from "@/components/ui/button";
+import { CONTACT_INFO } from "@/const/contact";
+import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { formatAmount } from "@/lib/money";
+import { orderDetailById } from "@/redux/slices/OrderMessage";
+import { RootState } from "@/redux/store";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   orderCurrency,
   orderDisplayAmounts,
@@ -19,6 +15,8 @@ import {
   orderSubtotal,
   paymentInstructionsOf,
 } from "../myaccount/helpers/OrderDetails";
+import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
+import OrderInformationSummary from "./OrderInformationSummary";
 // Inner component that uses Stripe hooks
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
@@ -190,32 +188,34 @@ const CheckoutForm = () => {
                   </span>
                 </h6>
 
-              {paymentInstructions ? (
-  <p className="text-gray-600 leading-7 mb-8">
-    Your order was sent to us but is currently awaiting payment. Once we
-    receive the payment for your order, it will be completed. If you've
-    already provided payment details then we will process your order
-    manually and send you an email when it's completed.
-  </p>
-) : (
-  <p className="text-gray-600 leading-7 mb-8">
-    An email will be sent containing information about your purchase. If
-    you have any questions about your purchase, email us at{" "}
-    <a
-      href="mailto:orders@newtownspares.com"
-      className="font-semibold text-[#fd5430] hover:underline"
-    >
-      orders@newtownspares.com
-    </a>{" "}
-    or call us at{" "}
-    <span className="font-semibold text-[#fd5430]">
-      <a href={CONTACT_INFO.phone.href}>
-        {CONTACT_INFO.phone.display}
-      </a>
-    </span>
-    .
-  </p>
-)}
+                {paymentInstructions ? (
+                  <p className="text-gray-600 leading-7 mb-8">
+                    Your order was sent to us but is currently awaiting payment.
+                    Once we receive the payment for your order, it will be
+                    completed. If you've already provided payment details then
+                    we will process your order manually and send you an email
+                    when it's completed.
+                  </p>
+                ) : (
+                  <p className="text-gray-600 leading-7 mb-8">
+                    An email will be sent containing information about your
+                    purchase. If you have any questions about your purchase,
+                    email us at{" "}
+                    <a
+                      href="mailto:orders@newtownspares.com"
+                      className="font-semibold text-[#fd5430] hover:underline"
+                    >
+                      orders@newtownspares.com
+                    </a>{" "}
+                    or call us at{" "}
+                    <span className="font-semibold text-[#fd5430]">
+                      <a href={CONTACT_INFO.phone.href}>
+                        {CONTACT_INFO.phone.display}
+                      </a>
+                    </span>
+                    .
+                  </p>
+                )}
 
                 {paymentInstructions && (
                   <div className="mb-8 rounded-[10px] border border-[#d9d9d9] bg-[#f9f9f9] p-5">
@@ -261,6 +261,11 @@ const CheckoutForm = () => {
                 finalTotal={summary.finalTotal}
                 discountAmount={summary.discountAmount}
                 appliedCoupon={orderCustomer?.couponCode}
+                couponType={
+                  orderCustomer?.couponType ??
+                  orderCustomer?.discountType ??
+                  orderCustomer?.coupon?.discountType
+                }
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
                 promoCode={promoCode}

@@ -85,8 +85,12 @@ export const fetchMyCouponUsage = createAsyncThunk(
       const manualDiscount = response?.data?.manualDiscount;
 
       const usageData = response?.data?.data;
+      // Several usages (an older coupon wasn't removed): the latest one is
+      // the coupon the shopper applied last
       const activeUsage = Array.isArray(usageData)
-        ? usageData[0]
+        ? ([...usageData].sort(
+            (a, b) => (Number(b?.id) || 0) - (Number(a?.id) || 0),
+          )[0] ?? null)
         : usageData || null;
       const normalizedUsage = normalizeCoupon(activeUsage);
 
@@ -161,6 +165,28 @@ export const applyCoupon = createAsyncThunk(
       );
 
       const coupon = response?.data?.data;
+
+      // One coupon per order: the new one is valid, so remove the one applied
+      // before. Otherwise my-coupon-usage can still return the old coupon,
+      // the order is priced with it again and the new total never shows.
+      const { coupon: couponState } = getState() as RootState;
+      const previousUsageId =
+        couponState?.couponUsageId ??
+        couponState?.appliedCoupon?.usageId ??
+        null;
+      const previousCode = couponState?.appliedCoupon?.couponCode ?? "";
+      if (
+        previousUsageId &&
+        previousCode.toLowerCase() !== String(couponCode).toLowerCase()
+      ) {
+        try {
+          await axiosInstance.delete(
+            `/web/coupons/my-coupon-usage/${previousUsageId}`,
+          );
+        } catch {
+          // Already gone: nothing to remove
+        }
+      }
 
       let discountAmount = 0;
 
