@@ -689,6 +689,7 @@ const CheckoutForm = () => {
       setCartQuote({
         totals: cart.length ? shown : null,
         chargeTotal: cart.length && shown ? quote!.totals.total : null,
+        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
         loading: quoteLoading || shippingRatePending,
       }),
     );

@@ -15,6 +15,7 @@ import {
   type OrderTotals,
 } from "@/hooks/useFormatPrice";
 import { useCartQuote } from "@/hooks/useCartQuote";
+import { useCouponLabel } from "@/hooks/useCouponLabel";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
@@ -153,6 +154,7 @@ const OrderSummary = () => {
     loading: quoteLoading,
   } = useCartQuote();
   const totals = quoteTotals ?? localTotals;
+  const couponLabel = useCouponLabel();
   // Currency switched: the saved carrier rate was quoted in the previous
   // currency. Re-quote it for the saved address and save the same method at
   // its new price (or clear it if that method isn't offered any more).
@@ -618,8 +620,9 @@ const OrderSummary = () => {
 
         <div className="flex justify-between items-center py-[14px]">
           <span className="text-[14px] font-bold text-[#333333]">
-            Coupon Code:{" "}
-            {appliedCoupon ? appliedCoupon?.couponCode?.toUpperCase() : ""}
+            {appliedCoupon
+              ? couponLabel(appliedCoupon?.couponCode)
+              : "Coupon Code:"}
           </span>
           {/* If coupon already applied, show it here */}
           {appliedCoupon ? (
