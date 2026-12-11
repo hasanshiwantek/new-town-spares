@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
@@ -45,6 +46,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
+  const { allowed: canPurchase } = useAllowPurchasing();
   const {
     id,
     productName,
@@ -159,7 +161,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </p>
 
           {/* Quantity + Add to Cart Row */}
-          {availableForSale && (
+          {availableForSale && canPurchase && (
             <div className="flex items-center pb-[11px]">
               {/* Quantity Input */}
               <input

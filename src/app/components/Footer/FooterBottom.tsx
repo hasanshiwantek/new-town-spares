@@ -16,6 +16,7 @@ import {
   getWebPages,
   visitorSession,
   getStoreProfile,
+  getStoreSetting,
 } from "@/redux/slices/storeFrontSlice";
 import { RootState } from "@/redux/store";
 
@@ -130,6 +131,7 @@ const FooterBottom = () => {
     dispatch(getBrands());
     dispatch(fetchCartList());
     dispatch(getStoreProfile());
+    dispatch(getStoreSetting());
   }, []);
 
   useEffect(() => {
