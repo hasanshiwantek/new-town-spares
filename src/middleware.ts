@@ -1,6 +1,38 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRedirectTarget } from "@/lib/api/redirect";
+import { fetchAllowPurchasing } from "@/lib/api/storeSetting";
+import { ENV_CONFIG } from "@/config/envConfig";
+
+const isLocalHost = (host: string) =>
+  /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?$/i.test(host);
+
+// The origin the shopper actually used: the forwarded / Host header, then
+// NEXT_PUBLIC_SITE_URL on a production build behind a proxy that hides the
+// host, then request.url (local dev, Vercel). Must stay absolute: Next's
+// middleware adapter fails with a 500 on a relative Location.
+const publicOriginOf = (request: NextRequest): string => {
+  const requestURL = new URL(request.url);
+  let siteURL: URL | null = null;
+  try {
+    siteURL = ENV_CONFIG.siteURL ? new URL(ENV_CONFIG.siteURL) : null;
+  } catch {}
+
+  const firstOf = (name: string) =>
+    request.headers.get(name)?.split(",")[0].trim() || "";
+  const host = firstOf("x-forwarded-host") || firstOf("host");
+  if (host && !isLocalHost(host)) {
+    const proto =
+      firstOf("x-forwarded-proto") ||
+      (siteURL?.host === host ? siteURL.protocol : requestURL.protocol).replace(
+        ":",
+        "",
+      );
+    return `${proto}://${host}`;
+  }
+  if (process.env.NODE_ENV === "production" && siteURL) return siteURL.origin;
+  return requestURL.origin;
+};
 
 // Top-level app routes that never have redirects. Redirects exist for
 // product, category, page, brand and blog URLs, so /brand/* and /blogs/*
@@ -52,13 +84,30 @@ const shouldCheckRedirect = (request: NextRequest) => {
 };
 
 export async function middleware(request: NextRequest) {
+  // Store ne purchasing band ki hai to checkout nahi khulta: real 307 to /cart
+  // before any HTML, for page loads and client-side navigations alike.
+  if (
+    request.nextUrl.pathname === "/checkout" &&
+    !request.headers.get("next-router-prefetch") &&
+    !(await fetchAllowPurchasing())
+  ) {
+    const response = NextResponse.redirect(
+      new URL("/cart", publicOriginOf(request)),
+      307,
+    );
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   // Redirect moved URLs here, before any HTML is rendered, so the browser
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
   if (shouldCheckRedirect(request)) {
     const target = await getRedirectTarget(request.nextUrl.pathname);
     if (target) {
-      const url = new URL(target, request.url);
+      // Not request.url: under `next start` Next builds it from the server's
+      // own hostname + port (https://localhost:3002/...), not the Host header.
+      const url = new URL(target, publicOriginOf(request));
       if (!url.search) url.search = request.nextUrl.search;
       // 307 (temporary): browsers don't cache it, so editing a redirect in
       // admin takes effect immediately. 308 would be cached permanently.

@@ -15,8 +15,13 @@ import {
   type OrderTotals,
 } from "@/hooks/useFormatPrice";
 import { useCartQuote } from "@/hooks/useCartQuote";
+import { useCouponLabel } from "@/hooks/useCouponLabel";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import {
+  PURCHASING_DISABLED_MESSAGE,
+  useAllowPurchasing,
+} from "@/hooks/useAllowPurchasing";
 import {
   applyCoupon,
   fetchMyCouponUsage,
@@ -30,7 +35,6 @@ import {
   getCheckoutForm,
   removeShippingRate,
   resetShippingRates,
-  setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
@@ -46,7 +50,6 @@ import React, {
 } from "react";
 import {
   calculatePackage,
-  getProductShippingRate,
   getSavedShippingRate,
 } from "../CheckoutComponent/Shippingstep";
 import ChargeCurrencyNote from "../productprice/ChargeCurrencyNote";
@@ -62,6 +65,7 @@ const OrderSummary = () => {
     (state: RootState) => state.currency.selectedCurrency,
   );
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const {
     appliedCoupon,
@@ -114,30 +118,17 @@ const OrderSummary = () => {
     return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [cart]);
 
-  // If every product has fixed/free shipping than no need for an API rates
-  const productShippingRate = useMemo(
-    () => getProductShippingRate(cart),
-    [cart],
-  );
-  // The saved (API) rate, if one still applies; it carries its own currency
-  const savedShippingRate = getSavedShippingRate(
-    shippingDetail,
-    productShippingRate,
-  );
+  // The rate saved on the cart (from the shipping API, fixed and free
+  // shipping included); it carries its own currency
+  const savedShippingRate = getSavedShippingRate(shippingDetail);
   const selectedShippingRates = useMemo(
-    () =>
-      productShippingRate
-        ? [productShippingRate]
-        : savedShippingRate
-          ? [savedShippingRate]
-          : [],
-    [productShippingRate, savedShippingRate],
+    () => (savedShippingRate ? [savedShippingRate] : []),
+    [savedShippingRate],
   );
   // Shipping in the store default currency — only for the coupon check,
   // which works in it
   const shipping = useMemo(
-    () =>
-      selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
+    () => selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
     [selectedShippingRates, moneyToUsd, ofRate],
   );
 
@@ -167,6 +158,7 @@ const OrderSummary = () => {
     loading: quoteLoading,
   } = useCartQuote();
   const totals = quoteTotals ?? localTotals;
+  const couponLabel = useCouponLabel();
   // Currency switched: the saved carrier rate was quoted in the previous
   // currency. Re-quote it for the saved address and save the same method at
   // its new price (or clear it if that method isn't offered any more).
@@ -176,7 +168,7 @@ const OrderSummary = () => {
     if (quotedCurrencyRef.current === selectedCurrency) return;
     quotedCurrencyRef.current = selectedCurrency;
     const saved = savedShippingRate;
-    if (productShippingRate || !saved || !shippingDetail?.country) return;
+    if (!saved || !shippingDetail?.country) return;
 
     const requote = async () => {
       setRequoting(true);
@@ -227,12 +219,6 @@ const OrderSummary = () => {
     );
   const handleShippingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (productShippingRate) {
-      dispatch(setShippingRates([productShippingRate]));
-      setSelectedShippingMethod(productShippingRate.service_type);
-      setFedexShow(true);
-      return;
-    }
     setLoading(true);
     const pkg = calculatePackage(cart);
     const { city, zip, country, ...restShippingData } = shippingData;
@@ -270,7 +256,7 @@ const OrderSummary = () => {
         applyCoupon({
           couponCode,
           total: totalBeforeDiscount,
-          productIds: cart.map((item) => item.id),
+          cart,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());
@@ -344,6 +330,7 @@ const OrderSummary = () => {
     dispatch(getCheckoutForm());
     dispatch(fetchMyCouponUsage());
   }, []);
+  console.log("quoteTotals?.exact", quoteTotals?.exact);
 
   return (
     <div className="shadow-[0_0_1px_0_rgba(0,0,0,0.5)] 2xl:w-full">
@@ -367,14 +354,6 @@ const OrderSummary = () => {
         <div className="flex justify-between items-center py-[14px]">
           <span className="text-[14px] font-bold text-[#333333]">
             Shipping:
-            {productShippingRate && showShipping && (
-              <span
-                className="ml-2 font-normal text-[#333333] border-b border-gray-500 hover:border-orange-500 hover:text-orange-500 cursor-pointer italic"
-                onClick={() => setShowShipping(false)}
-              >
-                Cancel
-              </span>
-            )}
           </span>
           {shippingCostLoading || loadingDetectCountry || requoting ? (
             <span
@@ -386,44 +365,22 @@ const OrderSummary = () => {
             >
               <div className="h-6 w-6 rounded-full border-[3px] border-gray-300 border-t-orange-500 animate-spin" />
             </span>
-          ) : productShippingRate ? (
-            <button
-              className={
-                showShipping
-                  ? "text-[14px] font-bold text-[#333333]"
-                  : "text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
-              }
-              onClick={() => !showShipping && setShowShipping(true)}
-            >
-              {productShippingRate.total_charge === 0 ? (
-                "Free"
-              ) : (
-                formatRate(productShippingRate)
-              )}
-            </button>
-          ) : shippingCost ? (
+          ) : savedShippingRate ? (
             <button
               // className="text-[14px] text-[#333333] underline hover:text-[#F15939] transition-colors"
-              className={
-                shippingCost
-                  ? "text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
-                  : "text-[14px] border-b border-gray-500 inline-block cursor-pointer"
-              }
+              className="text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
               onClick={() => setShowShipping(!showShipping)}
             >
-              {!showShipping ? (
-                // The backend's priced shipping, in the currency shown. The
-                // saved rate itself carries no currency tag (shipping-by-rate
-                // doesn't return one), so formatting it would read its
-                // amount as the selected currency: 59.43 USD shown as 59.43 RS.
-                quoteTotals ? (
-                  formatShown(quoteTotals.exact.shipping)
-                ) : (
-                  formatRate(savedShippingRate)
-                )
-              ) : (
-                ""
-              )}
+              {!showShipping
+                ? // Free shipping (from the shipping API) is a 0 rate
+                  !shippingCost
+                  ? "Free"
+                  : // The backend's priced shipping, in the currency shown;
+                    // the quote's shipping prices the saved rate correctly
+                    quoteTotals
+                    ? formatShown(quoteTotals.exact.shipping)
+                    : formatRate(savedShippingRate)
+                : ""}
             </button>
           ) : (
             <button
@@ -452,7 +409,11 @@ const OrderSummary = () => {
                 onValueChange={(value) => {
                   // The old state belongs to the previous country
                   // (e.g. "CA" must not carry over to United Kingdom)
-                  setShippingData({ ...shippingData, country: value, state: "" });
+                  setShippingData({
+                    ...shippingData,
+                    country: value,
+                    state: "",
+                  });
                 }}
               >
                 <SelectTrigger className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] ">
@@ -644,6 +605,22 @@ const OrderSummary = () => {
             )}
           </form>
         )}
+        {/* The rate's handling fee, shown as-is (display only) */}
+        {quoteTotals?.exact.handling &&
+          !showShipping &&
+          !(shippingCostLoading || loadingDetectCountry || requoting) && (
+            <>
+              <hr />
+              <div className="flex justify-between items-center py-[14px]">
+                <span className="text-[14px] font-bold text-[#333333]">
+                  Handling Fee:
+                </span>
+                <span className="text-[14px] text-[#333333]">
+                  {formatShown(quoteTotals.exact.handling)}
+                </span>
+              </div>
+            </>
+          )}
         <hr />
 
         {manualDiscount > 0 && (
@@ -664,8 +641,9 @@ const OrderSummary = () => {
 
         <div className="flex justify-between items-center py-[14px]">
           <span className="text-[14px] font-bold text-[#333333]">
-            Coupon Code:{" "}
-            {appliedCoupon ? appliedCoupon?.couponCode?.toUpperCase() : ""}
+            {appliedCoupon
+              ? couponLabel(appliedCoupon?.couponCode)
+              : "Coupon Code:"}
           </span>
           {/* If coupon already applied, show it here */}
           {appliedCoupon ? (
@@ -749,14 +727,20 @@ const OrderSummary = () => {
           chargeTotal={quoteLoading || requoting ? null : quoteChargeTotal}
         />
 
-        <button
-          type="button"
-          disabled={shippingCostLoading || loadingDetectCountry || requoting}
-          onClick={handleProceedToCheckout}
-          className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
-        >
-          Check out
-        </button>
+        {canPurchase ? (
+          <button
+            type="button"
+            disabled={shippingCostLoading || loadingDetectCountry || requoting}
+            onClick={handleProceedToCheckout}
+            className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+          >
+            Check out
+          </button>
+        ) : (
+          <p className="mt-2 text-center text-[14px] text-[#333333]">
+            {PURCHASING_DISABLED_MESSAGE}.
+          </p>
+        )}
 
         {/* <p className="text-center text-[14px] text-[#333333] py-6">
           -- or use --

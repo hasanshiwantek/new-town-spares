@@ -1,11 +1,20 @@
 import { totalsFromExact, type OrderTotals } from "@/hooks/useFormatPrice";
-import { useAppSelector } from "@/hooks/useReduxHooks";
+import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { money } from "@/lib/money";
+import { removeCoupon } from "@/redux/slices/couponSlice";
 import { RootState } from "@/redux/store";
+import { errorMessage } from "@/utils/message";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const DEBOUNCE_MS = 300;
+
+// Coupons work only in the currency they were created in. A coupon used in
+// another currency (e.g. applied in GBP, then the shopper switched to USD)
+// comes back as 422 "This coupon can only be used for orders in USD."
+const isCouponRejection = (err: any) =>
+  err?.response?.status === 422 &&
+  /coupon/i.test(String(err?.response?.data?.message ?? ""));
 
 export type CalculateDestination = {
   country_code?: string;
@@ -191,6 +200,7 @@ const toQuote = (
 };
 
 export function useOrderCalculate(input: CalculateInput, enabled = true) {
+  const dispatch = useAppDispatch();
   const currencies = useAppSelector(
     (state: RootState) => state.currency.currencies,
   );
@@ -222,6 +232,7 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
 
   const key = JSON.stringify(buildCalculateRequest(input, currencyPayload));
   const latest = useRef(input);
+  const droppedCoupon = useRef<string | null>(null);
   latest.current = input;
 
   useEffect(() => {
@@ -244,10 +255,26 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
       try {
         const next = await calculate(latest.current, controller.signal);
         if (controller.signal.aborted) return;
+        droppedCoupon.current = null;
         setQuote(next);
         setLoading(false);
       } catch (err: any) {
         if (controller.signal.aborted) return;
+        // The applied coupon doesn't work in this currency: drop it and say
+        // why; the order is re-priced without it (keep the last quote and
+        // the spinner until then)
+        const coupon = latest.current.coupon?.couponCode;
+        // (once per coupon: if removing it failed, show the error as usual)
+        if (
+          coupon &&
+          droppedCoupon.current !== coupon &&
+          isCouponRejection(err)
+        ) {
+          droppedCoupon.current = coupon;
+          errorMessage(err.response.data.message);
+          dispatch(removeCoupon());
+          return;
+        }
         setQuote(null);
         setError(
           err?.response?.data?.message ||

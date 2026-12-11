@@ -2,6 +2,7 @@
 
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
@@ -36,6 +37,7 @@ export default function ProductListCartSidebar() {
     (state: RootState) => state.carts,
   );
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const dispatch = useAppDispatch();
   const { skuInput, setSkuInput, qty, setQty, adding, handleAddBySku } =
     useAddProductBySku();
@@ -309,6 +311,7 @@ export default function ProductListCartSidebar() {
         >
           View Cart
         </Link>
+        {canPurchase && (
         <button
           type="button"
           onClick={() => {
@@ -322,6 +325,7 @@ export default function ProductListCartSidebar() {
         >
           Check out
         </button>
+        )}
       </div>
     </div>
   );

@@ -45,6 +45,35 @@ export const visitorSession = createAsyncThunk(
     }
   }
 );
+// Store settings (Settings > Miscellaneous > allowPurchasing etc.)
+export const getStoreSetting = createAsyncThunk(
+  "storeFront/getStoreSetting",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("web/store-setting/get-store-setting");
+      return res.data;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || "Failed to fetch store settings"
+      );
+    }
+  }
+);
+// GET STORE PROFILE
+export const getStoreProfile = createAsyncThunk(
+  "storeFront/getStoreProfile",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("web/store/profile");
+
+      return res.data;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || "Failed to fetch store profile"
+      );
+    }
+  }
+);
 
 export const getBlogById = createAsyncThunk(
   "storeFront/getBlogById",
@@ -117,6 +146,10 @@ const initialState = {
   loading: false,
   error: null as string | null,
   reviews: [] as any[],
+  storeProfile: null,
+  storeProfileLoading: false,
+  // null = not loaded yet (treated as allowed so buttons don't flicker)
+  allowPurchasing: null as boolean | null,
 };
 
 // 3. Slice
@@ -211,7 +244,28 @@ const storeFrontSlice = createSlice({
       .addCase(fetchProductReviews.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch reviews";
-      });
+      })
+      // store settings: only allowPurchasing is used for now
+      .addCase(getStoreSetting.fulfilled, (state, action) => {
+        const value = action.payload?.data?.[0]?.miscellaneous?.allowPurchasing;
+        state.allowPurchasing = value !== false;
+      })
+      .addCase(getStoreSetting.rejected, (state) => {
+        // setting nahi mili to purchase block mat karo; backend khud 403 deta hai
+        state.allowPurchasing = true;
+      })
+      // GET STORE PROFILE
+.addCase(getStoreProfile.pending, (state) => {
+  state.storeProfileLoading = true;
+})
+.addCase(getStoreProfile.fulfilled, (state, action) => {
+  state.storeProfileLoading = false;
+  state.storeProfile = action.payload?.data ?? action.payload;
+})
+.addCase(getStoreProfile.rejected, (state, action) => {
+  state.storeProfileLoading = false;
+  state.error = action.payload as string;
+});
   },
 });
 

@@ -402,4 +402,3 @@ export function useChargeCurrency() {
   };
 }
 
-export const PRODUCT_SHIPPING_TYPES = ["fixed_shipping", "free_shipping"];

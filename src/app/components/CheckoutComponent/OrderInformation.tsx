@@ -1,31 +1,40 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
-import { RootState } from "@/redux/store";
-import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
-import LoadTrustpilotScript from "./TrustpilotWidget";
-import OrderInformationSummary from "./OrderInformationSummary";
-import { orderDetailById } from "@/redux/slices/OrderMessage";
-import { CONTACT_INFO } from "@/const/contact";
-import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
 import { Button } from "@/components/ui/button";
+import { CONTACT_INFO } from "@/const/contact";
+import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { formatAmount } from "@/lib/money";
+import { orderDetailById } from "@/redux/slices/OrderMessage";
+import { RootState } from "@/redux/store";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   orderCurrency,
   orderDisplayAmounts,
   orderLine,
   orderSubtotal,
+  paymentInstructionsOf,
 } from "../myaccount/helpers/OrderDetails";
+import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
+import OrderInformationSummary from "./OrderInformationSummary";
 // Inner component that uses Stripe hooks
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
   const orderId = params?.orderId;
   const router = useRouter();
-  const customerOrderDetail = useAppSelector(
+  const fetchedOrder = useAppSelector(
     (state: RootState) => state?.customerMessage?.orderDetail,
+  );
+  // Only this page's order (not one left in the store from another page)
+  const customerOrderDetail =
+    String(fetchedOrder?.orderNumber ?? "") === String(orderId)
+      ? fetchedOrder
+      : null;
+  // Bank details or other instructions for offline methods; each method
+  // keeps them under its own field
+  const paymentInstructions = paymentInstructionsOf(
+    customerOrderDetail?.paymentMethod,
   );
   const orderCustomer = customerOrderDetail?.customer
     ? customerOrderDetail
@@ -67,13 +76,9 @@ const CheckoutForm = () => {
       const savedCost = customerOrderDetail?.shippingCost;
       if (savedCost) return Number(savedCost);
     }
-
-    if (cart.length === 0) return 0;
-    return cart.reduce(
-      (sum: any, item: any) => sum + Number(item.fixedShippingCost || 0),
-      0,
-    );
-  }, [cart]);
+    // Shipping is priced by the backend; no frontend fallback
+    return 0;
+  }, [customerOrderDetail]);
 
   const tax = 0;
 
@@ -136,14 +141,31 @@ const CheckoutForm = () => {
     ? `*You were charged and invoiced ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}) for this order.`
     : null;
 
+  // Set once this page's fetch has answered (found or not)
+  const [orderLoadSettled, setOrderLoadSettled] = useState(false);
   useEffect(() => {
     if (!orderId) return;
-    dispatch(orderDetailById({ orderId }));
+    let cancelled = false;
+    setOrderLoadSettled(false);
+    dispatch(orderDetailById({ orderId })).finally(() => {
+      if (!cancelled) setOrderLoadSettled(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
+
+  // "Order not found": the order isn't this visitor's (another browser or
+  // session, or not signed in as its customer), so send them home.
+  useEffect(() => {
+    if (orderLoadSettled && !loading && !orderCustomer) router.replace("/");
+  }, [orderLoadSettled, loading, orderCustomer, router]);
 
   return (
     <div className="min-h-screen py-10 md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0">
-      {loading ? (
+      {!orderCustomer ? (
+        // Loading, or on the way to the home page
         <OrderConfirmationSkeleton />
       ) : (
         <form>
@@ -166,24 +188,55 @@ const CheckoutForm = () => {
                   </span>
                 </h6>
 
-                <p className="text-[#545454] leading-7 mb-8">
-                  An email will be sent containing information about your
-                  purchase. If you have any questions about your purchase, email
-                  us at{" "}
-                  <a
-                    href="mailto:orders@newtownspares.com"
-                    className="font-semibold text-[#fd5430] hover:underline"
-                  >
-                    orders@newtownspares.com
-                  </a>{" "}
-                  or call us at{" "}
-                  <span className="font-semibold text-[#fd5430]">
-                    <a href={CONTACT_INFO.phone.href}>
-                      {CONTACT_INFO.phone.display}
-                    </a>
-                  </span>
-                  .
-                </p>
+                {paymentInstructions ? (
+                  <p className="text-gray-600 leading-7 mb-8">
+                    Your order was sent to us but is currently awaiting payment.
+                    Once we receive the payment for your order, it will be
+                    completed. If you've already provided payment details then
+                    we will process your order manually and send you an email
+                    when it's completed.
+                  </p>
+                ) : (
+                  <p className="text-gray-600 leading-7 mb-8">
+                    An email will be sent containing information about your
+                    purchase. If you have any questions about your purchase,
+                    email us at{" "}
+                    <a
+                      href="mailto:orders@newtownspares.com"
+                      className="font-semibold text-[#fd5430] hover:underline"
+                    >
+                      orders@newtownspares.com
+                    </a>{" "}
+                    or call us at{" "}
+                    <span className="font-semibold text-[#fd5430]">
+                      <a href={CONTACT_INFO.phone.href}>
+                        {CONTACT_INFO.phone.display}
+                      </a>
+                    </span>
+                    .
+                  </p>
+                )}
+
+                {paymentInstructions && (
+                  <div className="mb-8 rounded-[10px] border border-[#d9d9d9] bg-[#f9f9f9] p-5">
+                    <h3 className="text-lg font-semibold text-[#333333] mb-1">
+                      How to pay
+                      {customerOrderDetail?.paymentMethod?.name
+                        ? `: ${customerOrderDetail.paymentMethod.name}`
+                        : ""}
+                    </h3>
+                    {customerOrderDetail?.paymentMethod?.code !==
+                      "cash_on_delivery" && (
+                      <p className="text-sm text-[#757575] mb-3">
+                        Please include your order number #
+                        {orderCustomer?.orderNumber} with your payment.
+                      </p>
+                    )}
+                    <p className="whitespace-pre-line leading-7 text-[#545454]">
+                      {paymentInstructions}
+                    </p>
+                  </div>
+                )}
 
                 <hr className="my-8 border-0 h-[0.5px] bg-[#545454]" />
 
@@ -208,6 +261,11 @@ const CheckoutForm = () => {
                 finalTotal={summary.finalTotal}
                 discountAmount={summary.discountAmount}
                 appliedCoupon={orderCustomer?.couponCode}
+                couponType={
+                  orderCustomer?.couponType ??
+                  orderCustomer?.discountType ??
+                  orderCustomer?.coupon?.discountType
+                }
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
                 promoCode={promoCode}

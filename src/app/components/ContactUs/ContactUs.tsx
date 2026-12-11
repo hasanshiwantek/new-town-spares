@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { CONTACT_INFO } from "@/const/contact";
 import { errorMessage } from "@/utils/message";
 import { ENV_CONFIG } from "@/config/envConfig";
+import useContactInfo from "@/hooks/useContactInfo";
 type ContactFormData = {
   full_name: string;
   phone_number: string;
@@ -46,7 +47,7 @@ const ContactUs = () => {
   const { user } = useAppSelector((state: any) => state.auth);
   const [showSuccess, setShowSuccess] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-
+  const contactInfo = useContactInfo();
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
@@ -100,18 +101,24 @@ const ContactUs = () => {
                   BRANDON, FL 33511
                 </p>
 
-                <p className="text-[14px]">
-                  <span className="font-semibold text-[14px]">Email:</span>{" "}
-                  orders@newtownspares.com
-                  <br /> info@newtownspares.com
-                </p>
+                {contactInfo.email.display && (
+                  <p className="text-[14px]">
+                    <span className="font-semibold text-[14px]">Email:</span>{" "}
+                    <a href={contactInfo.email.href}>
+                      {contactInfo.email.display}
+                    </a>
+                  </p>
+                )}
 
-                <p className="text-[14px]!">
-                  <span className="font-semibold text-[14px]">PH:</span> <br />{" "}
-                  <a href={CONTACT_INFO.phone.href}>
-                    {CONTACT_INFO.phone.display}
-                  </a>
-                </p>
+                {contactInfo.phone.display && (
+                  <p className="text-[14px]!">
+                    <span className="font-semibold text-[14px]">PH:</span>
+                    <br />
+                    <a href={contactInfo.phone.href}>
+                      {contactInfo.phone.display}
+                    </a>
+                  </p>
+                )}
               </div>
             </div>
 
@@ -128,10 +135,13 @@ const ContactUs = () => {
                   promotions, and offers. Message frequency may vary. Message
                   and data rates may apply. Reply STOP to unsubscribe at any
                   time. For help, reply HELP or contact us at{" "}
-                  <a href={CONTACT_INFO.phone.href} className="underline">
-                    {CONTACT_INFO.phone.display}
+                  <a href={contactInfo.phone.href} className="underline">
+                    {contactInfo.phone.display}
                   </a>{" "}
-                  - info@newtownspares.com
+                  -{" "}
+                  <a href={contactInfo.email.href}>
+                    {contactInfo.email.display}
+                  </a>
                 </p>
               </div>
             </div>

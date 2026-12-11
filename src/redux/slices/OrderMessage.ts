@@ -160,10 +160,16 @@ const customerMessageSlice = createSlice({
             })
             .addCase(orderDetailById.fulfilled, (state, action) => {
                 state.loading = false;
-                state.orderDetail = action.payload?.data ?? [];
+                // Only a real order: an empty response must not replace it
+                const data = action.payload?.data;
+                state.orderDetail =
+                    data && typeof data === "object" && !Array.isArray(data)
+                        ? data
+                        : null;
             })
             .addCase(orderDetailById.rejected, (state, action) => {
                 state.loading = false;
+                state.orderDetail = null;
                 state.error = action.payload as string;
             })
     },

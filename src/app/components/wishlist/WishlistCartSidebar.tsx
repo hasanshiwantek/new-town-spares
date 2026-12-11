@@ -6,6 +6,7 @@ import { useFormatPrice, useOrderTotals } from "@/hooks/useFormatPrice";
 import { formatExact } from "@/lib/money";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import {
   addBySku,
   deleteCart,
@@ -32,6 +33,7 @@ export default function WishlistCartSidebar() {
     (state: RootState) => state.carts,
   );
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const dispatch = useAppDispatch();
   const formatPrice = useFormatPrice();
   const { skuInput, setSkuInput, qty, setQty } = useAddProductBySku();
@@ -264,6 +266,7 @@ export default function WishlistCartSidebar() {
         >
           View Cart
         </Link>
+        {canPurchase && (
         <button
           type="button"
           onClick={() => {
@@ -277,6 +280,7 @@ export default function WishlistCartSidebar() {
         >
           Check out
         </button>
+        )}
       </div>
     </div>
   );

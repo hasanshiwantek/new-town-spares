@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
@@ -40,6 +41,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
+  const { allowed: canPurchase } = useAllowPurchasing();
   const {
     id,
     productName,
@@ -144,7 +146,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
           <p className="text-[#333333] text-[14px] w-full text-left mb-2">
             {stockStatusText}
           </p>
-          {availableForSale && (
+          {availableForSale && canPurchase && (
             <div className="w-full flex items-center">
               <input
                 type="number"

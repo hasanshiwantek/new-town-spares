@@ -92,7 +92,6 @@ import LinkExpressCheckout, {
 import PaymentStep from "./Paymentstep";
 import ShippingStep, {
   calculatePackage,
-  getProductShippingRate,
   getSavedShippingRate,
 } from "./Shippingstep";
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
@@ -568,11 +567,7 @@ const CheckoutForm = () => {
       });
     }
 
-    // Fixed/free shipping products — cart se hi rate nikalo
-    const productShippingRate = getProductShippingRate(cart);
-    if (productShippingRate) return [productShippingRate];
-
-    const savedRate = getSavedShippingRate(shippingDetail, productShippingRate);
+    const savedRate = getSavedShippingRate(shippingDetail);
     // Single address — existing logic
     if (watchedShippingMethod) {
       if (!shippingRates?.length) return [];
@@ -662,10 +657,9 @@ const CheckoutForm = () => {
   const shippingRatePending =
     serverPricing &&
     (!isCheckoutReady ||
-      (!getProductShippingRate(cart) &&
-        (shippingUpdating ||
-          (addressQuotable && !ratesQuoted) ||
-          (!!watchedShippingMethod && selectedShippingRates.length === 0))));
+      shippingUpdating ||
+      (addressQuotable && !ratesQuoted) ||
+      (!!watchedShippingMethod && selectedShippingRates.length === 0));
   const {
     quote,
     loading: quoteLoading,
@@ -695,6 +689,7 @@ const CheckoutForm = () => {
       setCartQuote({
         totals: cart.length ? shown : null,
         chargeTotal: cart.length && shown ? quote!.totals.total : null,
+        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
         loading: quoteLoading || shippingRatePending,
       }),
     );
@@ -805,7 +800,7 @@ const CheckoutForm = () => {
         applyCoupon({
           couponCode: promoCode,
           total: totalBeforeDiscount,
-          productIds: cart.map((item) => item.id),
+          cart,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());
@@ -1355,10 +1350,6 @@ const CheckoutForm = () => {
   // email, phone, addresses and shipping rate; the order is then placed the
   // same way as a card order (a PaymentMethod + place-order).
   const toCartRate = useCartRate();
-  const productShippingRate = useMemo(
-    () => getProductShippingRate(cart),
-    [cart],
-  );
   // The rates last offered in Link's window, as the API returned them
   const linkRatesRef = useRef<any[]>([]);
   // Paid in Link: waiting for the order total to settle on Link's address
@@ -1397,24 +1388,16 @@ const CheckoutForm = () => {
 
   const getLinkShippingRates = useCallback(
     async (address: LinkExpressAddress) => {
-      let rates: any[];
-      if (productShippingRate) {
-        rates = [productShippingRate];
-      } else {
-        const res = await axiosInstance.post(
-          "web/checkout/get-shipping-rates",
-          {
-            destination: {
-              country_code: address.country,
-              ...(address.state && { state: address.state }),
-              ...(address.postalCode && { postal_code: address.postalCode }),
-              ...(address.city && { city: address.city }),
-            },
-            currency: selectedCurrency || baseCurrency,
-          },
-        );
-        rates = res.data?.data?.rates?.rates ?? [];
-      }
+      const res = await axiosInstance.post("web/checkout/get-shipping-rates", {
+        destination: {
+          country_code: address.country,
+          ...(address.state && { state: address.state }),
+          ...(address.postalCode && { postal_code: address.postalCode }),
+          ...(address.city && { city: address.city }),
+        },
+        currency: selectedCurrency || baseCurrency,
+      });
+      const rates: any[] = res.data?.data?.rates?.rates ?? [];
       linkRatesRef.current = rates;
       return rates.map((rate: any) => ({
         id: String(rate.service_type),
@@ -1422,13 +1405,7 @@ const CheckoutForm = () => {
         displayName: rate.display_name || String(rate.service_type),
       }));
     },
-    [
-      productShippingRate,
-      selectedCurrency,
-      baseCurrency,
-      toChargeMinor,
-      ofRate,
-    ],
+    [selectedCurrency, baseCurrency, toChargeMinor, ofRate],
   );
 
   const handleLinkPaid = async ({
@@ -1498,7 +1475,7 @@ const CheckoutForm = () => {
     setStripeMethodType(walletType || "link");
 
     // The rate goes on the cart, as when it's picked in the shipping step
-    if (!productShippingRate) dispatch(setShippingRates(linkRatesRef.current));
+    dispatch(setShippingRates(linkRatesRef.current));
     await dispatch(
       addShippingCost({
         country: ship.country,
@@ -1917,9 +1894,7 @@ const CheckoutForm = () => {
             .catch(() => null);
           const methodStillSaved =
             !!shipping.shippingMethod &&
-            (shipping.shippingMethod === cartRate?.service_type ||
-              shipping.shippingMethod ===
-                getProductShippingRate(cart)?.service_type);
+            shipping.shippingMethod === cartRate?.service_type;
 
           // No carrier quote here: restoring country/state/zip/city below
           // triggers ShippingStep's debounced quote, which would otherwise

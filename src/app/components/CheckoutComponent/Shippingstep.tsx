@@ -8,11 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { countriesWithoutPostalCode } from "@/const/country-level";
-import {
-  PRODUCT_SHIPPING_TYPES,
-  useCartRate,
-  useFormatRate,
-} from "@/hooks/useFormatPrice";
+import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -27,7 +23,6 @@ import {
   resetShippingRates,
   savedDetailOf,
   setRatesLoading,
-  setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import React, { useEffect, useMemo, useState } from "react";
@@ -142,59 +137,12 @@ export function calculatePackage(products: any[]) {
   };
 }
 
-// The shipping rate saved on the cart, or null if none applies any more
-// (e.g. a saved fixed-shipping rate after the cart changed).
-export function getSavedShippingRate(
-  shippingDetail: any,
-  productShippingRate: { service_type: string } | null,
-) {
-  const rate = shippingDetail?.rate;
-  if (!rate) return null;
-  if (
-    PRODUCT_SHIPPING_TYPES.includes(rate.service_type) &&
-    rate.service_type !== productShippingRate?.service_type
-  )
-    return null;
-  return rate;
+// The shipping rate saved on the cart, or null if none is saved. Fixed and
+// free shipping come from the shipping API like any other rate.
+export function getSavedShippingRate(shippingDetail: any) {
+  return shippingDetail?.rate || null;
 }
 
-const hasFixedShipping = (p: any) => Number(p?.fixedShippingCost) > 0.0;
-const hasFreeShipping = (p: any) => Boolean(p?.freeShipping);
-
-export function getProductShippingRate(products: any[]) {
-  if (!products?.length) return null;
-  if (!products.every((p) => hasFixedShipping(p) || hasFreeShipping(p)))
-    return null;
-
-  if (products.some(hasFixedShipping)) {
-    const total = products.reduce(
-      (sum, p) =>
-        hasFixedShipping(p)
-          ? sum + Number(p.fixedShippingCost) * (p.quantity || 1)
-          : sum,
-      0,
-    );
-    return {
-      method_id: "fixed_shipping",
-      service_type: "fixed_shipping",
-      method_type: "fixed_shipping",
-      display_name: "Fixed Shipping",
-      total_charge: Number(total.toFixed(2)),
-      currency: getBaseCurrency(), // product fixedShippingCost is in the store default currency
-      is_fedex: false,
-    };
-  }
-
-  return {
-    method_id: "free_shipping",
-    service_type: "free_shipping",
-    method_type: "free_shipping",
-    display_name: "Free Shipping",
-    total_charge: 0,
-    currency: getBaseCurrency(),
-    is_fedex: false,
-  };
-}
 const ShippingStep: React.FC<ShippingStepProps> = ({
   register,
   errors,
@@ -295,37 +243,8 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       zip?.trim()
     );
   }, [firstName, lastName, address1, city, country, zip]);
-  const productShippingRate = useMemo(
-    () => getProductShippingRate(cart),
-    [cart],
-  );
-
-  // Fixed/free shipping mode mein rate seedha redux mein set karo (API call nahi)
-  useEffect(() => {
-    if (productShippingRate) {
-      dispatch(setShippingRates([productShippingRate]));
-    } else if (
-      shippingRates?.some((r: any) =>
-        PRODUCT_SHIPPING_TYPES.includes(r?.service_type),
-      )
-    ) {
-      dispatch(resetShippingRates());
-    }
-  }, [productShippingRate?.service_type, productShippingRate?.total_charge]);
-
-  useEffect(() => {
-    if (
-      PRODUCT_SHIPPING_TYPES.includes(watchedShippingMethod || "") &&
-      watchedShippingMethod !== productShippingRate?.service_type &&
-      !shippingRates?.some((r: any) => r.service_type === watchedShippingMethod)
-    ) {
-      setValue("shippingMethod", "");
-    }
-  }, [watchedShippingMethod, productShippingRate?.service_type, shippingRates]);
-
   const hasCart = (cart?.length ?? 0) > 0;
   useEffect(() => {
-    if (productShippingRate) return;
     if (!city?.trim() && !country?.trim() && !zip?.trim()) return;
     if (country?.trim() && cart?.length && (!hasPostalCode || zip?.trim())) {
       const pkg = calculatePackage(cart);
@@ -407,7 +326,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     (state: RootState) => (state.shippingZone as any)?.shippingDetail?.rate,
   );
   useEffect(() => {
-    if (productShippingRate || !watchedShippingMethod) return;
+    if (!watchedShippingMethod) return;
     const rate = shippingRates?.find(
       (r: any) => r.service_type === watchedShippingMethod,
     );
@@ -418,22 +337,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     if (sameAsSaved) return;
     saveShippingMethod(watchedShippingMethod, rate).catch(() => {});
   }, [shippingRates]);
-
-  // Fixed/free shipping ka sirf ek option hai, address complete hote hi auto select
-  useEffect(() => {
-    if (!productShippingRate || !isShippingComplete || !isActive) return;
-    setValue("shippingMethod", productShippingRate.service_type);
-    clearErrors("shippingMethod");
-    saveShippingMethod(
-      productShippingRate.service_type,
-      productShippingRate,
-    ).catch(() => {});
-  }, [
-    productShippingRate?.service_type,
-    productShippingRate?.total_charge,
-    isShippingComplete,
-    isActive,
-  ]);
 
   if (isCompleted && !isActive) {
     if (isMultiAddress) {
@@ -508,12 +411,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
         </div>
       );
     }
-    const selectedRate: any =
-      productShippingRate?.service_type === watchedShippingMethod
-        ? productShippingRate
-        : shippingRates?.find(
-            (r: any) => r.service_type === watchedShippingMethod,
-          );
+    const selectedRate: any = shippingRates?.find(
+      (r: any) => r.service_type === watchedShippingMethod,
+    );
 
     return (
       <div className="flex items-start justify-between gap-6 w-full">
@@ -532,7 +432,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             {shippingInfo?.city}, {shippingInfo?.state} {shippingInfo?.zip}{" "}
             {shippingInfo?.country ? ` / ${shippingInfo.country}` : ""}{" "}
           </p>
-          {(ratesLoader || shippingCostLoading) && !productShippingRate ? (
+          {ratesLoader || shippingCostLoading ? (
             // Collapsed step: re-quoting (e.g. after a currency switch)
             <p className="mt-3 pt-3 border-t border-[#e5e5e5] text-[13px] text-[#545454] flex items-center gap-2">
               <span className="h-4 w-4 rounded-full border-2 border-gray-300 border-t-[#FF482E] animate-spin" />
@@ -616,7 +516,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 type="button"
                 className="w-full  border border-[#cac9c9] px-3 py-3 text-left text-sm text-[#545454] bg-white flex justify-between items-center"
                 onClick={() => {
-                  if (!productShippingRate) dispatch(resetShippingRates());
+                  dispatch(resetShippingRates());
                   setIsOpen(!isOpen);
                 }}
               >
@@ -683,7 +583,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         onAddressSelect?.(item);
                         // ✅ form fields update karo
 
-                        if (productShippingRate) return;
                         if (
                           !item?.city?.trim() &&
                           !item?.country?.trim() &&
@@ -1097,50 +996,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               <p className="text-[12px] text-red-500 mb-3">{shippingError}</p>
             )}
 
-            {(productShippingRate ||
-              ratesLoader ||
-              shippingRates?.length > 0) && (
+            {(ratesLoader || shippingRates?.length > 0) && (
               <div className="border border-[#e5e5e5] rounded-[4px] overflow-hidden divide-y divide-[#ebebeb]">
-                {productShippingRate ? (
-                  <label
-                    className={rateRowCls(
-                      watchedShippingMethod == productShippingRate.service_type,
-                      isShippingComplete,
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      value={productShippingRate.service_type}
-                      {...register("shippingMethod", {
-                        required: "Please select a shipping method",
-                      })}
-                      onChange={async (e) => {
-                        register("shippingMethod").onChange(e); // keep react-hook-form in sync
-
-                        await saveShippingMethod(
-                          e.target.value,
-                          productShippingRate,
-                        );
-                      }}
-                      className={rateRadioCls}
-                      disabled={!isShippingComplete}
-                    />
-                    <div className="min-w-0 flex-1 flex items-center justify-between gap-4">
-                      <span
-                        className={cn(
-                          "text-[15px] leading-[1.5] text-[#333333]",
-                          watchedShippingMethod ==
-                            productShippingRate.service_type && "font-medium",
-                        )}
-                      >
-                        {productShippingRate.display_name}
-                      </span>
-                      <span className="text-[15px] text-[#333333] shrink-0">
-                        {formatRate(productShippingRate)}
-                      </span>
-                    </div>
-                  </label>
-                ) : ratesLoader ? (
+                {ratesLoader ? (
                   // Skeleton
                   Array.from({ length: 3 }).map((_, i) => (
                     <div

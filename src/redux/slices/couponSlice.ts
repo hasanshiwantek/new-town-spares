@@ -85,8 +85,12 @@ export const fetchMyCouponUsage = createAsyncThunk(
       const manualDiscount = response?.data?.manualDiscount;
 
       const usageData = response?.data?.data;
+      // Several usages (an older coupon wasn't removed): the latest one is
+      // the coupon the shopper applied last
       const activeUsage = Array.isArray(usageData)
-        ? usageData[0]
+        ? ([...usageData].sort(
+            (a, b) => (Number(b?.id) || 0) - (Number(a?.id) || 0),
+          )[0] ?? null)
         : usageData || null;
       const normalizedUsage = normalizeCoupon(activeUsage);
 
@@ -134,16 +138,55 @@ export const applyCoupon = createAsyncThunk(
     {
       couponCode,
       total,
-      productIds,
-    }: { couponCode: string; total: number; productIds?: (string | number)[] },
-    { rejectWithValue },
+      cart,
+    }: {
+      couponCode: string;
+      total: number;
+      cart: { id?: string | number; quantity?: number }[];
+    },
+    { getState, rejectWithValue },
   ) => {
     try {
-      const response = await axiosInstance.get("/web/coupons/get-couponcode", {
-        params: { couponCode, productIds },
-      });
+      // Coupons work only in the currency they were created in: with the
+      // selected currency the backend rejects a wrong-currency coupon here
+      // (400 + message) instead of later at order-calculate / place-order
+      const currencyId = (getState() as RootState).currency
+        ?.selectedCurrencyPayload?.id;
+      const response = await axiosInstance.post(
+        "/web/coupons/apply-couponcode",
+        {
+          couponCode,
+          cart: cart.map((item) => ({
+            productId: Number(item.id),
+            quantity: item.quantity || 1,
+          })),
+          currencyId,
+        },
+      );
 
       const coupon = response?.data?.data;
+
+      // One coupon per order: the new one is valid, so remove the one applied
+      // before. Otherwise my-coupon-usage can still return the old coupon,
+      // the order is priced with it again and the new total never shows.
+      const { coupon: couponState } = getState() as RootState;
+      const previousUsageId =
+        couponState?.couponUsageId ??
+        couponState?.appliedCoupon?.usageId ??
+        null;
+      const previousCode = couponState?.appliedCoupon?.couponCode ?? "";
+      if (
+        previousUsageId &&
+        previousCode.toLowerCase() !== String(couponCode).toLowerCase()
+      ) {
+        try {
+          await axiosInstance.delete(
+            `/web/coupons/my-coupon-usage/${previousUsageId}`,
+          );
+        } catch {
+          // Already gone: nothing to remove
+        }
+      }
 
       let discountAmount = 0;
 

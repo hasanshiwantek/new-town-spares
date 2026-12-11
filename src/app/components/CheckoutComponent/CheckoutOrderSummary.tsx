@@ -1,6 +1,6 @@
 "use client";
+import { useCouponLabel } from "@/hooks/useCouponLabel";
 import type { OrderTotals } from "@/hooks/useFormatPrice";
-import { useAppSelector } from "@/hooks/useReduxHooks";
 import { Exact, formatShown, Money } from "@/lib/money";
 import Image from "next/image";
 import Link from "next/link";
@@ -61,6 +61,14 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
       <ProductPrice price={usd} inline={true} />
     );
 
+  // The coupon's discount as the backend priced it. A free-shipping or
+  // percentage coupon has no fixed amount of its own (its discountAmount is
+  // 0 or a percent), so the quote's couponDiscount is what it's worth.
+  const couponDiscount = totals
+    ? totals.exact.couponDiscount.amount
+    : Number(discountAmount) || 0;
+  const showCoupon = !!appliedCoupon && couponDiscount > 0;
+  const couponLabel = useCouponLabel();
   // The rate's handling fee, shown as-is on its own line (display only)
   const handling = totals?.exact.handling ?? null;
 
@@ -149,10 +157,11 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             {/* Show applied coupon */}
             {appliedCoupon && (
               <div className="flex gap-3 items-center px-4 py-2 rounded">
-                <span>{appliedCoupon.couponCode.toUpperCase()}</span>
+                <span>{appliedCoupon.couponCode}</span>
                 <button
                   onClick={onRemoveCoupon}
                   className="font-bold hover:text-red-700"
+                  type="button"
                 >
                   X
                 </button>
@@ -168,7 +177,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           <span>Subtotal</span>
           <span> {amount((t) => t.exact.subtotal, subtotal)}</span>
         </div>
-        {(appliedCoupon && discountAmount > 0) || manualDiscount > 0 ? (
+        {showCoupon || manualDiscount > 0 ? (
           <div className="mt-2 overflow-hidden transition-all duration-300 ease-in-out">
             <div
               className="flex text-[13px] justify-between items-center text-gray-700 cursor-pointer select-none transition-colors duration-200 hover:text-[#2b2b2b]"
@@ -219,16 +228,9 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                     </div>
                   )}
 
-                  {appliedCoupon && discountAmount > 0 && (
+                  {showCoupon && (
                     <div className="flex justify-between mt-1">
-                      <span>
-                        {amount(
-                          (t) => t.exact.couponDiscount,
-                          Number(discountAmount),
-                        )}{" "}
-                        off the order total (
-                        {appliedCoupon?.couponCode?.toUpperCase()})
-                      </span>
+                      <span>{couponLabel(appliedCoupon?.couponCode)}</span>
                       <span>
                         -
                         {amount(
@@ -271,7 +273,9 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           <span className="text-[15px]">Total</span>
           <span className="text-[30px] font-bold leading-none text-[#FF482E]">
             {" "}
-            {shippingUpdating ? spinner : amount((t) => t.exact.total, finalTotal)}
+            {shippingUpdating
+              ? spinner
+              : amount((t) => t.exact.total, finalTotal)}
           </span>
         </div>
         <ChargeCurrencyNote chargeTotal={chargeTotal} />
