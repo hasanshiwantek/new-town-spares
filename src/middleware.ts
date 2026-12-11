@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { REGEX } from "@/const/regex";
 import { getRedirectTarget } from "@/lib/api/redirect";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 // Top-level app routes that never have redirects. Redirects exist for
 // product, category, page, brand and blog URLs, so /brand/* and /blogs/*
@@ -55,14 +56,25 @@ export async function middleware(request: NextRequest) {
   // Redirect moved URLs here, before any HTML is rendered, so the browser
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
+  console.log({ request });
   if (shouldCheckRedirect(request)) {
     const target = await getRedirectTarget(request.nextUrl.pathname);
     if (target) {
-      const url = new URL(target, request.url);
+      // Behind a proxy (production: `next start` on port 3002) request.url is
+      // the internal http://localhost:3002/..., so never resolve against it.
+      // Relative targets go out as a relative Location; the browser resolves
+      // it against the address it actually used. Absolute targets stay as-is.
+      const url = new URL(target, "http://placeholder.invalid");
       if (!url.search) url.search = request.nextUrl.search;
+      const location = REGEX.HTTP_PREFIX.test(target)
+        ? url.toString()
+        : url.pathname + url.search + url.hash;
       // 307 (temporary): browsers don't cache it, so editing a redirect in
       // admin takes effect immediately. 308 would be cached permanently.
-      const response = NextResponse.redirect(url, 307);
+      const response = new NextResponse(null, {
+        status: 307,
+        headers: { Location: location },
+      });
       // Old URLs can end in .png/.jpg, which next.config.ts gives a 1-year
       // immutable cache header — that would cache this redirect too.
       response.headers.set("Cache-Control", "no-store");
