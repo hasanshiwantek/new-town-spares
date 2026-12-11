@@ -67,7 +67,7 @@ const Banner = () => {
           }`}
         >
           <Image
-            src="/server-banner.jpg"
+            src="/server-banner.webp"
             alt="Server Image"
             fill
             className="object-cover"
