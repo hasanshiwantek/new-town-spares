@@ -1,6 +1,5 @@
 export const ENV_CONFIG = {
-  baseURL:"https://hints-dig-patrol-ment.trycloudflare.com/api/",
-  // baseURL: process.env.NEXT_PUBLIC_API_URL || "",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "",
   siteURL: process.env.NEXT_PUBLIC_SITE_URL || "",
   storeId: process.env.NEXT_PUBLIC_STORE_ID || "",
   storeHash: process.env.NEXT_PUBLIC_STORE_HASH || "",
