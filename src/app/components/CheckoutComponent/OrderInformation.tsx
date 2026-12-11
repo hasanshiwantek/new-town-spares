@@ -73,7 +73,9 @@ const CheckoutForm = () => {
   const shipping = useMemo(() => {
     // ✅ Cart page se localStorage mein saved cost
     if (typeof window !== "undefined") {
-      const savedCost = customerOrderDetail?.shippingCost;
+      const savedCost = customerOrderDetail?.showHandlingFeeSeparately
+        ? Number(customerOrderDetail.shippingCharge)
+        : customerOrderDetail?.shippingCost;
       if (savedCost) return Number(savedCost);
     }
     // Shipping is priced by the backend; no frontend fallback
@@ -110,6 +112,7 @@ const CheckoutForm = () => {
   // Otherwise the order's own (charged) amounts.
   const charged = orderCurrency(customerOrderDetail);
   const shownOrder = orderDisplayAmounts(orderCustomer);
+
   const summary = shownOrder
     ? {
         cart: cart.map((item: any) => ({
@@ -266,6 +269,11 @@ const CheckoutForm = () => {
                   orderCustomer?.discountType ??
                   orderCustomer?.coupon?.discountType
                 }
+                handlingFee={{
+                  showHandlingFee:
+                    customerOrderDetail?.showHandlingFeeSeparately,
+                  value: Number(customerOrderDetail?.handlingFee),
+                }}
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
                 promoCode={promoCode}

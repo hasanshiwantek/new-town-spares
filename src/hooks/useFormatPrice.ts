@@ -176,6 +176,8 @@ export function useCartRate() {
         method_type: rate?.method_type,
         total_charge: toMajor(selected).toFixed(2),
         currency: selected.currency,
+        handlingFee: rate?.handlingFee,
+        showHandlingFeeSeparately: rate?.showHandlingFeeSeparately,
       };
     },
     [toDisplay, ofRate],
@@ -401,4 +403,3 @@ export function useChargeCurrency() {
     selectedCurrencyPayload,
   };
 }
-

@@ -172,9 +172,12 @@ const toQuote = (
     lines,
     couponDiscount: Number(data.convertedCouponDiscount) || 0,
     manualDiscount:
-      Number(data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate) ||
-      0,
-    shipping: Number(data.shippingCost) || 0,
+      Number(
+        data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate,
+      ) || 0,
+    shipping: data?.matchedRate?.showHandlingFeeSeparately
+      ? Number(data?.matchedRate?.shippingCharge)
+      : Number(data.shippingCost) || 0,
     handling: data.matchedRate?.showHandlingFeeSeparately
       ? Number(data.matchedRate.handlingFee) || 0
       : null,
