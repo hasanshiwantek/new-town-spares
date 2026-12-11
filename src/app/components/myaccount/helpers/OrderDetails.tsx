@@ -156,7 +156,6 @@ export const orderDisplayAmounts = (order: any) => {
   const shownRate = Number(order?.displayExchangeRate) || 0;
   const factor = chargedRate && shownRate ? shownRate / chargedRate : 0;
   const shown = (amount: unknown) => (Number(amount) || 0) * factor;
-  console.log("orderorder", order);
 
   const shipping =
     order?.displayShippingCost != null
