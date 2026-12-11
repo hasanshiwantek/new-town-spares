@@ -52,18 +52,38 @@ const normalize = (p: string) => {
   return out.replace(REGEX.TRAILING_SLASHES, "").toLowerCase();
 };
 
-// Returns the target to redirect to, or null when the current path is
-// already the latest URL (avoids redirect loops).
+const MAX_REDIRECT_HOPS = 5;
+
+const pathOf = (target: string) =>
+  REGEX.HTTP_PREFIX.test(target) ? new URL(target).pathname : target;
+
+// Returns the final target to redirect to, or null when the current path is
+// already the latest URL. Follows chains (A → B → C goes straight to C) so the
+// shopper gets one redirect, and returns null on a cycle (A → B → A, e.g. two
+// admin redirects pointing at each other), which would otherwise loop forever
+// (ERR_TOO_MANY_REDIRECTS). Extra lookups happen only when a redirect exists.
 export const getRedirectTarget = async (
   pathname?: string | null,
 ): Promise<string | null> => {
-  const target = (await checkRedirect(pathname))?.redirect;
-  if (!target || !pathname) return null;
+  if (!pathname) return null;
+  const seen = new Set([normalize(pathname)]);
+  let finalTarget: string | null = null;
+  let current = pathname;
 
-  const targetPath = REGEX.HTTP_PREFIX.test(target)
-    ? new URL(target).pathname
-    : target;
-  const isSameUrl = normalize(targetPath) === normalize(pathname);
-
-  return isSameUrl ? null : target;
+  for (let hop = 0; hop < MAX_REDIRECT_HOPS; hop++) {
+    const target = (await checkRedirect(current))?.redirect;
+    if (!target) break;
+    const key = normalize(pathOf(target));
+    if (seen.has(key)) {
+      // hop 0: the path redirects to itself; later: a cycle
+      if (hop > 0) console.warn("Redirect cycle, not redirecting:", [...seen, key]);
+      return null;
+    }
+    seen.add(key);
+    finalTarget = target;
+    // An absolute target may be another site: end the chain there
+    if (REGEX.HTTP_PREFIX.test(target)) break;
+    current = target;
+  }
+  return finalTarget;
 };
