@@ -2,6 +2,7 @@
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { RootState } from "@/redux/store";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,6 +32,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
   product,
 }) => {
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
 
   const subtotal = useMemo(
@@ -91,6 +93,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
 
           {/* Right: Cart summary & actions */}
           <div className="w-full lg:w-[400px] shrink-0 border border-[#ebebeb] p-5 flex flex-col gap-3 text-center">
+            {canPurchase && (
             <button
               type="button"
               onClick={() => {
@@ -101,6 +104,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
             >
               Proceed to checkout
             </button>
+            )}
 
             <div className="mt-3">
               <p className="text-[14px] text-[#333]">Order subtotal</p>

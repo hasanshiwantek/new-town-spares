@@ -5,6 +5,7 @@ import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useCartQuote } from "@/hooks/useCartQuote";
 import { useOrderTotals } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { fetchCategories } from "@/lib/api/category";
 import { formatExact } from "@/lib/money";
 import { clampQty, getQtyError } from "@/lib/utils";
@@ -198,6 +199,7 @@ const Navbar: React.FC = () => {
   );
 
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const handleLogout = () => {
     setShowLogoutModal(true);
   };
@@ -320,6 +322,7 @@ const Navbar: React.FC = () => {
               <GlobalSearchBar />
             </div>
 
+            {canPurchase && (
             <div className="relative flex items-center justify-end xl:max-w-[300px]">
               <input
                 type="text"
@@ -359,6 +362,7 @@ const Navbar: React.FC = () => {
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {/* Right Section (Desktop only) */}
@@ -620,6 +624,7 @@ const Navbar: React.FC = () => {
                         >
                           View Cart
                         </Link>
+                        {canPurchase && (
                         <button
                           type="button"
                           onClick={() => {
@@ -634,6 +639,7 @@ const Navbar: React.FC = () => {
                         >
                           Check out
                         </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -649,6 +655,7 @@ const Navbar: React.FC = () => {
             <GlobalSearchBar />
           </div>
 
+          {canPurchase && (
           <div className="flex items-center">
             <input
               type="text"
@@ -681,6 +688,7 @@ const Navbar: React.FC = () => {
               {loading ? "loading" : "Add to Cart"}
             </button>
           </div>
+          )}
         </div>
 
         <div className="lg:hidden px-[21px] pt-[11px] pb-[21px]">
