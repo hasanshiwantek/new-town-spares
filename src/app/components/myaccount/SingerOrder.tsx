@@ -25,6 +25,9 @@ interface OrderData {
   status: string;
   totalAmount: string;
   shippingCost: string;
+  handlingFee: string;
+  shippingCharge: string;
+  showHandlingFeeSeparately?: boolean;
   currencyCode?: string;
   currencySymbol?: string;
   // Currency the shopper saw at checkout (differs for display-only currencies)
@@ -212,7 +215,12 @@ const SingleOrder = () => {
   //     0
   //   ) || 0;
 
-  const shippingCost = parseFloat(order.shippingCost) || 0;
+  const shippingCost = order?.showHandlingFeeSeparately
+    ? parseFloat(order.shippingCharge)
+    : parseFloat(order.shippingCost);
+  const handlingFee = order?.showHandlingFeeSeparately
+    ? parseFloat(order.handlingFee)
+    : 0;
   const manualDiscount = Number(order?.manualDiscount) || 0;
   const coupon = {
     couponCode: order?.couponCode,
@@ -477,6 +485,18 @@ const SingleOrder = () => {
               />
             </span>
           </div>
+          {order?.showHandlingFeeSeparately && (
+            <div className={summaryRow}>
+              <span>Handling Fee:</span>
+              <span className="float-right">
+                <ProductPrice
+                  price={handlingFee}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </span>
+            </div>
+          )}
           <div
             className={cn(
               summaryRow,

@@ -128,8 +128,7 @@ const OrderSummary = () => {
   // Shipping in the store default currency — only for the coupon check,
   // which works in it
   const shipping = useMemo(
-    () =>
-      selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
+    () => selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
     [selectedShippingRates, moneyToUsd, ofRate],
   );
 
@@ -371,20 +370,16 @@ const OrderSummary = () => {
               className="text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
               onClick={() => setShowShipping(!showShipping)}
             >
-              {!showShipping ? (
-                // Free shipping (from the shipping API) is a 0 rate
-                !shippingCost ? (
-                  "Free"
-                ) : // The backend's priced shipping, in the currency shown;
-                // the quote's shipping prices the saved rate correctly
-                quoteTotals ? (
-                  formatShown(quoteTotals.exact.shipping)
-                ) : (
-                  formatRate(savedShippingRate)
-                )
-              ) : (
-                ""
-              )}
+              {!showShipping
+                ? // Free shipping (from the shipping API) is a 0 rate
+                  !shippingCost
+                  ? "Free"
+                  : // The backend's priced shipping, in the currency shown;
+                    // the quote's shipping prices the saved rate correctly
+                    quoteTotals
+                    ? formatShown(quoteTotals.exact.shipping)
+                    : formatRate(savedShippingRate)
+                : ""}
             </button>
           ) : (
             <button
@@ -413,7 +408,11 @@ const OrderSummary = () => {
                 onValueChange={(value) => {
                   // The old state belongs to the previous country
                   // (e.g. "CA" must not carry over to United Kingdom)
-                  setShippingData({ ...shippingData, country: value, state: "" });
+                  setShippingData({
+                    ...shippingData,
+                    country: value,
+                    state: "",
+                  });
                 }}
               >
                 <SelectTrigger className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] ">
@@ -605,6 +604,22 @@ const OrderSummary = () => {
             )}
           </form>
         )}
+        {/* The rate's handling fee, shown as-is (display only) */}
+        {quoteTotals?.exact.handling &&
+          !showShipping &&
+          !(shippingCostLoading || loadingDetectCountry || requoting) && (
+            <>
+              <hr />
+              <div className="flex justify-between items-center py-[14px]">
+                <span className="text-[14px] font-bold text-[#333333]">
+                  Handling Fee:
+                </span>
+                <span className="text-[14px] text-[#333333]">
+                  {formatShown(quoteTotals.exact.handling)}
+                </span>
+              </div>
+            </>
+          )}
         <hr />
 
         {manualDiscount > 0 && (

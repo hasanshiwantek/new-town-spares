@@ -176,6 +176,8 @@ export function useCartRate() {
         method_type: rate?.method_type,
         total_charge: toMajor(selected).toFixed(2),
         currency: selected.currency,
+        handlingFee: rate?.handlingFee,
+        showHandlingFeeSeparately: rate?.showHandlingFeeSeparately,
       };
     },
     [toDisplay, ofRate],
@@ -202,6 +204,7 @@ export type OrderTotals = {
     couponDiscount: Exact;
     discount: Exact;
     shipping: Exact;
+    handling: Exact | null;
     tax: Exact;
     total: Exact; // not rounded to the minor unit, for display
   };
@@ -215,6 +218,7 @@ export const totalsFromExact = (
     manualDiscount: number;
     couponDiscount: number;
     shipping: number;
+    handling?: number | null; // display only, not part of the total
     tax: number;
   },
   // The charged total when the backend already worked it out
@@ -247,6 +251,7 @@ export const totalsFromExact = (
       couponDiscount: exact(a.couponDiscount),
       discount: exact(discount),
       shipping: exact(a.shipping),
+      handling: a.handling == null ? null : exact(a.handling),
       tax: exact(a.tax),
       total:
         totalExact !== undefined
@@ -398,4 +403,3 @@ export function useChargeCurrency() {
     selectedCurrencyPayload,
   };
 }
-
