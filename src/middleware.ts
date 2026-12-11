@@ -56,7 +56,6 @@ export async function middleware(request: NextRequest) {
   // Redirect moved URLs here, before any HTML is rendered, so the browser
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
-  console.log({ request });
   if (shouldCheckRedirect(request)) {
     const target = await getRedirectTarget(request.nextUrl.pathname);
     if (target) {
