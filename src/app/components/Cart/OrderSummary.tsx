@@ -19,6 +19,10 @@ import { useCouponLabel } from "@/hooks/useCouponLabel";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
+  PURCHASING_DISABLED_MESSAGE,
+  useAllowPurchasing,
+} from "@/hooks/useAllowPurchasing";
+import {
   applyCoupon,
   fetchMyCouponUsage,
   removeCoupon,
@@ -61,6 +65,7 @@ const OrderSummary = () => {
     (state: RootState) => state.currency.selectedCurrency,
   );
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const {
     appliedCoupon,
@@ -706,14 +711,20 @@ const OrderSummary = () => {
           chargeTotal={quoteLoading || requoting ? null : quoteChargeTotal}
         />
 
-        <button
-          type="button"
-          disabled={shippingCostLoading || loadingDetectCountry || requoting}
-          onClick={handleProceedToCheckout}
-          className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
-        >
-          Check out
-        </button>
+        {canPurchase ? (
+          <button
+            type="button"
+            disabled={shippingCostLoading || loadingDetectCountry || requoting}
+            onClick={handleProceedToCheckout}
+            className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+          >
+            Check out
+          </button>
+        ) : (
+          <p className="mt-2 text-center text-[14px] text-[#333333]">
+            {PURCHASING_DISABLED_MESSAGE}.
+          </p>
+        )}
 
         {/* <p className="text-center text-[14px] text-[#333333] py-6">
           -- or use --

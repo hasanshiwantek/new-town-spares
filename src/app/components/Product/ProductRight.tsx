@@ -1,6 +1,10 @@
 "use client";
 import { CONTACT_INFO } from "@/const/contact";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import {
+  PURCHASING_DISABLED_MESSAGE,
+  useAllowPurchasing,
+} from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
@@ -38,6 +42,7 @@ const ProductRight = ({
   const [isAdding, setIsAdding] = useState(false);
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const dispatch = useAppDispatch();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const {
     id,
     productName,
@@ -74,6 +79,12 @@ const ProductRight = ({
               {stockStatusText}
             </p>
 
+            {!canPurchase && (
+              <p className="mt-4 text-[#333] text-[14px] font-light">
+                {PURCHASING_DISABLED_MESSAGE}.
+              </p>
+            )}
+            {canPurchase && (
             <div className="mt-4 flex flex-col gap-2 items-start">
               <label className="text-[#333] text-[13px] mb-1 font-light">
                 Quantity:
@@ -95,7 +106,8 @@ const ProductRight = ({
                 pattern="[0-9]*"
               />
             </div>
-            {availableForSale && (
+            )}
+            {availableForSale && canPurchase && (
               <button
                 aria-label={`Add ${quantity} ${productName} to cart`}
                 onClick={() => {

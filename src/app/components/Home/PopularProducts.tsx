@@ -1,5 +1,6 @@
 "use client";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { addToCart } from "@/redux/slices/cartsSlice";
 import { fetchPopularProducts } from "@/redux/slices/homeSlice";
 import dynamic from "next/dynamic";
@@ -30,6 +31,7 @@ const PopularProductCard = ({
   onGetQuote: () => void;
 }) => {
   const dispatch = useAppDispatch();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const {
     productName,
     productUrl,
@@ -95,6 +97,7 @@ const PopularProductCard = ({
                                 lg:group-hover:translate-y-6 group-hover:opacity-100 
                                 transition-all duration-300 p-2"
       >
+        {canPurchase && (
         <button
           onClick={() => {
             dispatch(addToCart(product as any));
@@ -107,6 +110,7 @@ const PopularProductCard = ({
         >
           Add to Cart
         </button>
+        )}
 
         <button
           className="xl:!text-2xl 2xl:!text-[22px] 2xl:!font-medium 

@@ -45,6 +45,20 @@ export const visitorSession = createAsyncThunk(
     }
   }
 );
+// Store settings (Settings > Miscellaneous > allowPurchasing etc.)
+export const getStoreSetting = createAsyncThunk(
+  "storeFront/getStoreSetting",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("web/store-setting/get-store-setting");
+      return res.data;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || "Failed to fetch store settings"
+      );
+    }
+  }
+);
 // GET STORE PROFILE
 export const getStoreProfile = createAsyncThunk(
   "storeFront/getStoreProfile",
@@ -134,6 +148,8 @@ const initialState = {
   reviews: [] as any[],
   storeProfile: null,
   storeProfileLoading: false,
+  // null = not loaded yet (treated as allowed so buttons don't flicker)
+  allowPurchasing: null as boolean | null,
 };
 
 // 3. Slice
@@ -228,6 +244,15 @@ const storeFrontSlice = createSlice({
       .addCase(fetchProductReviews.rejected, (state, action) => {
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch reviews";
+      })
+      // store settings: only allowPurchasing is used for now
+      .addCase(getStoreSetting.fulfilled, (state, action) => {
+        const value = action.payload?.data?.[0]?.miscellaneous?.allowPurchasing;
+        state.allowPurchasing = value !== false;
+      })
+      .addCase(getStoreSetting.rejected, (state) => {
+        // setting nahi mili to purchase block mat karo; backend khud 403 deta hai
+        state.allowPurchasing = true;
       })
       // GET STORE PROFILE
 .addCase(getStoreProfile.pending, (state) => {

@@ -1,6 +1,7 @@
 // components/Product/ProductGridCard.tsx
 import { successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -23,6 +24,7 @@ interface Product {
 
 export default function ProductGridCard({ product }: { product: Product }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { allowed: canPurchase } = useAllowPurchasing();
   const { productName, sku, skuUrl, imageSrc, price, disabledAddToCart } =
     getProductInfo(product);
 
@@ -87,6 +89,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
     transition-all duration-300 p-2
   "
       >
+        {canPurchase && (
         <button
           onClick={() => {
             // dispatch(addToCart(product));
@@ -100,6 +103,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
         >
           Add to Cart
         </button>
+        )}
 
         <button
           onClick={() => setIsModalOpen(true)}
