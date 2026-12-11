@@ -257,7 +257,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
         </div>
         {handling && !shippingUpdating && (
           <div className="flex justify-between text-[#333333]">
-            <span>Handling</span>
+            <span>Handling Fee</span>
             <span>{formatShown(handling)}</span>
           </div>
         )}

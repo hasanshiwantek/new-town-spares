@@ -330,7 +330,6 @@ const OrderSummary = () => {
     dispatch(getCheckoutForm());
     dispatch(fetchMyCouponUsage());
   }, []);
-  // console.log("quoteTotals?.exact", quoteTotals?.exact);
 
   return (
     <div className="shadow-[0_0_1px_0_rgba(0,0,0,0.5)] 2xl:w-full">
