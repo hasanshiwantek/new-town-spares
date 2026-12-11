@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRedirectTarget } from "@/lib/api/redirect";
+import { fetchAllowPurchasing } from "@/lib/api/storeSetting";
 import { ENV_CONFIG } from "@/config/envConfig";
 
 const isLocalHost = (host: string) =>
@@ -83,6 +84,21 @@ const shouldCheckRedirect = (request: NextRequest) => {
 };
 
 export async function middleware(request: NextRequest) {
+  // Store ne purchasing band ki hai to checkout nahi khulta: real 307 to /cart
+  // before any HTML, for page loads and client-side navigations alike.
+  if (
+    request.nextUrl.pathname === "/checkout" &&
+    !request.headers.get("next-router-prefetch") &&
+    !(await fetchAllowPurchasing())
+  ) {
+    const response = NextResponse.redirect(
+      new URL("/cart", publicOriginOf(request)),
+      307,
+    );
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   // Redirect moved URLs here, before any HTML is rendered, so the browser
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
