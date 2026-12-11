@@ -205,7 +205,8 @@ export const orderTotal = (order: any) => {
 // total − shipping − tax + discounts. Older orders add up the lines.
 export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   const exact = Number(order?.amountDecimal);
-  if (order?.amountDecimal == null || !Number.isFinite(exact)) return linesTotal;
+  if (order?.amountDecimal == null || !Number.isFinite(exact))
+    return linesTotal;
   return (
     exact -
     (Number(order?.shippingCost) || 0) -
@@ -224,7 +225,10 @@ export const orderLine = (order: any, product: any) => {
     .filter((p: any) => p?.productId === product?.id);
   // Without destinations, the ordered quantity is on `products[].quantity`
   const quantity =
-    lines.reduce((sum: number, p: any) => sum + (Number(p?.quantity) || 0), 0) ||
+    lines.reduce(
+      (sum: number, p: any) => sum + (Number(p?.quantity) || 0),
+      0,
+    ) ||
     Number(product?.quantity) ||
     1;
   const price = Number(lines[0]?.price ?? product?.price) || 0;
@@ -330,7 +334,6 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
           )}
         </div>
 
-
         {/* ── Title bar ── */}
         <div
           style={{
@@ -339,14 +342,17 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
             fontWeight: 800,
             fontSize: "18px",
             marginBottom: "12px",
-            marginTop: "10px"
+            marginTop: "10px",
           }}
         >
           New Town Spares Inc Invoice for Order #{order?.id}
         </div>
 
         {/* ── Company address ── */}
-        <div className="text-[14px] italic font-bold leading-4 mb-5" style={{ visibility: "hidden" }}>
+        <div
+          className="text-[14px] italic font-bold leading-4 mb-5"
+          style={{ visibility: "hidden" }}
+        >
           <span className="inline-block mb-[2px]"> Address:</span>
           <br />
           2210 Goldsmith Lane
@@ -557,10 +563,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   width: "120px",
                   whiteSpace: "nowrap",
                 }}
-
               >
-
-
                 Code/SKU
               </th>
               <th
@@ -650,9 +653,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   >
                     {fmt(lineTotal)}
                   </td>
-
                 </tr>
-
               );
             })}
           </tbody>
@@ -662,9 +663,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
               { label: "Subtotal", value: subtotal },
               { label: "Shipping", value: shipping },
               { label: "Tax", value: tax },
-
             ].map(({ label, value }) => (
-
               <tr key={label}>
                 <td colSpan={3} />
                 <td

@@ -69,6 +69,8 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
     : Number(discountAmount) || 0;
   const showCoupon = !!appliedCoupon && couponDiscount > 0;
   const couponLabel = useCouponLabel();
+  // The rate's handling fee, shown as-is on its own line (display only)
+  const handling = totals?.exact.handling ?? null;
 
   const spinner = (
     <span
@@ -253,6 +255,12 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                 : amount((t) => t.exact.shipping, shipping)}
           </span>
         </div>
+        {handling && !shippingUpdating && (
+          <div className="flex justify-between text-[#333333]">
+            <span>Handling Fee</span>
+            <span>{formatShown(handling)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-[#333333]">
           <span>Tax</span>
           <span>{amount((t) => t.exact.tax, tax)}</span>
