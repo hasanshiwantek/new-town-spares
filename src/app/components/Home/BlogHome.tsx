@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
-import React, { useEffect } from "react";
-import Link from "next/link";
-import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBlogs } from "@/redux/slices/storeFrontSlice";
-
+import { pathHref } from "@/utils/href";
+import dayjs from "dayjs";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect } from "react";
 const BlogHome = () => {
  const stripHtml = (html: string = "") => {
   const div = document.createElement("div");
@@ -72,7 +72,7 @@ const desc = stripHtml(rawDesc).slice(0, 140);
               return (
                 <Link
                   key={blog.id ?? idx}
-                  href={`/blogs/${blog.slug}`}
+                  href={pathHref("/blogs/", blog?.slug)}
                   className="bg-white transition duration-300 overflow-hidden shadow-[0_0_1px_0_rgba(51,51,51,0.5)] block"
                 >
                   {/* Image */}

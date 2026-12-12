@@ -1,5 +1,10 @@
 "use client";
 import { fetchFilteredProducts } from "@/lib/api/products";
+import {
+  findCategoryBySlug,
+  findCategoryPath,
+  getCategorySlugFromPath,
+} from "@/lib/utils";
 import { ProductFilterPayload } from "@/types/types";
 import { useParams, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -7,11 +12,6 @@ import Sidebar from "../Filters/Sidebar";
 import Breadcrumb from "./Breadcrumb";
 import ProductList from "./ProductList";
 import ProductRecent from "./ProductRecent";
-import {
-  findCategoryBySlug,
-  findCategoryPath,
-  getCategorySlugFromPath,
-} from "@/lib/utils";
 
 export default function ProductsClientWrapper({
   categories,
@@ -32,7 +32,8 @@ export default function ProductsClientWrapper({
 
   // Detect if we're on brand or category page
   const isBrandPage = pathname?.startsWith("/brand/");
-  const isCategoryPage = pathname?.startsWith("/category/");
+  // Category pages live at /<slug> ([slug]/page.tsx), which passes the category id
+  const isCategoryPage = !isBrandPage && !!initialCategoryId;
 
   const [filters, setFilters] = useState<ProductFilterPayload>({
     page: 1,
@@ -118,6 +119,8 @@ export default function ProductsClientWrapper({
         Number(filters.categoryIds?.[0] ?? initialCategoryId),
       );
 
+      console.log({ categoryPath });
+
       if (categoryPath?.length) {
         categoryPath.forEach((cat, index) => {
           items.push({
@@ -150,6 +153,20 @@ export default function ProductsClientWrapper({
     filterMeta.brandName,
     params?.slug,
   ]);
+
+  console.log({
+    breadcrumbItems,
+    categories,
+    initialCategoryId,
+    initialCategoryName,
+    initialBrandId,
+    initialBrandName,
+    initialCategorydescription,
+    categorySlug,
+    pathname,
+    isBrandPage,
+    isCategoryPage,
+  });
 
   return (
     <>

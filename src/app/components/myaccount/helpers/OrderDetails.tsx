@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import React, { useEffect, useRef } from "react";
-import { useReactToPrint } from "react-to-print";
 import navlogo from "@/assets/navlogoreal.webp";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
-import { fetchLogos } from "@/redux/slices/homeSlice";
 import { formatAmount } from "@/lib/money";
+import { fetchLogos } from "@/redux/slices/homeSlice";
+import Image from "next/image";
+import React, { useEffect } from "react";
 
 // ── Types (same as before) ───────────────────────────────────────────────────
 
@@ -280,7 +279,7 @@ interface InvoiceProps {
 export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
   ({ order }, ref) => {
     const bill = order.billingInformation;
-    const ship = order.shippingDestinations[0]?.address ?? bill;
+    const ship = order?.shippingDestinations?.[0]?.address ?? bill;
 
     const { currency, symbol } = orderCurrency(order);
     const fmt = (val: string | number) =>
@@ -288,7 +287,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
 
     const subtotal = orderSubtotal(
       order,
-      order.products.reduce((sum: any, p: any) => {
+      (order?.products ?? []).reduce((sum: any, p: any) => {
         const { quantity, price } = orderLine(order, p);
         return sum + price * quantity;
       }, 0),
@@ -599,7 +598,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
             </tr>
           </thead>
           <tbody>
-            {order.products.map((product: any) => {
+            {(order?.products ?? []).map((product: any) => {
               const { quantity: qty, price } = orderLine(order, product);
               const lineTotal = price * qty;
               return (

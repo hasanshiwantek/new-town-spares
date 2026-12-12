@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { fetchAccountOrders } from "@/redux/slices/myaccountSlice";
 import { RootState } from "@/redux/store";
+import { pathHref } from "@/utils/href";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
@@ -177,7 +178,10 @@ const OrderProduct = () => {
                     </span>
                     <span className="flex text-[14px] leading-[21px] items-center">
                       <Link
-                        href={`/my-account/orders/${item?.orderNumber || ""}`}
+                        href={pathHref(
+                          "/my-account/orders/",
+                          item?.orderNumber,
+                        )}
                         className="underline hover:text-[#FF482E]"
                       >
                         Order Details
