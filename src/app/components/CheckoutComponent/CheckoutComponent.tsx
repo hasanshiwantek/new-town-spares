@@ -90,13 +90,13 @@ import LinkExpressCheckout, {
   type LinkExpressResult,
 } from "./LinkExpressCheckout";
 import PaymentStep from "./Paymentstep";
+import PlacingOrderOverlay from "./PlacingOrderOverlay";
 import ShippingStep, {
   calculatePackage,
   getSavedShippingRate,
 } from "./Shippingstep";
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
-import PlacingOrderOverlay from "./PlacingOrderOverlay";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 function splitName(fullName: string) {
@@ -386,7 +386,7 @@ const CheckoutForm = () => {
     ratesLoader,
     ratesQuoted,
     loading: shippingSaving,
-      error,
+    error,
   } = useAppSelector((state) => state.shippingZone);
   // Shipping is being re-quoted or re-saved (address edit, currency switch):
   // the shipping line and total aren't final yet
@@ -2246,7 +2246,7 @@ const CheckoutForm = () => {
                   onAddressSelect={handleShippingAddressSelect}
                   shippingInfo={shippingInfoMemo}
                   watchedShippingMethod={watchedShippingMethod}
-                   shippingError={error}
+                  shippingError={error}
                 />
               </div>
 

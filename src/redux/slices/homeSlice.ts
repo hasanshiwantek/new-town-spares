@@ -1,7 +1,8 @@
-import axios from "axios";
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/lib/axiosInstance";
+import { rejectedMessage } from "@/redux/rejectedMessage";
 import { errorMessage } from "@/utils/message";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
 
 export const globalSearch = createAsyncThunk(
   "home/globalSearch",
@@ -124,7 +125,6 @@ export const bulkInquiry = createAsyncThunk(
       );
 
       if (res?.data?.status && res?.data?.data) {
-      
         return res.data;
       }
 
@@ -232,7 +232,10 @@ const homeSlice = createSlice({
       })
       .addCase(globalSearch.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch search data";
+        // "canceled" = replaced by a newer search, not a failure
+        if (action.payload !== "canceled") {
+          state.error = rejectedMessage(action, "Failed to fetch search data");
+        }
       })
       .addCase(getBrands.pending, (state) => {
         state.loading = true;
@@ -243,7 +246,7 @@ const homeSlice = createSlice({
       })
       .addCase(getBrands.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch getBrand data";
+        state.error = rejectedMessage(action, "Failed to fetch brands");
       })
       .addCase(fetchPopularProducts.pending, (state) => {
         state.popularProductsLoading = true;
@@ -254,7 +257,10 @@ const homeSlice = createSlice({
       })
       .addCase(fetchPopularProducts.rejected, (state, action) => {
         state.popularProductsLoading = false;
-        state.error = action.error.message || "Failed to fetch getBrand data";
+        state.error = rejectedMessage(
+          action,
+          "Failed to fetch popular products",
+        );
       })
       // REVIEWS
       .addCase(fetchReviews.pending, (state) => {
@@ -291,7 +297,7 @@ const homeSlice = createSlice({
       })
       .addCase(fetchProductsData.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch products data";
+        state.error = rejectedMessage(action, "Failed to fetch products");
       })
 
       // Logos
@@ -308,7 +314,7 @@ const homeSlice = createSlice({
       })
       .addCase(fetchLogos.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch logos data";
+        state.error = rejectedMessage(action, "Failed to fetch logos");
       });
   },
 });

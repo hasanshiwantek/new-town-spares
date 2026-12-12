@@ -78,7 +78,7 @@ const OurLatestBlogs = () => {
         {/* Blog Layout */}
         {/* <div className="flex flex-col lg:flex-row gap-6">
           <div className="relative overflow-hidden rounded-lg w-full lg:w-[60%] xl:w-[744.75px] 2xl:w-[57.7%]">
-            <Link href={`/blogs/${blogPosts[0].id}`} className="cursor-pointer">
+            <Link href={pathHref("/blogs/", blogPosts[0]?.id)} className="cursor-pointer">
               <Image
                 src={blogPosts[0].thumbnail}
                 alt={blogPosts[0].title}
@@ -102,7 +102,7 @@ const OurLatestBlogs = () => {
             {blogPosts.slice(1).map((blog) => (
               <Link
                 key={blog.id}
-                href={`/blogs/${blog.id}`}
+                href={pathHref("/blogs/", blog?.id)}
                 className="relative rounded-lg overflow-hidden h-auto lg:h-[45.7%] xl:h-[263.25px] 2xl:h-[47.2%]"
               >
                 <div className="relative w-full h-full">

@@ -1,6 +1,6 @@
 import { fetchBrands } from "@/lib/api/brand";
-import ProductsClientWrapper from "./ProductsClientWrapper";
 import { fetchCategories } from "@/lib/api/category";
+import ProductsClientWrapper from "./ProductsClientWrapper";
 
 interface ProductsPageContentProps {
   initialCategorydescription?: any;

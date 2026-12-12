@@ -1,5 +1,6 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/lib/axiosInstance";
+import { rejectedMessage } from "@/redux/rejectedMessage";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 export const fetchShippingRates = createAsyncThunk(
   "shippingZone/fetchShippingRates",
@@ -110,6 +111,9 @@ const initialState = {
   ratesQuoted: false,
   loading: false,
   error: null as string | null,
+  // requestId of the latest fetchShippingRates: quotes take seconds and aren't
+  // cancelled, so an older address's answer can arrive after a newer one
+  ratesRequestId: null as string | null,
 };
 
 const shippingZoneSlice = createSlice({
@@ -120,12 +124,14 @@ const shippingZoneSlice = createSlice({
       state.shippingRates = [];
       state.ratesLoader = false;
       state.error = null;
+      state.ratesRequestId = null; // quotes still in flight no longer apply
     },
     setShippingRates: (state, action) => {
       state.shippingRates = action.payload;
       state.ratesLoader = false;
       state.ratesQuoted = true;
       state.error = null;
+      state.ratesRequestId = null;
     },
     // Show the rates loader as soon as a re-quote is scheduled (address typing
     // is debounced), not only once the request starts
@@ -136,20 +142,30 @@ const shippingZoneSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      .addCase(fetchShippingRates.pending, (state) => {
+      .addCase(fetchShippingRates.pending, (state, action) => {
         state.ratesLoader = true;
+        state.ratesRequestId = action.meta.requestId;
       })
+      // Only the latest quote updates the list; callers that need an older
+      // one's answer read it from .unwrap()
       .addCase(fetchShippingRates.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.ratesRequestId) return;
         state.ratesLoader = false;
         state.ratesQuoted = true;
-        state.shippingRates = action.payload?.data?.rates?.rates;
+        state.shippingRates = action.payload?.data?.rates?.rates ?? [];
+        state.error = null;
       })
       .addCase(fetchShippingRates.rejected, (state, action) => {
+        if (action.meta.requestId !== state.ratesRequestId) return;
         state.ratesLoader = false;
         state.ratesQuoted = true;
-         state.error =
-    (action.payload as string) ||
-    "Shipping is not available in your region.";
+        // No rates for this address (e.g. NO_SHIPPING_ZONE): drop the list so
+        // an earlier address's methods can't still be picked
+        state.shippingRates = [];
+        state.error = rejectedMessage(
+          action,
+          "Shipping is not available in your region.",
+        );
       })
 
       // add shipping rate
@@ -166,7 +182,12 @@ const shippingZoneSlice = createSlice({
       })
       .addCase(addShippingCost.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed update";
+        // rejectWithValue carries the backend's message; action.error.message
+        // is only RTK's generic "Rejected"
+        state.error = rejectedMessage(
+          action,
+          "Failed to save the shipping method",
+        );
       })
 
       // get shipping rate
@@ -177,10 +198,11 @@ const shippingZoneSlice = createSlice({
         state.shippingDetail = action.payload?.data || null;
         state.loading = false;
       })
-      .addCase(fetchShippingRate.rejected, (state, action) => {
+      .addCase(fetchShippingRate.rejected, (state) => {
+        // 404 = no shipping method saved on the cart yet (normal before one is
+        // picked): not an error to show. Callers still catch the rejection.
         state.loading = false;
         state.shippingDetail = null;
-        state.error = action.error.message || "Failed get";
       })
 
       .addCase(getCheckoutForm.pending, (state) => {
@@ -190,10 +212,10 @@ const shippingZoneSlice = createSlice({
         state.saveDetail = action.payload?.data || null;
         state.loading = false;
       })
-      .addCase(getCheckoutForm.rejected, (state, action) => {
+      .addCase(getCheckoutForm.rejected, (state) => {
+        // No saved form just means an empty one; nothing to show the shopper
         state.loading = false;
         state.saveDetail = null;
-        state.error = action.error.message || "Failed get";
       });
   },
 });

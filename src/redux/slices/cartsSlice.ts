@@ -1,6 +1,7 @@
 // src/redux/slices/cartsSlice.ts
 import { CHECKOUT_STORAGE_KEY } from "@/app/components/CheckoutComponent/CheckoutComponent";
 import axiosInstance from "@/lib/axiosInstance";
+import { rejectedMessage } from "@/redux/rejectedMessage";
 import { errorMessage } from "@/utils/message";
 import { getFromStorage, setInStorage } from "@/utils/storage";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
@@ -263,7 +264,7 @@ const cartsSlice = createSlice({
       })
       .addCase(addCart.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed add cart";
+        state.error = rejectedMessage(action, "Failed to add to cart");
       })
 
       // update
@@ -275,7 +276,7 @@ const cartsSlice = createSlice({
       })
       .addCase(updateCart.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed update cart";
+        state.error = rejectedMessage(action, "Failed to update cart");
       })
 
       // get
@@ -296,7 +297,7 @@ const cartsSlice = createSlice({
       .addCase(fetchCartList.rejected, (state, action) => {
         state.cartLoading = false;
         state.redirectToCart = "true";
-        state.error = action.error.message || "Failed add cart";
+        state.error = rejectedMessage(action, "Failed to load cart");
       })
 
       // delete
@@ -308,7 +309,7 @@ const cartsSlice = createSlice({
       })
       .addCase(deleteCart.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed update cart";
+        state.error = rejectedMessage(action, "Failed to remove from cart");
       })
 
       .addCase(clearAllCart.fulfilled, (state) => {
@@ -323,9 +324,9 @@ const cartsSlice = createSlice({
       })
       .addCase(addBySku.rejected, (state, action: any) => {
         state.loading = false;
-        state.error = action.error.message || "Failed update cart";
+        state.error = rejectedMessage(action, "Failed to add SKU to cart");
 
-        errorMessage(action.payload.message);
+        errorMessage(rejectedMessage(action, "Failed to add SKU to cart"));
       });
   },
   // ✅ NEW: Restore cart from localStorage

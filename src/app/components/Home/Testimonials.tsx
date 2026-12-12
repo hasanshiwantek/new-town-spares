@@ -1,12 +1,13 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
-import { IoStarSharp } from "react-icons/io5";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchReviews, fetchStats } from "@/redux/slices/homeSlice";
+import dayjs from "dayjs";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { IoStarSharp } from "react-icons/io5";
+
 export interface Review {
   id: number;
   brand: string;
@@ -129,7 +130,7 @@ const Testimonials = () => {
             {displayDate}
           </p>
         </div>
-        <Link href={review?.url} target="_blank">
+        <Link href={review?.url || "#"} target="_blank">
           <h2 className="mt-[15px] mb-[10px] text-[14px] leading-[21px] font-bold text-[#333333] line-clamp-1 underline">
             {review?.reviewHeading}
           </h2>
@@ -186,7 +187,10 @@ const Testimonials = () => {
           />
           <span className="text-[13px] leading-[45px] text-[#333333]">
             Based on{" "}
-            <Link href={"https://www.trustpilot.com/review/newtownspares.com"} className="font-bold underline">
+            <Link
+              href={"https://www.trustpilot.com/review/newtownspares.com"}
+              className="font-bold underline"
+            >
               {stats?.count || "0"} Reviews
             </Link>
           </span>

@@ -1,11 +1,10 @@
 "use client";
-import { CONTACT_INFO } from "@/const/contact";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchCategories } from "@/lib/api/category";
 import {
   checkAuthToken,
-  customerProfile,
   customerLogout,
+  customerProfile,
   logout,
   verifyMagicLink,
 } from "@/redux/slices/authSlice";
@@ -13,24 +12,24 @@ import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { subscribeNewsletter } from "@/redux/slices/contactSlice";
 import { getBrands } from "@/redux/slices/homeSlice";
 import {
-  getWebPages,
-  visitorSession,
   getStoreProfile,
   getStoreSetting,
+  getWebPages,
+  visitorSession,
 } from "@/redux/slices/storeFrontSlice";
 import { RootState } from "@/redux/store";
 
 import ConfirmationModal from "../modal/confirmationModal";
 
-import { apiFetch } from "@/lib/apiFetch";
-import { errorMessage, successMessage } from "@/utils/message";
-import { getPersistedAuth, getSessionId, setInStorage } from "@/utils/storage";
+import useContactInfo from "@/hooks/useContactInfo";
 import { transferCart } from "@/lib/api/transferCart";
+import { apiFetch } from "@/lib/apiFetch";
+import { pathHref } from "@/utils/href";
+import { errorMessage } from "@/utils/message";
+import { getPersistedAuth, getSessionId, setInStorage } from "@/utils/storage";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import useContactInfo from "@/hooks/useContactInfo";
-
 interface Category {
   id: number;
   name: string;
@@ -328,14 +327,16 @@ const FooterBottom = () => {
                     <li key={page.id}>
                       {page?.pageType == "2" ? (
                         <Link
-                          href={page.link}
+                          href={page?.link || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
                           {page.pageName}
                         </Link>
                       ) : (
-                        <Link href={page.slugWithUrl}>{page.pageName}</Link>
+                        <Link href={page?.slugWithUrl || page?.pageUrl || "#"}>
+                          {page.pageName}
+                        </Link>
                       )}
                     </li>
                   ))}
@@ -355,7 +356,9 @@ const FooterBottom = () => {
                   <ul className="space-y-3 text-footer-text text-[14px]!">
                     {categories.slice(0, 8).map((category) => (
                       <li key={category.id}>
-                        <Link href={`/${category.slug}`}>{category.name}</Link>
+                        <Link href={pathHref("/", category?.slug)}>
+                          {category.name}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -372,7 +375,7 @@ const FooterBottom = () => {
                   <ul className="space-y-3 text-footer-text text-[14px]!">
                     {getBrand.data.slice(0, 7).map((item: any) => (
                       <li key={item?.brand?.id}>
-                        <Link href={`/brand/${item?.brand?.slug || ""}`}>
+                        <Link href={pathHref("/brand/", item?.brand?.slug)}>
                           {item?.brand?.name}
                         </Link>
                       </li>
@@ -480,7 +483,7 @@ const FooterBottom = () => {
           {/* 🔹 Bottom Bar */}
           <div className="text-[14px] flex items-center flex-wrap sm:flex-nowrap justify-between bg-[#2C2D2C] min-h-[4.5rem] px-[5%]">
             {/* Center Content */}
-            <p className="!text-white text-center sm:text-left w-full">
+            <p className="text-white! text-center sm:text-left w-full">
               &copy; {new Date().getFullYear()} New Town Spares Inc.
             </p>
           </div>
