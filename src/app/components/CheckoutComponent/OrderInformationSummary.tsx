@@ -53,7 +53,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
 
   const visibleCartItems = showAllCartItems
     ? cart
-    : cart.slice(0, 4);
+    : cart.slice(0, 3);
 
   const cartItemCount = cart?.reduce(
     (sum, item: any) => sum + (item?.quantity ?? 1),
@@ -116,7 +116,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
         </div>
 
         {/* See More / See Less */}
-        {cart.length > 4 && (
+        {cart.length > 3 && (
           <div className="flex justify-center py-4">
         <Button
   type="button"
