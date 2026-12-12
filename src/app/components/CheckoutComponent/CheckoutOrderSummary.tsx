@@ -70,7 +70,8 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   const showCoupon = !!appliedCoupon && couponDiscount > 0;
   const couponLabel = useCouponLabel();
   // The rate's handling fee, shown as-is on its own line (display only)
-  const handling = totals?.exact.handling ?? null;
+  const handling =
+    Number(totals?.exact?.handling?.amount) > 0 ? totals?.exact.handling : null;
 
   const spinner = (
     <span

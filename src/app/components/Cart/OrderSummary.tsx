@@ -158,6 +158,10 @@ const OrderSummary = () => {
     loading: quoteLoading,
   } = useCartQuote();
   const totals = quoteTotals ?? localTotals;
+  const handlingFee =
+    Number(quoteTotals?.exact?.handling?.amount) > 0
+      ? quoteTotals?.exact?.handling
+      : null;
   const couponLabel = useCouponLabel();
   // Currency switched: the saved carrier rate was quoted in the previous
   // currency. Re-quote it for the saved address and save the same method at
@@ -193,7 +197,7 @@ const OrderSummary = () => {
             city: shippingDetail.city,
             state: shippingDetail.state,
             zip: shippingDetail.zip,
-            cartId: cartItems.map((item) => item.cartItemId),
+            cartId: cartItems.map((item) => item?.cartItemId),
             rate: toCartRate(match),
           };
           await dispatch(addShippingCost(payload)).unwrap();
@@ -605,7 +609,7 @@ const OrderSummary = () => {
           </form>
         )}
         {/* The rate's handling fee, shown as-is (display only) */}
-        {quoteTotals?.exact.handling &&
+        {handlingFee &&
           !showShipping &&
           !(shippingCostLoading || loadingDetectCountry || requoting) && (
             <>
@@ -615,7 +619,7 @@ const OrderSummary = () => {
                   Handling Fee:
                 </span>
                 <span className="text-[14px] text-[#333333]">
-                  {formatShown(quoteTotals.exact.handling)}
+                  {formatShown(handlingFee)}
                 </span>
               </div>
             </>

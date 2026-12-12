@@ -218,9 +218,10 @@ const SingleOrder = () => {
   const shippingCost = order?.showHandlingFeeSeparately
     ? parseFloat(order.shippingCharge)
     : parseFloat(order.shippingCost);
-  const handlingFee = order?.showHandlingFeeSeparately
-    ? parseFloat(order.handlingFee)
-    : 0;
+  const handlingFee =
+    order?.showHandlingFeeSeparately && Number(order?.handlingFee) > 0
+      ? parseFloat(order.handlingFee)
+      : 0;
   const manualDiscount = Number(order?.manualDiscount) || 0;
   const coupon = {
     couponCode: order?.couponCode,
@@ -262,6 +263,7 @@ const SingleOrder = () => {
     "text-[13px] leading-[15.6px] capitalize text-[#333333] mb-[5px] pb-[5px]";
   const summaryRow =
     "overflow-hidden text-[14px] leading-[21px] text-[#333333] mb-[5px] pt-[5px]";
+  console.log("handlingFee", handlingFee);
 
   return (
     <div className="max-w-[800px] mx-auto text-[#333333]">
@@ -485,7 +487,7 @@ const SingleOrder = () => {
               />
             </span>
           </div>
-          {order?.showHandlingFeeSeparately && (
+          {handlingFee && (
             <div className={summaryRow}>
               <span>Handling Fee:</span>
               <span className="float-right">
