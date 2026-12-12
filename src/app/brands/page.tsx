@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useBrandsContainer } from "./container";
 
+import { pathHref } from "@/utils/href";
 export default function BrandsPage() {
 const { groupedBrands, letters, loading } = useBrandsContainer();
 
@@ -43,7 +44,7 @@ const { groupedBrands, letters, loading } = useBrandsContainer();
                   {groupedBrands[letter].map((brand, idx) => (
                     <li key={idx}>
                       <Link
-                        href={`/brand/${brand.slug}`}
+                        href={pathHref("/brand/", brand?.slug)}
                         className="text-brand text-[12px] hover:text-heading transition-colors"
                       >
                         {brand.name}

@@ -10,13 +10,13 @@ import {
   setSelectedCurrency,
 } from "@/redux/slices/currencySlice";
 import { RootState } from "@/redux/store";
+import { pathHref } from "@/utils/href";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
-
 interface Category {
   id: number;
   name: string;
@@ -80,7 +80,7 @@ const DropdownColumn = ({
           categories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/${cat.slug}`}
+              href={pathHref("/", cat?.slug)}
               onClick={() => setIsOpen(false)}
             >
               <MotionLi
@@ -106,7 +106,7 @@ const DropdownColumn = ({
                       transition={{ duration: 0.3 }}
                       className="absolute top-0 left-full flex"
                     >
-                      {cat.subcategories.length > 0 ? (
+                      {cat.subcategories?.length > 0 ? (
                         <DropdownColumn
                           setIsOpen={setIsOpen}
                           heading={""}
@@ -192,23 +192,23 @@ const LinkHeader = () => {
           ref={menuRef}
           onMouseLeave={() => setIsOpen(false)}
         >
-         {categories?.length > 0 && (
-  <button
-    onClick={toggleDropdown}
-    onMouseEnter={() => setIsOpen(true)}
-    className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-[#FF482E]"
-  >
-    <span className="text-sm md:text-xl font-light text-[#333333]">
-      All Categories
-    </span>
-    <ChevronDown
-      className={cn(
-        "w-4 h-4 md:w-5 md:h-5 ml-1 mt-1 2xl:w-[20px] 2xl:h-[20px] transition-transform duration-200",
-        isOpen && "rotate-180",
-      )}
-    />
-  </button>
-)}
+          {categories?.length > 0 && (
+            <button
+              onClick={toggleDropdown}
+              onMouseEnter={() => setIsOpen(true)}
+              className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-[#FF482E]"
+            >
+              <span className="text-sm md:text-xl font-light text-[#333333]">
+                All Categories
+              </span>
+              <ChevronDown
+                className={cn(
+                  "w-4 h-4 md:w-5 md:h-5 ml-1 mt-1 2xl:w-[20px] 2xl:h-[20px] transition-transform duration-200",
+                  isOpen && "rotate-180",
+                )}
+              />
+            </button>
+          )}
 
           {/* Mega Menu */}
           {isOpen && (
@@ -256,7 +256,7 @@ const LinkHeader = () => {
           ref={currencyRef}
         >
           <div className="flex flex-col leading-tight relative">
-         {currencies?.length > 1 && (
+            {currencies?.length > 1 && (
               <button
                 aria-label="currency"
                 aria-expanded={open}

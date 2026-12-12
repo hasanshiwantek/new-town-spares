@@ -8,6 +8,7 @@ import {
 } from "@/lib/api/products";
 import { toJsonLd } from "@/lib/jsonLd";
 import { findCategoryBySlug, getCategorySlugFromPath } from "@/lib/utils";
+import { pathHref } from "@/utils/href";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { headers } from "next/headers";
@@ -188,7 +189,7 @@ export default async function ProductPage({
     notFound();
   }
   const backendSchema = product?.schema;
-  
+
   return (
     <>
       {/* ✅ Structured Data (SEO safe) */}
@@ -230,10 +231,9 @@ export default async function ProductPage({
                       aria-hidden="true"
                     >
                       /
-             
                     </span>
                     <Link
-                      href={`/${cat?.slug}`}
+                      href={pathHref("/", cat?.slug)}
                       className="text-[13px] text-[#333333] underline"
                       itemProp="name"
                     >
