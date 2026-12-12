@@ -1,15 +1,15 @@
 "use client";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import axiosInstance from "@/lib/axiosInstance";
 import { fetchAccountOrders } from "@/redux/slices/myaccountSlice";
 import { RootState } from "@/redux/store";
+import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import AccountEmptyState from "./AccountEmptyState";
 import ReturnItemsModal from "./ReturnItemsModal"; // Import modal
-import axiosInstance from "@/lib/axiosInstance";
-import { errorMessage } from "@/utils/message";
 
 const OrderProduct = () => {
   const dispatch = useAppDispatch();
@@ -154,10 +154,8 @@ const OrderProduct = () => {
                       <ProductPrice
                         price={item?.amountDecimal || 0}
                         inline={true}
-                        currency={
-                          item?.currency_code || item?.currencyCode || "USD"
-                        }
-                        symbol={item?.currency_symbol || item?.currencySymbol}
+                        currency={item?.currencyCode || "USD"}
+                        symbol={item?.currencySymbol}
                       />
                     </span>
                   </div>
@@ -175,11 +173,11 @@ const OrderProduct = () => {
                   {/* Order # + actions — col 5, right-aligned (>=801) / row 1 (<801) */}
                   <div className="border-b border-[#ebebeb] p-[11px] flex justify-between items-baseline col-span-2 row-start-1 min-[801px]:flex-col min-[801px]:items-end min-[801px]:col-start-5 min-[801px]:col-end-6 min-[801px]:row-start-1">
                     <span className={valueClass}>
-                      Order #{item?.order_number || "N/A"}
+                      Order #{item?.orderNumber || "N/A"}
                     </span>
                     <span className="flex text-[14px] leading-[21px] items-center">
                       <Link
-                        href={`/my-account/orders/${item?.order_number || ""}`}
+                        href={`/my-account/orders/${item?.orderNumber || ""}`}
                         className="underline hover:text-[#FF482E]"
                       >
                         Order Details
@@ -243,7 +241,7 @@ const OrderProduct = () => {
         <ReturnItemsModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          orderId={selectedOrder?.order_number || null}
+          orderId={selectedOrder?.orderNumber || null}
           isSubmit={selectedOrder?.returnRequest?.isSubmit}
           onSuccess={() => dispatch(fetchAccountOrders())}
         />

@@ -1,7 +1,8 @@
 
 "use client";
-import React, { useState } from "react";
+import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
+import React, { useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import { Button } from "@/components/ui/button";
 
@@ -15,11 +16,17 @@ interface OrderSummaryProps {
   discountAmount: number;
   manualDiscount: number;
   discountTotal: number;
-  appliedCoupon: any;
+  appliedCoupon: string | null;
+  // The coupon's discount type (DiscountTypes), for its label
+  couponType?: string | null;
   promoCode: string;
   setPromoCode: (code: string) => void;
   currency: string;
   symbol?: string;
+  handlingFee?: {
+    showHandlingFee: boolean;
+    value: number;
+  };
 }
 
 const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
@@ -30,10 +37,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   finalTotal,
   discountAmount,
   appliedCoupon,
+  couponType,
+  promoCode,
+  setPromoCode,
   manualDiscount,
   discountTotal,
   currency,
   symbol,
+  handlingFee,
 }) => {
   const currencyProps = { currency, symbol };
 
@@ -144,7 +155,8 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
               </span>
 
               <span className="font-medium">
-                -<ProductPrice
+                -
+                <ProductPrice
                   price={discountTotal}
                   inline={true}
                   {...currencyProps}
@@ -156,7 +168,8 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
               <div className="flex justify-between text-gray-600 text-[13px] mt-1">
                 <span>Manual Discount</span>
                 <span className="font-medium">
-                  -<ProductPrice
+                  -
+                  <ProductPrice
                     price={manualDiscount}
                     inline={true}
                     {...currencyProps}
@@ -168,13 +181,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             {/* Applied Coupon */}
             {appliedCoupon && Number(discountAmount) > 0 && (
               <div className="flex justify-between text-gray-600 text-[13px] mt-1">
-                <span>
+                <span>{couponLabelText(couponType, appliedCoupon)}</span>
+                <span className="font-medium">
+                  -
                   <ProductPrice
                     price={Number(discountAmount)}
                     inline={true}
                     {...currencyProps}
-                  />{" "}
-                  off the order total ({appliedCoupon?.toUpperCase()})
+                  />
                 </span>
               </div>
             )}
@@ -192,7 +206,18 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             />
           </span>
         </div>
-
+        {handlingFee?.showHandlingFee && (
+          <div className="flex justify-between text-[13px] text-[#545454] roboto-font">
+            <span>Handling Fee</span>
+            <span className="font-medium">
+              <ProductPrice
+                price={Number(handlingFee.value)}
+                inline={true}
+                {...currencyProps}
+              />
+            </span>
+          </div>
+        )}
         <div className="flex justify-between pb-[10px] text-[13px] text-[#545454] roboto-font">
           <span>Tax</span>
           <span className="font-medium">

@@ -2,6 +2,7 @@
 
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
+import { cn } from "@/lib/utils";
 import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
@@ -24,6 +25,9 @@ interface OrderData {
   status: string;
   totalAmount: string;
   shippingCost: string;
+  handlingFee: string;
+  shippingCharge: string;
+  showHandlingFeeSeparately?: boolean;
   currencyCode?: string;
   currencySymbol?: string;
   // Currency the shopper saw at checkout (differs for display-only currencies)
@@ -94,9 +98,9 @@ const SingleOrder = () => {
   const [error, setError] = useState<string | null>(null);
   const invoiceRef = useRef<HTMLDivElement>(null);
   // Offline methods: how to pay (bank details, check or delivery notes)
-  const [paymentInstructions, setPaymentInstructions] = useState<
-    string | null
-  >(null);
+  const [paymentInstructions, setPaymentInstructions] = useState<string | null>(
+    null,
+  );
   // The invoices endpoint takes the order's database id, not its order number
   const handlePrint = async (orderId: number | undefined) => {
     if (!orderId) {
@@ -211,7 +215,12 @@ const SingleOrder = () => {
   //     0
   //   ) || 0;
 
-  const shippingCost = parseFloat(order.shippingCost) || 0;
+  const shippingCost = order?.showHandlingFeeSeparately
+    ? parseFloat(order.shippingCharge)
+    : parseFloat(order.shippingCost);
+  const handlingFee = order?.showHandlingFeeSeparately
+    ? parseFloat(order.handlingFee)
+    : 0;
   const manualDiscount = Number(order?.manualDiscount) || 0;
   const coupon = {
     couponCode: order?.couponCode,
@@ -441,16 +450,25 @@ const SingleOrder = () => {
             </div>
           )}
           {coupon?.couponCode && (
-            <div className={`${summaryRow} relative`}>
-              <span className="pr-[70px]">
-                Coupon Code:
-                <span className="text-[10px]">({coupon?.couponCode})</span>
+            <div
+              className={cn(
+                summaryRow,
+                "flex items-start justify-between gap-[10px]",
+              )}
+            >
+              <span className="min-w-0">
+                <span className="block">Coupon:</span>
+                <span
+                  className="block text-[11px] leading-[16px] text-[#757575] break-all"
+                  title={coupon.couponCode}
+                >
+                  ({coupon.couponCode})
+                </span>
               </span>
-
-              <span className="absolute right-0 top-0">
+              <span className="shrink-0 whitespace-nowrap">
                 -
                 <ProductPrice
-                  price={coupon?.discountAmount}
+                  price={coupon.discountAmount || 0}
                   inline={true}
                   {...currencyProps}
                 />
@@ -467,8 +485,23 @@ const SingleOrder = () => {
               />
             </span>
           </div>
+          {order?.showHandlingFeeSeparately && (
+            <div className={summaryRow}>
+              <span>Handling Fee:</span>
+              <span className="float-right">
+                <ProductPrice
+                  price={handlingFee}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </span>
+            </div>
+          )}
           <div
-            className={`${summaryRow} font-semibold border-t border-[#ebebeb]`}
+            className={cn(
+              summaryRow,
+              "font-semibold border-t border-[#ebebeb]",
+            )}
           >
             <span>Grand total:</span>
             <span className="float-right">

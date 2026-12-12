@@ -15,8 +15,13 @@ import {
   type OrderTotals,
 } from "@/hooks/useFormatPrice";
 import { useCartQuote } from "@/hooks/useCartQuote";
+import { useCouponLabel } from "@/hooks/useCouponLabel";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import {
+  PURCHASING_DISABLED_MESSAGE,
+  useAllowPurchasing,
+} from "@/hooks/useAllowPurchasing";
 import {
   applyCoupon,
   fetchMyCouponUsage,
@@ -60,6 +65,7 @@ const OrderSummary = () => {
     (state: RootState) => state.currency.selectedCurrency,
   );
   const router = useRouter();
+  const { allowed: canPurchase } = useAllowPurchasing();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const {
     appliedCoupon,
@@ -122,8 +128,7 @@ const OrderSummary = () => {
   // Shipping in the store default currency — only for the coupon check,
   // which works in it
   const shipping = useMemo(
-    () =>
-      selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
+    () => selectedShippingRates.reduce((s, r) => s + moneyToUsd(ofRate(r)), 0),
     [selectedShippingRates, moneyToUsd, ofRate],
   );
 
@@ -153,6 +158,7 @@ const OrderSummary = () => {
     loading: quoteLoading,
   } = useCartQuote();
   const totals = quoteTotals ?? localTotals;
+  const couponLabel = useCouponLabel();
   // Currency switched: the saved carrier rate was quoted in the previous
   // currency. Re-quote it for the saved address and save the same method at
   // its new price (or clear it if that method isn't offered any more).
@@ -364,20 +370,16 @@ const OrderSummary = () => {
               className="text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
               onClick={() => setShowShipping(!showShipping)}
             >
-              {!showShipping ? (
-                // Free shipping (from the shipping API) is a 0 rate
-                !shippingCost ? (
-                  "Free"
-                ) : // The backend's priced shipping, in the currency shown;
-                // the quote's shipping prices the saved rate correctly
-                quoteTotals ? (
-                  formatShown(quoteTotals.exact.shipping)
-                ) : (
-                  formatRate(savedShippingRate)
-                )
-              ) : (
-                ""
-              )}
+              {!showShipping
+                ? // Free shipping (from the shipping API) is a 0 rate
+                  !shippingCost
+                  ? "Free"
+                  : // The backend's priced shipping, in the currency shown;
+                    // the quote's shipping prices the saved rate correctly
+                    quoteTotals
+                    ? formatShown(quoteTotals.exact.shipping)
+                    : formatRate(savedShippingRate)
+                : ""}
             </button>
           ) : (
             <button
@@ -406,7 +408,11 @@ const OrderSummary = () => {
                 onValueChange={(value) => {
                   // The old state belongs to the previous country
                   // (e.g. "CA" must not carry over to United Kingdom)
-                  setShippingData({ ...shippingData, country: value, state: "" });
+                  setShippingData({
+                    ...shippingData,
+                    country: value,
+                    state: "",
+                  });
                 }}
               >
                 <SelectTrigger className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] ">
@@ -598,6 +604,22 @@ const OrderSummary = () => {
             )}
           </form>
         )}
+        {/* The rate's handling fee, shown as-is (display only) */}
+        {quoteTotals?.exact.handling &&
+          !showShipping &&
+          !(shippingCostLoading || loadingDetectCountry || requoting) && (
+            <>
+              <hr />
+              <div className="flex justify-between items-center py-[14px]">
+                <span className="text-[14px] font-bold text-[#333333]">
+                  Handling Fee:
+                </span>
+                <span className="text-[14px] text-[#333333]">
+                  {formatShown(quoteTotals.exact.handling)}
+                </span>
+              </div>
+            </>
+          )}
         <hr />
 
         {manualDiscount > 0 && (
@@ -618,8 +640,9 @@ const OrderSummary = () => {
 
         <div className="flex justify-between items-center py-[14px]">
           <span className="text-[14px] font-bold text-[#333333]">
-            Coupon Code:{" "}
-            {appliedCoupon ? appliedCoupon?.couponCode?.toUpperCase() : ""}
+            {appliedCoupon
+              ? couponLabel(appliedCoupon?.couponCode)
+              : "Coupon Code:"}
           </span>
           {/* If coupon already applied, show it here */}
           {appliedCoupon ? (
@@ -703,14 +726,20 @@ const OrderSummary = () => {
           chargeTotal={quoteLoading || requoting ? null : quoteChargeTotal}
         />
 
-        <button
-          type="button"
-          disabled={shippingCostLoading || loadingDetectCountry || requoting}
-          onClick={handleProceedToCheckout}
-          className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
-        >
-          Check out
-        </button>
+        {canPurchase ? (
+          <button
+            type="button"
+            disabled={shippingCostLoading || loadingDetectCountry || requoting}
+            onClick={handleProceedToCheckout}
+            className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+          >
+            Check out
+          </button>
+        ) : (
+          <p className="mt-2 text-center text-[14px] text-[#333333]">
+            {PURCHASING_DISABLED_MESSAGE}.
+          </p>
+        )}
 
         {/* <p className="text-center text-[14px] text-[#333333] py-6">
           -- or use --
