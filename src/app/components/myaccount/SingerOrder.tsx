@@ -232,7 +232,7 @@ const SingleOrder = () => {
   const displayCurrencyNote = orderDisplayCurrencyNote(order);
   const subtotal = orderSubtotal(
     order,
-    order.products.reduce((sum, item) => {
+    (order.products ?? []).reduce((sum, item) => {
       const { quantity, price } = orderLine(order, item);
       return sum + price * quantity;
     }, 0),
@@ -251,7 +251,7 @@ const SingleOrder = () => {
   const paymentMethodName =
     order.paymentMethod?.method || order.billingInformation?.paymentMethod;
 
-  const shippingAddress = order.shippingDestinations[0]?.address;
+  const shippingAddress = order.shippingDestinations?.[0]?.address;
   const billingAddress = order.billingInformation;
 
   const blockTypography = "text-[15px] leading-[22.5px] text-[#333333]";
@@ -377,12 +377,12 @@ const SingleOrder = () => {
               </h5>
             </div>
 
-            {order.products.map((item, index) => {
+            {(order.products ?? []).map((item, index, list) => {
               const { quantity, price } = orderLine(order, item);
-              const primaryImage = item.image.find(
-                (img) => img.isPrimary === 1,
-              );
-              const notLast = index !== order.products.length - 1;
+              const primaryImage = (
+                Array.isArray(item.image) ? item.image : []
+              ).find((img) => img.isPrimary === 1);
+              const notLast = index !== list.length - 1;
               const rowBorder = notLast ? "border-b border-[#ebebeb]" : "";
               return (
                 <React.Fragment key={item.id}>

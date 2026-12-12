@@ -1,5 +1,6 @@
 import { CONTACT_INFO } from "@/const/contact";
 import { getMinQty, isAvailableForSale } from "@/lib/utils";
+import { pathHref } from "@/utils/href";
 
 type ProductImage = { path?: string | null; isPrimary?: number | null };
 
@@ -12,7 +13,9 @@ export type ProductInfoSource = {
   brand?: { name?: string | null; slug?: string | null } | null;
   // API products send an array; cart/wishlist items may send one image or a plain path
   image?: ProductImage[] | ProductImage | string | null;
-  categories?: { id?: number | string; name?: string; slug?: string | null }[] | null;
+  categories?:
+    | { id?: number | string; name?: string; slug?: string | null }[]
+    | null;
   price?: number | string | null;
   msrp?: number | string | null;
   retailPrice?: number | string | null;
@@ -36,7 +39,7 @@ export function getProductInfo(product?: ProductInfoSource | null) {
   const skuUrl = `/${sku}`;
   const productUrl =
     product?.productUrl || (product?.slug ? `/${product.slug}` : "#");
-  const categoryUrl = `/category/${product?.categories?.[0]?.slug || product?.slug}`;
+  const categoryUrl = pathHref("/", product?.categories?.[0]?.slug);
 
   // brand
   const hasBrand = !!product?.brand?.name;

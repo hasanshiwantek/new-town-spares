@@ -1,9 +1,10 @@
-'use client'
-import React, { useEffect, useState } from "react";
+"use client";
 import { Input } from "@/components/ui/input";
-import { ChevronRight } from "lucide-react";
 import { fetchCategories } from "@/lib/api/category";
+import { pathHref } from "@/utils/href";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 interface Category {
   id: number;
@@ -56,18 +57,18 @@ const CategoriesSidebar = () => {
         <div className="bg-white rounded-[8px] flex flex-col gap-[22px] px-[22px] py-4">
           {loading ? (
             <ul className="flex flex-col gap-3">
-    {Array.from({ length: 5 }).map((_, index) => (
-      <li
-        key={index}
-        className="flex justify-between items-center py-[12px] border-b border-[#E6E6E6] last:border-none"
-      >
-        <div className="flex justify-between items-center w-full animate-pulse">
-          <div className="h-5 bg-gray-300 rounded w-3/4"></div>
-          <div className="h-5 bg-gray-300 rounded w-5"></div>
-        </div>
-      </li>
-    ))}
-  </ul>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <li
+                  key={index}
+                  className="flex justify-between items-center py-[12px] border-b border-[#E6E6E6] last:border-none"
+                >
+                  <div className="flex justify-between items-center w-full animate-pulse">
+                    <div className="h-5 bg-gray-300 rounded w-3/4"></div>
+                    <div className="h-5 bg-gray-300 rounded w-5"></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           ) : categories && categories.length > 0 ? (
             <ul className="flex flex-col">
               {categories.map((item) => (
@@ -76,7 +77,7 @@ const CategoriesSidebar = () => {
                   className="flex justify-between items-center py-[12px] border-b border-[#E6E6E6] last:border-none cursor-pointer group"
                 >
                   <Link
-                    href={`/category/${item?.slug}`}
+                    href={pathHref("/", item?.slug)}
                     className="flex justify-between items-center w-full"
                   >
                     <span className="h4-regular group-hover:text-[#F15939] transition">

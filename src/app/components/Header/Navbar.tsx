@@ -1,11 +1,11 @@
 "use client";
+import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import navlogo from "@/assets/navlogoreal.webp";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
-import TotalSpinner from "@/app/components/Cart/TotalSpinner";
+import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { useCartQuote } from "@/hooks/useCartQuote";
 import { useOrderTotals } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
-import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { fetchCategories } from "@/lib/api/category";
 import { formatExact } from "@/lib/money";
 import { clampQty, getQtyError } from "@/lib/utils";
@@ -19,6 +19,7 @@ import {
 import { fetchCurrencies } from "@/redux/slices/currencySlice";
 import { fetchLogos } from "@/redux/slices/homeSlice";
 import { RootState } from "@/redux/store";
+import { pathHref } from "@/utils/href";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
 import { removeFromStorage } from "@/utils/storage";
@@ -39,7 +40,6 @@ import ConfirmationModal from "../modal/confirmationModal";
 import ProductPrice from "../productprice/ProductPrice";
 import GlobalSearchBar from "./GlobalSearchBar";
 import MobileSearchBar from "./MobileSearchBar";
-
 const Navbar: React.FC = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -323,45 +323,45 @@ const Navbar: React.FC = () => {
             </div>
 
             {canPurchase && (
-            <div className="relative flex items-center justify-end xl:max-w-[300px]">
-              <input
-                type="text"
-                value={skuInput}
-                onChange={(e) => {
-                  setSkuInput(e.target.value);
-                  setValidationMessage("");
-                }}
-                placeholder="Add SKU to Cart"
-                className="w-[42%] xl:w-[50%] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
-              />
-
-              <div className="w-[30px] xl:w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
+              <div className="relative flex items-center justify-end xl:max-w-[300px]">
                 <input
-                  type="number"
-                  min={1}
-                  value={qty}
+                  type="text"
+                  value={skuInput}
                   onChange={(e) => {
-                    setQty(e.target.value);
+                    setSkuInput(e.target.value);
                     setValidationMessage("");
                   }}
-                  className="w-full h-full text-center text-[14px]! bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  placeholder="Add SKU to Cart"
+                  className="w-[42%] xl:w-[50%] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
                 />
-              </div>
 
-              <button
-                type="button"
-                onClick={handleSkuCart}
-                disabled={loading}
-                className="w-[30%] xl:w-[34%] h-[42px] bg-[#FF482E] text-[14px] text-white disabled:opacity-70 rounded-r-sm"
-              >
-                {loading ? "loading" : "Add to Cart"}
-              </button>
-              {validationMessage && (
-                <div className="absolute left-0 top-full mt-1 z-50 w-[360px]  h-14 rounded-none bg-[#2f2f2f] px-3 py-4 text-white text-[14px] leading-tight">
-                  {validationMessage}
+                <div className="w-[30px] xl:w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
+                  <input
+                    type="number"
+                    min={1}
+                    value={qty}
+                    onChange={(e) => {
+                      setQty(e.target.value);
+                      setValidationMessage("");
+                    }}
+                    className="w-full h-full text-center text-[14px]! bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
                 </div>
-              )}
-            </div>
+
+                <button
+                  type="button"
+                  onClick={handleSkuCart}
+                  disabled={loading}
+                  className="w-[30%] xl:w-[34%] h-[42px] bg-[#FF482E] text-[14px] text-white disabled:opacity-70 rounded-r-sm"
+                >
+                  {loading ? "loading" : "Add to Cart"}
+                </button>
+                {validationMessage && (
+                  <div className="absolute left-0 top-full mt-1 z-50 w-[360px]  h-14 rounded-none bg-[#2f2f2f] px-3 py-4 text-white text-[14px] leading-tight">
+                    {validationMessage}
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
@@ -489,64 +489,66 @@ const Navbar: React.FC = () => {
                     )}
 
                     {cart.length > 0 && (
-                     <div className="relative max-h-[420px] overflow-y-auto overflow-x-hidden">
-  {cart.map((item) => {
-    const { productName, sku, imageSrc, price } =
-      getProductInfo(item);
+                      <div className="relative max-h-[420px] overflow-y-auto overflow-x-hidden">
+                        {cart.map((item) => {
+                          const { productName, sku, imageSrc, price } =
+                            getProductInfo(item);
 
-    return (
-      <div
-        key={item.id}
-        className="px-3 py-4 border-gray-200 flex gap-3 min-w-0 w-full"
-      >
-        <div className="shrink-0">
-          <Image
-            src={imageSrc}
-            alt={productName}
-            width={56}
-            height={56}
-            className="object-contain w-18 h-18"
-          />
-        </div>
+                          return (
+                            <div
+                              key={item.id}
+                              className="px-3 py-4 border-gray-200 flex gap-3 min-w-0 w-full"
+                            >
+                              <div className="shrink-0">
+                                <Image
+                                  src={imageSrc}
+                                  alt={productName}
+                                  width={56}
+                                  height={56}
+                                  className="object-contain w-18 h-18"
+                                />
+                              </div>
 
-        <div className="flex-1 min-w-0">
-          <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 break-words">
-            {productName}
-          </p>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 break-words">
+                                  {productName}
+                                </p>
 
-          <p className="text-[#333333] text-[14px] mt-1 truncate">
-            {sku}
-          </p>
+                                <p className="text-[#333333] text-[14px] mt-1 truncate">
+                                  {sku}
+                                </p>
 
-          <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
-            <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
-              {qtyInput(item)}
-            </div>
+                                <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
+                                  <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+                                    {qtyInput(item)}
+                                  </div>
 
-            <span className="text-[#333333] shrink-0">×</span>
+                                  <span className="text-[#333333] shrink-0">
+                                    ×
+                                  </span>
 
-            <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
-              <ProductPrice price={price} inline={true} />
-            </span>
+                                  <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
+                                    <ProductPrice price={price} inline={true} />
+                                  </span>
 
-            <button
-              type="button"
-              onClick={() => confirmDelete(item)}
-              className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
-              aria-label="Remove item"
-            >
-              <X size={14} strokeWidth={3} />
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  })}
+                                  <button
+                                    type="button"
+                                    onClick={() => confirmDelete(item)}
+                                    className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
+                                    aria-label="Remove item"
+                                  >
+                                    <X size={14} strokeWidth={3} />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
 
-  {(loading || updatingQty || cartLoading) && (
-    <CartLoadingOverlay />
-  )}
-</div>
+                        {(loading || updatingQty || cartLoading) && (
+                          <CartLoadingOverlay />
+                        )}
+                      </div>
                     )}
 
                     <div className="px-5 py-4 space-y-3 text-[14px] text-[#333333]">
@@ -625,20 +627,20 @@ const Navbar: React.FC = () => {
                           View Cart
                         </Link>
                         {canPurchase && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (cart.length === 0) {
-                              errorMessage("Your cart is empty");
-                              return;
-                            }
-                            setIsCartOpen(false);
-                            router.push("/checkout");
-                          }}
-                          className="flex-1 h-[37.58px] rounded bg-[#FD5430] hover:bg-[#e04a2a] text-white text-[14px] font-medium"
-                        >
-                          Check out
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (cart.length === 0) {
+                                errorMessage("Your cart is empty");
+                                return;
+                              }
+                              setIsCartOpen(false);
+                              router.push("/checkout");
+                            }}
+                            className="flex-1 h-[37.58px] rounded bg-[#FD5430] hover:bg-[#e04a2a] text-white text-[14px] font-medium"
+                          >
+                            Check out
+                          </button>
                         )}
                       </div>
                     </div>
@@ -656,38 +658,38 @@ const Navbar: React.FC = () => {
           </div>
 
           {canPurchase && (
-          <div className="flex items-center">
-            <input
-              type="text"
-              value={skuInput}
-              onChange={(e) => setSkuInput(e.target.value)}
-              placeholder="Add SKU to Cart"
-              className="w-[170px] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
-            />
-
-            <div className="w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
+            <div className="flex items-center">
               <input
-                type="number"
-                value={qty}
-                min={1}
-                onChange={(e) =>
-                  setQty(Math.max(1, parseInt(e.target.value, 10) || 1))
-                }
-                className="w-full h-full text-center text-[14px]! bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                style={{ appearance: "textfield" }}
-                onFocus={(e) => e.target.select()}
+                type="text"
+                value={skuInput}
+                onChange={(e) => setSkuInput(e.target.value)}
+                placeholder="Add SKU to Cart"
+                className="w-[170px] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
               />
-            </div>
 
-            <button
-              type="button"
-              onClick={handleSkuCart}
-              disabled={loading}
-              className="h-[42px] px-[11px] bg-[#FF482E] text-white text-[14px] disabled:opacity-70 rounded-r-sm whitespace-nowrap"
-            >
-              {loading ? "loading" : "Add to Cart"}
-            </button>
-          </div>
+              <div className="w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
+                <input
+                  type="number"
+                  value={qty}
+                  min={1}
+                  onChange={(e) =>
+                    setQty(Math.max(1, parseInt(e.target.value, 10) || 1))
+                  }
+                  className="w-full h-full text-center text-[14px]! bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  style={{ appearance: "textfield" }}
+                  onFocus={(e) => e.target.select()}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSkuCart}
+                disabled={loading}
+                className="h-[42px] px-[11px] bg-[#FF482E] text-white text-[14px] disabled:opacity-70 rounded-r-sm whitespace-nowrap"
+              >
+                {loading ? "loading" : "Add to Cart"}
+              </button>
+            </div>
           )}
         </div>
 
@@ -718,7 +720,7 @@ const Navbar: React.FC = () => {
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/${cat.slug}`}
+                  href={pathHref("/", cat?.slug)}
                   onClick={() => setBurgerMenuOpen(false)}
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 hover:bg-gray-50">
