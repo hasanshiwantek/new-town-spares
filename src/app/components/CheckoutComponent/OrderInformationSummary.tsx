@@ -1,8 +1,10 @@
+
 "use client";
 import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
+import { Button } from "@/components/ui/button";
 
 interface OrderSummaryProps {
   cart: any[];
@@ -32,7 +34,6 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   subtotal,
   shipping,
   tax,
-  total,
   finalTotal,
   discountAmount,
   appliedCoupon,
@@ -46,6 +47,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   handlingFee,
 }) => {
   const currencyProps = { currency, symbol };
+
+  // See More / See Less
+  const [showAllCartItems, setShowAllCartItems] = useState(false);
+
+  const visibleCartItems = showAllCartItems
+    ? cart
+    : cart.slice(0, 4);
+
   const cartItemCount = cart?.reduce(
     (sum, item: any) => sum + (item?.quantity ?? 1),
     0,
@@ -53,6 +62,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
 
   return (
     <div className="bg-white border-[1px] border-[#8b8b8b] rounded-sm shadow-sm py-6 h-fit sticky top-9">
+
       <div className="flex items-center justify-between mb-6 px-6 border-b-[1px] border-[#8b8b8b]">
         <h2 className="text-xl font-normal text-[#544545] p-4">
           Order Summary
@@ -64,60 +74,86 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
       </div>
 
       {/* Cart Items */}
-      <div className="space-y-4 max-h-[400px] overflow-y-auto px-6 border-b-[1px] border-[#8b8b8b]">
-        {cart.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-start gap-4 pb-4 border-b last:border-b-0"
-          >
-            <div className="relative w-20 h-25 shrink-0">
-              <Image
-                src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
-                alt={item.name}
-                width={80}
-                height={80}
-                className="object-cover rounded"
-                fetchPriority="high"
-              />
+      <div className="px-6 border-b-[1px] border-[#8b8b8b]">
+
+        <div className="space-y-4">
+          {visibleCartItems.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-start gap-4 pb-4 border-b last:border-b-0"
+            >
+              <div className="relative w-20 h-25 shrink-0">
+                <Image
+                  src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
+                  alt={item.name}
+                  width={80}
+                  height={80}
+                  className="object-cover rounded"
+                  fetchPriority="high"
+                />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-normal line-clamp-2 mb-1 text-[#545454] roboto-font">
+                  {item.quantity} x {item.name}
+                </p>
+
+                <p className="text-base font-semibold text-gray-900">
+                  {/* ${Number(item.price).toFixed(2)} */}
+                </p>
+              </div>
+
+              <div className="text-base font-normal text-[13px] text-[#545454] roboto-font">
+                <ProductPrice
+                  price={Number(item.price) * (item.quantity || 1)}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-normal line-clamp-2 mb-1 text-[#545454] roboto-font">
-                {item.quantity} x {item.name}
-              </p>
-              <p className="text-base font-semibold text-gray-900">
-                {/* ${Number(item.price).toFixed(2)} */}
-              </p>
-            </div>
-            <div className="text-base font-normal text-[13px] text-[#545454] roboto-font">
-              <ProductPrice
-                price={Number(item.price) * (item.quantity || 1)}
-                inline={true}
-                {...currencyProps}
-              />
-            </div>
+          ))}
+        </div>
+
+        {/* See More / See Less */}
+        {cart.length > 4 && (
+          <div className="flex justify-center py-4">
+        <Button
+  type="button"
+  onClick={() => setShowAllCartItems((prev) => !prev)}
+  variant="outline"
+  color="primary"
+  className="px-5 py-2 rounded-full text-xs font-normal border border-gray-300 hover:bg-gray-50 transition-colors"
+>
+  {showAllCartItems ? "See Less ↑" : "See More ↓"}
+</Button>
           </div>
-        ))}
+        )}
+
       </div>
 
       {/* Totals */}
-      <div className="space-y-3  pt-4 px-6">
+      <div className="space-y-3 pt-4 px-6">
+
         <div className="flex justify-between text-[13px] text-[#545454] roboto-font">
           <span>Subtotal</span>
           <span className="font-medium">
-            <ProductPrice price={subtotal} inline={true} {...currencyProps} />
+            <ProductPrice
+              price={subtotal}
+              inline={true}
+              {...currencyProps}
+            />
           </span>
         </div>
 
         {/* Discounts */}
         {Number(discountTotal) > 0 && (
           <div className="mt-2">
-            {/* Discounts header with arrow */}
-            <div className="flex text-[13px] justify-between items-center text-gray-700  select-none">
+
+            <div className="flex text-[13px] justify-between items-center text-gray-700 select-none">
               <span className="flex items-center gap-1 font-medium">
                 Discounts
               </span>
 
-              {/* Discount value */}
               <span className="font-medium">
                 -
                 <ProductPrice
@@ -127,6 +163,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 />
               </span>
             </div>
+
             {manualDiscount > 0 && (
               <div className="flex justify-between text-gray-600 text-[13px] mt-1">
                 <span>Manual Discount</span>
@@ -140,7 +177,8 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 </span>
               </div>
             )}
-            {/* Expanded details */}
+
+            {/* Applied Coupon */}
             {appliedCoupon && Number(discountAmount) > 0 && (
               <div className="flex justify-between text-gray-600 text-[13px] mt-1">
                 <span>{couponLabelText(couponType, appliedCoupon)}</span>
@@ -154,6 +192,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 </span>
               </div>
             )}
+
           </div>
         )}
 
@@ -189,15 +228,17 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             />
           </span>
         </div>
+
       </div>
 
       {/* Total */}
       <div className="flex flex-col mt-4 pt-4 pb-2 px-6 border-t-[1px] border-[#8b8b8b] text-gray-700">
+
         <div className="flex justify-between items-center text-[15px] text-[#545454] roboto-font">
-          {/* <span>Total <br /> (USD)</span> */}
           <span>
-            Total <br />{" "}
+            Total <br />
           </span>
+
           <span className="font-bold text-[16px]">
             <ProductPrice
               price={Number(finalTotal)}
@@ -207,9 +248,9 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
           </span>
         </div>
 
-        {/* Savings message */}
+        {/* Savings Message */}
         {discountTotal > 0 && (
-          <div className="text-[#333] font-medium text-[13px]  mt-1 self-end">
+          <div className="text-[#333] font-medium text-[13px] mt-1 self-end">
             You saved{" "}
             <span className="text-[#2aab3f]!">
               <ProductPrice
@@ -221,7 +262,9 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             in total!
           </div>
         )}
+
       </div>
+
     </div>
   );
 };

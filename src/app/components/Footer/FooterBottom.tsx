@@ -305,9 +305,6 @@ const FooterBottom = () => {
                 </p>
                 <div className="h-6" />
 
-                <p className="mb-1">Hours of Operations:</p>
-                <p className="text-[13px]">Mon - Fri 8:00AM - 5:00PM GMT+1</p>
-
                 {contactInfo.phone.display && (
                   <p className="mt-4">
                     Call us:{" "}
