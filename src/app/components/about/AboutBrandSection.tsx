@@ -1,4 +1,3 @@
-import React from "react";
 import { fetchBrands } from "@/lib/api/brand";
 import Image from "next/image";
 
@@ -30,7 +29,7 @@ const AboutBrandSection = () => {
   };
 
   // Extract brand objects
-  const brands = brandsData.map((b: any) => b.brand);
+  const brands = brandsData?.map((b: any) => b?.brand).filter(Boolean);
 
   // Split into rows (6 per first row, rest in second row)
   const row1 = brands.slice(0, 6);
@@ -61,7 +60,7 @@ const AboutBrandSection = () => {
                   className="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 flex items-center justify-center"
                 >
                   <Image
-                    src={brand.logo}
+                    src={brand.logo || "/default-product-image.svg"}
                     alt={brand.name}
                     width={100}
                     height={150}
@@ -83,10 +82,10 @@ const AboutBrandSection = () => {
                   className="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 flex items-center justify-center"
                 >
                   <Image
-                    src={brand.logo}
+                    src={brand.logo || "/default-product-image.svg"}
                     alt={brand.name}
-                     width={300}
-                     height={200}
+                    width={300}
+                    height={200}
                     className="2xl:h-[150px]  2xl:w-[200px]  xl:h-[100px]  xl:w-[100px]  h-10  w-auto   object-contain"
                   />
                 </div>

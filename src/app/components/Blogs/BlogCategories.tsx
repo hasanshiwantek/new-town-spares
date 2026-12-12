@@ -1,9 +1,9 @@
-import React from "react";
-import BlogSkeleton from "../loader/BlogSkeleton";
-import Link from "next/link";
-import Image from "next/image";
-import dayjs from "dayjs";
 import Pagination from "@/components/ui/pagination";
+import { pathHref } from "@/utils/href";
+import dayjs from "dayjs";
+import Image from "next/image";
+import Link from "next/link";
+import BlogSkeleton from "../loader/BlogSkeleton";
 
 const BlogCategories = ({
   blogPosts,
@@ -30,33 +30,31 @@ const BlogCategories = ({
   //   }
   //   return text;
   // };
-   const poppinsFont = "Poppins, sans-serif";
-const getExcerpt = (html: string, maxLength = 100) => {
-  if (!html) return "";
+  const poppinsFont = "Poppins, sans-serif";
+  const getExcerpt = (html: string, maxLength = 100) => {
+    if (!html) return "";
 
-  let text = html;
+    let text = html;
 
-  // Decode HTML entities
-  for (let i = 0; i < 2; i++) {
+    // Decode HTML entities
+    for (let i = 0; i < 2; i++) {
+      text = text
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&nbsp;/g, " ");
+    }
+
+    // Remove HTML tags
     text = text
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&nbsp;/g, " ");
-  }
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
-  // Remove HTML tags
-  text = text
-    .replace(/<[^>]*>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return text.length > maxLength
-    ? text.slice(0, maxLength) + "..."
-    : text;
-};
+    return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+  };
 
   const totalPages = pagination?.totalPages || 1;
 
@@ -71,10 +69,13 @@ const getExcerpt = (html: string, maxLength = 100) => {
           </div>
         ) : blogPosts && blogPosts.length > 0 ? (
           // ✅ Grid UI
-          <div className="w-full mx-auto grid gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{fontFamily:poppinsFont}}>
+          <div
+            className="w-full mx-auto grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            style={{ fontFamily: poppinsFont }}
+          >
             {blogPosts?.map((blog) => (
               <Link
-                href={`blogs/${blog.slug}`}
+                href={pathHref("/blogs/", blog?.slug)}
                 key={blog.id}
                 className="bg-white transition duration-300 overflow-hidden border border-gray-100 group"
               >
@@ -91,21 +92,21 @@ const getExcerpt = (html: string, maxLength = 100) => {
                     priority={blog.id === blogPosts[0]?.id}  // ✅ First blog priority
                   />
                 </div> */}
-              
-<div className="relative h-72 w-full overflow-hidden bg-[#f5f5f5]">
-  {blog.thumbnail && (
-    <Image
-      src={blog.thumbnail}
-      alt={blog.title}
-      fill
-      className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-      sizes="(max-width: 768px) 100vw,
+
+                <div className="relative h-72 w-full overflow-hidden bg-[#f5f5f5]">
+                  {blog.thumbnail && (
+                    <Image
+                      src={blog.thumbnail}
+                      alt={blog.title}
+                      fill
+                      className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
+                      sizes="(max-width: 768px) 100vw,
              (max-width: 1200px) 50vw,
              384px"
-      priority={blog.id === blogPosts[0]?.id}
-    />
-  )}
-</div>
+                      priority={blog.id === blogPosts[0]?.id}
+                    />
+                  )}
+                </div>
                 {/* Content */}
                 <div className="p-3">
                   <p className="text-[13px] text-[#333333] mb-2">
@@ -115,11 +116,11 @@ const getExcerpt = (html: string, maxLength = 100) => {
                   </p>
 
                   <h3 className="text-[14px] text-[#333333] mb-3 hover:text-[#FF482E] cursor-pointer transition-colors duration-300">
-                    {blog.title}  {/* ✅ API field: title */}
+                    {blog.title} {/* ✅ API field: title */}
                   </h3>
 
                   <p className="text-[14px] text-[#333333] text-sm line-clamp-3">
-                    {getExcerpt(blog.body, 100)}  {/* ✅ API field: body */}
+                    {getExcerpt(blog.body, 100)} {/* ✅ API field: body */}
                   </p>
                 </div>
               </Link>

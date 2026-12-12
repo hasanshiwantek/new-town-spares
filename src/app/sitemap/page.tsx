@@ -1,17 +1,16 @@
-
-import Link from "next/link";
 import { fetchBrands } from "@/lib/api/brand";
 import { fetchCategories } from "@/lib/api/category";
 import { fetchAllWebPages } from "@/lib/api/products";
+import { pathHref } from "@/utils/href";
+import Link from "next/link";
 import WebDynamicList from "../components/sitemap/WebDynamicList";
-
 const SHOW_BRANDS_LIMIT = 19;
 const SHOW_CATEGORIES_LIMIT = 3;
 
-const CategoryList: React.FC<{ categories: any[]; categoriesLength?: number }> = ({
-  categories,
-  categoriesLength,
-}) => {
+const CategoryList: React.FC<{
+  categories: any[];
+  categoriesLength?: number;
+}> = ({ categories, categoriesLength }) => {
   if (!categories || categories.length === 0) return null;
   const visibleCategories = categories.slice(0, SHOW_CATEGORIES_LIMIT);
 
@@ -19,7 +18,10 @@ const CategoryList: React.FC<{ categories: any[]; categoriesLength?: number }> =
     <ul className="list-disc list-inside ml-4 space-y-1">
       {visibleCategories?.map((cat) => (
         <li key={cat.slug}>
-          <Link href={`/${cat.slug}`} className="text-[#333333] !font-normal text-[14px] underline">
+          <Link
+            href={pathHref("/", cat?.slug)}
+            className="text-[#333333] font-normal! text-[14px] underline"
+          >
             {cat.name}
           </Link>
           {cat.subcategories && cat.subcategories.length > 0 && (
@@ -27,13 +29,17 @@ const CategoryList: React.FC<{ categories: any[]; categoriesLength?: number }> =
           )}
         </li>
       ))}
-      {categoriesLength !== undefined && categoriesLength > SHOW_CATEGORIES_LIMIT && (
-        <li style={{ listStyleType: "circle" }}>
-          <Link href="/sitemap/categories" className="text-[#333333] !font-normal text-[14px] underline">
-            Show All
-          </Link>
-        </li>
-      )}
+      {categoriesLength !== undefined &&
+        categoriesLength > SHOW_CATEGORIES_LIMIT && (
+          <li style={{ listStyleType: "circle" }}>
+            <Link
+              href="/sitemap/categories"
+              className="text-[#333333] font-normal! text-[14px] underline"
+            >
+              Show All
+            </Link>
+          </li>
+        )}
     </ul>
   );
 };
@@ -43,16 +49,25 @@ function BrandsList({ brands }: { brands: any[] }) {
 
   return (
     <ul className="list-disc list-inside ml-4 space-y-1">
-      {visibleBrands.map((brand: any) => (
-        <li key={brand.slug} style={{ listStyleType: "circle" }}>
-          <Link href={`/brand/${brand.brand.slug}`} className="text-[#333333] text-[14px]  !font-normal underline">
-            {brand.brand.name}
+      {visibleBrands.map((brand: any, index: number) => (
+        <li
+          key={brand?.brand?.id ?? brand?.brand?.slug ?? index}
+          style={{ listStyleType: "circle" }}
+        >
+          <Link
+            href={pathHref("/brand/", brand?.brand?.slug)}
+            className="text-[#333333] text-[14px] font-normal! underline"
+          >
+            {brand?.brand?.name}
           </Link>
         </li>
       ))}
       {brands.length > SHOW_BRANDS_LIMIT && (
         <li style={{ listStyleType: "circle" }}>
-          <Link href="/sitemap/brands" className="text-[#333333] !font-normal text-[14px] underline">
+          <Link
+            href="/sitemap/brands"
+            className="text-[#333333] font-normal! text-[14px] underline"
+          >
             Show All
           </Link>
         </li>
@@ -71,22 +86,27 @@ export default async function SitemapPage() {
 
   return (
     <main className="w-full max-w-[1170px]  mx-auto mt-8 lg:px-6 xl:px-4">
-      <h1 className="text-[28px] text-[#333333] !font-normal mb-6">Sitemap</h1>
+      <h1 className="text-[28px] text-[#333333] font-normal! mb-6">Sitemap</h1>
 
-      {webPages?.length > 0 && (
-        <WebDynamicList webPages={webPages} />
-      )}
+      {webPages?.length > 0 && <WebDynamicList webPages={webPages} />}
 
       {categories?.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-[22px] text-[#333333] !font-normal mb-2">• Categories</h2>
-          <CategoryList categories={categories} categoriesLength={categories.length} />
+          <h2 className="text-[22px] text-[#333333] font-normal! mb-2">
+            • Categories
+          </h2>
+          <CategoryList
+            categories={categories}
+            categoriesLength={categories.length}
+          />
         </section>
       )}
 
       {brands?.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-[22px] text-[#333333] !font-normal mb-2">• Brands</h2>
+          <h2 className="text-[22px] text-[#333333] font-normal! mb-2">
+            • Brands
+          </h2>
           <BrandsList brands={brands} />
         </section>
       )}

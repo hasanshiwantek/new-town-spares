@@ -1,6 +1,7 @@
-import React from "react";
-import Link from "next/link";
 import { fetchCategories } from "@/lib/api/category";
+import { pathHref } from "@/utils/href";
+import Link from "next/link";
+import React from "react";
 
 // Recursive function to render categories as nested list
 const CategoryList: React.FC<{ categories: any[] }> = ({ categories }) => {
@@ -11,7 +12,7 @@ const CategoryList: React.FC<{ categories: any[] }> = ({ categories }) => {
       {categories.map((cat) => (
         <li key={cat.slug}>
           <Link
-            href={`/${cat.slug}`}
+            href={pathHref("/", cat?.slug)}
             className="text-[#33333] text-[14px] underline"
           >
             {cat.name}

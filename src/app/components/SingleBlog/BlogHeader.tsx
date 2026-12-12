@@ -2,8 +2,6 @@ import dayjs from "dayjs";
 import Image from "next/image";
 
 const BlogHeader = ({ blogPost }: { blogPost: any }) => {
-  console.log("blogPost", blogPost);
-
   return (
     <section className="w-full bg-white">
       <div>
@@ -15,7 +13,7 @@ const BlogHeader = ({ blogPost }: { blogPost: any }) => {
         </div>
       </div>
       <Image
-        src={blogPost?.thumbnail}
+        src={blogPost?.thumbnail || "/default-product-image.svg"}
         alt={blogPost?.title}
         width={0}
         height={0}

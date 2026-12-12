@@ -3,10 +3,10 @@ import { useAlert } from "@/hooks/useAlert";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { formatAmount } from "@/lib/money";
-import { orderCurrency } from "./helpers/OrderDetails";
 import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
 import { X } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { orderCurrency } from "./helpers/OrderDetails";
 
 interface ReturnItemsModalProps {
   isOpen: boolean;
@@ -117,7 +117,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
         setLoading(true);
         setError(null);
         const res = await dispatch(
-          fetchOrderDetails({ orderId: orderId })
+          fetchOrderDetails({ orderId: orderId }),
         ).unwrap();
 
         if (res?.order?.length > 0) {
@@ -125,10 +125,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
 
           // Initialize selected quantities
           const initialQuantities: { [key: number]: number } = {};
-          res.order[0].shippingDestinations[0]?.products?.forEach(
+          res.order[0]?.shippingDestinations?.[0]?.products?.forEach(
             (item: any) => {
               initialQuantities[item.productId] = item.quantity;
-            }
+            },
           );
           setSelectedQuantities(initialQuantities);
         } else {
@@ -282,10 +282,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                   </div>
                 </div>
 
-                {order?.shippingDestinations[0]?.products?.map(
+                {order?.shippingDestinations?.[0]?.products?.map(
                   (item: any, index: number, arr: any[]) => {
-                    const product = order.products.find(
-                      (p: any) => p.id === item.productId
+                    const product = order?.products?.find(
+                      (p: any) => p.id === item.productId,
                     );
 
                     if (!product) return null;
@@ -315,7 +315,8 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                               (Number(item.price) || 0) *
                                 (selectedQuantities[item.productId] || 0),
                             )}
-                            {(selectedQuantities[item.productId] || 0) !== 1 && (
+                            {(selectedQuantities[item.productId] || 0) !==
+                              1 && (
                               <span className="block text-[12px] text-[#757575]">
                                 {formatPrice(item.price)} each
                               </span>
@@ -332,7 +333,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                             onChange={(e) =>
                               handleQuantityChange(
                                 item.productId,
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                             disabled={submitting}
@@ -340,7 +341,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                           >
                             {Array.from(
                               { length: item.quantity + 1 },
-                              (_, i) => i
+                              (_, i) => i,
                             ).map((num) => (
                               <option key={num} value={num}>
                                 {num}
@@ -350,7 +351,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                         </div>
                       </div>
                     );
-                  }
+                  },
                 )}
               </div>
 
@@ -361,8 +362,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                     <div>
                       <label htmlFor="returnReason" className={labelClass}>
                         <span>
-                          Return Reason{" "}
-                          <span className="text-red-500">*</span>
+                          Return Reason <span className="text-red-500">*</span>
                         </span>
                         <RequiredTag />
                       </label>

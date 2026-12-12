@@ -1,11 +1,11 @@
 "use client";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
-import React, { useState, useEffect, useRef } from "react";
-import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { globalSearch } from "@/redux/slices/homeSlice";
 import { getProductInfo, ProductInfoSource } from "@/utils/product";
+import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 
 // Simple debounce helper
 const useDebounce = (value: string, delay = 500) => {
@@ -24,14 +24,14 @@ const MobileSearchResultItem = ({
   item: ProductInfoSource;
   onSelect: (url: string) => void;
 }) => {
-  const { productName, sku, brandName, categoryUrl, price, costPrice } =
+  const { productName, sku, brandName, productUrl, price, costPrice } =
     getProductInfo(item);
   const displayPrice = price || costPrice;
   const formatPrice = useFormatPrice();
 
   return (
     <div
-      onClick={() => onSelect(categoryUrl)}
+      onClick={() => onSelect(productUrl)}
       className="
             flex items-start gap-4 p-4 border-b border-gray/50
             hover:bg-[var(--primary-color)] hover:text-white
