@@ -213,5 +213,10 @@ export const formatShown = (x: Money | Exact) =>
 export const rateCurrency = (rate: any, fallback: string) =>
   String(rate?.currency || fallback).toUpperCase();
 
-export const rateMoney = (rate: any, fallback: string): Money =>
-  money(rate?.total_charge, rateCurrency(rate, fallback));
+export const rateMoney = (rate: any, fallback: string): Money => {
+  const showHandlingFeeSeparately = rate?.showHandlingFeeSeparately;
+  const totalCharge = showHandlingFeeSeparately
+    ? rate?.shippingCharge
+    : rate?.total_charge;
+  return money(totalCharge, rateCurrency(rate, fallback));
+};

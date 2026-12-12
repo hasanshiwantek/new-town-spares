@@ -998,82 +998,81 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
 
             {(ratesLoader || shippingRates?.length > 0) && (
               <div className="border border-[#e5e5e5] rounded-[4px] overflow-hidden divide-y divide-[#ebebeb]">
-                {ratesLoader ? (
-                  // Skeleton
-                  Array.from({ length: 3 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-4 px-5 py-[14px]"
-                    >
-                      {/* Radio circle */}
-                      <div className="w-[24px] h-[24px] rounded-full border border-gray-200 shrink-0 animate-pulse" />
-
-                      <div className="min-w-0 flex-1 flex items-center justify-between gap-3">
-                        {/* Left: service name */}
-                        <div className="flex items-center gap-2">
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-12" />
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-32" />
-                        </div>
-
-                        {/* Right: price */}
-                        <div className="h-4 bg-gray-200 rounded animate-pulse w-14 shrink-0" />
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  shippingRates?.map((rate, i) => {
-                    return (
-                      <label
-                        key={`${rate.method_id}-${rate.service_type}`}
-                        className={rateRowCls(
-                          watchedShippingMethod == rate.service_type,
-                          isShippingComplete,
-                        )}
+                {ratesLoader
+                  ? // Skeleton
+                    Array.from({ length: 3 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-4 px-5 py-[14px]"
                       >
-                        <input
-                          type="radio"
-                          value={rate.service_type}
-                          {...register("shippingMethod", {
-                            required: "Please select a shipping method",
-                            validate: () => {
-                              if (
-                                !shippingRates ||
-                                shippingRates.length === 0
-                              ) {
-                                return "No shipping method is available";
-                              }
+                        {/* Radio circle */}
+                        <div className="w-[24px] h-[24px] rounded-full border border-gray-200 shrink-0 animate-pulse" />
 
-                              return true;
-                            },
-                          })}
-                          onChange={async (e) => {
-                            register("shippingMethod").onChange(e); // keep react-hook-form in sync
-                            await saveShippingMethod(e.target.value);
-                          }}
-                          className={rateRadioCls}
-                          disabled={!isShippingComplete}
-                        />
-                        <div className="min-w-0 flex-1 flex items-center justify-between gap-4">
-                          <div className="min-w-0 text-[15px] leading-[1.5] text-[#333333]">
-                            <p
-                              className={cn(
-                                watchedShippingMethod == rate.service_type &&
-                                  "font-medium",
-                              )}
-                            >
-                              {rate.is_fedex
-                                ? `FedEx (${rate.service_name})`
-                                : rate.display_name}
-                            </p>
+                        <div className="min-w-0 flex-1 flex items-center justify-between gap-3">
+                          {/* Left: service name */}
+                          <div className="flex items-center gap-2">
+                            <div className="h-4 bg-gray-200 rounded animate-pulse w-12" />
+                            <div className="h-4 bg-gray-200 rounded animate-pulse w-32" />
                           </div>
-                          <span className="text-[15px] text-[#333333] shrink-0">
-                            {formatRate(rate)}
-                          </span>
+
+                          {/* Right: price */}
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-14 shrink-0" />
                         </div>
-                      </label>
-                    );
-                  })
-                )}
+                      </div>
+                    ))
+                  : shippingRates?.map((rate, i) => {
+
+                      return (
+                        <label
+                          key={`${rate.method_id}-${rate.service_type}`}
+                          className={rateRowCls(
+                            watchedShippingMethod == rate.service_type,
+                            isShippingComplete,
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            value={rate.service_type}
+                            {...register("shippingMethod", {
+                              required: "Please select a shipping method",
+                              validate: () => {
+                                if (
+                                  !shippingRates ||
+                                  shippingRates.length === 0
+                                ) {
+                                  return "No shipping method is available";
+                                }
+
+                                return true;
+                              },
+                            })}
+                            onChange={async (e) => {
+                              register("shippingMethod").onChange(e); // keep react-hook-form in sync
+                              await saveShippingMethod(e.target.value);
+                            }}
+                            className={rateRadioCls}
+                            disabled={!isShippingComplete}
+                          />
+                          <div className="min-w-0 flex-1 flex items-center justify-between gap-4">
+                            <div className="min-w-0 text-[15px] leading-[1.5] text-[#333333]">
+                              <p
+                                className={cn(
+                                  watchedShippingMethod == rate.service_type &&
+                                    "font-medium",
+                                )}
+                              >
+                                {rate.is_fedex
+                                  ? `FedEx (${rate.service_name})`
+                                  : rate.display_name}
+                              </p>
+                            </div>
+                            <span className="text-[15px] text-[#333333] shrink-0">
+                              {formatRate(rate)}
+                            </span>
+                          </div>
+                        </label>
+                      );
+                    })}
               </div>
             )}
 
