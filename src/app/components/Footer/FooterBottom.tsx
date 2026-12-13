@@ -137,6 +137,8 @@ const FooterBottom = () => {
     if (!paramsToken) return;
 
     if (pathname?.startsWith("/auth/")) return;
+    // Abandoned cart email links: there "token" is the cart recovery token.
+    if (pathname?.startsWith("/cart/recover")) return;
     if (handledLoginToken.current === paramsToken) return;
     handledLoginToken.current = paramsToken;
 

@@ -1221,6 +1221,19 @@ const CheckoutForm = () => {
       const email = getValues("email");
       const newsletter = getValues("newsletter");
 
+      // Guests: keep the email for abandoned cart emails as soon as it is
+      // entered (as BigCommerce does). The newsletter box is the marketing
+      // consent the store's "Require Consent" setting checks. Never blocks
+      // checkout.
+      if (!auth?.user && email) {
+        axiosInstance
+          .post("web/abandoned-cart/guest-email", {
+            email,
+            acceptsAbandonedCartEmails: !!newsletter,
+          })
+          .catch(() => undefined);
+      }
+
       // API call - apni endpoint laga lo
       // try {
       //   await fetch("/api/checkout/customer", {
