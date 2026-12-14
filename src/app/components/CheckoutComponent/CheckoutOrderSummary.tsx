@@ -252,7 +252,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             {shippingUpdating
               ? spinner
               : (totals ? totals.shipping.minor === 0 : shipping === 0)
-                ? "Free"
+                ? "--"
                 : amount((t) => t.exact.shipping, shipping)}
           </span>
         </div>
