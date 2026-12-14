@@ -436,14 +436,14 @@ const MyAddress = () => {
                 >
                   <div className="relative w-full h-full min-h-[215px] bg-white border border-[#ebebeb] px-[21px] pt-[21px] pb-14 text-[15px] font-normal leading-[21px] text-[#333333]">
                     <h5 className="text-[15px] leading-[18px] font-normal text-[#333333] mb-[11px]">
-                      {item.first_name} {item.last_name}
+                      {item.firstName} {item.lastName}
                     </h5>
 
-                    {item.company_name && <p>{item.company_name}</p>}
+                    {item.companyName && <p>{item.companyName}</p>}
 
-                    <p>{item.address_line_1}</p>
+                    <p>{item.addressLine1}</p>
 
-                    {item.address_line_2 && <p>{item.address_line_2}</p>}
+                    {item.addressLine2 && <p>{item.addressLine2}</p>}
 
                     <p>
                       {item.city} {item?.state} {item.zip}
@@ -451,8 +451,8 @@ const MyAddress = () => {
 
                     <p>{item.country}</p>
 
-                    {item.phone_number && (
-                      <p className="mt-2">Phone: {item.phone_number}</p>
+                    {item.phoneNumber && (
+                      <p className="mt-2">Phone: {item.phoneNumber}</p>
                     )}
 
                     {/* Edit | Delete */}
