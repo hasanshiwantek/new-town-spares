@@ -532,6 +532,9 @@ const CheckoutForm = () => {
       setValue("state", shippingDetail.state);
       setValue("city", shippingDetail.city);
       setValue("zip", shippingDetail.zip);
+      // The method picked on the cart page, so its radio shows selected
+      if (shippingDetail.rate?.service_type)
+        setValue("shippingMethod", String(shippingDetail.rate.service_type));
     }
   }, [shippingDetail]);
 
