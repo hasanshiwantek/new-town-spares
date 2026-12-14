@@ -263,7 +263,6 @@ const SingleOrder = () => {
     "text-[13px] leading-[15.6px] capitalize text-[#333333] mb-[5px] pb-[5px]";
   const summaryRow =
     "overflow-hidden text-[14px] leading-[21px] text-[#333333] mb-[5px] pt-[5px]";
-  console.log("handlingFee", handlingFee);
 
   return (
     <div className="max-w-[800px] mx-auto text-[#333333]">
@@ -390,12 +389,7 @@ const SingleOrder = () => {
                 <React.Fragment key={item.id}>
                   <div
                     className={`flex items-center justify-center py-[21px] ${rowBorder}`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="w-[16px] h-[16px] accent-[#FF482E]"
-                    />
-                  </div>
+                  ></div>
                   <div className={`flex items-center py-[21px] ${rowBorder}`}>
                     <div className="relative w-[90px] h-[50px]">
                       <Image
@@ -487,7 +481,7 @@ const SingleOrder = () => {
               />
             </span>
           </div>
-          {handlingFee && (
+          {handlingFee ? (
             <div className={summaryRow}>
               <span>Handling Fee:</span>
               <span className="float-right">
@@ -498,6 +492,8 @@ const SingleOrder = () => {
                 />
               </span>
             </div>
+          ) : (
+            <></>
           )}
           <div
             className={cn(
