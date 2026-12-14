@@ -88,7 +88,7 @@ const OrderSummary = () => {
   const { shippingDetail, saveDetail } = useAppSelector(
     (state: any) => state.shippingZone,
   );
-  const { shippingRates, ratesLoader } = useAppSelector(
+  const { shippingRates, ratesLoader, error } = useAppSelector(
     (state) => state.shippingZone,
   );
   const cartItems = useAppSelector((state: RootState) => state?.carts?.items);
@@ -487,7 +487,7 @@ const OrderSummary = () => {
                 }
               />
             </div>
-
+            {error && <p className="text-[12px] text-red-500 mb-3">{error}</p>}
             {/* Submit */}
             <div className="flex justify-end mb-[25px]">
               <button
