@@ -47,7 +47,7 @@ export const replaceNullWithPlaceholder = (
 };
 
 export function isEmpty(val: unknown): boolean {
-  if (val == null) return true; // Handles null and undefined
+  if (val == null || val === "") return true; // Handles null and undefined
   if (typeof val === "boolean" || typeof val === "number") return false;
 
   // Type narrowing for objects/collections

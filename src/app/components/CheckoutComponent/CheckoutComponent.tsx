@@ -24,7 +24,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
 import { money, rateCurrency, toMajor } from "@/lib/money";
-import { cn } from "@/lib/utils";
+import { cn, isEmpty } from "@/lib/utils";
 import {
   clearCart,
   decreaseQty,
@@ -50,6 +50,9 @@ import {
   getCheckoutForm,
   removeShippingRate,
   resetShippingRates,
+  couponDestinationOf,
+  savedFormOf,
+  oldestAddressOf,
   setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
@@ -273,6 +276,8 @@ const CheckoutForm = () => {
   const hasRestoredRef = useRef(false);
   // The saved-rate request started on mount, for the restore to reuse
   const savedRatePromiseRef = useRef<Promise<any> | null>(null);
+  // The signed-in shopper's saved addresses (web/customer-address/list)
+  const customerAddressPromiseRef = useRef<Promise<any> | null>(null);
   const isRestoringRef = useRef(true);
   // Show skeleton until the saved checkout form has been restored
   const [isCheckoutReady, setIsCheckoutReady] = useState(false);
@@ -365,12 +370,14 @@ const CheckoutForm = () => {
     defaultValues: {
       paymentMethod: "",
       billingSame: isMultiAddress ? false : true,
+      // The rest is filled once the saved form has loaded: the saved form
+      // if there is one, else the signed-in account (see the restore below)
       email: auth?.user?.email || "",
-      firstName: auth?.user?.firstName || "",
-      lastName: auth?.user?.lastName || "",
-      company: auth?.user?.companyName || "",
-      phone: auth?.user?.phone || "",
-      state: auth?.user?.state || "",
+      firstName: "",
+      lastName: "",
+      company: "",
+      phone: "",
+      state: "",
       country: "",
       billingCountry: "",
       newsletter: false,
@@ -804,6 +811,11 @@ const CheckoutForm = () => {
           couponCode: promoCode,
           total: totalBeforeDiscount,
           cart,
+          // The shipping saved on the cart (saved when a method is picked),
+          // not the address fields as currently typed
+          destination: couponDestinationOf(shippingDetail),
+          shippingMethodId:
+            getSavedShippingRate(shippingDetail)?.method_id ?? null,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());
@@ -1872,14 +1884,68 @@ const CheckoutForm = () => {
     // Wait for the cart: restoring against the empty initial cart only to
     // restore again when it arrives sent get-checkout-form twice on load
     if (!cartReady) return;
+    // The signed-in shopper's details: name/email/phone from the profile,
+    // the address from their default saved address (else the first one,
+    // else the profile's own address fields)
+    const fillFromAccount = async () => {
+      const user: any = auth?.user || {};
+      const addresses = await (
+        customerAddressPromiseRef.current ??
+        dispatch(fetchCustomerAddress()).unwrap()
+      )
+        .then((res: any) => res?.data?.customerAddresses)
+        .catch(() => null);
+      const list: any[] = Array.isArray(addresses) ? addresses : [];
+      // The oldest saved address (createdAt, then id); the Shipping step
+      // shows it selected in its address dropdown
+      const book = oldestAddressOf(list);
+      const address = book
+        ? {
+            address1: book.addressLine1,
+            address2: book.addressLine2,
+            city: book.city,
+            state: book.state,
+            zip: book.zip,
+            country: book.country,
+          }
+        : {
+            address1: user.addressLine1,
+            address2: user.addressLine2,
+            city: user.city,
+            state: user.state,
+            zip: user.zip,
+            country: user.country,
+          };
+      const values: Partial<Record<keyof CheckoutFormValues, any>> = {
+        email: user.email,
+        firstName: book?.firstName || user.firstName,
+        lastName: book?.lastName || user.lastName,
+        company: book?.companyName || user.companyName,
+        phone: book?.phoneNumber || user.phone,
+        ...address,
+      };
+      // The account's address replaces the whole address block, empty
+      // fields included, so nothing is left over from elsewhere (e.g. the
+      // cart page's estimate) to make a mixed address
+      (Object.keys(values) as (keyof CheckoutFormValues)[]).forEach((field) => {
+        const val = values[field];
+        if (field === "email" && !String(val ?? "").trim()) return;
+        setValue(field, val == null ? "" : val);
+      });
+    };
     const restoreData = async () => {
       try {
-        const result = await dispatch(getCheckoutForm()).unwrap();
+        // No saved form must still fall through to the account details
+        const result = await dispatch(getCheckoutForm())
+          .unwrap()
+          .catch(() => null);
         const apiData = result?.data;
+        const { shipping: savedShipping, billing: savedBilling } =
+          savedFormOf(apiData);
 
-        if (apiData?.shipping_form_data) {
-          const shipping = apiData.shipping_form_data;
-          const billing = apiData.billing_form_data;
+        if (savedShipping) {
+          const shipping = savedShipping;
+          const billing = savedBilling;
 
           // The saved form belongs to the shopper, not the cart: its method
           // may be from an earlier cart. Restore it only if this cart still
@@ -1923,7 +1989,7 @@ const CheckoutForm = () => {
           shippingFields.forEach((field) => {
             const val = (shipping as any)[field];
             if (field === "shippingMethod" && !methodStillSaved) return;
-            if (val !== undefined && val !== "") {
+            if (!isEmpty(val)) {
               setValue(field, val);
             }
           });
@@ -1945,7 +2011,7 @@ const CheckoutForm = () => {
             ];
             billingFields.forEach((field) => {
               const val = (billing as any)[field];
-              if (val !== undefined && val !== "") {
+              if (!isEmpty(val)) {
                 setValue(field, val);
               }
             });
@@ -1997,6 +2063,18 @@ const CheckoutForm = () => {
                   : 1,
             );
           }
+        }
+
+        // Nothing saved for this shopper yet (the cart page saves only the
+        // estimate's country/state/zip and method): fill the Shipping step
+        // from the signed-in account. Guests get nothing pre-filled.
+        const saved = savedShipping;
+        const hasSavedDetails = !!(
+          String(saved?.firstName ?? "").trim() ||
+          String(saved?.address1 ?? "").trim()
+        );
+        if (!hasSavedDetails && auth?.isAuthenticated) {
+          await fillFromAccount();
         }
       } catch (e) {
       } finally {
@@ -2152,7 +2230,10 @@ const CheckoutForm = () => {
 
   useEffect(() => {
     if (auth?.isAuthenticated) {
-      dispatch(fetchCustomerAddress());
+      // Shared with the account pre-fill in the saved-form restore
+      customerAddressPromiseRef.current = dispatch(
+        fetchCustomerAddress(),
+      ).unwrap();
     }
   }, [auth?.isAuthenticated]);
 

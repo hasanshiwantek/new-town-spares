@@ -22,10 +22,11 @@ import {
   fetchShippingRates,
   resetShippingRates,
   savedDetailOf,
+  isSameAddress,
   setRatesLoading,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Controller,
   FieldErrors,
@@ -191,7 +192,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const [addressMode, setAddressMode] = useState<"none" | "selected" | "new">(
     "none",
   );
-  const { saveDetail } = useAppSelector((state) => state.shippingZone);
 
   const userAddresses = Array.isArray(customerAddresses)
     ? customerAddresses?.map((item: any) => ({
@@ -288,16 +288,35 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     // method matches no rate and shipping shows 0.
   }, [city, country, zip, state, selectedCurrency, hasCart]);
 
+  // Decide once, after checkout has filled the form (saved form, else the
+  // oldest saved address): if that address is one of the shopper's saved
+  // addresses, show it selected in the dropdown; otherwise show the fields.
+  // Later changes are the shopper's own picks, so leave them alone.
+  const addressModeDecidedRef = useRef(false);
   useEffect(() => {
-    if (!auth?.isAuthenticated || !userAddresses?.length) {
+    if (addressModeDecidedRef.current) return;
+    if (!auth?.isAuthenticated) {
       setAddressMode("new");
       return;
     }
-    // ✅ Agar saved data hai toh "new" mode mein raho
-    if (saveDetail?.shipping_form_data?.firstName) {
+    if (!Array.isArray(customerAddresses)) return; // not loaded yet
+    if (!customerAddresses.length) {
+      addressModeDecidedRef.current = true;
+      setAddressMode("new");
+      return;
+    }
+    if (!address1?.trim()) return; // form not filled yet
+    addressModeDecidedRef.current = true;
+    const match = userAddresses.find((a: any) =>
+      isSameAddress({ address1, zip, country }, a),
+    );
+    if (match) {
+      setSelectedLabel(match);
+      setAddressMode("selected");
+    } else {
       setAddressMode("new");
     }
-  }, [auth?.isAuthenticated, userAddresses, saveDetail]);
+  }, [auth?.isAuthenticated, customerAddresses, address1, zip, country]);
 
   const saveShippingMethod = async (serviceType: string, rate?: any) => {
     const selectedRate =
@@ -337,6 +356,25 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     if (sameAsSaved) return;
     saveShippingMethod(watchedShippingMethod, rate).catch(() => {});
   }, [shippingRates]);
+
+  // Like BigCommerce: once the address is complete and its rates are in,
+  // select the first rate when no method is chosen (or the chosen one isn't
+  // offered for this address), and save it on the cart
+  useEffect(() => {
+    if (isMultiAddress || ratesLoader || !isShippingComplete) return;
+    if (!shippingRates?.length) return;
+    const chosenOffered =
+      !!watchedShippingMethod &&
+      shippingRates.some(
+        (r: any) => String(r.service_type) === String(watchedShippingMethod),
+      );
+    if (chosenOffered) return;
+    const first = shippingRates[0];
+    const serviceType = String(first.service_type);
+    setValue("shippingMethod", serviceType, { shouldDirty: true });
+    clearErrors("shippingMethod");
+    saveShippingMethod(serviceType, first).catch(() => {});
+  }, [shippingRates, ratesLoader, isShippingComplete, isMultiAddress]);
 
   if (isCompleted && !isActive) {
     if (isMultiAddress) {

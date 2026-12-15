@@ -35,6 +35,8 @@ import {
   getCheckoutForm,
   removeShippingRate,
   resetShippingRates,
+  couponDestinationOf,
+  savedFormOf,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
@@ -261,6 +263,10 @@ const OrderSummary = () => {
           couponCode,
           total: totalBeforeDiscount,
           cart,
+          // Only the shipping saved on the cart, like BigCommerce: what is
+          // typed in the estimator but not saved doesn't count
+          destination: couponDestinationOf(shippingDetail),
+          shippingMethodId: savedShippingRate?.method_id ?? null,
         }),
       ).unwrap();
       await dispatch(fetchMyCouponUsage());
@@ -296,13 +302,15 @@ const OrderSummary = () => {
         if (data.country_code) {
           setShowShipping(false);
           // dispatch(fetchShippingRate({}))
-          setShippingData((prev) => ({
-            ...prev,
-            country: data.country_code,
-          }));
+          // Only a default: never over a pre-filled address
+          setShippingData((prev) =>
+            prev.country ? prev : { ...prev, country: data.country_code },
+          );
         }
       } catch {
-        setShippingData((prev) => ({ ...prev, country: "US" }));
+        setShippingData((prev) =>
+          prev.country ? prev : { ...prev, country: "US" },
+        );
       } finally {
         setLoadingDetectCountry(false);
       }
@@ -330,9 +338,41 @@ const OrderSummary = () => {
     }
   }, [shippingDetail]);
 
+  // No shipping saved on the cart yet: pre-fill the estimator from the saved
+  // checkout form (web/checkout-form/get) only — never from the shopper's
+  // address list or profile. Nothing saved: just the detected country.
+  const shippingDetailRef = useRef(shippingDetail);
+  shippingDetailRef.current = shippingDetail;
+  const showShippingRef = useRef(showShipping);
+  showShippingRef.current = showShipping;
   useEffect(() => {
-    dispatch(getCheckoutForm());
+    let cancelled = false;
+    const prefill = async () => {
+      const saved = await dispatch(getCheckoutForm())
+        .unwrap()
+        .then((res: any) => savedFormOf(res?.data).shipping)
+        .catch(() => null);
+      // The cart's own saved estimate wins; and don't overwrite what the
+      // shopper is typing
+      if (
+        cancelled ||
+        !saved?.country ||
+        shippingDetailRef.current?.country ||
+        showShippingRef.current
+      )
+        return;
+      setShippingData({
+        country: saved.country || "",
+        state: saved.state || "",
+        city: saved.city || "",
+        zip: saved.zip || "",
+      });
+    };
+    prefill();
     dispatch(fetchMyCouponUsage());
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -575,7 +615,7 @@ const OrderSummary = () => {
                         .unwrap()
                         .then(async () => {
                           const updatedShippingFormData = {
-                            ...(saveDetail?.shipping_form_data || {}),
+                            ...(savedFormOf(saveDetail).shipping || {}),
                             country: shippingData?.country,
                             city: shippingData?.city,
                             state: shippingData?.state || null,
@@ -588,7 +628,7 @@ const OrderSummary = () => {
                               data: {
                                 shippingFormData: updatedShippingFormData,
                                 billingFormData:
-                                  saveDetail?.billing_form_data || {},
+                                  savedFormOf(saveDetail).billing || {},
                               },
                             }),
                           );
