@@ -8,7 +8,13 @@ import type {
 } from "@stripe/stripe-js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FieldErrors, UseFormRegister } from "react-hook-form";
+import { FaApplePay } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
 import PaymentSkeleton from "./PaymentSkeleton";
+import PaymentWalletButton, {
+  type PaymentWalletProps,
+  type PaymentWalletType,
+} from "./PaymentWalletButton";
 import StripeCheckoutSection, { StripeConfirm } from "./StripeCheckoutSection";
 import {
   paymentElementFields,
@@ -26,6 +32,27 @@ export interface CheckoutSessionState {
   // Given to Stripe from the page so Link can recognise a returning shopper
   email: string;
 }
+
+const WALLET_LABELS: Record<PaymentWalletType, string> = {
+  apple_pay: "Apple Pay",
+  google_pay: "Google Pay",
+};
+
+const WalletMark = ({ wallet }: { wallet: PaymentWalletType }) => (
+  <span
+    aria-hidden
+    className="flex h-[28px] w-[56px] shrink-0 items-center justify-center rounded-[5px] border border-[#d9d9d9] bg-white text-black"
+  >
+    {wallet === "apple_pay" ? (
+      <FaApplePay size={38} />
+    ) : (
+      <span className="flex items-center gap-[3px] text-[14px] font-medium leading-none text-[#5f6368]">
+        <FcGoogle size={15} />
+        Pay
+      </span>
+    )}
+  </span>
+);
 
 interface PaymentStepProps {
   register: UseFormRegister<any>;
@@ -50,6 +77,8 @@ interface PaymentStepProps {
   // Set when paying through a Checkout Session; null for the Payment Element
   // + PaymentMethod flow
   checkoutSession: CheckoutSessionState | null;
+  // What the Google Pay / Apple Pay rows pay with; null when they can't show
+  wallets: (PaymentWalletProps & { stripeKey: string }) | null;
 }
 
 const PaymentStep: React.FC<PaymentStepProps> = ({
@@ -69,6 +98,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   paymentMethodsLoading,
   paymentMethodsError,
   checkoutSession,
+  wallets,
 }) => {
   const elements = useElements();
   // The mounted Payment Element, to collapse it when an offline method is
@@ -89,6 +119,25 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   const offlineOptions = payingInLocalCurrency
     ? []
     : paymentOptions.filter((o) => o.kind === "offline");
+  // Google Pay / Apple Pay: the ones the store turned on. They charge the
+  // store's currency, not the shopper's local one.
+  const storeWallets: PaymentWalletType[] = [];
+  if (wallets && !payingInLocalCurrency) {
+    if (stripeOption?.stripe?.options.applePay) storeWallets.push("apple_pay");
+    if (stripeOption?.stripe?.options.googlePay)
+      storeWallets.push("google_pay");
+  }
+  // Which of them this browser supports, as Stripe reports it
+  const [availableWallets, setAvailableWallets] = useState<
+    Partial<Record<PaymentWalletType, boolean>>
+  >({});
+  const handleWalletAvailable = useCallback(
+    (wallet: PaymentWalletType, available: boolean) =>
+      setAvailableWallets((prev) => ({ ...prev, [wallet]: available })),
+    [],
+  );
+  const shownWallets = storeWallets.filter((w) => availableWallets[w]);
+  const selectedWallet = shownWallets.find((w) => w === watchedPaymentMethod);
   // Offline methods don't go through Stripe, so they don't wait for it
   const needsStripe = selected?.kind === "stripe";
   const stripeReady = checkoutSession
@@ -103,7 +152,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
 
   const handleStripeChange = (event: StripePaymentElementChangeEvent) => {
     // Collapsed only because an offline method was picked, which
-    // selectOffline already stored
+    // selectRow already stored
     if (event.collapsed || !event.value?.type) {
       onStripeMethodChange(null);
       return;
@@ -139,10 +188,50 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
     [paymentOptions, watchedPaymentMethod, handlePaymentSelection],
   );
 
-  const selectOffline = (value: string) => {
+  // A row of ours (offline method or wallet): closes Stripe's form
+  const selectRow = (value: string) => {
     handlePaymentSelection(value);
     onStripeMethodChange(null);
     paymentElementRef.current?.collapse();
+  };
+
+  const renderRow = (value: string, label: string, mark?: React.ReactNode) => {
+    const isSelected = watchedPaymentMethod === value;
+    return (
+      <label
+        key={value}
+        className={`block rounded-[10px] border px-[22px] py-5 cursor-pointer transition-colors ${
+          isSelected
+            ? "border-[#333333] bg-[#f4f4f4]"
+            : "border-[#d9d9d9] bg-white hover:border-[#999999]"
+        }`}
+      >
+        <div className="flex items-center gap-[18px]">
+          <input
+            type="radio"
+            value={value}
+            {...register("paymentMethod")}
+            checked={isSelected}
+            onChange={() => selectRow(value)}
+            className="sr-only peer"
+          />
+          <span
+            aria-hidden
+            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#333333]/40 ${
+              isSelected ? "border-[#333333]" : "border-[#d9d9d9]"
+            }`}
+          >
+            {isSelected && (
+              <span className="h-3 w-3 rounded-full bg-[#333333]" />
+            )}
+          </span>
+          {mark}
+          <span className="text-[15px] font-semibold text-[#333333]">
+            {label}
+          </span>
+        </div>
+      </label>
+    );
   };
 
   // Stripe's form stays mounted (it has to, to load) but invisible under the
@@ -249,47 +338,16 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         </p>
       )}
 
-      {/* Card, Google Pay, Apple Pay, Link... as the store turned them on */}
+      {/* Card, Link... as the store turned them on */}
       {renderStripe()}
 
+      {/* Google Pay / Apple Pay, where the browser supports them */}
+      {shownWallets.map((wallet) =>
+        renderRow(wallet, WALLET_LABELS[wallet], <WalletMark wallet={wallet} />),
+      )}
+
       {/* Offline methods (bank deposit, cash on delivery, ...) */}
-      {offlineOptions.map((option) => {
-        const isSelected = watchedPaymentMethod === option.value;
-        return (
-          <label
-            key={option.value}
-            className={`block rounded-[10px] border px-[22px] py-5 cursor-pointer transition-colors ${
-              isSelected
-                ? "border-[#333333] bg-[#f4f4f4]"
-                : "border-[#d9d9d9] bg-white hover:border-[#999999]"
-            }`}
-          >
-            <div className="flex items-center gap-[18px]">
-              <input
-                type="radio"
-                value={option.value}
-                {...register("paymentMethod")}
-                checked={isSelected}
-                onChange={() => selectOffline(option.value)}
-                className="sr-only peer"
-              />
-              <span
-                aria-hidden
-                className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#333333]/40 ${
-                  isSelected ? "border-[#333333]" : "border-[#d9d9d9]"
-                }`}
-              >
-                {isSelected && (
-                  <span className="h-3 w-3 rounded-full bg-[#333333]" />
-                )}
-              </span>
-              <span className="text-[15px] font-semibold text-[#333333]">
-                {option.label}
-              </span>
-            </div>
-          </label>
-        );
-      })}
+      {offlineOptions.map((option) => renderRow(option.value, option.label))}
 
       {errors.paymentMethod && (
         <p className="text-sm text-red-500 mt-2">
@@ -303,13 +361,32 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={disabled}
-        className="mt-4 h-[52px] w-full rounded-[10px] bg-[#FD5430] text-[16px] font-semibold text-white transition-colors hover:opacity-50 disabled:opacity-60 disabled:cursor-not-allowed!"
-      >
-        {isProcessing ? "Processing..." : "Place order"}
-      </button>
+      {/* A picked wallet's own button takes the place of "Place order" */}
+      <div className="relative">
+        {wallets &&
+          storeWallets.map((wallet) => {
+            const { stripeKey, ...walletProps } = wallets;
+            return (
+              <PaymentWalletButton
+                // A new account or currency needs new Elements
+                key={`${wallet}|${stripeKey}|${walletProps.currency}`}
+                {...walletProps}
+                wallet={wallet}
+                visible={selectedWallet === wallet}
+                onAvailableChange={handleWalletAvailable}
+              />
+            );
+          })}
+        {!selectedWallet && (
+          <button
+            type="submit"
+            disabled={disabled}
+            className="mt-4 h-[52px] w-full rounded-[10px] bg-[#FD5430] text-[16px] font-semibold text-white transition-colors hover:opacity-50 disabled:opacity-60 disabled:cursor-not-allowed!"
+          >
+            {isProcessing ? "Processing..." : "Place order"}
+          </button>
+        )}
+      </div>
     </div>
   );
 };

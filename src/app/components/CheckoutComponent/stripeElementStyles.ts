@@ -72,11 +72,13 @@ export const paymentElementFields = {
   billingDetails: { name: "never" as const, address: "never" as const },
 };
 
-// Apple Pay, Google Pay and Link only when the store turned them on
+// Apple Pay and Google Pay have their own rows on the payment step
+// (PaymentWalletButton), so they're never listed twice. Link only when the
+// store turned it on.
 export const walletsFor = (
   options?: StripePaymentOptions | null,
 ): PaymentWalletsOption => ({
-  applePay: options?.applePay ? "auto" : "never",
-  googlePay: options?.googlePay ? "auto" : "never",
+  applePay: "never",
+  googlePay: "never",
   link: options?.link ? "auto" : "never",
 });
