@@ -59,6 +59,52 @@ export const fetchShippingRate = createAsyncThunk(
     }
   },
 );
+// The shipping/billing parts of a saved checkout form (`web/checkout-form/get`
+// → data). The API returns them as `shippingFormData` / `billingFormData`;
+// older responses used `shipping_form_data` / `billing_form_data`.
+export const savedFormOf = (data: any) => ({
+  shipping: data?.shippingFormData ?? data?.shipping_form_data ?? null,
+  billing: data?.billingFormData ?? data?.billing_form_data ?? null,
+});
+
+// The oldest of the signed-in shopper's saved addresses
+// (`web/customer-address/list`): earliest createdAt, then lowest id
+export const oldestAddressOf = (addresses: any[] | null | undefined) => {
+  const list = Array.isArray(addresses) ? addresses.filter(Boolean) : [];
+  const time = (a: any) => {
+    const t = Date.parse(a?.createdAt ?? "");
+    return Number.isNaN(t) ? Infinity : t;
+  };
+  return (
+    [...list].sort(
+      (a, b) =>
+        time(a) - time(b) || Number(a?.id ?? 0) - Number(b?.id ?? 0),
+    )[0] ?? null
+  );
+};
+
+// Whether the form's shipping address is this saved address
+// The destination a coupon is checked against: only the shipping saved on
+// the cart (shippingDetail), like BigCommerce checks the cart's saved
+// address. Address fields typed but not saved don't count; with nothing
+// saved there is no destination (location-limited coupons are refused).
+export const couponDestinationOf = (saved: any) =>
+  saved?.country
+    ? {
+        countryCode: saved.country as string,
+        state: (saved.state ?? null) as string | null,
+        postalCode: (saved.zip ?? null) as string | null,
+      }
+    : null;
+
+export const isSameAddress = (form: any, saved: any) =>
+  !!saved &&
+  !!String(form?.address1 ?? "").trim() &&
+  String(form?.address1 ?? "").trim() ===
+    String(saved?.addressLine1 ?? "").trim() &&
+  String(form?.zip ?? "").trim() === String(saved?.zip ?? "").trim() &&
+  String(form?.country ?? "") === String(saved?.country ?? "");
+
 export const getCheckoutForm = createAsyncThunk(
   "cart/checkout-form/get",
   async (_, thunkAPI) => {
