@@ -94,6 +94,7 @@ import LinkExpressCheckout, {
   type LinkExpressResult,
 } from "./LinkExpressCheckout";
 import PaymentStep from "./Paymentstep";
+import type { PaymentWalletType } from "./PaymentWalletButton";
 import PlacingOrderOverlay from "./PlacingOrderOverlay";
 import ShippingStep, {
   calculatePackage,
@@ -849,7 +850,11 @@ const CheckoutForm = () => {
   useEffect(() => {
     if (paymentMethodsLoading) return;
     const current = getValues("paymentMethod");
-    if (current && !paymentOptions.some((o) => o.value === current)) {
+    // Google Pay / Apple Pay rows pay through Stripe
+    const value = ["google_pay", "apple_pay"].includes(current)
+      ? "stripe"
+      : current;
+    if (value && !paymentOptions.some((o) => o.value === value)) {
       handlePaymentSelection("");
     }
   }, [
@@ -1556,6 +1561,53 @@ const CheckoutForm = () => {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingLinkOrder]);
+
+  // --- Google Pay / Apple Pay rows on the payment step ---
+  // The wallet only pays; everything else comes from the form
+  const showPaymentWallets =
+    !!storeStripe &&
+    currentStep === 4 &&
+    !!chargeCurrency &&
+    cart.length > 0 &&
+    chargeTotalMinor > 0;
+
+  // The same checks as "Place order", before the wallet opens
+  const canPayWithWallet = () => {
+    if (isProcessing) return false;
+    const blocked =
+      chargeNotReadyMessage ||
+      (shippingUpdating || quoteLoading
+        ? "Your order total is updating. Please try again in a moment."
+        : null);
+    if (blocked) errorMessage(blocked);
+    return !blocked;
+  };
+
+  const handleWalletPaid = async (
+    paymentMethodId: string,
+    wallet: PaymentWalletType,
+  ) => {
+    if (!(await trigger())) {
+      throw new Error("Please check your details above and try again.");
+    }
+    setIsProcessing(true);
+    try {
+      const data = {
+        ...(getValues() as CheckoutFormValues),
+        // Saved as "Google Pay" / "Apple Pay", method code "stripe"
+        paymentMethod: wallet,
+        paymentMethodId,
+      };
+      const orderData = await placeOrder(data, storeStripe?.stripe);
+      if (!orderData?.[0]?.orderNumber) {
+        throw new Error("Unable to identify the placed order.");
+      }
+      finishOrder(orderData, data);
+    } catch (err) {
+      setIsProcessing(false);
+      throw err;
+    }
+  };
 
   const onSubmit = async (data: CheckoutFormValues) => {
     const selectedPaymentMethod = data.paymentMethod || "";
@@ -2389,6 +2441,20 @@ const CheckoutForm = () => {
                               ...stripeSession,
                               confirmRef: stripeConfirmRef,
                               email: (watchedEmail || "").trim(),
+                            }
+                          : null
+                      }
+                      wallets={
+                        showPaymentWallets
+                          ? {
+                              stripeKey: storeStripe!.key,
+                              stripe: storeStripe!.stripe,
+                              amount: chargeTotalMinor,
+                              currency: chargeCurrency,
+                              email: (watchedEmail || "").trim(),
+                              canPay: canPayWithWallet,
+                              onPaid: handleWalletPaid,
+                              onError: errorMessage,
                             }
                           : null
                       }
