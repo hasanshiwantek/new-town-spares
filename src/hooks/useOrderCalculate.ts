@@ -12,9 +12,34 @@ const DEBOUNCE_MS = 300;
 // Coupons work only in the currency they were created in. A coupon used in
 // another currency (e.g. applied in GBP, then the shopper switched to USD)
 // comes back as 422 "This coupon can only be used for orders in USD."
-const isCouponRejection = (err: any) =>
-  err?.response?.status === 422 &&
-  /coupon/i.test(String(err?.response?.data?.message ?? ""));
+// Any coupon error from order-calculate (wrong currency, no longer valid for
+// this address / shipping method, expired…) means the coupon is dropped: a
+// client error (4xx) whose message or field errors are about the coupon, or
+// a 200 with status false whose message is.
+const isCouponRejection = (err: any) => {
+  const res = err?.response;
+  if (!res) return /coupon/i.test(String(err?.message ?? ""));
+  if (res.status < 400 || res.status >= 500) return false;
+  const data = res.data ?? {};
+  return (
+    /coupon/i.test(String(data.message ?? "")) ||
+    Object.keys(data.errors ?? {}).some((k) => /coupon/i.test(k))
+  );
+};
+
+// The message to show for a coupon error
+const couponErrorMessage = (err: any) => {
+  const data = err?.response?.data ?? {};
+  const fieldError = Object.entries(data.errors ?? {}).find(([k]) =>
+    /coupon/i.test(k),
+  )?.[1];
+  return (
+    data.message ||
+    (Array.isArray(fieldError) ? fieldError[0] : fieldError) ||
+    err?.message ||
+    "This coupon can't be used for this order and was removed."
+  );
+};
 
 export type CalculateDestination = {
   country_code?: string;
@@ -274,7 +299,7 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
           isCouponRejection(err)
         ) {
           droppedCoupon.current = coupon;
-          errorMessage(err.response.data.message);
+          errorMessage(couponErrorMessage(err));
           dispatch(removeCoupon());
           return;
         }
