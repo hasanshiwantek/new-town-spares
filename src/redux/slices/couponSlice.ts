@@ -139,19 +139,34 @@ export const applyCoupon = createAsyncThunk(
       couponCode,
       total,
       cart,
+      destination,
+      shippingMethodId,
     }: {
       couponCode: string;
       total: number;
       cart: { id?: string | number; quantity?: number }[];
+      // Where the order ships and how: coupons can depend on them (e.g. a
+      // free-shipping coupon only for some countries or methods)
+      destination?: {
+        countryCode?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+      } | null;
+      shippingMethodId?: number | string | null;
     },
     { getState, rejectWithValue },
   ) => {
     try {
+      const state = getState() as RootState;
       // Coupons work only in the currency they were created in: with the
       // selected currency the backend rejects a wrong-currency coupon here
       // (400 + message) instead of later at order-calculate / place-order
-      const currencyId = (getState() as RootState).currency
-        ?.selectedCurrencyPayload?.id;
+      const currencyId = state.currency?.selectedCurrencyPayload?.id;
+      const text = (v?: string | null) => String(v ?? "").trim() || undefined;
+      const methodId =
+        shippingMethodId != null && shippingMethodId !== ""
+          ? Number(shippingMethodId)
+          : undefined;
       const response = await axiosInstance.post(
         "/web/coupons/apply-couponcode",
         {
@@ -161,6 +176,11 @@ export const applyCoupon = createAsyncThunk(
             quantity: item.quantity || 1,
           })),
           currencyId,
+          countryCode: text(destination?.countryCode),
+          state: text(destination?.state),
+          postalCode: text(destination?.postalCode),
+          shippingMethodId: Number.isFinite(methodId) ? methodId : undefined,
+          manualDiscount: Number(state.coupon?.manualDiscount) || 0,
         },
       );
 
@@ -198,6 +218,24 @@ export const applyCoupon = createAsyncThunk(
 
       return { coupon: normalizeCoupon(coupon), discountAmount };
     } catch (error: any) {
+      // Re-applying the applied coupon failed (it no longer fits this
+      // address/method): remove its usage too, or my-coupon-usage brings it
+      // back on the next page load
+      const { coupon: couponState } = getState() as RootState;
+      const usageId =
+        couponState?.couponUsageId ??
+        couponState?.appliedCoupon?.usageId ??
+        null;
+      const sameCode =
+        String(couponState?.appliedCoupon?.couponCode ?? "").toLowerCase() ===
+        String(couponCode).toLowerCase();
+      if (usageId && sameCode) {
+        try {
+          await axiosInstance.delete(`/web/coupons/my-coupon-usage/${usageId}`);
+        } catch {
+          // Already gone
+        }
+      }
       return rejectWithValue(
         error.response?.data?.message || "Failed to apply coupon",
       );
@@ -263,6 +301,18 @@ const couponSlice = createSlice({
       .addCase(applyCoupon.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
+        // The coupon that failed must not show as applied, or be sent to
+        // order-calculate (e.g. re-applying the same code after the address
+        // changed). A different coupon applied before stays.
+        const failed = String(action.meta.arg?.couponCode ?? "").toLowerCase();
+        const current = String(
+          state.appliedCoupon?.couponCode ?? "",
+        ).toLowerCase();
+        if (failed && failed === current) {
+          state.appliedCoupon = null;
+          state.couponUsageId = null;
+          state.discountAmount = 0;
+        }
       })
 
       .addCase(fetchMyCouponUsage.pending, (state) => {
