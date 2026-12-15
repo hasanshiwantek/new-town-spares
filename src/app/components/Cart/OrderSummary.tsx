@@ -40,8 +40,10 @@ import {
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage, infoMessage, successMessage } from "@/utils/message";
-import { Country, State } from "country-state-city";
-import { countriesWithoutState } from "@/const/country-level";
+import {
+  useShippingCountries,
+  useShippingStates,
+} from "@/hooks/useShippingLocations";
 import { useRouter } from "next/navigation";
 import React, {
   useCallback,
@@ -100,21 +102,12 @@ const OrderSummary = () => {
     city: "",
     zip: "",
   });
-  const countryList = Country.getAllCountries().map((c) => ({
-    name: c.name,
-    code: c.isoCode,
-  }));
-  const stateList = useMemo(() => {
-    if (
-      !shippingData.country ||
-      countriesWithoutState.includes(shippingData.country)
-    )
-      return [];
-    return State.getStatesOfCountry(shippingData.country).map((s) => ({
-      name: s.name,
-      code: s.isoCode,
-    }));
-  }, [shippingData.country]);
+  // Only the countries/states the store ships to, from the shipping API
+  const { countries: countryList, loading: countriesLoading } =
+    useShippingCountries();
+  const { states: stateList, loading: statesLoading } = useShippingStates(
+    shippingData.country,
+  );
 
   const subtotal = useMemo(() => {
     return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -459,8 +452,15 @@ const OrderSummary = () => {
                   });
                 }}
               >
-                <SelectTrigger className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] ">
-                  <SelectValue placeholder="Choose a Country" />
+                <SelectTrigger
+                  className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] "
+                  disabled={countriesLoading}
+                >
+                  <SelectValue
+                    placeholder={
+                      countriesLoading ? "Loading..." : "Choose a Country"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {countryList.map((country) => (
@@ -475,15 +475,22 @@ const OrderSummary = () => {
             {/* State */}
             <div className="flex flex-col gap-4">
               <label className="w-full text-[14px]">State/Province</label>
-              {stateList.length > 0 ? (
+              {statesLoading || stateList.length > 0 ? (
                 <Select
                   value={shippingData.state}
                   onValueChange={(value) =>
                     setShippingData({ ...shippingData, state: value })
                   }
                 >
-                  <SelectTrigger className="w-full  max-w-none outline-none !h-[var(--select-height,32px)]  ">
-                    <SelectValue placeholder="State/Province" />
+                  <SelectTrigger
+                    className="w-full  max-w-none outline-none !h-[var(--select-height,32px)]  "
+                    disabled={statesLoading}
+                  >
+                    <SelectValue
+                      placeholder={
+                        statesLoading ? "Loading..." : "State/Province"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {stateList.map((state) => (

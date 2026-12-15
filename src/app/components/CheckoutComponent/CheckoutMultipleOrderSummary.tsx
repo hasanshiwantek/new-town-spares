@@ -14,6 +14,8 @@ interface OrderSummaryProps {
   totals: OrderTotals | null;
   // A destination is being re-quoted: show a loader instead of stale amounts
   shippingUpdating?: boolean;
+  // The rate(s) chosen for the order; empty until a method is picked
+  selectedShippingRates?: any[];
   cart: any[];
   subtotal: number;
   shipping: number;
@@ -32,6 +34,7 @@ interface OrderSummaryProps {
 const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
   totals,
   shippingUpdating = false,
+  selectedShippingRates = [],
   cart,
   subtotal,
   shipping,
@@ -61,6 +64,13 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
     ) : (
       <ProductPrice price={usd} inline={true} />
     );
+  // No method picked yet: show "--", not "Free". Only a free_shipping
+  // rate reads as "Free"; any other rate shows its amount.
+  const shippingSelected = selectedShippingRates.length > 0;
+  const freeShipping =
+    shippingSelected &&
+    selectedShippingRates.every((r) => r?.service_type === "free_shipping");
+
   const spinner = (
     <span
       role="status"
@@ -375,9 +385,11 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
             <span>
               {shippingUpdating
                 ? spinner
-                : (totals ? totals.shipping.minor === 0 : shipping === 0)
-                  ? "Free"
-                  : amount((t) => t.exact.shipping, shipping)}
+                : !shippingSelected
+                  ? "--"
+                  : freeShipping
+                    ? "Free"
+                    : amount((t) => t.exact.shipping, shipping)}
             </span>
           </div>
           <div className="flex justify-between text-[#333333]">
