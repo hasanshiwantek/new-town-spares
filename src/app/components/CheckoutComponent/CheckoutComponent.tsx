@@ -2351,6 +2351,7 @@ const CheckoutForm = () => {
               <CheckoutOrderSummary
                 totals={displayTotals}
                 shippingUpdating={shippingUpdating || quoteLoading}
+                selectedShippingRates={selectedShippingRates}
                 cart={cart}
                 subtotal={subtotal}
                 shipping={shipping}
@@ -2371,6 +2372,7 @@ const CheckoutForm = () => {
               <CheckoutMultipleOrderSummary
                 totals={displayTotals}
                 shippingUpdating={shippingUpdating}
+                selectedShippingRates={selectedShippingRates}
                 cart={cart}
                 subtotal={subtotal}
                 shipping={shipping}
