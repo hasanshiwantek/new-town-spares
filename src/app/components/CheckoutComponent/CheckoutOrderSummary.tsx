@@ -83,8 +83,6 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
     shippingSelected &&
     selectedShippingRates?.every((r) => r?.service_type === "free_shipping");
 
-  console.log("selectedShippingRates", selectedShippingRates);
-
   const spinner = (
     <span
       role="status"
