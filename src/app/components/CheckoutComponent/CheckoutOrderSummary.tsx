@@ -13,6 +13,8 @@ interface OrderSummaryProps {
   totals: OrderTotals | null;
   // Shipping is being re-quoted: show a loader instead of a stale/"Free" line
   shippingUpdating?: boolean;
+  // The rate(s) chosen for the order; empty until a method is picked
+  selectedShippingRates?: any[];
   cart: any[];
   subtotal: number;
   shipping: number;
@@ -34,6 +36,7 @@ interface OrderSummaryProps {
 const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   totals,
   shippingUpdating = false,
+  selectedShippingRates = [],
   cart,
   subtotal,
   shipping,
@@ -72,6 +75,13 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   // The rate's handling fee, shown as-is on its own line (display only)
   const handling =
     Number(totals?.exact?.handling?.amount) > 0 ? totals?.exact.handling : null;
+
+  // No method picked yet: show "--", not "Free". Only a free_shipping
+  // rate reads as "Free"; any other rate shows its amount.
+  const shippingSelected = selectedShippingRates?.length > 0;
+  const freeShipping =
+    shippingSelected &&
+    selectedShippingRates?.every((r) => r?.service_type === "free_shipping");
 
   const spinner = (
     <span
@@ -251,9 +261,11 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           <span>
             {shippingUpdating
               ? spinner
-              : (totals ? totals.shipping.minor === 0 : shipping === 0)
+              : !shippingSelected
                 ? "--"
-                : amount((t) => t.exact.shipping, shipping)}
+                : freeShipping
+                  ? "Free"
+                  : amount((t) => t.exact.shipping, shipping)}
           </span>
         </div>
         {handling && !shippingUpdating && (

@@ -62,15 +62,16 @@ import type {
   StripeElements,
   StripeElementsOptions,
 } from "@stripe/stripe-js";
-import { City, Country, State } from "country-state-city";
+import { City } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
+import { countriesWithoutPostalCode } from "@/const/country-level";
 import {
-  countriesWithoutPostalCode,
-  countriesWithoutState,
-} from "@/const/country-level";
+  useShippingCountries,
+  useShippingStates,
+} from "@/hooks/useShippingLocations";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
 import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
 import { getDetectedCountry } from "@/lib/detectCountry";
@@ -201,18 +202,6 @@ function billingContactOf(data: CheckoutFormValues) {
     },
   };
 }
-
-// Pre-compute country list at module level
-// const countryList = countries
-//   .map((country) => ({
-//     name: country.name.common,
-//     code: country.cca2,
-//   }))
-//   .sort((a, b) => a.name.localeCompare(b.name));
-const countryList = Country.getAllCountries().map((c) => ({
-  name: c.name,
-  code: c.isoCode,
-}));
 
 interface CheckoutFormValues {
   email: string;
@@ -431,14 +420,9 @@ const CheckoutForm = () => {
     (rate: any) => moneyToUsd(ofRate(rate)),
     [moneyToUsd, ofRate],
   );
-  const stateList = useMemo(() => {
-    if (!watchedCountry || countriesWithoutState.includes(watchedCountry))
-      return [];
-    return State.getStatesOfCountry(watchedCountry).map((s) => ({
-      name: s.name,
-      code: s.isoCode,
-    }));
-  }, [watchedCountry]);
+  // Countries/states come from the shipping API: only where the store ships
+  const { countries: countryList } = useShippingCountries();
+  const { states: stateList } = useShippingStates(watchedCountry);
   // ✅ State change hone pe cities
   const cityList = useMemo(() => {
     if (!watchedCountry || !watchedState) return [];
@@ -468,17 +452,9 @@ const CheckoutForm = () => {
   const watchedAddress2 = watch("address2");
   const watchedCity = watch("city");
   const watchedZip = watch("zip");
-  const billingStateList = useMemo(() => {
-    if (
-      !watchedBillingCountry ||
-      countriesWithoutState.includes(watchedBillingCountry)
-    )
-      return [];
-    return State.getStatesOfCountry(watchedBillingCountry).map((s) => ({
-      name: s.name,
-      code: s.isoCode,
-    }));
-  }, [watchedBillingCountry]);
+  const { states: billingStateList } = useShippingStates(
+    watchedBillingCountry,
+  );
 
   const billingCityList = useMemo(() => {
     if (!watchedBillingCountry || !watchedBillingState) return [];
@@ -2432,6 +2408,7 @@ const CheckoutForm = () => {
               <CheckoutOrderSummary
                 totals={displayTotals}
                 shippingUpdating={shippingUpdating || quoteLoading}
+                selectedShippingRates={selectedShippingRates}
                 cart={cart}
                 subtotal={subtotal}
                 shipping={shipping}
@@ -2452,6 +2429,7 @@ const CheckoutForm = () => {
               <CheckoutMultipleOrderSummary
                 totals={displayTotals}
                 shippingUpdating={shippingUpdating}
+                selectedShippingRates={selectedShippingRates}
                 cart={cart}
                 subtotal={subtotal}
                 shipping={shipping}
