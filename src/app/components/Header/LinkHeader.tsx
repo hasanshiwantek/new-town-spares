@@ -4,11 +4,7 @@ import { CONTACT_INFO } from "@/const/contact";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchCategories } from "@/lib/api/category";
 import { cn } from "@/lib/utils";
-import {
-  fetchCountryCurrency,
-  fetchCurrencies,
-  setSelectedCurrency,
-} from "@/redux/slices/currencySlice";
+import { setSelectedCurrency } from "@/redux/slices/currencySlice";
 import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -132,21 +128,10 @@ const LinkHeader = () => {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const currencyRef = useRef<HTMLDivElement | null>(null);
 
-  const { currencies, status, selectedCurrency } = useAppSelector(
+  const { currencies, selectedCurrency } = useAppSelector(
     (state: RootState) => state.currency,
   );
   const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    if (status === "idle") {
-      dispatch(fetchCurrencies());
-    }
-    // First visit: switch to the currency mapped to the shopper's country
-    // (the thunk skips itself once done or after the shopper picks one)
-    if (status === "succeeded") {
-      dispatch(fetchCountryCurrency());
-    }
-  }, [status, dispatch]);
 
   const toggleDropdown = () => {
     setIsOpen((prev) => !prev);
