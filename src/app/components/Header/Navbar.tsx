@@ -1,6 +1,5 @@
 "use client";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
-import navlogo from "@/assets/navlogoreal.webp";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { useCartQuote } from "@/hooks/useCartQuote";
@@ -16,8 +15,6 @@ import {
   fetchCartList,
   updateCart,
 } from "@/redux/slices/cartsSlice";
-import { fetchCurrencies } from "@/redux/slices/currencySlice";
-import { fetchLogos } from "@/redux/slices/homeSlice";
 import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
 import { errorMessage, successMessage } from "@/utils/message";
@@ -40,13 +37,13 @@ import ConfirmationModal from "../modal/confirmationModal";
 import ProductPrice from "../productprice/ProductPrice";
 import GlobalSearchBar from "./GlobalSearchBar";
 import MobileSearchBar from "./MobileSearchBar";
+import StoreLogo from "./StoreLogo";
 const Navbar: React.FC = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [burgerMenuOpen, setBurgerMenuOpen] = useState(false);
 
   const cart = useAppSelector((state: RootState) => state.carts.items);
-  const { logoUrl, logoType } = useAppSelector((state: any) => state?.home);
   const totalCartItems = cart.reduce(
     (sum: number, item: any) => sum + (item?.quantity || 0),
     0,
@@ -59,7 +56,7 @@ const Navbar: React.FC = () => {
   const auth = useAppSelector((state: RootState) => state?.auth);
   const currencyRef = useRef<HTMLDivElement | null>(null);
   const dispatch = useAppDispatch();
-  const { currencies, status, selectedCurrency } = useAppSelector(
+  const { currencies, selectedCurrency } = useAppSelector(
     (state: RootState) => state.currency,
   );
   const { loading, cartLoading } = useAppSelector(
@@ -121,22 +118,12 @@ const Navbar: React.FC = () => {
     }
   };
   useEffect(() => {
-    if (status === "idle") {
-      dispatch(fetchCurrencies());
-    }
-  }, [status, dispatch]);
-
-  useEffect(() => {
     const updated: { [key: string]: number } = {};
     cart.forEach((item: any) => {
       updated[item.cartItemId] = item.quantity;
     });
     setQuantities(updated);
   }, [cart]);
-
-  useEffect(() => {
-    dispatch(fetchLogos());
-  }, [dispatch]);
 
   const handleQtyCommit = (item: any) => {
     const id = item.cartItemId;
@@ -298,22 +285,7 @@ const Navbar: React.FC = () => {
               )}
             </button>
 
-            {/* Logo */}
-            <Link href={"/"} onClick={() => setBurgerMenuOpen(false)}>
-              <div className="relative w-[250px] h-[70px]">
-                {logoType == "upload" && (
-                  <Image
-                    src={logoUrl || navlogo}
-                    alt="Logo"
-                    fill
-                    fetchPriority="high"
-                    className="object-contain"
-                    priority
-                    sizes="(max-width: 768px) 200px, (max-width: 1200px) 200px, 253px"
-                  />
-                )}
-              </div>
-            </Link>
+            <StoreLogo onClick={() => setBurgerMenuOpen(false)} />
           </div>
 
           {/* Center: Search (inline, xl+ only) */}
