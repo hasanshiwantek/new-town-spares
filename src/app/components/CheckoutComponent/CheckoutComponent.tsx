@@ -45,14 +45,14 @@ import { setLastOrder } from "@/redux/slices/orderslice";
 import {
   addShippingCost,
   checkoutFormSave,
+  couponDestinationOf,
   fetchShippingRate,
   fetchShippingRates,
   getCheckoutForm,
+  oldestAddressOf,
   removeShippingRate,
   resetShippingRates,
-  couponDestinationOf,
   savedFormOf,
-  oldestAddressOf,
   setShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
@@ -324,26 +324,29 @@ const CheckoutForm = () => {
     (state: any) => state?.shippingZone,
   );
 
+  // Empty cart: nothing to check out, so go to the cart page (replace, so
+  // Back doesn't return to an empty checkout). Empty means the cart list
+  // came back empty, or it emptied after checkout had loaded (clearCart
+  // doesn't update redirectToCart). Not after an order is placed: the
+  // cart is cleared then on the way to the order page.
+  const cartIsEmpty =
+    cart?.length === 0 &&
+    !cartLoading &&
+    !loading &&
+    (redirectToCart === "true" || isCheckoutReady);
+  // Never show the steps and a $0 summary for an empty cart: the skeleton
+  // stays up until the redirect lands
+  const showCheckout =
+    isCheckoutReady && (cart?.length > 0 || skipEmptyCartCheckRef.current);
   useEffect(() => {
-    if (!loading) {
-      if (cart?.length === 0 && redirectToCart === "true") {
-        if (skipEmptyCartCheckRef.current) {
-          return;
-        }
-
-        if (!emptyCartWarningShownRef.current) {
-          emptyCartWarningShownRef.current = true;
-          // errorMessage("Please add something");
-
-          // if (redirectToCart === "true") {
-          router.push("/cart");
-          // }
-        }
-      } else {
-        emptyCartWarningShownRef.current = false;
-      }
+    if (!cartIsEmpty || skipEmptyCartCheckRef.current) {
+      emptyCartWarningShownRef.current = false;
+      return;
     }
-  }, [cart?.length, router, redirectToCart]);
+    if (emptyCartWarningShownRef.current) return;
+    emptyCartWarningShownRef.current = true;
+    router.replace("/cart");
+  }, [cartIsEmpty, router]);
 
   const {
     register,
@@ -453,9 +456,7 @@ const CheckoutForm = () => {
   const watchedAddress2 = watch("address2");
   const watchedCity = watch("city");
   const watchedZip = watch("zip");
-  const { states: billingStateList } = useShippingStates(
-    watchedBillingCountry,
-  );
+  const { states: billingStateList } = useShippingStates(watchedBillingCountry);
 
   const billingCityList = useMemo(() => {
     if (!watchedBillingCountry || !watchedBillingState) return [];
@@ -2266,10 +2267,10 @@ const CheckoutForm = () => {
 
   return (
     <div className="min-h-screen py-10md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0 ">
-      {!isCheckoutReady && <CheckoutSkeleton />}
+      {!showCheckout && <CheckoutSkeleton />}
 
       {/* Kept mounted while loading so form values and Stripe elements persist */}
-      <div className={cn(!isCheckoutReady && "hidden")}>
+      <div className={cn(!showCheckout && "hidden")}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* LEFT SECTION - Multi-step form */}
