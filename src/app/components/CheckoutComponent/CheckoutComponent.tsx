@@ -1976,9 +1976,9 @@ const CheckoutForm = () => {
           const billing = savedBilling;
 
           // The saved form belongs to the shopper, not the cart: its method
-          // may be from an earlier cart. Restore it only if this cart still
-          // has it (the cart's saved rate is removed whenever its items
-          // change), or the products' fixed/free shipping is that method.
+          // may be from an earlier cart, or blank (a draft order's quote
+          // link). Use the method saved on this cart instead (it is removed
+          // whenever the cart's items change).
           // First run: reuse the saved-rate request already in flight from
           // mount. Later runs (cart changed) fetch it fresh, since changing
           // the cart's items removes its saved rate.
@@ -1989,9 +1989,9 @@ const CheckoutForm = () => {
           const cartRate = await savedRateRequest
             .then((res: any) => res?.data?.rate ?? null)
             .catch(() => null);
-          const methodStillSaved =
-            !!shipping.shippingMethod &&
-            shipping.shippingMethod === cartRate?.service_type;
+          const savedMethod = cartRate?.service_type
+            ? String(cartRate.service_type)
+            : "";
 
           // No carrier quote here: restoring country/state/zip/city below
           // triggers ShippingStep's debounced quote, which would otherwise
@@ -2010,17 +2010,16 @@ const CheckoutForm = () => {
             "state",
             "zip",
             "newsletter",
-            "shippingMethod",
             "billingSame",
             "orderComment",
           ];
           shippingFields.forEach((field) => {
             const val = (shipping as any)[field];
-            if (field === "shippingMethod" && !methodStillSaved) return;
             if (!isEmpty(val)) {
               setValue(field, val);
             }
           });
+          if (savedMethod) setValue("shippingMethod", savedMethod);
           setValue("isSaveAddressForShipping", false);
 
           // ✅ Billing fields restore
@@ -2057,7 +2056,7 @@ const CheckoutForm = () => {
               !!shipping.city &&
               !!shipping.country &&
               !!shipping.zip &&
-              methodStillSaved;
+              !!savedMethod;
 
             const billingComplete =
               !!billing?.billingFirstName &&

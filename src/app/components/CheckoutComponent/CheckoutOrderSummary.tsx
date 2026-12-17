@@ -76,12 +76,15 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   const handling =
     Number(totals?.exact?.handling?.amount) > 0 ? totals?.exact.handling : null;
 
-  // No method picked yet: show "--", not "Free". Only a free_shipping
-  // rate reads as "Free"; any other rate shows its amount.
+  // No method picked yet: show "--", not "Free". Only a free_shipping rate
+  // that costs nothing reads as "Free" (fixed shipping can have that type too).
   const shippingSelected = selectedShippingRates?.length > 0;
   const freeShipping =
     shippingSelected &&
-    selectedShippingRates?.every((r) => r?.service_type === "free_shipping");
+    selectedShippingRates?.every(
+      (r) =>
+        r?.service_type === "free_shipping" && !(Number(r.total_charge) > 0),
+    );
 
   const spinner = (
     <span

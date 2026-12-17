@@ -69,7 +69,10 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
   const shippingSelected = selectedShippingRates.length > 0;
   const freeShipping =
     shippingSelected &&
-    selectedShippingRates.every((r) => r?.service_type === "free_shipping");
+    selectedShippingRates.every(
+      (r) =>
+        r?.service_type === "free_shipping" && !(Number(r.total_charge) > 0),
+    );
 
   const spinner = (
     <span
