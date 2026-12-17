@@ -1,27 +1,20 @@
+import DynamicFavicon from "@/components/DynamicFavicon";
+import ScriptInjector from "@/components/ScriptInjector";
 import React from "react";
 import Providers from "../Providers";
-import Footer from "./Footer";
-import Header from "./Header";
-import PageTransition from "./PageTransition";
-interface LayoutWrapperProps {
-  children: React.ReactNode;
-  topBanner?: React.ReactNode;
-  bottomBanner?: React.ReactNode;
-}
+import SiteStartup from "./SiteStartup";
 
-const LayoutWrapper: React.FC<LayoutWrapperProps> = ({
-  children,
-  topBanner,
-  bottomBanner,
-}) => {
+// Shared by every page. What's around the page (header, footer…) belongs to
+// the route group: (store)/layout.tsx or (checkout)/layout.tsx.
+const LayoutWrapper = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Providers>
-        {topBanner}
-        <Header />
-        <PageTransition>{children}</PageTransition>
-        {bottomBanner}
-        <Footer />
+        {/* First, so the visitor session exists before any other request */}
+        <SiteStartup />
+        <ScriptInjector />
+        <DynamicFavicon />
+        {children}
       </Providers>
     </div>
   );

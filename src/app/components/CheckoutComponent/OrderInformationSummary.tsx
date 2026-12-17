@@ -83,13 +83,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   className="flex items-start gap-4 pb-4 border-b last:border-b-0
   animate-in fade-in slide-in-from-top-1 duration-300"
 >
-              <div className="relative w-20 h-25 shrink-0">
+              {/* Fixed box: tall photos are fitted inside it, not cropped */}
+              <div className="w-20 h-20 shrink-0">
                 <Image
                   src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
                   alt={item.name}
                   width={80}
                   height={80}
-                  className="object-cover rounded"
+                  className="w-full h-full object-contain rounded"
                   fetchPriority="high"
                 />
               </div>

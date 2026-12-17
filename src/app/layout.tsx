@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import LayoutWrapper from "./components/layout/LayoutWrapper";
-import DynamicFavicon from "@/components/DynamicFavicon";
 import { Poppins } from "next/font/google";
-import ScriptInjector from "@/components/ScriptInjector";
 import "./globals.css";
 import "../styles/blog/api-content.css";
 import { ENV_CONFIG } from "@/config/envConfig";
@@ -64,21 +62,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-  topBanner,
-  bottomBanner,
 }: {
   children: React.ReactNode;
-  topBanner: React.ReactNode;
-  bottomBanner: React.ReactNode;
 }) {
   return (
     <html lang="en">
       <body className={`${poppins.className} antialiased`}>
-        <LayoutWrapper topBanner={topBanner} bottomBanner={bottomBanner}>
-          <ScriptInjector />
-          <DynamicFavicon />
-          {children}
-        </LayoutWrapper>
+        <LayoutWrapper>{children}</LayoutWrapper>
       </body>
     </html>
   );
