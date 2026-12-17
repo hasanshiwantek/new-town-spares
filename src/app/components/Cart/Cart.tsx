@@ -1,4 +1,5 @@
 "use client";
+import { useCartRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
@@ -7,10 +8,14 @@ import {
   removeCoupon,
   removeManualDiscount,
 } from "@/redux/slices/couponSlice";
+import {
+  addShippingCost,
+  fetchShippingRate,
+} from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import CartList from "./CartList";
 import CartLoadingOverlay from "./CartLoadingOverlay";
 import OrderSummary from "./OrderSummary";
@@ -28,15 +33,40 @@ const Cart = () => {
     (state: RootState) => state.carts,
   );
   const isLoggedIn = Boolean(auth?.isAuthenticated);
+  const toCartRate = useCartRate();
+  const [quoteLoading, setQuoteLoading] = useState(shouldLoadQuote);
+
+  // load-saved-quote returns the draft's shipping method without saving it on
+  // the cart, so checkout would fall back to the first rate
+  const saveQuoteShipping = async (quote: any, cartItems: any[]) => {
+    const rate = quote?.shippingMethod;
+    const address = quote?.shippingFormData;
+    if (!rate?.method_id || !rate?.service_type) return;
+    if (!address?.country || !cartItems?.length) return;
+    const shipping: any = {
+      country: address.country,
+      city: address.city,
+      state: address.state,
+      zip: address.zip,
+      cartId: cartItems.map((item) => item.id),
+      rate: toCartRate(rate),
+    };
+    await dispatch(addShippingCost(shipping));
+    await dispatch(fetchShippingRate());
+  };
 
   useEffect(() => {
     if (!shouldLoadQuote || !quoteToken) return;
+    setQuoteLoading(true);
     dispatch(fetchLoadSavedQuote(quoteToken))
       .unwrap()
       .then(async (res) => {
         const response = res?.data;
         if (auth?.user?.id != response?.customer?.id) return;
-        await dispatch(fetchCartList());
+        const list: any = await dispatch(fetchCartList());
+        await saveQuoteShipping(response, list.payload?.data);
+        // A reload would load the draft again over the shopper's changes
+        window.history.replaceState(null, "", "/cart");
       })
       .catch((error) => {
         if (error) {
@@ -48,7 +78,8 @@ const Cart = () => {
           dispatch(logout());
           window.location.href = `/auth/login?action=loadSavedQuote&quoteToken=${encodeURIComponent(quoteToken)}`;
         }
-      });
+      })
+      .finally(() => setQuoteLoading(false));
   }, [shouldLoadQuote, quoteToken]);
 
   return (
@@ -97,7 +128,9 @@ const Cart = () => {
           {cart?.length > 0 && (
             <div className="relative w-full min-[801px]:w-[49.9%] min-[1261px]:w-[30%]">
               <OrderSummary />
-              {(cartUpdating || cartLoading) && <CartLoadingOverlay />}
+              {(cartUpdating || cartLoading || quoteLoading) && (
+                <CartLoadingOverlay />
+              )}
             </div>
           )}
         </div>
