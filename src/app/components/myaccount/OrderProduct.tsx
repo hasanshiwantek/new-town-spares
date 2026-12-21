@@ -135,8 +135,10 @@ const OrderProduct = () => {
                   >
                     <span className={labelClass}>Order Placed</span>
                     <span className={valueClass}>
-                      {formatDateTime(item?.createdAtIso ?? item?.createdAt,
-                      DateTimeFormat.MEDIUM_DATE, "")}
+                      {formatDateTime(
+                        item?.createdAtIso ?? item?.createdAt,
+                        DateTimeFormat.MEDIUM_DATE,
+                      )}
                     </span>
                   </div>
 
