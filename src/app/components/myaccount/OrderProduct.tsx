@@ -1,6 +1,8 @@
 "use client";
+import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
+import { formatDateTime } from "@/lib/utils";
 import { fetchAccountOrders } from "@/redux/slices/myaccountSlice";
 import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
@@ -133,8 +135,8 @@ const OrderProduct = () => {
                   >
                     <span className={labelClass}>Order Placed</span>
                     <span className={valueClass}>
-                      formatDateTime(item?.createdAtIso ?? item?.createdAt,
-                      DateTimeFormat.MEDIUM_DATE, "")
+                      {formatDateTime(item?.createdAtIso ?? item?.createdAt,
+                      DateTimeFormat.MEDIUM_DATE, "")}
                     </span>
                   </div>
 
