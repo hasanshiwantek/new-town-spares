@@ -20,7 +20,9 @@ const BlogHome = dynamic(() => import("@/app/components/Home/BlogHome"), {
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await fetchWebsiteSeo();
 
-  const title = seo?.homePageTitle;
+  // `{ absolute: undefined }` gave the home page an empty <title> whenever
+  // the store's SEO settings had no home page title (or the request failed)
+  const title = seo?.homePageTitle?.trim() || "New Town Spares";
   const description = seo?.metaDescription;
   const keywords = seo?.metaKeywords || "";
   const ogImage = seo?.ogImage;

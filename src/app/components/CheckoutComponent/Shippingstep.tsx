@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import StateSelect from "./StateSelect";
 import { countriesWithoutPostalCode } from "@/const/country-level";
 import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -896,27 +897,17 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         control={control}
                         rules={{ required: "State/Province is required" }}
                         render={({ field }) => (
-                          <Select
-                            // field.onChange sets the value; register's onChange
-                            // wants a DOM event, not the picked code
-                            onValueChange={field.onChange}
+                          <StateSelect
+                            ref={field.ref}
+                            id="state"
+                            name={field.name}
                             value={field.value}
-                          >
-                            <SelectTrigger
-                              className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
-                                errors.state ? "border-red-500" : ""
-                              }`}
-                            >
-                              <SelectValue placeholder="Select state/province" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {stateList.map((state) => (
-                                <SelectItem key={state.code} value={state.code}>
-                                  {state.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            disabled={field.disabled}
+                            states={stateList}
+                            hasError={!!errors.state}
+                          />
                         )}
                       />
                     ) : (

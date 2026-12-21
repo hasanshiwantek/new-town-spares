@@ -255,9 +255,12 @@ export const fetchLoadSavedQuote = createAsyncThunk(
       const userId = res?.data?.data?.customer?.id;
       return res?.data;
     } catch (err: any) {
-      return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to load saved quote",
-      );
+      // The status tells "sign in first" (401/403) from a draft that no
+      // longer exists (deleted, already ordered)
+      return thunkAPI.rejectWithValue({
+        message: err.response?.data?.message || "Failed to load saved quote",
+        status: err.response?.status as number | undefined,
+      });
     }
   },
 );
@@ -375,7 +378,9 @@ const couponSlice = createSlice({
       })
       .addCase(fetchLoadSavedQuote.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload as string;
+        state.error =
+          (action.payload as { message?: string } | undefined)?.message ??
+          "Failed to load saved quote";
       });
   },
 });

@@ -168,19 +168,22 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               </button>
             </div>
 
-            {/* Show applied coupon */}
-            {appliedCoupon && (
-              <div className="flex gap-3 items-center px-4 py-2 rounded">
-                <span>{appliedCoupon.couponCode}</span>
-                <button
-                  onClick={onRemoveCoupon}
-                  className="font-bold hover:text-red-700"
-                  type="button"
-                >
-                  X
-                </button>
-              </div>
-            )}
+          </div>
+        )}
+
+        {/* Applied coupon: shown even while the promo box is closed (a
+            coupon applied on the cart page was hidden until it was opened) */}
+        {appliedCoupon && (
+          <div className="mt-2 flex gap-3 items-center text-[13px]">
+            <span>{appliedCoupon.couponCode}</span>
+            <button
+              onClick={onRemoveCoupon}
+              className="font-bold hover:text-confirmation"
+              type="button"
+              aria-label={`Remove coupon ${appliedCoupon.couponCode}`}
+            >
+              X
+            </button>
           </div>
         )}
       </div>

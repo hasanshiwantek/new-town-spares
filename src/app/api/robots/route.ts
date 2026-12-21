@@ -4,6 +4,14 @@ import serverAxios from "@/lib/serverAxios";
 import { ENV_CONFIG } from "@/config/envConfig";
 
 export async function GET() {
+  // Test/staging sites must not be indexed (duplicate content with the live
+  // store), whatever robots.txt the store settings hold
+  if (ENV_CONFIG.disallowIndexing) {
+    return new Response("User-agent: *\nDisallow: /\n", {
+      status: 200,
+      headers: { "Content-Type": "text/plain" },
+    });
+  }
   try {
     const res = await serverAxios.get("web/store-setting/get-store-setting");
     // Extract robotsTxt from the response

@@ -708,9 +708,23 @@ const CheckoutForm = () => {
       ? (serverQuote?.totals ?? null)
       : (serverDisplayTotals ?? orderTotals.display);
 
+  // Stock and address checks from order-calculate. A blocking stock warning
+  // (more ordered than in stock, backorders off) stops payment; the rest are
+  // only shown.
+  const stockWarnings = serverQuote?.stockWarnings ?? [];
+  const addressWarnings = serverQuote?.addressWarnings ?? [];
+  const stockBlockMessage =
+    stockWarnings
+      .filter((w) => w.isBlocking)
+      .map((w) => w.message)
+      .join(" ") || null;
+
   // Why payment is blocked (rates missing, or the backend total isn't in yet)
   const chargeNotReadyMessage =
     ratesNotReadyMessage ??
+    (stockBlockMessage
+      ? `${stockBlockMessage} Please change the quantity in your cart.`
+      : null) ??
     (quoteCurrencyMismatch
       ? "This currency's payment settings have changed. Please refresh the page to pay."
       : serverPricing
@@ -1778,9 +1792,16 @@ const CheckoutForm = () => {
       // }
       finishOrder(orderData, data);
     } catch (err: any) {
+      // A refused order (e.g. 422 when the total changed) may carry its
+      // reason in `error` instead of `message`; without either the shopper
+      // saw only axios's "Request failed with status code 422"
+      const body = err?.response?.data;
       const message =
-        err.response?.data?.message ||
-        err.message ||
+        (typeof body?.message === "string" && body.message) ||
+        (typeof body?.error === "string" && body.error) ||
+        (err?.response?.status === 422
+          ? "We couldn't place your order because some details changed. Please check your order and try again."
+          : err?.message) ||
         "An error occurred while processing your order.";
 
       if (paidSessionId) {
@@ -2104,6 +2125,13 @@ const CheckoutForm = () => {
         if (!hasSavedDetails && auth?.isAuthenticated) {
           await fillFromAccount();
         }
+
+        // Signed in: the Customer step is the account's email, so it's done
+        // (with "Sign out"), like BigCommerce; no CONTINUE click needed
+        if (auth?.isAuthenticated && String(getValues("email") ?? "").trim()) {
+          setCompletedSteps((prev) => [...new Set([...prev, 1])]);
+          setCurrentStep((prev) => (prev === 1 ? 2 : prev));
+        }
       } catch (e) {
       } finally {
         // What was just restored is what the server already has: record it
@@ -2290,6 +2318,28 @@ const CheckoutForm = () => {
                 />
               )}
               {(pendingLinkOrder || isProcessing) && <PlacingOrderOverlay />}
+
+              {/* order-calculate's stock and address checks */}
+              {(stockWarnings.length > 0 || addressWarnings.length > 0) && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-[4px] border border-confirmation bg-card-bg p-4 text-[13px] leading-[19.5px] text-text-secondary"
+                >
+                  <ul className="list-none m-0 p-0 space-y-1">
+                    {stockWarnings.map((w) => (
+                      <li
+                        key={`stock-${w.productId}`}
+                        className={cn(w.isBlocking && "font-semibold")}
+                      >
+                        {w.message}
+                      </li>
+                    ))}
+                    {addressWarnings.map((w) => (
+                      <li key={`address-${w}`}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {/* STEP 1: Customer */}
               <div

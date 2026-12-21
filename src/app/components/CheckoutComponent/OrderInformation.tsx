@@ -18,6 +18,16 @@ import {
 import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
 import OrderInformationSummary from "./OrderInformationSummary";
 // Inner component that uses Stripe hooks
+// Payment method codes paid outside checkout (nothing charged on order)
+const OFFLINE_PAYMENT_CODES = new Set([
+  "cash_on_delivery",
+  "bank_deposit",
+  "check",
+  "cheque",
+  "money_order",
+  "manual_payment",
+]);
+
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -140,8 +150,18 @@ const CheckoutForm = () => {
         discountTotal,
         ...charged,
       };
+  // Offline methods (cash on delivery, bank deposit, check…) charge nothing
+  // at checkout: the note must not say the shopper was charged
+  const paidOffline =
+    !!paymentInstructions ||
+    OFFLINE_PAYMENT_CODES.has(
+      String(customerOrderDetail?.paymentMethod?.code ?? "").toLowerCase(),
+    );
+  const chargedAmount = `${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency})`;
   const chargedNote = shownOrder
-    ? `*You were charged and invoiced ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}) for this order.`
+    ? paidOffline
+      ? `*You will be invoiced ${chargedAmount} for this order.`
+      : `*You were charged and invoiced ${chargedAmount} for this order.`
     : null;
 
   // Set once this page's fetch has answered (found or not)

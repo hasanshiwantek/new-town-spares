@@ -67,6 +67,8 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --color-breadcrumb: var(--breadcrumb);
   --color-breadcrumb-link: var(--breadcrumb-link);
   --color-footer-text: var(--footer-text);
+  --color-line: var(--line);
+  --color-text-subtle: var(--text-subtle);
 
   /* ✅ Add your Figma-based breakpoints here */
   --breakpoint-xs: 375px;
@@ -136,6 +138,8 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --breadcrumb: #555555;
   --breadcrumb-link: #333333;
   --footer-text: #FAFAFA;
+  --line: #ebebeb; /* card borders and row dividers */
+  --text-subtle: #757575; /* secondary notes and hints */
 
 }
 

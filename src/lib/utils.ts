@@ -1,5 +1,14 @@
+import { DateTimeFormat } from "@/const/appConstants";
 import { clsx, type ClassValue } from "clsx";
+import dayjs from "dayjs";
+import advancedFormat from "dayjs/plugin/advancedFormat";
+import relativeTime from "dayjs/plugin/relativeTime";
+import utc from "dayjs/plugin/utc";
 import { twMerge } from "tailwind-merge";
+// Extend dayjs with the advancedFormat plugin to support 'Do'
+dayjs.extend(advancedFormat);
+dayjs.extend(relativeTime);
+dayjs.extend(utc);
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -121,3 +130,18 @@ export const findCategoryPath = (
 export function removeTrailingSlash(url: string): string {
   return url?.endsWith("/") ? url?.slice(0, -1) : url;
 }
+
+export const formatDateTime = (
+  value?: string | number | Date | null,
+  format: DateTimeFormat | string = DateTimeFormat.ORDINAL_DATE_TIME,
+  fallback = "-",
+  fromNow = false,
+): string => {
+  if (!value) return fallback;
+
+  const date = dayjs(value);
+  if (!date.isValid()) return fallback;
+  if (fromNow) return date.fromNow();
+
+  return date.format(format);
+};

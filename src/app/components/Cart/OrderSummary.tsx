@@ -698,7 +698,15 @@ const OrderSummary = () => {
           {/* If coupon already applied, show it here */}
           {appliedCoupon ? (
             <span className="text-[14px] font-medium">
-              -{amount((t) => t.exact.couponDiscount, discountAmount)}
+              {/* A free-shipping coupon is worth nothing until shipping is
+                  priced: "Applied", not "-PKR0.000000" */}
+              {(totals
+                ? totals.exact.couponDiscount.amount
+                : Number(discountAmount) || 0) > 0 ? (
+                <>-{amount((t) => t.exact.couponDiscount, discountAmount)}</>
+              ) : (
+                "Applied"
+              )}
             </span>
           ) : (
             <span

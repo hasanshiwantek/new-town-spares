@@ -133,16 +133,8 @@ const OrderProduct = () => {
                   >
                     <span className={labelClass}>Order Placed</span>
                     <span className={valueClass}>
-                      {item?.created_at
-                        ? new Date(item.created_at).toLocaleDateString(
-                            "en-US",
-                            {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            },
-                          )
-                        : "-"}
+                      formatDateTime(item?.createdAtIso ?? item?.createdAt,
+                      DateTimeFormat.MEDIUM_DATE, "")
                     </span>
                   </div>
 

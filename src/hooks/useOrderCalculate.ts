@@ -89,6 +89,21 @@ type CalculateResponse = {
   convertedTax?: number;
   matchedRate?: any;
   items?: { productId: number; quantity: number; lineTotal: number }[];
+  stockWarnings?: StockWarning[];
+  addressWarnings?: string[];
+};
+
+// More ordered than in stock. isBlocking: the order can't go through as is
+// (backorders not allowed); otherwise the shopper is only told.
+export type StockWarning = {
+  productId: number;
+  sku?: string;
+  name?: string;
+  requestedQuantity?: number;
+  availableQuantity?: number;
+  backorderQuantity?: number;
+  isBlocking: boolean;
+  message: string;
 };
 
 export type OrderQuote = {
@@ -101,6 +116,9 @@ export type OrderQuote = {
   displayCurrency: string;
   isDisplayOnly: boolean;
   matchedRate: any | null;
+  // Stock and address checks of this quote (empty when all is fine)
+  stockWarnings: StockWarning[];
+  addressWarnings: string[];
   raw: CalculateResponse;
 };
 
@@ -223,6 +241,14 @@ const toQuote = (
     displayCurrency: (data.displayCurrency?.code ?? currency).toUpperCase(),
     isDisplayOnly: data.isDisplayOnlyCurrency === true,
     matchedRate: data.matchedRate ?? null,
+    stockWarnings: Array.isArray(data.stockWarnings)
+      ? data.stockWarnings.filter((w) => w && w.message)
+      : [],
+    addressWarnings: Array.isArray(data.addressWarnings)
+      ? data.addressWarnings.filter(
+          (w): w is string => typeof w === "string" && !!w.trim(),
+        )
+      : [],
     raw: data,
   };
 };

@@ -109,7 +109,11 @@ const Navbar: React.FC = () => {
       addBySku({ sku: skuInput, quantity: Number(qty) }),
     );
     if (addBySku.fulfilled.match(result)) {
-      successMessage(result.payload.message);
+      // The API sends no message on success, so the toast was empty
+      successMessage(
+        result.payload?.message ||
+          `Added ${Number(qty)} × ${skuInput.trim()} to your cart.`,
+      );
       setSkuInput("");
       setQty(1);
       dispatch(fetchCartList());

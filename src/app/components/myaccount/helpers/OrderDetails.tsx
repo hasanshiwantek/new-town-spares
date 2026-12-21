@@ -1,8 +1,10 @@
 "use client";
 
 import navlogo from "@/assets/navlogoreal.webp";
+import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { formatAmount } from "@/lib/money";
+import { formatDateTime } from "@/lib/utils";
 import { fetchLogos } from "@/redux/slices/homeSlice";
 import Image from "next/image";
 import React, { useEffect } from "react";
@@ -234,19 +236,9 @@ export const orderLine = (order: any, product: any) => {
   return { quantity, price };
 };
 
-const formatDate = (iso?: string) => {
-  if (!iso)
-    return new Date().toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+// The invoice date: the order's, else today's
+const formatDate = (iso?: string) =>
+  formatDateTime(iso || Date.now(), DateTimeFormat.MEDIUM_DATE);
 
 export const paymentLabel = (method: string) => {
   const map: Record<string, string> = {

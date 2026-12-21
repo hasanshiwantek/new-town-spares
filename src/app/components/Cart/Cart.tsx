@@ -13,6 +13,7 @@ import {
   fetchShippingRate,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
+import { errorMessage } from "@/utils/message";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -69,6 +70,17 @@ const Cart = () => {
         window.history.replaceState(null, "", "/cart");
       })
       .catch((error) => {
+        // A deleted (or already ordered) draft: say so and stay here. Only
+        // "sign in first" (401/403) goes to login; that used to happen for
+        // every failure, then sign-in loaded the dead link again.
+        const status = error?.status;
+        if (status !== 401 && status !== 403) {
+          errorMessage(
+            "This quote is no longer available. Please contact us for a new one.",
+          );
+          window.history.replaceState(null, "", "/cart");
+          return;
+        }
         if (error) {
           dispatch(removeCoupon());
           dispatch(removeManualDiscount());
@@ -98,9 +110,12 @@ const Cart = () => {
           </div>
 
           <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
-            Your Cart (
-            {cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0}{" "}
-            items)
+            {(() => {
+              const count =
+                cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) ||
+                0;
+              return `Your Cart (${count} ${count === 1 ? "item" : "items"})`;
+            })()}
           </p>
         </div>
 

@@ -9,6 +9,7 @@ import {
   SelectItem,
   SelectContent,
 } from "@/components/ui/select";
+import StateSelect from "./StateSelect";
 import {
   UseFormRegister,
   FieldErrors,
@@ -477,29 +478,21 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   control={control}
                   rules={{ required: "State/Province is required" }}
                   render={({ field }) => (
-                    <Select
-                      onValueChange={(val) => {
+                    <StateSelect
+                      ref={field.ref}
+                      id="billingState"
+                      name={field.name}
+                      value={field.value}
+                      onChange={(val) => {
                         field.onChange(val);
                         setValue("billingCity", "");
                         setValue("billingZip", "");
                       }}
-                      value={field.value}
-                    >
-                      <SelectTrigger
-                        className={`w-full !max-w-full h-[40px] ${
-                          errors.billingState ? "border-red-500" : ""
-                        }`}
-                      >
-                        <SelectValue placeholder="Select state/province" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {stateList.map((state) => (
-                          <SelectItem key={state.code} value={state.code}>
-                            {state.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onBlur={field.onBlur}
+                      states={stateList}
+                      hasError={!!errors.billingState}
+                      className="h-[40px]"
+                    />
                   )}
                 />
               ) : (

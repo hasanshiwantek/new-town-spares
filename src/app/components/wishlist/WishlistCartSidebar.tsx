@@ -62,7 +62,10 @@ export default function WishlistCartSidebar() {
       addBySku({ sku: skuInput, quantity: Number(qty) }),
     );
     if (addBySku.fulfilled.match(result)) {
-      successMessage(result.payload.message);
+      successMessage(
+        result.payload?.message ||
+          `Added ${Number(qty)} × ${skuInput.trim()} to your cart.`,
+      );
       setSkuInput("");
       setQty(1);
       dispatch(fetchCartList());

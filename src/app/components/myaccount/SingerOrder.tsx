@@ -1,8 +1,9 @@
 "use client";
 
+import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
@@ -37,6 +38,7 @@ interface OrderData {
   manualDiscount?: number;
   discountAmount?: number;
   couponCode?: string;
+  createdAt?: string | null;
   createdAtIso?: string | null;
   // Name only ("Bank deposit", "Google Pay"); the offline instructions come
   // from web/orders/order-detail
@@ -89,6 +91,17 @@ interface OrderData {
   }>;
 }
 
+/** One shipment of web/orders/order-detail's `shipments` */
+interface OrderShipment {
+  id: number;
+  dateShipped?: string | null;
+  dateShippedFormatted?: string | null;
+  trackingNumber?: string | null;
+  trackingCarrier?: string | null;
+  trackingUrl?: string | null;
+  shippingMethodName?: string | null;
+}
+
 const SingleOrder = () => {
   const params = useParams();
   const orderNumber = params?.slug as string;
@@ -101,6 +114,8 @@ const SingleOrder = () => {
   const [paymentInstructions, setPaymentInstructions] = useState<string | null>(
     null,
   );
+  // Shipments of this order with tracking (web/orders/order-detail)
+  const [shipments, setShipments] = useState<OrderShipment[]>([]);
   // The invoices endpoint takes the order's database id, not its order number
   const handlePrint = async (orderId: number | undefined) => {
     if (!orderId) {
@@ -156,23 +171,26 @@ const SingleOrder = () => {
           setOrder(loaded); // ✔ correctly set order
           // order-details has only the method's name: the instructions
           // are on order-detail (used if order-details ever sends them)
+          // order-detail also has the shipments with their tracking.
           const own = paymentInstructionsOf(loaded?.paymentMethod);
-          if (own) {
-            setPaymentInstructions(own);
-          } else {
-            axiosInstance
-              .get("web/orders/order-detail", {
-                params: { orderId: orderNumber },
-              })
-              .then((detail) =>
+          if (own) setPaymentInstructions(own);
+          axiosInstance
+            .get("web/orders/order-detail", {
+              params: { orderId: orderNumber },
+            })
+            .then((detail) => {
+              const data = detail?.data?.data;
+              if (!own)
                 setPaymentInstructions(
-                  paymentInstructionsOf(detail?.data?.data?.paymentMethod),
-                ),
-              )
-              .catch(() => {
-                // No instructions to show: the rest of the order is there
-              });
-          }
+                  paymentInstructionsOf(data?.paymentMethod),
+                );
+              setShipments(
+                Array.isArray(data?.shipments) ? data.shipments : [],
+              );
+            })
+            .catch(() => {
+              // No instructions or tracking to show: the rest of the order is there
+            });
         } else {
           setError("Order not found");
         }
@@ -239,16 +257,6 @@ const SingleOrder = () => {
     }, 0),
   );
 
-  // The order's own date (not today's)
-  const createdAt = order.createdAtIso ? new Date(order.createdAtIso) : null;
-  const orderDate =
-    createdAt && !Number.isNaN(createdAt.getTime())
-      ? createdAt.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-        })
-      : "";
   const paymentMethodName =
     order.paymentMethod?.method || order.billingInformation?.paymentMethod;
 
@@ -283,7 +291,13 @@ const SingleOrder = () => {
             </div>
             <div className="clear-both">
               <dt className="float-left mr-[5px]">Order date:</dt>
-              <dd className="m-0">{orderDate}</dd>
+              <dd className="m-0">
+                {formatDateTime(
+                  order?.createdAtIso ?? order?.createdAt,
+                  DateTimeFormat.MEDIUM_DATE,
+                  "",
+                )}
+              </dd>
             </div>
             <div className="clear-both">
               <dt className="float-left mr-[5px]">Order total:</dt>
@@ -515,6 +529,55 @@ const SingleOrder = () => {
           </button>
         </div>
       </div>
+
+      {/* Shipments with tracking (like BigCommerce's account order page) */}
+      {shipments.length > 0 && (
+        <section className="mt-[21px] border border-line bg-card-bg">
+          <h5 className="p-[21px] border-b border-line text-[15px] leading-[18px] text-text-secondary">
+            Shipments
+          </h5>
+          <ul className="list-none p-0 m-0">
+            {shipments.map((shipment, index) => (
+              <li
+                key={shipment.id ?? index}
+                className={cn(
+                  "p-[21px] text-[14px] leading-[21px] text-text-secondary",
+                  index !== shipments.length - 1 && "border-b border-line",
+                )}
+              >
+                <div>
+                  Shipped:{" "}
+                  {shipment.dateShippedFormatted || shipment.dateShipped || "-"}
+                  {shipment.shippingMethodName
+                    ? ` · ${shipment.shippingMethodName}`
+                    : ""}
+                </div>
+                {shipment.trackingNumber && (
+                  <div>
+                    Tracking
+                    {shipment.trackingCarrier
+                      ? ` (${shipment.trackingCarrier})`
+                      : ""}
+                    :{" "}
+                    {shipment.trackingUrl ? (
+                      <a
+                        href={shipment.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-confirmation"
+                      >
+                        {shipment.trackingNumber}
+                      </a>
+                    ) : (
+                      shipment.trackingNumber
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };
