@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import {
   apiErrorMessage,
   fetchReturn,
@@ -126,7 +127,10 @@ const ReturnDetail = () => {
         {(ret.items ?? []).map((item, index, list) => (
           <div
             key={item.orderItemId}
-            className={`flex items-center gap-[14px] p-[14px] ${index !== list.length - 1 ? "border-b border-line" : ""}`}
+            className={cn(
+              "flex items-center gap-[14px] p-[14px]",
+              index !== list.length - 1 && "border-b border-line",
+            )}
           >
             <div className="relative w-[75px] h-[63px] shrink-0">
               <Image

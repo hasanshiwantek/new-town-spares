@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import {
   apiErrorMessage,
   apiFieldErrors,
@@ -196,7 +197,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
   const notice = (title: string, message: string, isError = false) => (
     <div className="border border-line p-[28px] text-center">
       <p
-        className={`text-[16px] leading-[24px] mb-[7px] ${isError ? "text-confirmation" : ""}`}
+        className={cn(
+          "text-[16px] leading-[24px] mb-[7px]",
+          isError && "text-confirmation",
+        )}
       >
         {title}
       </p>
@@ -293,7 +297,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                   return (
                     <div
                       key={item.orderItemId}
-                      className={`grid grid-cols-1 min-[801px]:grid-cols-12 items-center text-[14px] leading-[21px] ${index !== items.length - 1 ? "border-b border-line" : ""}`}
+                      className={cn(
+                        "grid grid-cols-1 min-[801px]:grid-cols-12 items-center text-[14px] leading-[21px]",
+                        index !== items.length - 1 && "border-b border-line",
+                      )}
                     >
                       <div className="min-[801px]:col-span-7 p-[11px] flex justify-between gap-4 min-[801px]:block min-w-0">
                         <span className="min-[801px]:hidden text-[13px] shrink-0">
@@ -350,7 +357,11 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                                 )
                               }
                               disabled={submitting}
-                              className={`${inputClass} !w-[80px] !h-[36px] !px-[10px] ${rowError ? "!border-confirmation" : ""}`}
+                              className={cn(
+                                inputClass,
+                                "!w-[80px] !h-[36px] !px-[10px]",
+                                rowError && "!border-confirmation",
+                              )}
                             >
                               {Array.from(
                                 { length: item.quantityReturnable + 1 },
@@ -364,7 +375,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                           )}
                         </div>
                         {rowError && (
-                          <p className={`${errorText} text-right`}>
+                          <p className={cn(errorText, "text-right")}>
                             {rowError}
                           </p>
                         )}
@@ -398,7 +409,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                             setFieldErrors((prev) => withoutKey(prev, "reason"));
                           }}
                           disabled={submitting}
-                          className={`${inputClass} ${fieldErrors.reason ? "!border-confirmation" : ""}`}
+                          className={cn(
+                            inputClass,
+                            fieldErrors.reason && "!border-confirmation",
+                          )}
                         >
                           <option value="">Select reason</option>
                           {reasons.map((reason) => (
@@ -428,7 +442,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                             );
                           }}
                           disabled={submitting}
-                          className={`${inputClass} ${fieldErrors.returnAction ? "!border-confirmation" : ""}`}
+                          className={cn(
+                            inputClass,
+                            fieldErrors.returnAction && "!border-confirmation",
+                          )}
                         >
                           <option value="">Select action</option>
                           {actions.map((action) => (
@@ -459,7 +476,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                       maxLength={COMMENTS_MAX}
                       onChange={(e) => setComments(e.target.value)}
                       disabled={submitting}
-                      className={`${inputClass} !h-[154px] py-[10px] resize-none`}
+                      className={cn(inputClass, "!h-[154px] py-[10px] resize-none")}
                       placeholder="Write your comments..."
                     />
                     {fieldErrors.comments && (
@@ -482,7 +499,10 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className={`${primaryBtnClass} flex items-center justify-center gap-2`}
+                    className={cn(
+                      primaryBtnClass,
+                      "flex items-center justify-center gap-2",
+                    )}
                   >
                     {submitting ? (
                       <>

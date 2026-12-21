@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import {
   apiErrorMessage,
   fetchMyReturns,
@@ -123,7 +124,10 @@ const ReturnOrder = () => {
 
   return (
     <div
-      className={`flex flex-col gap-4 max-w-[800px] mx-auto ${loading ? "opacity-60" : ""}`}
+      className={cn(
+        "flex flex-col gap-4 max-w-[800px] mx-auto",
+        loading && "opacity-60",
+      )}
     >
       {returns.map((ret) => {
         const count = returnItemCount(ret);

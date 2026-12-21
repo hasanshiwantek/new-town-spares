@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import {
   formatOrderAmount,
   formatReturnDate,
@@ -29,7 +30,10 @@ const RefundList = ({
         return (
           <li
             key={refund.id}
-            className={`p-[21px] text-[14px] leading-[21px] text-text-secondary ${index !== refunds.length - 1 ? "border-b border-line" : ""}`}
+            className={cn(
+              "p-[21px] text-[14px] leading-[21px] text-text-secondary",
+              index !== refunds.length - 1 && "border-b border-line",
+            )}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-[21px] gap-y-[5px]">
               <span>
