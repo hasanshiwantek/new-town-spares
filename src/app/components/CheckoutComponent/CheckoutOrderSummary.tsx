@@ -1,5 +1,9 @@
 "use client";
 import { useCouponLabel } from "@/hooks/useCouponLabel";
+import {
+  useDraftCustomItems,
+  useFormatDraftAmount,
+} from "@/hooks/useDraftCustomItems";
 import type { OrderTotals } from "@/hooks/useFormatPrice";
 import { Exact, formatShown, Money } from "@/lib/money";
 import Image from "next/image";
@@ -55,6 +59,11 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
 }) => {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
+  // A draft order's custom products, listed after the cart's products
+  const draftCustomItems = useDraftCustomItems();
+  const formatDraftAmount = useFormatDraftAmount();
+  // Counted the way the cart's lines are (one per line)
+  const itemCount = cart.length + draftCustomItems.length;
   // Shows a line from `totals` so every line and the total add up exactly;
   // falls back to converting the USD amount while rates are loading.
   const amount = (pick: (t: OrderTotals) => Money | Exact, usd: number) =>
@@ -107,7 +116,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
       </div>
 
       <div className="text-[13px] text-[#333333] px-[19.5px] pt-[19.5px]">
-        {cart.length} Item{cart.length !== 1 ? "s" : ""}
+        {itemCount} Item{itemCount !== 1 ? "s" : ""}
       </div>
 
       {/* Cart Items */}
@@ -136,6 +145,33 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             </div>
           </div>
         ))}
+        {/* A draft's custom products (no image); their lines follow the
+            cart's in the quote */}
+        {draftCustomItems.map((item, index) => {
+          const line = totals?.exact.lines[cart.length + index];
+          return (
+            <div
+              key={`custom-${item.orderItemId}`}
+              className="flex items-start gap-4"
+            >
+              <div className="w-[60px] shrink-0" />
+              <div className="flex-1 flex min-w-0 gap-4">
+                <p className="flex-1 text-[13px] leading-[19.5px] text-[#333333]">
+                  {item.quantity} x {item.name}
+                </p>
+                <p className="text-[13px] text-[#333333] whitespace-nowrap">
+                  {line
+                    ? formatShown(line)
+                    : formatDraftAmount(
+                        item.price,
+                        item.quantity,
+                        item.currencyCode,
+                      )}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Coupon */}

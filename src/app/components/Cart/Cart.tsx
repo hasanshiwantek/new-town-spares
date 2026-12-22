@@ -1,8 +1,9 @@
 "use client";
 import { useCartRate } from "@/hooks/useFormatPrice";
+import { draftAddressOf, useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
-import { fetchCartList } from "@/redux/slices/cartsSlice";
+import { fetchCartList, setDraftAddress } from "@/redux/slices/cartsSlice";
 import {
   fetchLoadSavedQuote,
   removeCoupon,
@@ -14,7 +15,7 @@ import {
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CartList from "./CartList";
 import CartLoadingOverlay from "./CartLoadingOverlay";
@@ -28,11 +29,18 @@ const Cart = () => {
   const quoteToken = searchParams.get("quoteToken");
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
   const auth = useAppSelector((state: RootState) => state?.auth);
+  const router = useRouter();
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  // A draft order's custom products, shown after the cart's products
+  const draftCustomItems = useDraftCustomItems();
   const { loading: cartUpdating, cartLoading } = useAppSelector(
     (state: RootState) => state.carts,
   );
   const isLoggedIn = Boolean(auth?.isAuthenticated);
+  const hasItems = cart?.length > 0 || draftCustomItems.length > 0;
+  const totalItems =
+    (cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0) +
+    draftCustomItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
   const toCartRate = useCartRate();
   const [quoteLoading, setQuoteLoading] = useState(shouldLoadQuote);
 
@@ -67,6 +75,11 @@ const Cart = () => {
         await saveQuoteShipping(response, list.payload?.data);
         // A reload would load the draft again over the shopper's changes
         window.history.replaceState(null, "", "/cart");
+        // A draft with only custom products: straight to checkout. It has no
+        // cart rows to save its address on, so checkout gets it from the store
+        const isCustomOnly = response?.isCustomOnly === true;
+        dispatch(setDraftAddress(isCustomOnly ? draftAddressOf(response) : null));
+        if (isCustomOnly) router.push("/checkout");
       })
       .catch((error) => {
         if (error) {
@@ -98,17 +111,13 @@ const Cart = () => {
           </div>
 
           <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
-            Your Cart (
-            {cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0}{" "}
-            items)
+            Your Cart ({totalItems} items)
           </p>
         </div>
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
           <div
-            className={
-              cart?.length ? "w-full min-[1261px]:w-[68.3%]" : "w-full"
-            }
+            className={hasItems ? "w-full min-[1261px]:w-[68.3%]" : "w-full"}
           >
             <CartList />
             {isLoggedIn ? (
@@ -125,7 +134,7 @@ const Cart = () => {
             )}
           </div>
 
-          {cart?.length > 0 && (
+          {hasItems && (
             <div className="relative w-full min-[801px]:w-[49.9%] min-[1261px]:w-[30%]">
               <OrderSummary />
               {(cartUpdating || cartLoading || quoteLoading) && (

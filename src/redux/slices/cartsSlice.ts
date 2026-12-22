@@ -19,8 +19,39 @@ interface ShippingRates {
   cartIds: number[]; // ya string[]
   rate: any;
 }
+// A custom product on a draft order (not in the catalog). `cart/list` sends
+// them in `draftCustomItems`, apart from the cart rows: they are shown, but
+// never sent in products[] (the backend adds their price itself)
+export interface DraftCustomItem {
+  orderItemId: number;
+  isCustom: true;
+  name: string;
+  sku?: string | null;
+  quantity: number;
+  price: number;
+  lineTotal: number;
+  currencyCode?: string;
+}
+
+// The address of a draft order opened from its link, as checkout's fields
+export interface DraftAddress {
+  firstName: string;
+  lastName: string;
+  company: string;
+  phone: string;
+  address1: string;
+  address2: string;
+  city: string;
+  country: string;
+  state: string;
+  zip: string;
+}
+
 interface CartState {
   items: CartItem[];
+  draftCustomItems: DraftCustomItem[];
+  // Set only for a draft with only custom products (see Cart.tsx)
+  draftAddress: DraftAddress | null;
   loading: boolean;
   cartLoading: boolean;
   redirectToCart: string | null;
@@ -184,6 +215,8 @@ const saveCartToCheckoutStorage = (items: CartItem[]) => {
 
 const initialState: CartState = {
   items: [],
+  draftCustomItems: [],
+  draftAddress: null,
   loading: false,
   cartLoading: false,
   redirectToCart: "false",
@@ -242,6 +275,11 @@ const cartsSlice = createSlice({
     },
     clearCart: (state) => {
       state.items = [];
+      state.draftCustomItems = [];
+      state.draftAddress = null;
+    },
+    setDraftAddress: (state, action: PayloadAction<DraftAddress | null>) => {
+      state.draftAddress = action.payload;
     },
     // ✅ Restore Cart from localStorage
     restoreCart: (state, action: PayloadAction<any[]>) => {
@@ -285,8 +323,14 @@ const cartsSlice = createSlice({
       })
       .addCase(fetchCartList.fulfilled, (state, action) => {
         state.cartLoading = false;
+        state.draftCustomItems = Array.isArray(action.payload?.draftCustomItems)
+          ? action.payload.draftCustomItems
+          : [];
+        // A draft with only custom products has no cart rows, but isn't empty
         state.redirectToCart =
-          action.payload?.data?.length == 0 ? "true" : "false";
+          action.payload?.data?.length == 0 && !state.draftCustomItems.length
+            ? "true"
+            : "false";
         state.items =
           action.payload?.data?.map((item: any) => ({
             ...item.product,
@@ -296,6 +340,7 @@ const cartsSlice = createSlice({
       })
       .addCase(fetchCartList.rejected, (state, action) => {
         state.cartLoading = false;
+        state.draftCustomItems = [];
         state.redirectToCart = "true";
         state.error = rejectedMessage(action, "Failed to load cart");
       })
@@ -339,6 +384,7 @@ export const {
   decreaseQty,
   updateQty,
   clearCart,
+  setDraftAddress,
   restoreCart,
 } = cartsSlice.actions;
 

@@ -20,6 +20,10 @@ import {
   useOrderCalculate,
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
+import {
+  draftCustomItemsBaseTotal,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
@@ -251,10 +255,22 @@ const CheckoutForm = () => {
   const { loading, redirectToCart, cartLoading } = useAppSelector(
     (state: RootState) => state?.carts,
   );
+  // A draft order's custom products: shown and priced (by the backend) with
+  // the order, never sent in products[]
+  const draftCustomItems = useDraftCustomItems();
+  // Something to check out: cart products, or a draft's custom products
+  // (a draft can have only custom products)
+  const hasOrderItems = cart?.length > 0 || draftCustomItems.length > 0;
+  // The address of a draft with only custom products (null for other carts)
+  const savedDraftAddress = useAppSelector(
+    (state: RootState) => state.carts.draftAddress,
+  );
+  const draftAddress =
+    !cart?.length && draftCustomItems.length > 0 ? savedDraftAddress : null;
   // The cart has loaded: it has items, or the fetch came back empty/failed
   // (the slice sets redirectToCart then)
   const cartReady =
-    cart?.length > 0 || (!cartLoading && redirectToCart === "true");
+    hasOrderItems || (!cartLoading && redirectToCart === "true");
   const auth = useAppSelector((state: RootState) => state?.auth);
 
   // ADD COUPON STATE FROM REDUX
@@ -330,14 +346,14 @@ const CheckoutForm = () => {
   // doesn't update redirectToCart). Not after an order is placed: the
   // cart is cleared then on the way to the order page.
   const cartIsEmpty =
-    cart?.length === 0 &&
+    !hasOrderItems &&
     !cartLoading &&
     !loading &&
     (redirectToCart === "true" || isCheckoutReady);
   // Never show the steps and a $0 summary for an empty cart: the skeleton
   // stays up until the redirect lands
   const showCheckout =
-    isCheckoutReady && (cart?.length > 0 || skipEmptyCartCheckRef.current);
+    isCheckoutReady && (hasOrderItems || skipEmptyCartCheckRef.current);
   useEffect(() => {
     if (!cartIsEmpty || skipEmptyCartCheckRef.current) {
       emptyCartWarningShownRef.current = false;
@@ -471,11 +487,13 @@ const CheckoutForm = () => {
   const watchedShippingMethod = watch("shippingMethod");
   // Memoized calculations
   const subtotal = useMemo(() => {
-    return cart.reduce(
-      (acc, item) => acc + Number(item.price) * (item.quantity || 1),
-      0,
+    return (
+      cart.reduce(
+        (acc, item) => acc + Number(item.price) * (item.quantity || 1),
+        0,
+      ) + draftCustomItemsBaseTotal(draftCustomItems, baseCurrency)
     );
-  }, [cart]);
+  }, [cart, draftCustomItems, baseCurrency]);
 
   useEffect(() => {
     const detectCountry = async () => {
@@ -512,6 +530,16 @@ const CheckoutForm = () => {
   }, [setValue]);
 
   useEffect(() => {
+    // Only fills in what the cart had saved. Once an offered method is
+    // chosen, this is the answer to saving that choice, and may still carry
+    // the old rate (a draft's "custom"): it must not undo the choice.
+    const chosen = getValues("shippingMethod");
+    const methodChosen =
+      !!chosen &&
+      !!shippingRates?.some(
+        (rate: any) => String(rate.service_type) === String(chosen),
+      );
+    if (methodChosen) return;
     if (shippingDetail?.country && !hasRestoredRef.current) {
       setValue("country", shippingDetail.country);
       setValue("state", shippingDetail.state);
@@ -616,10 +644,12 @@ const CheckoutForm = () => {
       },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      draftCustomItems,
     }),
     [
       selectedCurrency,
       cart,
+      draftCustomItems,
       selectedShippingRates,
       watchedCountry,
       watchedState,
@@ -675,9 +705,9 @@ const CheckoutForm = () => {
           : null;
     dispatch(
       setCartQuote({
-        totals: cart.length ? shown : null,
-        chargeTotal: cart.length && shown ? quote!.totals.total : null,
-        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
+        totals: hasOrderItems ? shown : null,
+        chargeTotal: hasOrderItems && shown ? quote!.totals.total : null,
+        coupon: hasOrderItems ? (quote?.raw.coupon ?? null) : null,
         loading: quoteLoading || shippingRatePending,
       }),
     );
@@ -686,7 +716,7 @@ const CheckoutForm = () => {
     serverPricing,
     quote,
     displayCurrency,
-    cart.length,
+    hasOrderItems,
     quoteLoading,
     shippingRatePending,
   ]);
@@ -1179,7 +1209,7 @@ const CheckoutForm = () => {
       payViaCheckoutSession &&
       currentStep === 4 &&
       !!stripeOption &&
-      cart.length > 0 &&
+      hasOrderItems &&
       chargeTotalMinor > 0 &&
       !chargeNotReadyMessage &&
       !shippingUpdating,
@@ -1293,7 +1323,7 @@ const CheckoutForm = () => {
     const currentState = getValues("state");
     const currentZip = getValues("zip");
 
-    if (currentCountry && currentState && currentZip && cart?.length) {
+    if (currentCountry && currentState && currentZip && hasOrderItems) {
       dispatch(
         fetchShippingRates({
           data: {
@@ -1380,7 +1410,7 @@ const CheckoutForm = () => {
     !auth?.isAuthenticated &&
     currentStep !== 4 &&
     !isMultiAddress &&
-    cart.length > 0 &&
+    hasOrderItems &&
     linkAmountWithoutShipping > 0;
 
   const getLinkShippingRates = useCallback(
@@ -1569,7 +1599,7 @@ const CheckoutForm = () => {
     !!storeStripe &&
     currentStep === 4 &&
     !!chargeCurrency &&
-    cart.length > 0 &&
+    hasOrderItems &&
     chargeTotalMinor > 0;
 
   // The same checks as "Place order", before the wallet opens
@@ -1963,6 +1993,7 @@ const CheckoutForm = () => {
       });
     };
     const restoreData = async () => {
+      let filledFromDraft = false;
       try {
         // No saved form must still fall through to the account details
         const result = await dispatch(getCheckoutForm())
@@ -2101,15 +2132,38 @@ const CheckoutForm = () => {
           String(saved?.firstName ?? "").trim() ||
           String(saved?.address1 ?? "").trim()
         );
-        if (!hasSavedDetails && auth?.isAuthenticated) {
+        if (draftAddress) {
+          // A draft with only custom products: its own address fills what the
+          // saved form left empty, or everything when nothing is saved. A
+          // detected country arriving later must not replace it.
+          hasRestoredRef.current = true;
+          const draftFields = Object.keys(
+            draftAddress,
+          ) as (keyof typeof draftAddress)[];
+          // Saved for another country: don't mix the two addresses
+          const otherAddress =
+            hasSavedDetails &&
+            !isEmpty(saved?.country) &&
+            saved.country !== draftAddress.country;
+          draftFields.forEach((field) => {
+            if (otherAddress) return;
+            if (hasSavedDetails && !isEmpty(saved?.[field])) return;
+            setValue(field, draftAddress[field]);
+            filledFromDraft = true;
+          });
+          if (isEmpty(getValues("email")) && auth?.user?.email)
+            setValue("email", auth.user.email);
+        } else if (!hasSavedDetails && auth?.isAuthenticated) {
           await fillFromAccount();
         }
       } catch (e) {
       } finally {
         // What was just restored is what the server already has: record it
-        // as saved, so the autosave doesn't send it straight back
+        // as saved, so the autosave doesn't send it straight back. Not what
+        // came from the draft: that isn't saved yet, and a reload needs it.
         const restored = buildFormPayload(getValues());
-        if (restored) lastSavedFormRef.current = JSON.stringify(restored);
+        if (restored && !filledFromDraft)
+          lastSavedFormRef.current = JSON.stringify(restored);
         isRestored.current = true;
         setIsCheckoutReady(true);
         setTimeout(() => {
@@ -2402,7 +2456,7 @@ const CheckoutForm = () => {
               </div>
 
               {/* STEP 4: Payment */}
-              {cart?.length > 0 && (
+              {hasOrderItems && (
                 <div
                   ref={(el) => {
                     stepRefs.current[4] = el;

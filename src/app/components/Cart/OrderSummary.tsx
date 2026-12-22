@@ -8,6 +8,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  draftCustomItemsBaseTotal,
+  draftCustomItemsCount,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
+import {
+  useBaseCurrency,
   useCartRate,
   useFormatRate,
   useMoney,
@@ -109,9 +115,15 @@ const OrderSummary = () => {
     shippingData.country,
   );
 
+  // A draft's custom products count in the subtotal and item count too
+  const draftCustomItems = useDraftCustomItems();
+  const baseCurrency = useBaseCurrency();
   const subtotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  }, [cart]);
+    return (
+      cart.reduce((sum, item) => sum + item.price * item.quantity, 0) +
+      draftCustomItemsBaseTotal(draftCustomItems, baseCurrency)
+    );
+  }, [cart, draftCustomItems, baseCurrency]);
 
   // The rate saved on the cart (from the shipping API, fixed and free
   // shipping included); it carries its own currency
@@ -127,7 +139,9 @@ const OrderSummary = () => {
     [selectedShippingRates, moneyToUsd, ofRate],
   );
 
-  const totalItems = cart?.reduce((sum, i) => sum + (i?.quantity || 0), 0);
+  const totalItems =
+    cart?.reduce((sum, i) => sum + (i?.quantity || 0), 0) +
+    draftCustomItemsCount(draftCustomItems);
   // Total before discount
   const totalBeforeDiscount = subtotal + shipping;
   const shippingCost = Number(savedShippingRate?.total_charge) || 0;
@@ -278,12 +292,12 @@ const OrderSummary = () => {
   };
 
   const handleProceedToCheckout = useCallback(() => {
-    if (!cart.length) {
+    if (!cart.length && !draftCustomItems.length) {
       errorMessage("Please add something");
       return;
     }
     router.push("/checkout");
-  }, [cart.length, router]);
+  }, [cart.length, draftCustomItems.length, router]);
 
   useEffect(() => {
     // if (shippingDetail?.country) return; // already hai, mat karo

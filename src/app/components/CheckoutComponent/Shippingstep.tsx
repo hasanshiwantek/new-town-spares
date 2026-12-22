@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { countriesWithoutPostalCode } from "@/const/country-level";
 import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
+import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -173,6 +174,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     (state: RootState) => state.currency.selectedCurrency,
   );
   const cart = useAppSelector((state: RootState) => state?.carts?.items);
+  const draftCustomItems = useDraftCustomItems();
   const auth = useAppSelector((state: RootState) => state?.auth);
   const shippingCostLoading = useAppSelector(
     (state: RootState) => state.shippingZone?.loading,
@@ -243,10 +245,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       zip?.trim()
     );
   }, [firstName, lastName, address1, city, country, zip]);
-  const hasCart = (cart?.length ?? 0) > 0;
+  // A draft with only custom products needs shipping rates too
+  const hasCart = (cart?.length ?? 0) > 0 || draftCustomItems.length > 0;
   useEffect(() => {
     if (!city?.trim() && !country?.trim() && !zip?.trim()) return;
-    if (country?.trim() && cart?.length && (!hasPostalCode || zip?.trim())) {
+    if (country?.trim() && hasCart && (!hasPostalCode || zip?.trim())) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -633,7 +636,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           item?.country?.trim() &&
                           item?.zip?.trim() &&
                           item?.state?.trim() &&
-                          cart?.length
+                          hasCart
                         ) {
                           const pkg = calculatePackage(cart);
                           dispatch(
@@ -843,6 +846,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     render={({ field }) => (
                       <Select
                         onValueChange={(val) => {
+                          // The dropdown sends "" by itself when the value is
+                          // set before its options load: not a choice, and it
+                          // would wipe the restored country and state
+                          if (!val) return;
                           field.onChange(val);
                           setValue("state", ""); //  state reset
                           if (countriesWithoutPostalCode.includes(val)) {
@@ -899,7 +906,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           <Select
                             // field.onChange sets the value; register's onChange
                             // wants a DOM event, not the picked code
-                            onValueChange={field.onChange}
+                            // ("" is the dropdown's own, as for country)
+                            onValueChange={(val) => {
+                              if (val) field.onChange(val);
+                            }}
                             value={field.value}
                           >
                             <SelectTrigger

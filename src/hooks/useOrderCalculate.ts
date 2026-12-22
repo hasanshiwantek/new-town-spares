@@ -2,6 +2,7 @@ import { totalsFromExact, type OrderTotals } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { money } from "@/lib/money";
+import type { DraftCustomItem } from "@/redux/slices/cartsSlice";
 import { removeCoupon } from "@/redux/slices/couponSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
@@ -57,6 +58,10 @@ export type CalculateInput = {
   destination: CalculateDestination;
   coupon: { id?: number; couponCode?: string } | null;
   manualDiscountUsd: number;
+  // A draft order's custom products (cart/list `draftCustomItems`). Never
+  // sent: the backend adds them to the draft's total itself. They let a
+  // draft with only custom products be priced, and give their lines.
+  draftCustomItems?: DraftCustomItem[];
 };
 
 type QuoteCurrency = {
@@ -88,7 +93,14 @@ type CalculateResponse = {
   shippingCost?: number;
   convertedTax?: number;
   matchedRate?: any;
-  items?: { productId: number; quantity: number; lineTotal: number }[];
+  items?: {
+    productId: number | null;
+    quantity: number;
+    lineTotal: number;
+    // A draft's custom product (productId is null)
+    isCustom?: boolean;
+    orderItemId?: number;
+  }[];
 };
 
 export type OrderQuote = {
@@ -179,6 +191,7 @@ const toDisplayTotals = (
 const toQuote = (
   data: CalculateResponse,
   cart: CalculateInput["cart"],
+  draftCustomItems: DraftCustomItem[] = [],
 ): OrderQuote => {
   const currency = data.currency.code.toUpperCase();
   const rate = Number(data.currency.exchangeRate) || 0;
@@ -187,12 +200,29 @@ const toQuote = (
   // with the dashboard's decimal places). The charged total is its `amount`;
   // the total shown is its unrounded `amountDecimal`.
   const exactTotal = Number(data.amountDecimal);
-  const lines = cart.map((item) => {
+  const cartLines = cart.map((item) => {
     const line = data.items?.find(
-      (i) => String(i.productId) === String(item.id),
+      (i) => !i.isCustom && String(i.productId) === String(item.id),
     );
     return Number(line?.lineTotal) || 0;
   });
+  // A draft's custom products come after the cart's lines, in the order
+  // cart/list lists them, so the subtotal includes them. Matched by order
+  // line, else by position; without a backend line, their own total
+  // (in the store default) at the quote's rate.
+  const customLines = (data.items ?? []).filter((i) => i.isCustom);
+  const draftLines = draftCustomItems.map((item, index) => {
+    const line =
+      customLines.find(
+        (i) =>
+          i.orderItemId != null &&
+          String(i.orderItemId) === String(item.orderItemId),
+      ) ?? customLines[index];
+    return line
+      ? Number(line.lineTotal) || 0
+      : (Number(item.lineTotal) || 0) * rate;
+  });
+  const lines = [...cartLines, ...draftLines];
   const amounts = {
     lines,
     couponDiscount: Number(data.convertedCouponDiscount) || 0,
@@ -253,18 +283,25 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
       if (!res.data?.status || !res.data?.data) {
         throw new Error(res.data?.message || "Couldn't calculate the total.");
       }
-      return toQuote(res.data.data, next.cart);
+      return toQuote(res.data.data, next.cart, next.draftCustomItems);
     },
     [currencyPayload],
   );
 
-  const key = JSON.stringify(buildCalculateRequest(input, currencyPayload));
+  // A draft's custom products aren't in the request, but a change to them
+  // still re-prices the order
+  const draftCustomItems = input.draftCustomItems ?? [];
+  const key = JSON.stringify([
+    buildCalculateRequest(input, currencyPayload),
+    draftCustomItems.map((i) => [i.orderItemId, i.quantity, i.lineTotal]),
+  ]);
   const latest = useRef(input);
   const droppedCoupon = useRef<string | null>(null);
   latest.current = input;
 
   useEffect(() => {
-    if (!input.cart.length || !currencyPayload) {
+    // Nothing to price: no cart rows and no custom products on a draft
+    if ((!input.cart.length && !draftCustomItems.length) || !currencyPayload) {
       setQuote(null);
       setLoading(false);
       return;

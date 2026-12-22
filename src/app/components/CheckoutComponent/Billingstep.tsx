@@ -425,6 +425,9 @@ const BillingStep: React.FC<BillingStepProps> = ({
               render={({ field }) => (
                 <Select
                   onValueChange={(val) => {
+                    // "" comes from the dropdown itself when the value is set
+                    // before its options load, never from the shopper
+                    if (!val) return;
                     field.onChange(val);
                     setValue("billingState", "");
                     if (countriesWithoutPostalCode.includes(val)) {
@@ -479,6 +482,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   render={({ field }) => (
                     <Select
                       onValueChange={(val) => {
+                        if (!val) return; // as for country
                         field.onChange(val);
                         setValue("billingCity", "");
                         setValue("billingZip", "");

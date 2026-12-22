@@ -1,5 +1,9 @@
 "use client";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  useDraftCustomItems,
+  useFormatDraftAmount,
+} from "@/hooks/useDraftCustomItems";
 import { useFormatLine } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
@@ -16,7 +20,7 @@ import {
 } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
-import { X } from "lucide-react";
+import { Image as ImageIcon, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -31,6 +35,9 @@ import {
 const CartList = () => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  // A draft order's custom products: listed after the cart's products
+  const draftCustomItems = useDraftCustomItems();
+  const formatDraftAmount = useFormatDraftAmount();
   // Line totals rounded the same way as the order summary (unit price × qty)
   const formatLine = useFormatLine();
   const [quantities, setQuantities] = useState<{
@@ -121,7 +128,9 @@ const CartList = () => {
     }
   };
 
-  const isEmpty = !cart?.length;
+  const hasCartItems = cart?.length > 0;
+  // A draft with only custom products isn't empty
+  const isEmpty = !hasCartItems && !draftCustomItems.length;
   const isInitialLoading = loading || cartLoading;
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
@@ -156,6 +165,17 @@ const CartList = () => {
     </button>
   );
 
+  // Stands in for the image a draft's custom product doesn't have, in the same
+  // space a catalog product's image takes
+  const imagePlaceholder = (className: string) => (
+    <div
+      aria-hidden="true"
+      className={`${className} aspect-square flex items-center justify-center border border-[#ebebeb] bg-[#fafafa] text-[#b5b5b5]`}
+    >
+      <ImageIcon className="w-2/5 h-2/5" strokeWidth={1} />
+    </div>
+  );
+
   return (
     <div
       className={
@@ -176,7 +196,7 @@ const CartList = () => {
 
       {isInitialLoading ? (
         <CartListSkeleton />
-      ) : cart?.length > 0 ? (
+      ) : !isEmpty ? (
         <div className="relative">
           {cart.map((item, idx) => (
             <div key={item?.id}>
@@ -295,6 +315,105 @@ const CartList = () => {
             </div>
           ))}
 
+          {/* A draft's custom products: a placeholder for the image, no
+              quantity change or remove */}
+          {draftCustomItems.map((item, idx) => (
+            <div
+              key={`custom-${item.orderItemId}`}
+              className={
+                hasCartItems || idx > 0 ? "border-t border-[#ebebeb]" : ""
+              }
+            >
+              {/* Mobile Layout */}
+              <div className="min-[801px]:hidden py-4">
+                {imagePlaceholder(
+                  "float-left w-[112px] min-[551px]:w-[167px] mr-5",
+                )}
+
+                <p className="text-[15px] leading-[18px] text-[#333333] break-words">
+                  {replaceNullWithPlaceholder(item.name, "N/A")}
+                </p>
+
+                <div className="clear-both pt-4">
+                  <div className="flex items-center gap-3 py-1">
+                    <span className="min-w-[90px] text-[14px] font-bold text-[#333333]">
+                      SKU
+                    </span>
+                    <span className="text-[14px] text-[#333333]">
+                      {replaceNullWithPlaceholder(item.sku, "N/A")}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 min-[551px]:grid-cols-3 gap-y-1">
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        Price
+                      </span>
+                      <span className="text-[14px] text-[#333333]">
+                        {formatDraftAmount(item.price, 1, item.currencyCode)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        Quantity
+                      </span>
+                      <span className="text-[15px] font-bold text-[#333333]">
+                        {item.quantity}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        Total
+                      </span>
+                      <strong className="text-[14px] font-bold text-[#333333]">
+                        {formatDraftAmount(
+                          item.price,
+                          item.quantity,
+                          item.currencyCode,
+                        )}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop Layout */}
+              <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] items-center pt-[11px] pb-[21px]">
+                <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
+                  {imagePlaceholder("w-[21%] shrink-0")}
+
+                  <p className="text-[15px] leading-[18px] text-[#333333] break-words min-w-0">
+                    {replaceNullWithPlaceholder(item.name, "N/A")}
+                  </p>
+                </div>
+
+                <p className="text-[14px] text-[#333333]">
+                  {replaceNullWithPlaceholder(item.sku, "N/A")}
+                </p>
+
+                <p className="text-[14px] text-[#333333] text-right pr-[11px]">
+                  {formatDraftAmount(item.price, 1, item.currencyCode)}
+                </p>
+
+                <p className="text-center text-[15px] font-bold text-[#333333]">
+                  {item.quantity}
+                </p>
+
+                <div className="flex items-center justify-end">
+                  <strong className="text-[14px] font-bold text-[#333333]">
+                    {formatDraftAmount(
+                      item.price,
+                      item.quantity,
+                      item.currencyCode,
+                    )}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          ))}
+
           {(loading || cartLoading || updatingQty) && <CartLoadingOverlay />}
         </div>
       ) : (
@@ -311,7 +430,8 @@ const CartList = () => {
         </div>
       )}
 
-      {!isEmpty && (
+      {/* Clears the cart's products; a draft's custom products can't be removed */}
+      {hasCartItems && (
         <div className="flex justify-end items-center">
           <button
             onClick={() => dispatch(clearAllCart())}
