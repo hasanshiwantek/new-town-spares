@@ -24,6 +24,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
 import { money, rateCurrency, toMajor } from "@/lib/money";
+import { placeOrderErrorMessage } from "@/lib/placeOrderError";
 import { cn, isEmpty } from "@/lib/utils";
 import {
   clearCart,
@@ -1547,9 +1548,10 @@ const CheckoutForm = () => {
       })
       .catch((err: any) => {
         fallBackFromLink(
-          err?.response?.data?.message ||
-            err?.message ||
+          placeOrderErrorMessage(
+            err,
             "We couldn't place your order. Please try again.",
+          ),
         );
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1792,17 +1794,10 @@ const CheckoutForm = () => {
       // }
       finishOrder(orderData, data);
     } catch (err: any) {
-      // A refused order (e.g. 422 when the total changed) may carry its
-      // reason in `error` instead of `message`; without either the shopper
-      // saw only axios's "Request failed with status code 422"
-      const body = err?.response?.data;
-      const message =
-        (typeof body?.message === "string" && body.message) ||
-        (typeof body?.error === "string" && body.error) ||
-        (err?.response?.status === 422
-          ? "We couldn't place your order because some details changed. Please check your order and try again."
-          : err?.message) ||
-        "An error occurred while processing your order.";
+      const message = placeOrderErrorMessage(
+        err,
+        "An error occurred while processing your order.",
+      );
 
       if (paidSessionId) {
         // The card was charged; the backend finishes the order from Stripe's

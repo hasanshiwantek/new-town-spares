@@ -69,6 +69,18 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --color-footer-text: var(--footer-text);
   --color-line: var(--line);
   --color-text-subtle: var(--text-subtle);
+  /* Account pages, forms and status colours (values in :root) */
+  --color-text-subtle: var(--text-subtle);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-on-brand: var(--text-on-brand);
+  --color-line: var(--line);
+  --color-input-focus: var(--input-focus);
+  --color-surface-muted: var(--surface-muted);
+  --color-confirmation-hover-light: var(--confirmation-hover-light);
+  --color-confirmation-tint: var(--confirmation-tint);
+  --color-status-badge: var(--status-badge);
+  --color-skeleton: var(--skeleton);
+  --color-overlay: var(--overlay);
 
   /* ✅ Add your Figma-based breakpoints here */
   --breakpoint-xs: 375px;
@@ -129,7 +141,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --confirmation-text: #2d2d2d;
   --color-text-primary: #545454;
   --color-text-secondary: #333333;
---page-bg: #f8f8f8;
+  --page-bg: #f8f8f8;
   --card-bg: #ffffff;
   --card-border: #e5e5e5;
   --heading: #1a1a1a;
@@ -137,10 +149,20 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --brand: #6b6b6b;
   --breadcrumb: #555555;
   --breadcrumb-link: #333333;
-  --footer-text: #FAFAFA;
+  --footer-text: #fafafa;
   --line: #ebebeb; /* card borders and row dividers */
   --text-subtle: #757575; /* secondary notes and hints */
-
+  --text-subtle: #757575; /* labels, hints */
+  --text-disabled: #999999;
+  --text-on-brand: #ffffff; /* text on confirmation / badges */
+  --line: #ebebeb; /* card and table borders */
+  --input-focus: #999999; /* input border on focus */
+  --surface-muted: #f5f5f5; /* table heads, notes */
+  --confirmation-hover-light: #e63e26; /* primary button hover */
+  --confirmation-tint: #fff4f2; /* error box background */
+  --status-badge: #bfbfbf;
+  --skeleton: #d1d5db; /* loading placeholders */
+  --overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
 }
 
 body {

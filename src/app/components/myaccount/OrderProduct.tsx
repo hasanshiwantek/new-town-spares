@@ -188,6 +188,8 @@ const OrderProduct = () => {
                       >
                         Invoice
                       </button>
+                      {/* Completed orders only; the form still says why
+                          when nothing can be returned */}
                       {item?.status === "Completed" && (
                         <button
                           onClick={(e) => handleReturnClick(e, item)}
@@ -241,8 +243,7 @@ const OrderProduct = () => {
         <ReturnItemsModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          orderId={selectedOrder?.orderNumber || null}
-          isSubmit={selectedOrder?.returnRequest?.isSubmit}
+          orderNumber={selectedOrder?.orderNumber || null}
           onSuccess={() => dispatch(fetchAccountOrders())}
         />
       )}

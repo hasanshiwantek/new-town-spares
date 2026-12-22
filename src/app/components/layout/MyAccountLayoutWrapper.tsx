@@ -39,9 +39,13 @@ const MyAccountTabs = () => {
   // On an order detail route (/my-account/orders/<id>) live shows the order
   // number as the page heading instead of the "Orders" tab name.
   const orderDetailMatch = pathname.match(/^\/my-account\/orders\/([^/]+)/);
+  // Same for a return's detail (/my-account/returns/<id>)
+  const returnDetailMatch = pathname.match(/^\/my-account\/returns\/([^/]+)/);
   const pageHeading = orderDetailMatch
     ? `Order #${decodeURIComponent(orderDetailMatch[1])}`
-    : getActiveTab();
+    : returnDetailMatch
+      ? `Return #${decodeURIComponent(returnDetailMatch[1])}`
+      : getActiveTab();
 
   return (
     <div>
