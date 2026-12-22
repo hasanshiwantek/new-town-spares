@@ -531,9 +531,7 @@ const CheckoutForm = () => {
   }, [setValue]);
 
   useEffect(() => {
-    // Only fills in what the cart had saved. Once an offered method is
-    // chosen, this is the answer to saving that choice, and may still carry
-    // the old rate (a draft's "custom"): it must not undo the choice.
+   
     const chosen = getValues("shippingMethod");
     const methodChosen =
       !!chosen &&
@@ -552,11 +550,10 @@ const CheckoutForm = () => {
     }
   }, [shippingDetail]);
 
-  // The shipping rate(s) the order will be charged for — one per destination
-  // in multi-address mode. Each rate keeps its own currency.
+  
   const selectedShippingRates = useMemo((): any[] => {
     if (isMultiAddress) {
-      return destinations.flatMap((dest) => {
+      return destinations.flatMap((dest:any) => {
         if (!dest.selectedShippingMethod) return [];
 
         // ✅ Per-dest rates check karo
@@ -607,17 +604,12 @@ const CheckoutForm = () => {
   ]);
   const tax = 0;
 
-  // Shipping in the store default currency — only for the backend fields that
-  // are in it (order payload, coupon check). The summary and the charge use
-  // `orderTotals` below.
+
   const shipping = useMemo(
     () => selectedShippingRates.reduce((sum, r) => sum + rateToUsd(r), 0),
     [selectedShippingRates, rateToUsd],
   );
 
-  // Summary + charge, worked out on the frontend in whole minor units. Used
-  // for multi-address orders (order-calculate prices one address only), and
-  // for the display currency when it differs from the charge currency.
   const orderTotals = useOrderTotals({
     cart,
     manualDiscountUsd: Number(manualDiscount) || 0,
@@ -626,12 +618,9 @@ const CheckoutForm = () => {
     taxUsd: tax,
   });
 
-  // Single address: the backend prices the order, and that quote is what
-  // the summary shows, Stripe charges and the order records
+
   const serverPricing = !isMultiAddress;
-  // What the order is priced on; place-order sends the same fields. The
-  // selected currency is sent even when it is display-only: the backend
-  // then prices in the default currency and records what the shopper saw.
+
   const calcInput = useMemo<CalculateInput>(
     () => ({
       currency: selectedCurrency,
@@ -660,14 +649,7 @@ const CheckoutForm = () => {
       manualDiscount,
     ],
   );
-  // A shipping method is chosen but its rate isn't here yet (rates still
-  // loading or being re-saved). Pricing now would send no shipping rate and
-  // the backend rejects it (422), so wait for the rate.
-  // Also wait for:
-  // - the saved form to be restored (pricing before that uses a partial address)
-  // - the first carrier quote for a quotable address: until it returns, the
-  //   only rate is the one saved on the cart, and pricing with it is redone
-  //   moments later with the fresh rate
+
   const addressQuotable =
     !!watchedCountry?.trim() &&
     !!watchedState?.trim() &&
@@ -685,16 +667,12 @@ const CheckoutForm = () => {
     notReadyMessage: quoteNotReadyMessage,
   } = useOrderCalculate(calcInput, serverPricing && !shippingRatePending);
 
-  // The backend decides the charge currency. A quote in another currency than
-  // the one Stripe would be set up for (e.g. the dashboard switched this
-  // currency to display-only since it loaded) must never be charged.
+
   const quoteCurrencyMismatch =
     serverPricing && !!quote && quote.chargeCurrency !== chargeCurrency;
   const serverQuote = quoteCurrencyMismatch ? null : quote;
 
-  // Publish this quote as the cart's quote, for the header cart and other
-  // cart totals: <CartQuoteSync /> stands down on single-address checkout so
-  // the order isn't priced twice (same shape it would publish)
+
   useEffect(() => {
     if (!serverPricing) return;
     const shown = !quote
@@ -722,13 +700,11 @@ const CheckoutForm = () => {
     shippingRatePending,
   ]);
 
-  // Totals in the charge currency, and as the summary shows them
+  
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
     : orderTotals.charge;
-  // Display-only currency: the backend's display amounts (displayAmountDecimal
-  // / displayShippingCost) — what the order records. The frontend conversion
-  // only for multi-address, or a backend without display amounts.
+
   const serverDisplayTotals =
     serverQuote?.displayTotals?.currency === displayCurrency
       ? serverQuote.displayTotals
@@ -762,13 +738,11 @@ const CheckoutForm = () => {
     [totalBeforeDiscount, discountTotal],
   );
 
-  // Exactly the total the summary shows (same rounded lines), in Stripe's
-  // minor units of the charge currency
+
   const chargeTotalMinor =
     chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, baseCurrency));
 
-  // Order payload amounts, in the charge currency — the same rounded amounts
-  // the summary shows and Stripe charges
+
   const chargeAmount = (
     key: "shipping" | "couponDiscount" | "manualDiscount",
     base: number,
@@ -786,9 +760,7 @@ const CheckoutForm = () => {
     Number(manualDiscount) || 0,
   );
 
-  // A shipping rate with its amounts in the charge currency (API rates are
-  // quoted in the selected currency; frontend-built fixed/free/flat rates are
-  // in the store default)
+
   const toChargeRate = useCallback(
     (rate: any) => {
       if (!rate || typeof rate !== "object") return rate;
@@ -820,8 +792,7 @@ const CheckoutForm = () => {
           couponCode: promoCode,
           total: totalBeforeDiscount,
           cart,
-          // The shipping saved on the cart (saved when a method is picked),
-          // not the address fields as currently typed
+         
           destination: couponDestinationOf(shippingDetail),
           shippingMethodId:
             getSavedShippingRate(shippingDetail)?.method_id ?? null,
@@ -876,9 +847,7 @@ const CheckoutForm = () => {
     [setValue],
   );
 
-  // Keep the selection on a method the store offers: when the list changes
-  // (currency/country switch) and the current one is gone, clear it so the
-  // customer picks again
+  
   useEffect(() => {
     if (paymentMethodsLoading) return;
     const current = getValues("paymentMethod");
@@ -916,8 +885,7 @@ const CheckoutForm = () => {
     },
     [paymentOptions, stripeMethodType],
   );
-  // The store's method code (e.g. "stripe", "bank_deposit") for the order.
-  // The express wallet buttons pay through Stripe too.
+  
   const paymentMethodCodeOf = useCallback(
     (value: string) => {
       if (["stripe", "credit_card", "apple_pay", "google_pay"].includes(value))

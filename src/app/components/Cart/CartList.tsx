@@ -35,10 +35,10 @@ import {
 const CartList = () => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts.items);
-  // A draft order's custom products: listed after the cart's products
+
   const draftCustomItems = useDraftCustomItems();
   const formatDraftAmount = useFormatDraftAmount();
-  // Line totals rounded the same way as the order summary (unit price × qty)
+
   const formatLine = useFormatLine();
   const [quantities, setQuantities] = useState<{
     [key: string]: number | string;
@@ -165,8 +165,7 @@ const CartList = () => {
     </button>
   );
 
-  // Stands in for the image a draft's custom product doesn't have, in the same
-  // space a catalog product's image takes
+ 
   const imagePlaceholder = (className: string) => (
     <div
       aria-hidden="true"
@@ -315,8 +314,7 @@ const CartList = () => {
             </div>
           ))}
 
-          {/* A draft's custom products: a placeholder for the image, no
-              quantity change or remove */}
+     
           {draftCustomItems.map((item, idx) => (
             <div
               key={`custom-${item.orderItemId}`}

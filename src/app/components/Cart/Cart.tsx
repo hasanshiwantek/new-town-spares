@@ -73,10 +73,9 @@ const Cart = () => {
         if (auth?.user?.id != response?.customer?.id) return;
         const list: any = await dispatch(fetchCartList());
         await saveQuoteShipping(response, list.payload?.data);
-        // A reload would load the draft again over the shopper's changes
+       
         window.history.replaceState(null, "", "/cart");
-        // A draft with only custom products: straight to checkout. It has no
-        // cart rows to save its address on, so checkout gets it from the store
+        
         const isCustomOnly = response?.isCustomOnly === true;
         dispatch(setDraftAddress(isCustomOnly ? draftAddressOf(response) : null));
         if (isCustomOnly) router.push("/checkout");
