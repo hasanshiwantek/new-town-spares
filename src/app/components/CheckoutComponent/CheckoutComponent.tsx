@@ -28,6 +28,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
 import { money, rateCurrency, toMajor } from "@/lib/money";
+import { placeOrderErrorMessage } from "@/lib/placeOrderError";
 import { cn, isEmpty } from "@/lib/utils";
 import {
   clearCart,
@@ -1563,9 +1564,10 @@ const CheckoutForm = () => {
       })
       .catch((err: any) => {
         fallBackFromLink(
-          err?.response?.data?.message ||
-            err?.message ||
+          placeOrderErrorMessage(
+            err,
             "We couldn't place your order. Please try again.",
+          ),
         );
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1808,10 +1810,10 @@ const CheckoutForm = () => {
       // }
       finishOrder(orderData, data);
     } catch (err: any) {
-      const message =
-        err.response?.data?.message ||
-        err.message ||
-        "An error occurred while processing your order.";
+      const message = placeOrderErrorMessage(
+        err,
+        "An error occurred while processing your order.",
+      );
 
       if (paidSessionId) {
         // The card was charged; the backend finishes the order from Stripe's

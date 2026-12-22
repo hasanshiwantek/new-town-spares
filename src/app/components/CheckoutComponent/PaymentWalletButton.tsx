@@ -12,6 +12,7 @@ import type {
   StripeExpressCheckoutElementConfirmEvent,
 } from "@stripe/stripe-js";
 import { useEffect, useMemo, useRef } from "react";
+import { placeOrderErrorMessage } from "@/lib/placeOrderError";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 
 // The Google Pay or Apple Pay button that takes the place of "Place order"
@@ -106,9 +107,10 @@ const WalletButton = ({
       await onPaid(paymentMethod.id, wallet);
     } catch (err: any) {
       fail(
-        err?.response?.data?.message ||
-          err?.message ||
+        placeOrderErrorMessage(
+          err,
           "We couldn't place your order. Please try again.",
+        ),
       );
     }
   };
