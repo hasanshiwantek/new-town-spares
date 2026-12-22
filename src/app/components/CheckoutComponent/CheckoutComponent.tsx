@@ -1887,7 +1887,7 @@ const CheckoutForm = () => {
         const email = auth?.user?.email || values.email || "";
         const shippingDestinations = destinations
           .filter((d) => d.address)
-          .map((d) => {
+          .map((d, index) => {
             const qty: Record<string, number> = {};
             d.allocatedItems?.forEach((slot) => {
               const id = slot.split("-")[0];
@@ -1899,10 +1899,16 @@ const CheckoutForm = () => {
               ) ?? null;
             const a = d.address!;
             return {
+              // An address the backend already has: update it, not add it
+              ...(d.consignmentId != null
+                ? { consignmentId: d.consignmentId }
+                : {}),
+              sequence: index + 1,
               address: {
                 firstName: a.firstName || "",
                 lastName: a.lastName || "",
                 company: a.company || "",
+                email,
                 phone: a.phone || "",
                 address1: a.address1 || "",
                 address2: a.address2 || "",
@@ -1911,10 +1917,6 @@ const CheckoutForm = () => {
                 zip: a.zip || "",
                 country: a.country || "",
               },
-              products: Object.entries(qty).map(([productId, quantity]) => ({
-                productId: Number(productId),
-                quantity,
-              })),
               ...(rate?.method_id != null
                 ? { methodId: Number(rate.method_id) }
                 : {}),
@@ -1922,12 +1924,51 @@ const CheckoutForm = () => {
               ...(d.selectedShippingMethod
                 ? { serviceType: d.selectedShippingMethod }
                 : {}),
+              ...(rate
+                ? {
+                    shippingMethod:
+                      rate.display_name || rate.displayName || "",
+                    // In the charge currency, as place-order sends it
+                    shippingCost: toChargeMajor(ofRate(rate)),
+                  }
+                : {}),
+              products: [
+                ...Object.entries(qty).map(([productId, quantity]) => {
+                  const item: any = cart.find(
+                    (c: any) => String(c.id) === productId,
+                  );
+                  return {
+                    isCustom: false,
+                    productId: Number(productId),
+                    quantity,
+                    ...(item?.price != null
+                      ? { price: Number(item.price) }
+                      : {}),
+                  };
+                }),
+                // Custom items from the saved form, as they came
+                ...(d.customProducts ?? []),
+              ],
             };
           });
         if (!email || !shippingDestinations.length) return null;
+        // Address 1 also at the top level, for readers of the single-address
+        // fields (cart page estimate, older restores)
+        const first = shippingDestinations[0];
         return {
           shippingFormData: {
             email,
+            firstName: first.address.firstName,
+            lastName: first.address.lastName,
+            company: first.address.company,
+            phone: first.address.phone,
+            address1: first.address.address1,
+            address2: first.address.address2,
+            city: first.address.city,
+            state: first.address.state,
+            zip: first.address.zip,
+            country: first.address.country,
+            shippingMethod: first.serviceType ?? "",
             newsletter: values.newsletter || false,
             orderComment: values.orderComment || "",
             billingSame: false,
@@ -1978,7 +2019,15 @@ const CheckoutForm = () => {
 
       return { shippingFormData, billingFormData };
     },
-    [auth?.user?.email, isMultiAddress, destinations, destShippingRates],
+    [
+      auth?.user?.email,
+      isMultiAddress,
+      destinations,
+      destShippingRates,
+      cart,
+      toChargeMajor,
+      ofRate,
+    ],
   );
   const cartKey = useMemo(
     () =>

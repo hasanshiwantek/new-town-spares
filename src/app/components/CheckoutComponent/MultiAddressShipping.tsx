@@ -392,6 +392,8 @@ const AllocateModal: React.FC<{
   };
 
   const totalLeft = cart.reduce((sum, item) => sum + getLeft(item.id), 0);
+  // Left to allocate 1 or more (this address's own units included)
+  const allocatableItems = cart.filter((item) => getLeft(item.id) > 0);
   const destIndex = destinations.findIndex((d) => d.id === currentDestId);
   const currentDest = destinations.find((d) => d.id === currentDestId);
   const anySelected = Object.values(quantities).some((q) => q > 0);
@@ -453,7 +455,14 @@ const AllocateModal: React.FC<{
             <div className="p-[13px] text-right">Left to allocate</div>
             <div className="p-[13px] text-right">Quantity</div>
           </div>
-          {cart.map((item) => {
+          {/* Only items this address can still take: one fully allocated to
+              other addresses has nothing left here, so it isn't listed */}
+          {allocatableItems.length === 0 && (
+            <p className="p-[13px] text-[13px] text-[#757575] border-b border-[#e1e6eb]">
+              All items are allocated to other destinations.
+            </p>
+          )}
+          {allocatableItems.map((item) => {
             const left = getLeft(item.id);
             const qty = quantities[String(item.id)] ?? 0;
             const img = item.image?.[0]?.path || item.image?.[0]?.url || "";

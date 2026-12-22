@@ -28,6 +28,11 @@ export interface QuoteDestination {
   // quote doesn't offer it
   selectedShippingMethod: string;
   showItems: boolean;
+  // The backend's consignment id, kept so a save updates the same address
+  consignmentId?: number | null;
+  // Custom items (isCustom / customItemId): not in the cart, so they can't
+  // be allocated; kept as they came and saved back with the address
+  customProducts?: any[];
 }
 
 type CartUnits = Array<{ id: string | number; quantity: number }>;
@@ -55,12 +60,15 @@ const toAddress = (a: any): QuoteDestination["address"] => ({
 const toDestinations = (
   entries: Array<{
     sequence?: number;
+    consignmentId?: number | null;
     address: any;
     items: any[];
     serviceType?: string | null;
   }>,
   cartItems: CartUnits,
 ): QuoteDestination[] => {
+  const isCustomItem = (item: any) =>
+    item?.isCustom === true || item?.customItemId != null;
   const left: Record<string, number> = {};
   const used: Record<string, number> = {};
   cartItems.forEach((item) => {
@@ -71,7 +79,9 @@ const toDestinations = (
   return entries
     .map((entry, index): QuoteDestination => {
       const allocatedItems: string[] = [];
+      const customProducts = entry.items.filter(isCustomItem);
       entry.items.forEach((item: any) => {
+        if (isCustomItem(item)) return;
         const key = String(item?.productId ?? item?.product_id ?? "");
         const qty = Math.min(Number(item?.quantity) || 0, left[key] || 0);
         for (let i = 0; i < qty; i++) {
@@ -86,9 +96,14 @@ const toDestinations = (
         allocatedItems,
         selectedShippingMethod: text(entry.serviceType),
         showItems: true,
+        consignmentId:
+          entry.consignmentId != null ? Number(entry.consignmentId) : null,
+        customProducts,
       };
     })
-    .filter((d) => d.allocatedItems.length > 0);
+    .filter(
+      (d) => d.allocatedItems.length > 0 || (d.customProducts?.length ?? 0) > 0,
+    );
 };
 
 // Saved quote: null when the draft isn't a multi-address one (or fewer than
@@ -107,6 +122,7 @@ export const destinationsFromQuote = (
   const destinations = toDestinations(
     consignments.map((c) => ({
       sequence: c?.sequence,
+      consignmentId: c?.id ?? null,
       address: c?.shippingAddress ?? c?.address,
       items: Array.isArray(c?.items) ? c.items : [],
       serviceType: c?.serviceType,
@@ -126,8 +142,13 @@ export const destinationsFromSavedForm = (
     ? shippingFormData.shippingDestinations
     : [];
   if (!shippingFormData?.isMultiAddress || !saved.length) return null;
+  const ordered = [...saved].sort(
+    (a, b) => (Number(a?.sequence) || 0) - (Number(b?.sequence) || 0),
+  );
   const destinations = toDestinations(
-    saved.map((d) => ({
+    ordered.map((d) => ({
+      sequence: d?.sequence,
+      consignmentId: d?.consignmentId ?? null,
       address: d?.address,
       items: Array.isArray(d?.products) ? d.products : [],
       serviceType: d?.serviceType ?? d?.service_type ?? null,
