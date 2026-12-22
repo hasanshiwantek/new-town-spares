@@ -9,6 +9,8 @@ import { RootState } from "@/redux/store";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
+  isMultiAddressOrder,
+  orderConsignments,
   orderCurrency,
   orderDisplayAmounts,
   orderLine,
@@ -16,6 +18,7 @@ import {
   paymentInstructionsOf,
 } from "../myaccount/helpers/OrderDetails";
 import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
+import OrderConsignments from "./OrderConsignments";
 import OrderInformationSummary from "./OrderInformationSummary";
 // Inner component that uses Stripe hooks
 const CheckoutForm = () => {
@@ -144,6 +147,11 @@ const CheckoutForm = () => {
     ? `*You were charged and invoiced ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}) for this order.`
     : null;
 
+  // Multi-address order: one order, one block per shipping address
+  const consignments = isMultiAddressOrder(customerOrderDetail)
+    ? orderConsignments(customerOrderDetail)
+    : [];
+
   // Set once this page's fetch has answered (found or not)
   const [orderLoadSettled, setOrderLoadSettled] = useState(false);
   useEffect(() => {
@@ -238,6 +246,30 @@ const CheckoutForm = () => {
                     <p className="whitespace-pre-line leading-7 text-[#545454]">
                       {paymentInstructions}
                     </p>
+                  </div>
+                )}
+
+                {consignments.length > 0 && (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold text-[#333333] mb-4">
+                      Shipping to {consignments.length} addresses
+                    </h3>
+                    <OrderConsignments
+                      consignments={consignments}
+                      money={(amount) =>
+                        formatAmount(amount, summary.currency, summary.symbol)
+                      }
+                      useDisplayAmounts={!!shownOrder}
+                      linePrice={
+                        shownOrder
+                          ? (item) =>
+                              shownOrder.linePrice({
+                                displayPrice: item.product?.displayPrice,
+                                price: item.price,
+                              })
+                          : undefined
+                      }
+                    />
                   </div>
                 )}
 

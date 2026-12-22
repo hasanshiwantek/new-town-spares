@@ -29,7 +29,10 @@ import {
   updateDestinationShippingMethod,
 } from "@/redux/slices/multiAddressSlice";
 import { fetchShippingRates } from "@/redux/slices/shippingSlice";
-import { City, Country, State } from "country-state-city";
+import {
+  useShippingCountries,
+  useShippingStates,
+} from "@/hooks/useShippingLocations";
 import { CheckCircle2, ChevronDown, ChevronUp, Info, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HiPencil } from "react-icons/hi2";
@@ -100,24 +103,14 @@ const AddressModal: React.FC<{
 }> = ({ open, value, onChange, onSave, onClose }) => {
   const [errors, setErrors] = useState<Record<string, string>>({}); // ✅ add
 
-  const countryList = useMemo(
-    () =>
-      Country.getAllCountries().map((c) => ({ name: c.name, code: c.isoCode })),
-    [],
+  // Only where the store ships, from the shipping API (same lists as the
+  // single-address form): GET web/shipping/countries and
+  // GET web/shipping/states?country=
+  const { countries: countryList, loading: countriesLoading } =
+    useShippingCountries();
+  const { states: stateList, loading: statesLoading } = useShippingStates(
+    value.country,
   );
-  const stateList = useMemo(() => {
-    if (!value.country) return [];
-    return State.getStatesOfCountry(value.country).map((s) => ({
-      name: s.name,
-      code: s.isoCode,
-    }));
-  }, [value.country]);
-  const cityList = useMemo(() => {
-    if (!value.country || !value.state) return [];
-    return City.getCitiesOfState(value.country, value.state).map((c) => ({
-      name: c.name,
-    }));
-  }, [value.country, value.state]);
 
   // ✅ add
   const handleSave = () => {
@@ -127,7 +120,9 @@ const AddressModal: React.FC<{
     if (!value.address1.trim()) e.address1 = "Address is required";
     if (!value.country.trim()) e.country = "Country is required";
     if (!value.city.trim()) e.city = "City is required";
-    if (!value.state.trim()) e.state = "State is required";
+    // Required only for a country the API lists states for
+    if (stateList.length > 0 && !value.state.trim())
+      e.state = "State is required";
     if (!value.zip.trim()) e.zip = "Zip code is required";
     if (Object.keys(e).length > 0) {
       setErrors(e);
@@ -255,12 +250,18 @@ const AddressModal: React.FC<{
             </label>
             <Select
               value={value.country}
-              onValueChange={(v) =>
-                onChange({ ...value, country: v, state: "", city: "", zip: "" })
-              }
+              onValueChange={(v) => {
+                onChange({ ...value, country: v, state: "", city: "", zip: "" });
+                setErrors((p) => ({ ...p, country: "", state: "" }));
+              }}
+              disabled={countriesLoading}
             >
               <SelectTrigger className="h-[42px] bg-white max-w-full">
-                <SelectValue placeholder="Select a country" />
+                <SelectValue
+                  placeholder={
+                    countriesLoading ? "Loading countries…" : "Select a country"
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
                 {countryList.map((c) => (
@@ -280,12 +281,21 @@ const AddressModal: React.FC<{
                 State/Province {!stateList.length && <span>(Optional)</span>}
               </label>
               {/* <label className="text-[13px] text-gray-700 mb-1 flex justify-between"><span>State/Province</span></label> */}
-              {stateList.length > 0 ? (
+              {statesLoading ? (
+                <div className="h-[42px] flex items-center px-3 border rounded-md bg-white text-[13px] text-gray-500">
+                  Loading states…
+                </div>
+              ) : stateList.length > 0 ? (
                 <Select
                   value={value.state}
-                  onValueChange={(v) => onChange({ ...value, state: v })}
+                  onValueChange={(v) => {
+                    onChange({ ...value, state: v });
+                    setErrors((p) => ({ ...p, state: "" }));
+                  }}
                 >
-                  <SelectTrigger className="h-[42px] bg-white">
+                  <SelectTrigger
+                    className={`h-[42px] bg-white ${errors.state ? "border-red-500" : ""}`}
+                  >
                     <SelectValue placeholder="Select a state" />
                   </SelectTrigger>
                   <SelectContent>
@@ -446,7 +456,8 @@ const AllocateModal: React.FC<{
           {cart.map((item) => {
             const left = getLeft(item.id);
             const qty = quantities[String(item.id)] ?? 0;
-            const img = item.image?.[0]?.url || item.image?.[0]?.path || "";
+            const img = item.image?.[0]?.path || item.image?.[0]?.url || "";
+
             return (
               <div
                 key={String(item.id)}
@@ -536,10 +547,9 @@ const MultiAddressShipping = ({
   const formatRate = useFormatRate();
 
   // ✅ Redux state
-  const {
-    destinations,
-    orderComment,
-  } = useAppSelector((state) => state.multiAddress);
+  const { destinations, orderComment } = useAppSelector(
+    (state) => state.multiAddress,
+  );
 
   // ✅ Local UI state only (modal controls)
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -554,6 +564,10 @@ const MultiAddressShipping = ({
   // payment while any destination is being re-quoted
   const destRatesLoading = useAppSelector(
     (state) => state.multiAddress.destRatesLoading,
+  );
+  // Each address's last quote, kept across remounts of this step
+  const reduxDestShippingRates = useAppSelector(
+    (state) => state.multiAddress.destShippingRates,
   );
 
   const unallocatedCount = useMemo(() => {
@@ -611,19 +625,29 @@ const MultiAddressShipping = ({
         }),
       ).unwrap();
 
-      // ✅ Store rates per destination
-      setDestShippingRates((prev) => ({
-        ...prev,
-        [destId]: res?.rates || res || [],
-      }));
+      // get-shipping-rates answers { data: { rates: { rates: [...] } } }
+      // (the same path shippingSlice reads)
+      const list =
+        res?.data?.rates?.rates ?? res?.rates?.rates ?? res?.rates ?? [];
+      const rates = Array.isArray(list) ? list : [];
 
-      const rates = res?.rates || [];
+      // ✅ Store rates per destination
+      setDestShippingRates((prev) => ({ ...prev, [destId]: rates }));
 
       // ✅ Redux dispatch karo — local setState nahi
       dispatch(setDestShippingRate({ destId, rates }));
+
+      // A method picked earlier (or from a saved quote) that this address's
+      // quote doesn't offer: the shopper picks again, it's never charged
+      const picked = dest?.selectedShippingMethod;
+      if (picked && !rates.some((r: any) => r?.service_type === picked)) {
+        dispatch(updateDestinationShippingMethod({ destId, method: "" }));
+      }
     } catch (err) {
       console.error("Failed to fetch rates for dest:", destId, err);
+      // No rates for this address (e.g. no shipping zone): none to pick
       setDestShippingRates((prev) => ({ ...prev, [destId]: [] }));
+      dispatch(setDestShippingRate({ destId, rates: [] }));
     } finally {
       dispatch(setDestRatesLoading({ destId, loading: false }));
     }
@@ -670,12 +694,10 @@ const MultiAddressShipping = ({
     );
     openAddressModal(newId);
   };
-  const getActiveRates = (destId: string) => {
-    const rates = destShippingRates[destId];
-    if (rates && rates.length > 0) return rates;
-    if (globalShippingRates?.length > 0) return globalShippingRates;
-    return defaultRates;
-  };
+  // This address's own quote. Never another address's rates or made-up
+  // ones: the backend prices each address on its own and would refuse them.
+  const getActiveRates = (destId: string): any[] =>
+    destShippingRates[destId] ?? reduxDestShippingRates[destId] ?? [];
   const handleRemoveDestination = (destId: string) => {
     dispatch(removeDestinationAction(destId));
   };
@@ -963,6 +985,11 @@ const MultiAddressShipping = ({
                             </div>
                           ))}
                         </div>
+                      ) : activeRates.length === 0 ? (
+                        <p className="text-[13px] text-[#d32f2f]">
+                          No shipping methods are available for this address.
+                          Please check the address or choose another one.
+                        </p>
                       ) : (
                         <div className="space-y-2">
                           {activeRates.map((rate: any) => (
@@ -989,10 +1016,10 @@ const MultiAddressShipping = ({
                                 className="accent-[#F15B3A]"
                               />
                               <span className="flex-1 items-center text-[13px] leading-[19.5px] font-normal">
-                                {rate.is_fedex && <span>FedEx</span>}
-                                {rate.is_fedex
-                                  ? `(${rate.service_name})`
-                                  : rate.display_name}
+                                {/* e.g. "FedEx (FedEx Ground®)", "Flat rate" */}
+                                {rate.display_name ||
+                                  rate.displayName ||
+                                  rate.service_name}
                               </span>
                               <span className="text-[13px] font-medium text-[#292929]">
                                 {Number(rate.total_charge) === 0

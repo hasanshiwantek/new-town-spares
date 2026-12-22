@@ -522,20 +522,20 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               : "Shipping Address"}
           </h3>
           {/* temperary comment */}
-          {/* {cart?.reduce((sum, item) => sum + (item.quantity || 1), 0) > 1 && (
+          {cart?.reduce((sum, item) => sum + (item?.quantity || 1), 0) > 1 && (
             <button
               type="button"
               onClick={() => {
                 if (isMultiAddress) {
                   setShowSingleAddressModal(true);
                 } else {
-                  localStorage.removeItem(CHECKOUT_STORAGE_KEY);
+                  // localStorage.removeItem(CHECKOUT_STORAGE_KEY);
                   dispatch(setIsMultiAddress(true));
                 }
-                dispatch(removeShippingRate()).finally(() => {
-                  dispatch(fetchShippingRate({}));
-                  dispatch(resetShippingRates());
-                });
+                // dispatch(removeShippingRate()).finally(() => {
+                //   dispatch(fetchShippingRate({}));
+                //   dispatch(resetShippingRates());
+                // });
               }}
               className="text-[13px] text-[#333333] hover:underline font-normal"
             >
@@ -543,7 +543,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 ? "Ship to a single address"
                 : "Ship to multiple addresses"}
             </button>
-          )} */}
+          )}
         </div>
         {!isMultiAddress &&
           auth?.isAuthenticated &&
@@ -1059,7 +1059,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                       </div>
                     ))
                   : shippingRates?.map((rate, i) => {
-
                       return (
                         <label
                           key={`${rate.method_id}-${rate.service_type}`}

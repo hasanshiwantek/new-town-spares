@@ -67,6 +67,10 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
   // No method picked yet: show "--", not "Free". Only a free_shipping
   // rate reads as "Free"; any other rate shows its amount.
   const shippingSelected = selectedShippingRates.length > 0;
+  // The addresses' handling fees, added up, on their own line (display only:
+  // the total is the backend's)
+  const handling =
+    Number(totals?.exact?.handling?.amount) > 0 ? totals?.exact.handling : null;
   const freeShipping =
     shippingSelected &&
     selectedShippingRates.every(
@@ -395,6 +399,12 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                     : amount((t) => t.exact.shipping, shipping)}
             </span>
           </div>
+          {handling && !shippingUpdating && (
+            <div className="flex justify-between text-[#333333]">
+              <span>Handling Fee</span>
+              <span>{formatShown(handling)}</span>
+            </div>
+          )}
           <div className="flex justify-between text-[#333333]">
             <span>Tax</span>
             <span>

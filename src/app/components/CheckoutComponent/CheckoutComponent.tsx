@@ -17,6 +17,7 @@ import {
 } from "@/hooks/useFormatPrice";
 import {
   buildCalculateRequest,
+  buildSingleCalculateRequest,
   useOrderCalculate,
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
@@ -37,8 +38,10 @@ import {
   removeCoupon,
   removeManualDiscount,
 } from "@/redux/slices/couponSlice"; // ADD THIS
+import { destinationsFromSavedForm } from "@/lib/savedQuoteDestinations";
 import {
   resetMultiAddress,
+  setDestinations,
   setIsMultiAddress,
 } from "@/redux/slices/multiAddressSlice";
 import { setLastOrder } from "@/redux/slices/orderslice";
@@ -77,6 +80,7 @@ import useStripeCheckoutSession from "@/hooks/useStripeCheckoutSession";
 import { getDetectedCountry } from "@/lib/detectCountry";
 import {
   completeCheckoutSession,
+  ordersOf,
   rememberCheckoutSession,
 } from "@/lib/stripeCheckoutCompletion";
 import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
@@ -530,28 +534,11 @@ const CheckoutForm = () => {
       return destinations.flatMap((dest) => {
         if (!dest.selectedShippingMethod) return [];
 
-        // ✅ Per-dest rates check karo
-        const destRates = destShippingRates[dest.id] || [];
-        const globalRates = shippingRates || [];
-        const allRates = destRates.length > 0 ? destRates : globalRates;
-
-        const rate = allRates.find(
+        // This address's own quote only (each address is priced on its own)
+        const rate = (destShippingRates[dest.id] || []).find(
           (r: any) => r.service_type === dest.selectedShippingMethod,
         );
-
-        if (!rate) {
-          if (dest.selectedShippingMethod === "flat")
-            return [
-              {
-                service_type: "flat",
-                total_charge: 10,
-                currency: baseCurrency,
-              },
-            ];
-          return [];
-        }
-
-        return [rate];
+        return rate ? [rate] : [];
       });
     }
 
@@ -597,9 +584,67 @@ const CheckoutForm = () => {
     taxUsd: tax,
   });
 
-  // Single address: the backend prices the order, and that quote is what
-  // the summary shows, Stripe charges and the order records
-  const serverPricing = !isMultiAddress;
+  // The backend prices the order (single and multi-address alike), and that
+  // quote is what the summary shows, Stripe charges and the order records.
+  // Multi-address: order-calculate gets isMultiAddress + destinations[] and
+  // its `amount` is the one charge for every address.
+  const serverPricing = true;
+
+  // Multi-address: each address's items (from its allocated slots), rate
+  // and destination, as order-calculate prices them
+  const multiDestinations = useMemo(() => {
+    if (!isMultiAddress) return undefined;
+    return destinations.map((dest) => {
+      const qty: Record<string, number> = {};
+      dest.allocatedItems?.forEach((slot) => {
+        const id = slot.split("-")[0];
+        qty[id] = (qty[id] || 0) + 1;
+      });
+      const rate =
+        (destShippingRates[dest.id] || []).find(
+          (r: any) => r.service_type === dest.selectedShippingMethod,
+        ) ?? null;
+      return {
+        products: Object.entries(qty).map(([id, quantity]) => ({
+          id,
+          quantity,
+        })),
+        shippingRate: dest.selectedShippingMethod ? rate : null,
+        destination: {
+          country_code: dest.address?.country || undefined,
+          state: dest.address?.state || undefined,
+          city: dest.address?.city?.trim() || undefined,
+          postal_code: dest.address?.zip?.trim() || undefined,
+        },
+      };
+    });
+  }, [isMultiAddress, destinations, destShippingRates]);
+
+  // Multi-address: not priced until every item is allocated and every
+  // address has its address and a quoted rate (a partial order would be
+  // priced, then refused)
+  const multiAddressIncomplete = useMemo(() => {
+    if (!isMultiAddress || !multiDestinations) return false;
+    const allocated = multiDestinations.reduce(
+      (sum, d) => sum + d.products.reduce((s, p) => s + p.quantity, 0),
+      0,
+    );
+    const inCart = cart.reduce(
+      (sum: number, item: any) => sum + (Number(item.quantity) || 0),
+      0,
+    );
+    return (
+      multiDestinations.length === 0 ||
+      allocated !== inCart ||
+      multiDestinations.some(
+        (d) =>
+          !d.products.length ||
+          !d.shippingRate ||
+          !d.destination.country_code,
+      )
+    );
+  }, [isMultiAddress, multiDestinations, cart]);
+
   // What the order is priced on; place-order sends the same fields. The
   // selected currency is sent even when it is display-only: the backend
   // then prices in the default currency and records what the shopper saw.
@@ -607,19 +652,24 @@ const CheckoutForm = () => {
     () => ({
       currency: selectedCurrency,
       cart,
-      shippingRate: selectedShippingRates[0] ?? null,
-      destination: {
-        country_code: watchedCountry || undefined,
-        state: watchedState || undefined,
-        city: watchedCity?.trim() || undefined,
-        postal_code: watchedZip?.trim() || undefined,
-      },
+      shippingRate: isMultiAddress ? null : (selectedShippingRates[0] ?? null),
+      destination: isMultiAddress
+        ? {}
+        : {
+            country_code: watchedCountry || undefined,
+            state: watchedState || undefined,
+            city: watchedCity?.trim() || undefined,
+            postal_code: watchedZip?.trim() || undefined,
+          },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      destinations: multiDestinations,
     }),
     [
       selectedCurrency,
       cart,
+      isMultiAddress,
+      multiDestinations,
       selectedShippingRates,
       watchedCountry,
       watchedState,
@@ -642,12 +692,12 @@ const CheckoutForm = () => {
     !!watchedState?.trim() &&
     (countriesWithoutPostalCode.includes(watchedCountry) ||
       !!watchedZip?.trim());
-  const shippingRatePending =
-    serverPricing &&
-    (!isCheckoutReady ||
+  const shippingRatePending = isMultiAddress
+    ? !isCheckoutReady || shippingUpdating || multiAddressIncomplete
+    : !isCheckoutReady ||
       shippingUpdating ||
       (addressQuotable && !ratesQuoted) ||
-      (!!watchedShippingMethod && selectedShippingRates.length === 0));
+      (!!watchedShippingMethod && selectedShippingRates.length === 0);
   const {
     quote,
     loading: quoteLoading,
@@ -974,10 +1024,13 @@ const CheckoutForm = () => {
               shippingMethod:
                 dest.selectedShippingMethod ||
                 shippingDetail?.rate?.method_type,
+              // This address's own rate (each address is priced on its own)
               shippingData: toChargeRate(
-                shippingRates.find(
-                  (item) => item?.service_type == dest.selectedShippingMethod,
-                ) || shippingDetail?.rate?.service_type,
+                selectedRate ||
+                  shippingRates.find(
+                    (item) => item?.service_type == dest.selectedShippingMethod,
+                  ) ||
+                  shippingDetail?.rate?.service_type,
               ),
               shippingCost: selectedRate
                 ? toChargeMajor(ofRate(selectedRate))
@@ -995,7 +1048,7 @@ const CheckoutForm = () => {
 
       // ✅ Single address: the same pricing fields order-calculate got, so
       // the backend can re-price the order and check it against `amount`
-      const priced = buildCalculateRequest(calcInput, {
+      const priced = buildSingleCalculateRequest(calcInput, {
         id: orderCurrency?.id,
         exchangeRate: orderCurrency?.exchangeRate,
       });
@@ -1065,23 +1118,18 @@ const CheckoutForm = () => {
   // The order is already placed, so a failure here must not fail checkout.
   const afterOrderPlaced = useCallback(
     async (data: CheckoutFormValues, orderData: any) => {
-      const orderPayload = buildOrderPayload(data);
       const placed = Array.isArray(orderData) ? orderData[0] : orderData;
       const orderId = Number(placed?.orderNumber);
       if (orderId) {
+        // The same request the order was priced with (multi-address:
+        // isMultiAddress + destinations[]), tagged with the order
         const priced = buildCalculateRequest(calcInput, {
           id: orderCurrency?.id,
           exchangeRate: orderCurrency?.exchangeRate,
         });
-        // Multi-address: the per-destination split, as place-order got it
-        const multi =
-          "destinations" in orderPayload
-            ? { isMultiAddress: true, destinations: orderPayload.destinations }
-            : {};
         try {
           await axiosInstance.post("web/orders/order-calculate", {
             ...priced,
-            ...multi,
             orderId,
           });
         } catch (err) {
@@ -1091,7 +1139,7 @@ const CheckoutForm = () => {
 
       dispatch(fetchShippingRate());
     },
-    [buildOrderPayload, calcInput, orderCurrency, dispatch],
+    [calcInput, orderCurrency, dispatch],
   );
 
   // `stripe`: the Stripe.js instance that made the PaymentMethod, for a card
@@ -1145,9 +1193,10 @@ const CheckoutForm = () => {
         }
       }
 
-      const orderData = orderResponse.data?.data || orderResponse.data;
+      // One order even for several addresses: `[{ orderNumber }]`
+      const orderData = ordersOf(orderResponse.data);
       await afterOrderPlaced(data, orderData);
-      return orderData || null;
+      return orderData;
     },
     [buildOrderPayload, afterOrderPlaced],
   );
@@ -1234,6 +1283,18 @@ const CheckoutForm = () => {
   };
 
   const handleContinueToBilling = async () => {
+    // Multi-address: the shipping step checked every address (items,
+    // address, rate) before calling this. The single-address fields are
+    // unused, and billing can't be "same as shipping" with several
+    // addresses, so the billing address is always asked for.
+    if (isMultiAddress) {
+      setValue("billingSame", false);
+      setCompletedSteps((prev) => [
+        ...new Set([...prev.filter((s) => s !== 3), 2]),
+      ]);
+      setCurrentStep(3);
+      return;
+    }
     if (!shippingRates || shippingRates?.length === 0) {
       setError("shippingMethod", {
         type: "manual",
@@ -1732,50 +1793,6 @@ const CheckoutForm = () => {
       }
       const orderDetail = orderData?.[0];
       skipEmptyCartCheckRef.current = true;
-
-      // if (auth?.user?.id) {
-      //   if (orderDetail?.isSaveAddressForBilling) {
-      //     const splitNameRes = splitName(orderDetail?.billingAddress?.name);
-      //     const billingAddress = {
-      //       ...splitNameRes,
-      //       companyName: orderDetail?.billingAddress?.companyName,
-      //       phoneNumber: orderDetail?.billingAddress?.phone,
-      //       addressLine1: orderDetail?.billingAddress?.addressLine1,
-      //       addressLine2: orderDetail?.billingAddress?.addressLine2,
-      //       city: orderDetail?.billingAddress?.city,
-      //       state: orderDetail?.billingAddress?.state,
-      //       zip: orderDetail?.billingAddress?.zip,
-      //       country: orderDetail?.billingAddress?.country,
-      //     };
-      //     dispatch(
-      //       addCustomerAddress({
-      //         id: auth?.user?.id,
-      //         data: billingAddress,
-      //       }),
-      //     );
-      //   }
-
-      //   if (orderDetail?.isSaveAddressForShipping) {
-      //     const shippingAddress = {
-      //       firstName: orderDetail?.billingInformation?.firstName,
-      //       lastName: orderDetail?.billingInformation?.firstName,
-      //       companyName: orderDetail?.billingInformation?.companyName,
-      //       phoneNumber: orderDetail?.billingInformation?.phone,
-      //       addressLine1: orderDetail?.billingInformation?.addressLine1,
-      //       addressLine2: orderDetail?.billingInformation?.addressLine2,
-      //       city: orderDetail?.billingInformation?.city,
-      //       state: orderDetail?.billingInformation?.state,
-      //       zip: orderDetail?.billingInformation?.zip,
-      //       country: orderDetail?.billingInformation?.country,
-      //     };
-      //     dispatch(
-      //       addCustomerAddress({
-      //         id: auth?.user?.id,
-      //         data: shippingAddress,
-      //       }),
-      //     );
-      //   }
-      // }
       finishOrder(orderData, data);
     } catch (err: any) {
       const message =
@@ -1840,6 +1857,8 @@ const CheckoutForm = () => {
   ]);
 
   const isRestored = useRef(false); // ✅ NEW
+  // The saved form was a multi-address one (restored as destinations)
+  const restoredMultiRef = useRef(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Last checkout-form payload sent, so unrelated re-renders don't resave it
   const lastSavedFormRef = useRef<string | null>(null);
@@ -1848,6 +1867,77 @@ const CheckoutForm = () => {
   // there isn't enough shipping data to be worth saving
   const buildFormPayload = useCallback(
     (values: Partial<CheckoutFormValues>) => {
+      const billingFields = {
+        billingFirstName: values.billingFirstName || "",
+        billingLastName: values.billingLastName || "",
+        billingCompany: values.billingCompany || "",
+        billingPhone: values.billingPhone || "",
+        billingAddress1: values.billingAddress1 || "",
+        billingAddress2: values.billingAddress2 || "",
+        billingCity: values.billingCity || "",
+        billingCountry: values.billingCountry || "",
+        billingState: values.billingState || "",
+        billingZip: values.billingZip || "",
+      };
+
+      // Multi-address: the addresses with their items and chosen rate, so
+      // a reload (or another device) gets the same split back. Billing is
+      // its own address (never "same as shipping" here).
+      if (isMultiAddress) {
+        const email = auth?.user?.email || values.email || "";
+        const shippingDestinations = destinations
+          .filter((d) => d.address)
+          .map((d) => {
+            const qty: Record<string, number> = {};
+            d.allocatedItems?.forEach((slot) => {
+              const id = slot.split("-")[0];
+              qty[id] = (qty[id] || 0) + 1;
+            });
+            const rate =
+              (destShippingRates[d.id] || []).find(
+                (r: any) => r.service_type === d.selectedShippingMethod,
+              ) ?? null;
+            const a = d.address!;
+            return {
+              address: {
+                firstName: a.firstName || "",
+                lastName: a.lastName || "",
+                company: a.company || "",
+                phone: a.phone || "",
+                address1: a.address1 || "",
+                address2: a.address2 || "",
+                city: a.city || "",
+                state: a.state || "",
+                zip: a.zip || "",
+                country: a.country || "",
+              },
+              products: Object.entries(qty).map(([productId, quantity]) => ({
+                productId: Number(productId),
+                quantity,
+              })),
+              ...(rate?.method_id != null
+                ? { methodId: Number(rate.method_id) }
+                : {}),
+              // methodId alone can't tell FedEx services apart
+              ...(d.selectedShippingMethod
+                ? { serviceType: d.selectedShippingMethod }
+                : {}),
+            };
+          });
+        if (!email || !shippingDestinations.length) return null;
+        return {
+          shippingFormData: {
+            email,
+            newsletter: values.newsletter || false,
+            orderComment: values.orderComment || "",
+            billingSame: false,
+            isMultiAddress: true,
+            shippingDestinations,
+          },
+          billingFormData: billingFields,
+        };
+      }
+
       // ✅ Shipping guard — pehle check karo
       if (!(values.firstName && values.email && values.address1)) return null;
 
@@ -1884,22 +1974,11 @@ const CheckoutForm = () => {
             billingState: values.state || "",
             billingZip: values.zip || "",
           }
-        : {
-            billingFirstName: values.billingFirstName || "",
-            billingLastName: values.billingLastName || "",
-            billingCompany: values.billingCompany || "",
-            billingPhone: values.billingPhone || "",
-            billingAddress1: values.billingAddress1 || "",
-            billingAddress2: values.billingAddress2 || "",
-            billingCity: values.billingCity || "",
-            billingCountry: values.billingCountry || "",
-            billingState: values.billingState || "",
-            billingZip: values.billingZip || "",
-          };
+        : billingFields;
 
       return { shippingFormData, billingFormData };
     },
-    [auth?.user?.email],
+    [auth?.user?.email, isMultiAddress, destinations, destShippingRates],
   );
   const cartKey = useMemo(
     () =>
@@ -2023,6 +2102,23 @@ const CheckoutForm = () => {
           if (savedMethod) setValue("shippingMethod", savedMethod);
           setValue("isSaveAddressForShipping", false);
 
+          // Saved as multi-address: back to "Ship to multiple addresses"
+          // with the saved addresses, items and rates (each address's
+          // rates are quoted again when the shipping step opens)
+          const savedDestinations = destinationsFromSavedForm(
+            shipping,
+            (cart || []).map((item: any) => ({
+              id: item.id,
+              quantity: Number(item.quantity) || 0,
+            })),
+          );
+          restoredMultiRef.current = !!savedDestinations;
+          if (savedDestinations) {
+            dispatch(setDestinations(savedDestinations));
+            dispatch(setIsMultiAddress(true));
+            setValue("billingSame", false);
+          }
+
           // ✅ Billing fields restore
           if (billing) {
             const billingFields: (keyof CheckoutFormValues)[] = [
@@ -2050,7 +2146,10 @@ const CheckoutForm = () => {
             hasRestoredRef.current = true;
 
             const customerComplete = !!shipping.email;
+            // Multi-address: the shopper reviews the addresses again (their
+            // rates are re-quoted), so it reopens on the shipping step
             const shippingComplete =
+              !restoredMultiRef.current &&
               !!shipping.firstName &&
               !!shipping.lastName &&
               !!shipping.address1 &&
@@ -2072,8 +2171,10 @@ const CheckoutForm = () => {
             //   shipping.billingSame === "true" ||  // ← string check
             //   billingComplete;
 
+            // (multi-address: billing is never "same as shipping")
             const billingDone =
-              Boolean(shipping?.billingSame) || billingComplete;
+              (Boolean(shipping?.billingSame) && !isMultiAddress) ||
+              billingComplete;
 
             setCompletedSteps([
               ...(customerComplete ? [1] : []),
@@ -2126,6 +2227,30 @@ const CheckoutForm = () => {
 
   // ✅ Save to localStorage on form changes (debounced)
   const watchedValues = watch();
+
+  // Multi-address: billing is never "same as shipping" (there are several
+  // shipping addresses), so it must be filled in. Its checkbox is only on
+  // the single-address form, so switch it off here.
+  useEffect(() => {
+    if (isMultiAddress && watchedBillingSame) setValue("billingSame", false);
+  }, [isMultiAddress, watchedBillingSame, setValue]);
+
+  // Multi-address: never on Payment without a billing address (e.g. a
+  // restored "same as shipping"): back to the Billing form
+  const multiBillingMissing =
+    isMultiAddress &&
+    !(
+      String(watchedValues.billingFirstName ?? "").trim() &&
+      String(watchedValues.billingAddress1 ?? "").trim() &&
+      String(watchedValues.billingCity ?? "").trim() &&
+      String(watchedValues.billingCountry ?? "").trim()
+    );
+  useEffect(() => {
+    if (!isCheckoutReady || currentStep !== 4 || !multiBillingMissing) return;
+    if (!completedSteps.includes(2)) return;
+    setCompletedSteps((prev) => prev.filter((s) => s !== 3));
+    setCurrentStep(3);
+  }, [isCheckoutReady, currentStep, multiBillingMissing, completedSteps]);
 
   useEffect(() => {
     // ✅ Restore complete hone tak save mat karo

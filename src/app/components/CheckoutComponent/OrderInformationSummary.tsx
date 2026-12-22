@@ -79,7 +79,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
         <div className="space-y-4">
           {visibleCartItems.map((item) => (
             <div
-  key={item.id}
+  key={item.orderItemId ?? item.id}
   className="flex items-start gap-4 pb-4 border-b last:border-b-0
   animate-in fade-in slide-in-from-top-1 duration-300"
 >

@@ -30,14 +30,11 @@ export function CartQuoteSync() {
     (state: any) => state.shippingZone,
   );
   const { display } = useMoney();
-  // Single-address checkout prices the order itself (with the shipping being
-  // chosen, not just the one saved on the cart) and publishes that quote to
-  // the store; pricing here too would be a second order-calculate for the
-  // same order. Multi-address checkout doesn't use order-calculate.
-  const isMultiAddress = useAppSelector(
-    (state: any) => state.multiAddress?.isMultiAddress,
-  );
-  const checkoutPrices = pathname === "/checkout" && !isMultiAddress;
+  // Checkout prices the order itself (single address with the shipping being
+  // chosen, multi-address with isMultiAddress + destinations[]) and
+  // publishes that quote to the store; pricing here too would be a second
+  // order-calculate for the same order.
+  const checkoutPrices = pathname === "/checkout";
 
   // Load the saved rate and coupon for a changed cart (the backend drops the
   // saved rate whenever the cart's items change)
