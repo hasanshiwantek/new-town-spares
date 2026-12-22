@@ -110,13 +110,16 @@ const BillingStep: React.FC<BillingStepProps> = ({
 
   const hasPostalCode = !countriesWithoutPostalCode.includes(billingCountry);
 
+  // The count, not `userAddresses`: that array is new on every render, so the
+  // effect would run (and set state) after each one
+  const savedAddressCount = userAddresses?.length ?? 0;
   useEffect(() => {
     // Guest user ya jiska koi saved address nahi — direct form dikhao
     // if (!auth?.isAuthenticated) {
-    if (!auth?.isAuthenticated || !userAddresses?.length) {
+    if (!auth?.isAuthenticated || !savedAddressCount) {
       setAddressMode("new");
     }
-  }, [auth?.isAuthenticated, userAddresses]);
+  }, [auth?.isAuthenticated, savedAddressCount]);
   if (
     isCompleted &&
     !isActive &&

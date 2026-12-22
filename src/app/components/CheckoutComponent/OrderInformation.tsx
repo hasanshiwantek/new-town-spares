@@ -49,6 +49,18 @@ const CheckoutForm = () => {
   const orderCustomer = customerOrderDetail?.customer
     ? customerOrderDetail
     : null;
+  // The order checkout just placed (place-order's response, kept through the
+  // page load), so it's confirmed before its details have loaded
+  const lastOrder = useAppSelector((state: RootState) => state.order.lastOrder);
+  const lastPlaced = (
+    Array.isArray(lastOrder) ? lastOrder : [lastOrder]
+  ).find((o: any) => o && String(o.orderNumber ?? "") === String(orderId));
+  const placedOrder = lastPlaced
+    ? {
+        orderNumber: lastPlaced.orderNumber,
+        name: lastPlaced.billingAddress?.name,
+      }
+    : null;
   const discountTotal =
     (Number(orderCustomer?.discountAmount) || 0) +
     (Number(orderCustomer?.manualDiscount) || 0);
@@ -189,7 +201,7 @@ const CheckoutForm = () => {
     <div className="min-h-screen py-10 md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0">
       {!orderCustomer ? (
         // Loading, or on the way to the home page
-        <OrderConfirmationSkeleton />
+        <OrderConfirmationSkeleton placedOrder={placedOrder} />
       ) : (
         <form>
           {/* <div className="flex justify-center mb-8">

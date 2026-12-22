@@ -5,11 +5,12 @@ import { persistor, store } from "@/redux/store";
 import { Provider } from "react-redux";
 import { Bounce, ToastContainer } from "react-toastify";
 import { PersistGate } from "redux-persist/integration/react";
+import StartupFallback from "./layout/StartupFallback";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
+      <PersistGate loading={<StartupFallback />} persistor={persistor}>
         {/* Prices the cart once for every cart total on the page */}
         <CartQuoteSync />
         {children}
