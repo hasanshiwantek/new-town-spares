@@ -217,6 +217,47 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   );
 };
 
+// web/orders/order-detail's order in the shape the order page and invoice use.
+// It has one address (`billingAddress`: a full `name`, no company on card
+// orders) and no shipping address; the backend's older order-details endpoint
+// filled the shipping address from the billing one too.
+export const orderFromDetail = (data: any): any => {
+  const billing = data?.billingAddress ?? {};
+  const address = {
+    ...billing,
+    firstName: billing.firstName || billing.name || "",
+    lastName: billing.firstName ? billing.lastName || "" : "",
+    companyName:
+      billing.companyName === undefined
+        ? data?.customer?.companyName
+        : billing.companyName,
+  };
+  const products = data?.products ?? [];
+  return {
+    ...data,
+    products,
+    billingInformation: {
+      ...address,
+      paymentMethod: data?.paymentMethod?.name ?? "",
+    },
+    paymentMethod: {
+      ...data?.paymentMethod,
+      method: data?.paymentMethod?.name ?? null,
+    },
+    shippingMethod: data?.shippingMethod ?? { method: null },
+    shippingDestinations: data?.shippingDestinations ?? [
+      {
+        address,
+        products: products.map((p: any) => ({
+          productId: p.id,
+          quantity: p.quantity,
+          price: p.price,
+        })),
+      },
+    ],
+  };
+};
+
 // A product's quantity and unit price as ordered. When the order has
 // destinations, the ordered price and quantity are on them; otherwise they're
 // on `products[]` itself.

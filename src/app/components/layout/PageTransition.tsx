@@ -36,9 +36,9 @@
 "use client";
 
 import { Toaster } from "@/components/ui/sonner";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 export default function PageTransition({
   children,
@@ -46,38 +46,43 @@ export default function PageTransition({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // The first page shows at once; only later navigations fade in
+  const hasLoaded = useRef(false);
+  useEffect(() => {
+    hasLoaded.current = true;
+  }, []);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        className={`grow ${
-          pathname === "/" ||
-          [
-            "/auth",
-            "/category",
-            "/brand",
-            "/privacyPolicy",
-            "/payment-options",
-            "/terms-conditions",
-            "/shipping-policy",
-            "/returnPolicy",
-            "/contact-us",
-            "/about-us",
-          ].some((p) => pathname.includes(p))
-            ? "w-full max-w-[1684px] mx-auto px-7 xl:px-28 pt-[12px] pb-[42px]"
-            : pathname.includes("/my-account") || pathname.includes("/blogs")
-              ? "pt-[12px] pb-[42px] px-[21px] min-[801px]:px-[84px]"
-              : "pt-[12px] pb-[42px] px-[5%] min-[801px]:px-[84px]"
-        }`}
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        // exit={{}} // You can customize exit transition if needed
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        {children}
-        <Toaster position="top-center" />
-      </motion.div>
-    </AnimatePresence>
+    // No AnimatePresence: it mounted each new page twice (first inside the old
+    // wrapper, then in the new one), so every request on the page ran twice
+    <motion.div
+      key={pathname}
+      className={`grow ${
+        pathname === "/" ||
+        [
+          "/auth",
+          "/category",
+          "/brand",
+          "/privacyPolicy",
+          "/payment-options",
+          "/terms-conditions",
+          "/shipping-policy",
+          "/returnPolicy",
+          "/contact-us",
+          "/about-us",
+        ].some((p) => pathname.includes(p))
+          ? "w-full max-w-[1684px] mx-auto px-7 xl:px-28 pt-[12px] pb-[42px]"
+          : pathname.includes("/my-account") || pathname.includes("/blogs")
+            ? "pt-[12px] pb-[42px] px-[21px] min-[801px]:px-[84px]"
+            : "pt-[12px] pb-[42px] px-[5%] min-[801px]:px-[84px]"
+      }`}
+      initial={hasLoaded.current ? { opacity: 0, y: 15 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      // exit={{}} // You can customize exit transition if needed
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    >
+      {children}
+      <Toaster position="top-center" />
+    </motion.div>
   );
 }

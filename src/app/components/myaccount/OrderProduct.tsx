@@ -190,7 +190,7 @@ const OrderProduct = () => {
                       </button>
                       {/* Completed orders only; the form still says why
                           when nothing can be returned */}
-                      {item?.status === "Completed" && (
+                      {item?.isReturnable && item?.status === "Completed" && (
                         <button
                           onClick={(e) => handleReturnClick(e, item)}
                           className="border-l border-[#ebebeb] pl-[5px] ml-[3px] hover:text-[#FF482E]"

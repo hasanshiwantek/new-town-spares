@@ -115,23 +115,6 @@ export const updateCart = createAsyncThunk(
     }
   },
 );
-export const fetchOrderDetails = createAsyncThunk(
-  "cart/fetchOrderDetails",
-  async ({ orderId }: { orderId: any }, thunkAPI) => {
-    try {
-      const res = await axiosInstance.post(`web/orders/order-details`, {
-        orderId,
-      });
-      return res.data;
-    } catch (err: any) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch order details",
-      );
-    }
-  },
-);
-
 export const deleteCart = createAsyncThunk(
   "account/updatecustomer",
   async ({ id }: { id: string | number }, { rejectWithValue }) => {

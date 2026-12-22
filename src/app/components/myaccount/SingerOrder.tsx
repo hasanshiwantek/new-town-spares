@@ -4,7 +4,7 @@ import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { cn, formatDateTime } from "@/lib/utils";
-import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
+import { orderDetailById } from "@/redux/slices/OrderMessage";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -14,6 +14,7 @@ import {
   Invoice,
   orderCurrency,
   orderDisplayCurrencyNote,
+  orderFromDetail,
   orderLine,
   orderSubtotal,
   orderTotal,
@@ -50,8 +51,7 @@ interface OrderData {
   couponCode?: string;
   createdAt?: string | null;
   createdAtIso?: string | null;
-  // Name only ("Bank deposit", "Google Pay"); the offline instructions come
-  // from web/orders/order-detail
+  // web/orders/order-detail's method; `method` is its name (orderFromDetail)
   paymentMethod?: { method?: string | null; [key: string]: any } | null;
   billingInformation: {
     firstName: string;
@@ -202,34 +202,16 @@ const SingleOrder = () => {
       try {
         setLoading(true);
         const res = await dispatch(
-          fetchOrderDetails({ orderId: orderNumber }),
+          orderDetailById({ orderId: orderNumber }),
         ).unwrap();
 
-        if (res?.order?.length > 0) {
-          const loaded = res.order[0];
-          setOrder(loaded); // ✔ correctly set order
-          // order-details has only the method's name: the instructions
-          // are on order-detail (used if order-details ever sends them)
-          // order-detail also has the shipments with their tracking.
-          const own = paymentInstructionsOf(loaded?.paymentMethod);
-          if (own) setPaymentInstructions(own);
-          axiosInstance
-            .get("web/orders/order-detail", {
-              params: { orderId: orderNumber },
-            })
-            .then((detail) => {
-              const data = detail?.data?.data;
-              if (!own)
-                setPaymentInstructions(
-                  paymentInstructionsOf(data?.paymentMethod),
-                );
-              setShipments(
-                Array.isArray(data?.shipments) ? data.shipments : [],
-              );
-            })
-            .catch(() => {
-              // No instructions or tracking to show: the rest of the order is there
-            });
+        const detail = res?.data;
+        if (detail?.orderNumber) {
+          setOrder(orderFromDetail(detail));
+          setPaymentInstructions(paymentInstructionsOf(detail.paymentMethod));
+          setShipments(
+            Array.isArray(detail.shipments) ? detail.shipments : [],
+          );
         } else {
           setError("Order not found");
         }
