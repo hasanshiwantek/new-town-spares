@@ -22,7 +22,7 @@ const WebDynamicList = ({ webPages }: { webPages: any[] }) => {
 
   return (
     <section className="mb-8">
-      <h2 className="text-[22px] text-[#545454] mb-2">• Pages</h2>
+      <h2 className="text-[22px] text-text-primary mb-2">• Pages</h2>
       <ul className="list-disc list-inside ml-4 space-y-1">
         {visiblePages?.map((page: any, i: number) => (
           <li key={i}>
@@ -31,14 +31,14 @@ const WebDynamicList = ({ webPages }: { webPages: any[] }) => {
                 href={page?.link || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#333333] text-[14px] underline"
+                className="text-text-secondary text-[14px] underline"
               >
                 {page?.pageName}
               </Link>
             ) : (
               <Link
                 href={page?.slugWithUrl || page?.pageUrl || "#"}
-                className="text-[#333333] text-[14px] underline"
+                className="text-text-secondary text-[14px] underline"
               >
                 {page?.pageName}
               </Link>

@@ -46,7 +46,7 @@ const Pagination = ({
         //         size="xl"
         //         onClick={() => onPageChange(currentPage - 1)}
         //         disabled={currentPage === 1}
-        //         className="rounded-none  2xl:text-[12px] border border-[#545454] text-[#545454] pt-[6px] px-[10px] pb-[4px]"
+        //         className="rounded-none  2xl:text-[12px] border border-text-primary text-text-primary pt-[6px] px-[10px] pb-[4px]"
         //     >
         //         {"<"} Previous
         //     </Button>
@@ -67,8 +67,8 @@ const Pagination = ({
         //                 variant={currentPage === page ? "outline" : "outline"}
         //                 onClick={() => onPageChange(Number(page))}
         //                 className={`pt-[6px] px-[10px] pb-[4px] rounded-none 2xl:text-[12px] border  ${currentPage === page
-        //                     ? " text-[#D42020] border-[#D42020] "
-        //                     : "border-[#545454]"
+        //                     ? " text-danger border-danger "
+        //                     : "border-text-primary"
         //                     }`}
         //             >
         //                 {page}
@@ -83,7 +83,7 @@ const Pagination = ({
         //             size="xl"
         //             onClick={() => onPageChange(currentPage + 1)}
         //             disabled={currentPage === totalPages}
-        //             className="rounded-none  2xl:text-[12px] border border-[#545454] text-[#545454] pt-[6px] px-[10px] pb-[4px]"
+        //             className="rounded-none  2xl:text-[12px] border border-text-primary text-text-primary pt-[6px] px-[10px] pb-[4px]"
         //         >
         //             Next {">"}
         //         </Button>
@@ -98,7 +98,7 @@ const Pagination = ({
                     size="xl"
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="rounded-none 2xl:text-[12px] border border-[#545454] text-[#545454] pt-[6px] px-[10px] pb-[4px]"
+                    className="rounded-none 2xl:text-[12px] border border-text-primary text-text-primary pt-[6px] px-[10px] pb-[4px]"
                 >
                     <span className="text-[16px] font-medium"> {"<"}</span> Previous
                 </Button>
@@ -119,8 +119,8 @@ const Pagination = ({
                             variant="outline"
                             onClick={() => onPageChange(Number(page))}
                             className={`pt-[6px] px-[10px] pb-[4px] rounded-none 2xl:text-[12px] border ${currentPage === page
-                                ? "text-[#D42020] border-[#D42020]"
-                                : "border-[#545454]"
+                                ? "text-danger border-danger"
+                                : "border-text-primary"
                                 }`}
                         >
                             {page}
@@ -135,7 +135,7 @@ const Pagination = ({
                 size="xl"
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="rounded-none 2xl:text-[12px] border border-[#545454] text-[#545454] pt-[6px] px-[10px] pb-[4px]"
+                className="rounded-none 2xl:text-[12px] border border-text-primary text-text-primary pt-[6px] px-[10px] pb-[4px]"
             >
                 Next <span className="text-[16px] font-medium">
                     {">"}

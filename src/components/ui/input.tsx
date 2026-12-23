@@ -12,13 +12,13 @@ function Input({
       data-slot="input"
       className={cn(
         // Base styles
-        "!text-lg !md:text-lg w-full max-w-md h-13 px-4 py-4   rounded-sm bg-white transition-colors text-[#333333]",
+        "!text-lg !md:text-lg w-full max-w-md h-13 px-4 py-4   rounded-sm bg-white transition-colors text-text-secondary",
 
         // Default border #d7d6d9
-        "border border-[#d1d0d4]",
+        "border border-border-cool-light",
 
         // Hover #86848c
-        "hover:border-[#86848c]",
+        "hover:border-border-cool",
 
         // Focus
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-300 focus-visible:border-orange-500",

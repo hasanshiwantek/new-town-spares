@@ -62,16 +62,16 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         showCloseButton={false}
-        className="!max-w-[520px] w-[92vw] p-0 gap-0 rounded-[2px] border border-[#e6e6e6] bg-white shadow-sm"
+        className="!max-w-[520px] w-[92vw] p-0 gap-0 rounded-[2px] border border-surface-gray bg-white shadow-sm"
       >
         <div className="flex items-start justify-between px-[24px] pt-[18px] pb-[8px]">
-          <DialogTitle className="text-[18px] leading-[24px] font-normal text-[#6b6b6b]">
+          <DialogTitle className="text-[18px] leading-[24px] font-normal text-brand">
             {sent ? "Check your inbox" : "Account sign-in link"}
           </DialogTitle>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#8a8a8a] hover:text-[#333] transition-colors -mt-[2px]"
+            className="text-text-gray-soft hover:text-text-secondary transition-colors -mt-[2px]"
             aria-label="Close"
           >
             <X className="w-[18px] h-[18px]" strokeWidth={1.75} />
@@ -80,17 +80,17 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
 
         {sent ? (
           <div className="px-[24px] pb-[22px]">
-            <p className="text-[14px] leading-[22px] font-light text-[#8a8a8a] max-w-[440px]">
+            <p className="text-[14px] leading-[22px] font-light text-text-gray-soft max-w-[440px]">
               If the entered email address is associated with this store, you
               will receive a sign-in link shortly. This link expires in 15
               minutes. If you don&apos;t see it, check your junk folder.
             </p>
-            <p className="mt-[18px] text-[14px] leading-[22px] text-[#8a8a8a]">
+            <p className="mt-[18px] text-[14px] leading-[22px] text-text-gray-soft">
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={loading}
-                className="underline underline-offset-2 hover:text-[#333] disabled:opacity-60"
+                className="underline underline-offset-2 hover:text-text-secondary disabled:opacity-60"
               >
                 {loading ? "Resending..." : "Resend link"}
               </button>{" "}
@@ -98,7 +98,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="underline underline-offset-2 hover:text-[#333]"
+                className="underline underline-offset-2 hover:text-text-secondary"
               >
                 sign in using your password
               </button>{" "}
@@ -107,14 +107,14 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
           </div>
         ) : (
           <div className="px-[24px] pb-[20px]">
-            <p className="text-[14px] leading-[22px] font-light text-[#8a8a8a] mb-[22px] max-w-[420px]">
+            <p className="text-[14px] leading-[22px] font-light text-text-gray-soft mb-[22px] max-w-[420px]">
               Enter the email address associated to your account. We will send
               you a sign-in link.
             </p>
 
             <label
               htmlFor="sign-in-email"
-              className="block text-[14px] leading-[20px] text-[#4a4a4a] mb-[8px]"
+              className="block text-[14px] leading-[20px] text-text-body mb-[8px]"
             >
               Email Address
             </label>
@@ -131,7 +131,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
                 }
               }}
               autoComplete="email"
-              className="!h-[40px] !max-w-full px-[12px] border border-[#d9d9d9] bg-white rounded-[2px] text-[14px]! text-[#333] focus:outline-none focus:ring-1 focus:ring-[#ff482e] focus:border-[#ff482e]"
+              className="!h-[40px] !max-w-full px-[12px] border border-border-muted bg-white rounded-[2px] text-[14px]! text-text-secondary focus:outline-none focus:ring-1 focus:ring-confirmation focus:border-confirmation"
             />
 
             <div className="flex items-center justify-end gap-[10px] mt-[22px]">
@@ -139,7 +139,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="h-[36px] min-w-[96px] px-[18px] rounded-[2px] border border-[#d0d0d0] bg-white text-[#555] text-[13px]! font-medium tracking-[0.04em] hover:bg-[#fafafa]"
+                className="h-[36px] min-w-[96px] px-[18px] rounded-[2px] border border-border-mid bg-white text-breadcrumb text-[13px]! font-medium tracking-[0.04em] hover:bg-surface-soft"
               >
                 CANCEL
               </Button>

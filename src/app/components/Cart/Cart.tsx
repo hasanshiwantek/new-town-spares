@@ -1,20 +1,31 @@
 "use client";
 import { useCartRate } from "@/hooks/useFormatPrice";
+import {
+  draftAddressOf,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { cn } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
-import { fetchCartList } from "@/redux/slices/cartsSlice";
+import { fetchCartList, setDraftAddress } from "@/redux/slices/cartsSlice";
 import {
   fetchLoadSavedQuote,
   removeCoupon,
   removeManualDiscount,
 } from "@/redux/slices/couponSlice";
+import { destinationsFromQuote } from "@/lib/savedQuoteDestinations";
+import {
+  resetMultiAddress,
+  setDestinations,
+  setIsMultiAddress,
+} from "@/redux/slices/multiAddressSlice";
 import {
   addShippingCost,
   fetchShippingRate,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CartList from "./CartList";
 import CartLoadingOverlay from "./CartLoadingOverlay";
@@ -28,11 +39,18 @@ const Cart = () => {
   const quoteToken = searchParams.get("quoteToken");
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
   const auth = useAppSelector((state: RootState) => state?.auth);
+  const router = useRouter();
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  // A draft order's custom products, shown after the cart's products
+  const draftCustomItems = useDraftCustomItems();
   const { loading: cartUpdating, cartLoading } = useAppSelector(
     (state: RootState) => state.carts,
   );
   const isLoggedIn = Boolean(auth?.isAuthenticated);
+  const hasItems = cart?.length > 0 || draftCustomItems.length > 0;
+  const totalItems =
+    (cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0) +
+    draftCustomItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
   const toCartRate = useCartRate();
   const [quoteLoading, setQuoteLoading] = useState(shouldLoadQuote);
 
@@ -64,9 +82,29 @@ const Cart = () => {
         const response = res?.data;
         if (auth?.user?.id != response?.customer?.id) return;
         const list: any = await dispatch(fetchCartList());
-        await saveQuoteShipping(response, list.payload?.data);
+        const rows: any[] = list.payload?.data ?? [];
+        // Multi-address draft: checkout opens on "Ship to multiple
+        // addresses" with the draft's addresses and items per address
+        const destinations = destinationsFromQuote(
+          response,
+          rows.map((row) => ({
+            id: row?.product?.id ?? row?.productId,
+            quantity: Number(row?.quantity) || 0,
+          })),
+        );
+        dispatch(resetMultiAddress());
+        if (destinations) {
+          dispatch(setDestinations(destinations));
+          dispatch(setIsMultiAddress(true));
+        } else {
+          dispatch(setIsMultiAddress(false));
+          await saveQuoteShipping(response, rows);
+        }
         // A reload would load the draft again over the shopper's changes
         window.history.replaceState(null, "", "/cart");
+
+        dispatch(setDraftAddress(draftAddressOf(response)));
+        if (response?.isCustomOnly === true) router.push("/checkout");
       })
       .catch((error) => {
         if (error) {
@@ -89,27 +127,23 @@ const Cart = () => {
           <div className=" hidden md:flex text-[13px]">
             <Link
               href="/"
-              className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[13px] underline"
+              className="hover:text-confirmation-soft transition-colors mx-1 text-text-secondary text-[13px] underline"
             >
               Home
             </Link>
             <span className="mx-4">/</span>
-            <span className="mx-1 text-[#333333] text-[13px]">Your Cart</span>
+            <span className="mx-1 text-text-secondary text-[13px]">
+              Your Cart
+            </span>
           </div>
 
-          <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
-            Your Cart (
-            {cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0}{" "}
-            items)
+          <p className="text-text-secondary text-[28px] leading-[33.6px] font-normal my-[26.25px]">
+            Your Cart ({totalItems} {totalItems === 1 ? "item" : "items"})
           </p>
         </div>
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
-          <div
-            className={
-              cart?.length ? "w-full min-[1261px]:w-[68.3%]" : "w-full"
-            }
-          >
+          <div className={cn("w-full", hasItems && "min-[1261px]:w-[68.3%]")}>
             <CartList />
             {isLoggedIn ? (
               <>{cart?.length > 0 && false ? <SaveCartToList /> : null}</>
@@ -117,7 +151,7 @@ const Cart = () => {
               <div className="flex justify-center sm:justify-end mt-[21px]">
                 <Link
                   href="/auth/login"
-                  className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[14px] underline"
+                  className="hover:text-confirmation-soft transition-colors mx-1 text-text-secondary text-[14px] underline"
                 >
                   Sign in to save your cart
                 </Link>{" "}
@@ -125,7 +159,7 @@ const Cart = () => {
             )}
           </div>
 
-          {cart?.length > 0 && (
+          {hasItems && (
             <div className="relative w-full min-[801px]:w-[49.9%] min-[1261px]:w-[30%]">
               <OrderSummary />
               {(cartUpdating || cartLoading || quoteLoading) && (

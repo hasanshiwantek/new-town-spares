@@ -80,7 +80,7 @@ export default function ProductPage() {
                   >
                     /
                   </span>
-                  <span className="text-[11px] text-[#D42020]!" itemProp="name">
+                  <span className="text-[11px] text-danger!" itemProp="name">
                     Search
                   </span>
                 </span>
@@ -152,7 +152,7 @@ export default function ProductPage() {
                   {categories?.length > 0 && (
                     <div>
                       <div className="flex justify-between items-center  pb-1 mb-3">
-                        <h2 className=" text-[15px] text-[#545454] font-light">
+                        <h2 className=" text-[15px] text-text-primary font-light">
                           Categories
                         </h2>
                       </div>
@@ -162,7 +162,7 @@ export default function ProductPage() {
                   {brands?.length > 0 && (
                     <div>
                       <div className="flex justify-between items-center  pb-1 mt-4">
-                        <h2 className=" text-[15px] text-[#545454] font-light">
+                        <h2 className=" text-[15px] text-text-primary font-light">
                           Brands
                         </h2>
                       </div>
@@ -177,7 +177,7 @@ export default function ProductPage() {
             </div>
           </article>
         </div>
-        <ProductRecent headingClassName="text-[25px] leading-[30px] font-normal text-[#333333] text-center sm:text-start w-full my-[26px]" />
+        <ProductRecent headingClassName="text-[25px] leading-[30px] font-normal text-text-secondary text-center sm:text-start w-full my-[26px]" />
       </main>
     </>
   );

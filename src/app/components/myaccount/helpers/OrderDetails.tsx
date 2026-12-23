@@ -219,6 +219,23 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
 // destinations, the ordered price and quantity are on them; otherwise they're
 // on `products[]` itself.
 export const orderLine = (order: any, product: any) => {
+  // Multi-address order: each product line ships in one consignment and
+  // carries its own quantity (the same product may be on several lines, one
+  // per address), so it isn't summed across addresses
+  if (product?.consignmentId != null && product?.quantity != null) {
+    const consignment = (order?.consignments ?? []).find(
+      (c: any) => String(c?.id) === String(product.consignmentId),
+    );
+    const item = (consignment?.items ?? []).find((i: any) =>
+      product?.orderItemId != null
+        ? String(i?.orderItemId) === String(product.orderItemId)
+        : String(i?.productId) === String(product?.id),
+    );
+    return {
+      quantity: Number(item?.quantity ?? product.quantity) || 1,
+      price: Number(item?.price ?? product?.price) || 0,
+    };
+  }
   const lines = (order?.shippingDestinations ?? [])
     .flatMap((d: any) => d?.products ?? [])
     .filter((p: any) => p?.productId === product?.id);
@@ -233,6 +250,131 @@ export const orderLine = (order: any, product: any) => {
   const price = Number(lines[0]?.price ?? product?.price) || 0;
   return { quantity, price };
 };
+
+// ── Multi-address orders ─────────────────────────────────────────────────────
+// One order, one consignment per shipping address. Read from `consignments[]`
+// (order-detail and order-details both send it); [] for a normal order.
+
+export interface ConsignmentAddress {
+  firstName?: string | null;
+  lastName?: string | null;
+  companyName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
+  country?: string | null;
+}
+
+export interface ConsignmentItem {
+  key: string;
+  productId: number | null;
+  name: string;
+  sku: string;
+  quantity: number;
+  price: number;
+  total: number;
+  // The matching `products[]` line, for its image and display price
+  product: any | null;
+}
+
+export interface OrderConsignment {
+  id: number | string;
+  sequence: number;
+  count: number;
+  isShipped: boolean;
+  address: ConsignmentAddress;
+  shippingMethod: string;
+  shippingCost: number;
+  displayShippingCost: number | null;
+  subtotal: number;
+  displaySubtotal: number | null;
+  items: ConsignmentItem[];
+  shipments: Array<{
+    id?: number;
+    dateShipped?: string | null;
+    shippingMethod?: string | null;
+    trackingCarrier?: string | null;
+    trackingNumber?: string | null;
+  }>;
+}
+
+const numOrNull = (v: unknown) =>
+  v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v);
+
+export const isMultiAddressOrder = (order: any) =>
+  !!order?.isMultiAddress && orderConsignments(order).length > 0;
+
+export const orderConsignments = (order: any): OrderConsignment[] => {
+  const products: any[] = Array.isArray(order?.products) ? order.products : [];
+  const list: any[] = Array.isArray(order?.consignments)
+    ? order.consignments
+    : [];
+  const sorted = [...list].sort(
+    (a, b) => (Number(a?.sequence) || 0) - (Number(b?.sequence) || 0),
+  );
+  return sorted.map((c, index) => {
+    const items: ConsignmentItem[] = (
+      Array.isArray(c?.items) ? c.items : []
+    ).map((item: any, i: number) => {
+      const product =
+        products.find(
+          (p) =>
+            item?.orderItemId != null &&
+            String(p?.orderItemId) === String(item.orderItemId),
+        ) ??
+        products.find((p) => String(p?.id) === String(item?.productId)) ??
+        null;
+      const quantity = Number(item?.quantity) || 0;
+      const price = Number(item?.price ?? product?.price) || 0;
+      return {
+        key: String(item?.orderItemId ?? `${item?.productId}-${i}`),
+        productId: numOrNull(item?.productId),
+        name: item?.name ?? product?.name ?? "",
+        sku: item?.sku ?? product?.sku ?? "",
+        quantity,
+        price,
+        total: numOrNull(item?.total) ?? price * quantity,
+        product,
+      };
+    });
+    return {
+      id: c?.id ?? index,
+      sequence: Number(c?.sequence) || index + 1,
+      count: sorted.length,
+      isShipped: !!c?.isShipped,
+      address: c?.shippingAddress ?? c?.address ?? {},
+      shippingMethod: c?.shippingMethod ?? "",
+      shippingCost: Number(c?.shippingCost) || 0,
+      displayShippingCost: numOrNull(c?.displayShippingCost),
+      subtotal:
+        numOrNull(c?.subtotal) ??
+        items.reduce((sum, item) => sum + item.total, 0),
+      displaySubtotal: numOrNull(c?.displaySubtotal),
+      items,
+      shipments: Array.isArray(c?.shipments) ? c.shipments : [],
+    };
+  });
+};
+
+// "Ada Lovelace, 1 Ada Street, London, LDN, N1, GB"
+export const addressLine = (a: ConsignmentAddress | null | undefined) =>
+  [
+    [a?.firstName, a?.lastName].filter(Boolean).join(" "),
+    a?.companyName,
+    a?.addressLine1,
+    a?.addressLine2,
+    a?.city,
+    a?.state,
+    a?.zip,
+    a?.country,
+  ]
+    .map((part) => (part ?? "").toString().trim())
+    .filter(Boolean)
+    .join(", ");
 
 const formatDate = (iso?: string) => {
   if (!iso)
@@ -280,6 +422,10 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
   ({ order }, ref) => {
     const bill = order.billingInformation;
     const ship = order?.shippingDestinations?.[0]?.address ?? bill;
+    // Multi-address order: every address, in order
+    const consignments = isMultiAddressOrder(order)
+      ? orderConsignments(order)
+      : [];
 
     const { currency, symbol } = orderCurrency(order);
     const fmt = (val: string | number) =>
@@ -410,28 +556,42 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                     fontSize: "13px",
                   }}
                 >
-                  Ship To
+                  {consignments.length
+                    ? "Ship To (multiple addresses)"
+                    : "Ship To"}
                 </div>
-                <div>
-                  <span className="font-bold">
-                    {" "}
-                    {ship.firstName} {ship.lastName}
-                  </span>
-                  <br />
-                  {ship.companyName}
-                  <br />
-                  {ship.addressLine1}
-                  {ship.addressLine2 ? `, ${ship.addressLine2}` : ""}
-                  <br />
-                  {ship.city}, {ship.state} {ship.zip}
-                  <br />
-                  {ship.country}
-                  <br />
-                  <br />
-                  Phone: {ship.phone}
-                  <br />
-                  Email: {ship.email}
-                </div>
+                {consignments.length ? (
+                  consignments.map((c) => (
+                    <div key={c.id} style={{ marginBottom: "8px" }}>
+                      <span className="font-bold">
+                        Shipping address {c.sequence} of {c.count}
+                      </span>
+                      <br />
+                      {addressLine(c.address)}
+                    </div>
+                  ))
+                ) : (
+                  <div>
+                    <span className="font-bold">
+                      {" "}
+                      {ship.firstName} {ship.lastName}
+                    </span>
+                    <br />
+                    {ship.companyName}
+                    <br />
+                    {ship.addressLine1}
+                    {ship.addressLine2 ? `, ${ship.addressLine2}` : ""}
+                    <br />
+                    {ship.city}, {ship.state} {ship.zip}
+                    <br />
+                    {ship.country}
+                    <br />
+                    <br />
+                    Phone: {ship.phone}
+                    <br />
+                    Email: {ship.email}
+                  </div>
+                )}
               </td>
             </tr>
           </tbody>
@@ -505,9 +665,16 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                         Shipping Method:
                       </td>
                       <td>
-                        {order.shippingMethod.method ??
-                          order.billingInformation.shippingData ??
-                          "—"}
+                        {consignments.length
+                          ? consignments
+                              .map(
+                                (c) =>
+                                  `#${c.sequence}: ${c.shippingMethod || "—"}`,
+                              )
+                              .join(", ")
+                          : (order.shippingMethod?.method ??
+                            order.billingInformation?.shippingData ??
+                            "—")}
                       </td>
                     </tr>
                   </tbody>
@@ -602,7 +769,10 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
               const { quantity: qty, price } = orderLine(order, product);
               const lineTotal = price * qty;
               return (
-                <tr key={product.id} style={{ borderBottom: "1px solid #eee" }}>
+                <tr
+                  key={product.orderItemId ?? product.id}
+                  style={{ borderBottom: "1px solid #eee" }}
+                >
                   <td style={{ padding: "6px 8px", verticalAlign: "top" }}>
                     {qty}
                   </td>

@@ -116,14 +116,14 @@ const OrderProduct = () => {
           // Detail cell: full-width row (<801) → label/value on one line via
           // justify-between; grid cell with stacked label/value (>=801).
           const cellClass =
-            "border-b border-[#ebebeb] p-[11px] flex justify-between items-baseline min-[801px]:block min-[801px]:pr-[21px]";
+            "border-b border-line p-[11px] flex justify-between items-baseline min-[801px]:block min-[801px]:pr-[21px]";
           const labelClass =
-            "block text-[13px] leading-[15.6px] capitalize text-[#333333] min-[801px]:mb-[5px]";
-          const valueClass = "block text-[14px] leading-[21px] text-[#333333]";
+            "block text-[13px] leading-[15.6px] capitalize text-text-secondary min-[801px]:mb-[5px]";
+          const valueClass = "block text-[14px] leading-[21px] text-text-secondary";
 
           return (
             <li key={item?.id} className="mb-[21px]">
-              <div className="border border-[#ebebeb] bg-white text-[#333333]">
+              <div className="border border-line bg-white text-text-secondary">
                 {/* Detail row — its own grid so long product names below can't
                     blow out the intrinsic (max-content) tracks. */}
                 <div className="grid grid-cols-2 min-[801px]:[grid-template-columns:minmax(100px,200px)_minmax(100px,200px)_minmax(100px,200px)_minmax(0,100%)_max-content]">
@@ -166,13 +166,13 @@ const OrderProduct = () => {
                     className={`${cellClass} col-span-2 row-start-4 min-[801px]:col-start-3 min-[801px]:col-end-5 min-[801px]:row-start-1`}
                   >
                     <span className={labelClass}>Status</span>
-                    <span className="inline-block bg-[#999999] text-white text-[13px] leading-[15px] px-[7px] py-[3px]">
+                    <span className="inline-block bg-text-disabled text-white text-[13px] leading-[15px] px-[7px] py-[3px]">
                       {item?.status || "Pending"}
                     </span>
                   </div>
 
                   {/* Order # + actions — col 5, right-aligned (>=801) / row 1 (<801) */}
-                  <div className="border-b border-[#ebebeb] p-[11px] flex justify-between items-baseline col-span-2 row-start-1 min-[801px]:flex-col min-[801px]:items-end min-[801px]:col-start-5 min-[801px]:col-end-6 min-[801px]:row-start-1">
+                  <div className="border-b border-line p-[11px] flex justify-between items-baseline col-span-2 row-start-1 min-[801px]:flex-col min-[801px]:items-end min-[801px]:col-start-5 min-[801px]:col-end-6 min-[801px]:row-start-1">
                     <span className={valueClass}>
                       Order #{item?.orderNumber || "N/A"}
                     </span>
@@ -182,20 +182,22 @@ const OrderProduct = () => {
                           "/my-account/orders/",
                           item?.orderNumber,
                         )}
-                        className="underline hover:text-[#FF482E]"
+                        className="underline hover:text-confirmation"
                       >
                         Order Details
                       </Link>
                       <button
                         onClick={() => handlePrint(item?.id)}
-                        className="border-l underline hover:text-[#F15B3A] border-[#ebebeb] pl-[5px] ml-[3px]"
+                        className="border-l underline hover:text-brand-orange-alt border-line pl-[5px] ml-[3px]"
                       >
                         Invoice
                       </button>
+                      {/* Completed orders only; the form still says why
+                          when nothing can be returned */}
                       {item?.status === "Completed" && (
                         <button
                           onClick={(e) => handleReturnClick(e, item)}
-                          className="border-l border-[#ebebeb] pl-[5px] ml-[3px] hover:text-[#FF482E]"
+                          className="border-l border-line pl-[5px] ml-[3px] hover:text-confirmation"
                         >
                           Return Items?
                         </button>
@@ -215,7 +217,7 @@ const OrderProduct = () => {
                   return (
                     <div
                       key={index}
-                      className={`flex items-center min-w-0 overflow-hidden ${index !== products?.length - 1 ? "border-b border-[#ebebeb]" : ""}`}
+                      className={`flex items-center min-w-0 overflow-hidden ${index !== products?.length - 1 ? "border-b border-line" : ""}`}
                     >
                       <div className="w-[75px] h-[63px] shrink-0 p-[5px]">
                         <div className="relative w-full h-full">
@@ -228,7 +230,7 @@ const OrderProduct = () => {
                           />
                         </div>
                       </div>
-                      <span className="flex-1 min-w-0 truncate text-[14px] leading-[21px] text-[#333333] py-[21px] px-[11px]">
+                      <span className="flex-1 min-w-0 truncate text-[14px] leading-[21px] text-text-secondary py-[21px] px-[11px]">
                         {qty} × {productName}
                       </span>
                     </div>
@@ -245,8 +247,7 @@ const OrderProduct = () => {
         <ReturnItemsModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          orderId={selectedOrder?.orderNumber || null}
-          isSubmit={selectedOrder?.returnRequest?.isSubmit}
+          orderNumber={selectedOrder?.orderNumber || null}
           onSuccess={() => dispatch(fetchAccountOrders())}
         />
       )}

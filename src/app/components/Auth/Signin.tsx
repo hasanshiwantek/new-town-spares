@@ -89,17 +89,17 @@ const SigninPage = () => {
       <div className="hidden min-[551px]:block mb-0 text-sm">
         <Link
           href="/"
-          className="hover:text-[#F15939] transition-colors text-[#333333] text-[13px] underline"
+          className="hover:text-brand-orange transition-colors text-text-secondary text-[13px] underline"
         >
           Home
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-[#333333] text-[13px]">Login</span>
+        <span className="text-text-secondary text-[13px]">Login</span>
       </div>
 
       <div className="max-w-[800px] mx-auto">
         {/* Main Title */}
-        <h1 className="text-[28px] leading-[34px] text-[#333333] text-center mt-[26.25px] mb-[26.25px]">
+        <h1 className="text-[28px] leading-[34px] text-text-secondary text-center mt-[26.25px] mb-[26.25px]">
           Sign in
         </h1>
         {shouldLoadQuote && (
@@ -112,13 +112,13 @@ const SigninPage = () => {
         <div className="flex flex-col min-[801px]:flex-row gap-[22px] min-[801px]:max-h-[333px] mb-5">
           {/* Left Card - New Customer */}
           <div className="w-full min-[801px]:w-[254px] shadow-[0_0_1px_0_rgba(0,0,0,0.5)] p-[21px] flex flex-col order-2 min-[801px]:order-1">
-            <h2 className="text-[20px] text-[#333333] mb-[11px]">
+            <h2 className="text-[20px] text-text-secondary mb-[11px]">
               New Customer?
             </h2>
-            <p className="text-[#333333] text-[14px]">
+            <p className="text-text-secondary text-[14px]">
               Create an account with us and you&apos;ll be able to:
             </p>
-            <ul className="list-disc pl-[16px] py-[21px] text-[#333333] text-[14px] leading-[21px] flex-1">
+            <ul className="list-disc pl-[16px] py-[21px] text-text-secondary text-[14px] leading-[21px] flex-1">
               <li className="pl-[12px]">Check out faster</li>
               <li className="pl-[12px]">Save multiple shipping addresses</li>
               <li className="pl-[12px]">Access your order history</li>
@@ -127,15 +127,15 @@ const SigninPage = () => {
             </ul>
             <Button
               asChild
-              className="w-[174px] bg-[#FF482E] hover:bg-[#e04a2a] text-white font-light h-[40px] rounded-[4px] text-[14px]"
+              className="w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
             >
               <Link href="/auth/signup">Create Account</Link>
             </Button>
           </div>
 
           {/* Right Card - Sign in */}
-          <div className="bg-[#ebebeb] w-full min-[801px]:w-[524px] p-[21px] order-1 min-[801px]:order-2">
-            <h2 className="text-[20px] text-[#333333] text-center mb-[11px]">
+          <div className="bg-line w-full min-[801px]:w-[524px] p-[21px] order-1 min-[801px]:order-2">
+            <h2 className="text-[20px] text-text-secondary text-center mb-[11px]">
               Sign in
             </h2>
 
@@ -143,7 +143,7 @@ const SigninPage = () => {
               <div>
                 <Label
                   htmlFor="email"
-                  className="text-[#333333] text-[14px] font-light block my-0! mb-[7px]!"
+                  className="text-text-secondary text-[14px] font-light block my-0! mb-[7px]!"
                 >
                   Email Address:
                 </Label>
@@ -151,7 +151,7 @@ const SigninPage = () => {
                   id="email"
                   type="email"
                   placeholder=""
-                  className="w-full h-[42px] max-w-full! text-[14px]! bg-white border border-[#ebebeb] rounded-[4px] px-[14px] focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E]"
+                  className="w-full h-[42px] max-w-full! text-[14px]! bg-white border border-line rounded-[4px] px-[14px] focus:ring-2 focus:ring-confirmation focus:border-confirmation"
                   {...register("email", { required: "Email is required" })}
                 />
                 {errors.email && (
@@ -164,7 +164,7 @@ const SigninPage = () => {
               <div className="relative">
                 <Label
                   htmlFor="password"
-                  className="text-[#333333] text-[14px] font-light block my-0! mb-[7px]!"
+                  className="text-text-secondary text-[14px] font-light block my-0! mb-[7px]!"
                 >
                   Password:
                 </Label>
@@ -172,7 +172,7 @@ const SigninPage = () => {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder=""
-                  className="w-full h-[42px] max-w-full! text-[14px]! bg-white border border-[#ebebeb] rounded-[4px] px-[14px] pr-12 focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E]"
+                  className="w-full h-[42px] max-w-full! text-[14px]! bg-white border border-line rounded-[4px] px-[14px] pr-12 focus:ring-2 focus:ring-confirmation focus:border-confirmation"
                   {...register("password", {
                     required: "Password is required",
                   })}
@@ -180,7 +180,7 @@ const SigninPage = () => {
                 <button
                   type="button"
                   onClick={togglePassword}
-                  className="absolute right-3 top-[40px] text-[#333333] hover:text-[#333333]"
+                  className="absolute right-3 top-[40px] text-text-secondary hover:text-text-secondary"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -196,16 +196,16 @@ const SigninPage = () => {
               <div className="flex flex-col xs:flex-row xs:items-start items-center justify-between gap-3">
                 <Link
                   href="/auth/forgot-password"
-                  className="text-[#333333] text-[14px] underline hover:text-[#FF482E]"
+                  className="text-text-secondary text-[14px] underline hover:text-confirmation"
                 >
                   Forgot your password?
                 </Link>
                 {loginloading ? (
-                  <div className="w-8 h-8 border-4 border-t-transparent border-[#FF482E] rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-4 border-t-transparent border-confirmation rounded-full animate-spin" />
                 ) : (
                   <Button
                     type="submit"
-                    className="w-full xs:w-[186px] min-[551px]:w-[114px] bg-[#FF482E] hover:bg-[#e04a2a] text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                    className="w-full xs:w-[186px] min-[551px]:w-[114px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
                   >
                     Sign in
                   </Button>

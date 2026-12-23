@@ -390,13 +390,13 @@ const MyAddress = () => {
               <Button
                 onClick={handleUpdate}
                 disabled={loading}
-                className="h-[39px] px-[32px] rounded-[4px] bg-[#FF482E] text-white text-[14px] font-light hover:bg-[#D42020] transition-colors w-full sm:w-auto"
+                className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light hover:bg-danger transition-colors w-full sm:w-auto"
               >
                 {loading ? "UPDATING..." : "UPDATING ADDRESS"}
               </Button>
               <Button
                 onClick={() => setShowModal(false)}
-                className="h-[39px] px-[32px] rounded-[4px] !bg-white border border-[#ebebeb] !text-[#333333]  text-[14px] font-light   w-full sm:w-auto"
+                className="h-[39px] px-[32px] rounded-[4px] !bg-white border border-line !text-text-secondary  text-[14px] font-light   w-full sm:w-auto"
               >
                 CANCEL
               </Button>
@@ -412,7 +412,7 @@ const MyAddress = () => {
                   key={idx}
                   className="w-full min-[551px]:w-[274px] px-[11px] mb-[21px]"
                 >
-                  <div className="border border-[#ebebeb] p-[21px] flex flex-col gap-4 animate-pulse min-h-[215px]">
+                  <div className="border border-line p-[21px] flex flex-col gap-4 animate-pulse min-h-[215px]">
                     <div className="h-5 bg-gray-200 w-3/4"></div>
                     <div className="h-4 bg-gray-200 w-full"></div>
                     <div className="h-4 bg-gray-200 w-5/6"></div>
@@ -434,8 +434,8 @@ const MyAddress = () => {
                   key={item.id}
                   className="w-full min-[551px]:w-[274px] px-[11px] mb-[21px] flex"
                 >
-                  <div className="relative w-full h-full min-h-[215px] bg-white border border-[#ebebeb] px-[21px] pt-[21px] pb-14 text-[15px] font-normal leading-[21px] text-[#333333]">
-                    <h5 className="text-[15px] leading-[18px] font-normal text-[#333333] mb-[11px]">
+                  <div className="relative w-full h-full min-h-[215px] bg-white border border-line px-[21px] pt-[21px] pb-14 text-[15px] font-normal leading-[21px] text-text-secondary">
+                    <h5 className="text-[15px] leading-[18px] font-normal text-text-secondary mb-[11px]">
                       {item.firstName} {item.lastName}
                     </h5>
 
@@ -456,10 +456,10 @@ const MyAddress = () => {
                     )}
 
                     {/* Edit | Delete */}
-                    <div className="absolute bottom-[21px] left-[21px] flex items-center text-[14px] leading-[21px] text-[#333333]">
+                    <div className="absolute bottom-[21px] left-[21px] flex items-center text-[14px] leading-[21px] text-text-secondary">
                       <button
                         onClick={() => openEditModal(item)}
-                        className="underline hover:text-[#FF482E]"
+                        className="underline hover:text-confirmation"
                       >
                         Edit
                       </button>
@@ -468,7 +468,7 @@ const MyAddress = () => {
 
                       <button
                         onClick={() => setDeleteId(item.id)}
-                        className="underline hover:text-[#FF482E]"
+                        className="underline hover:text-confirmation"
                       >
                         Delete
                       </button>
@@ -481,7 +481,7 @@ const MyAddress = () => {
               <li className="w-full min-[551px]:w-[274px] px-[11px] mb-[21px] flex">
                 <Link
                   href="/my-account/addresses/new-address"
-                  className="flex w-full h-full min-h-[215px] flex-col items-center justify-center bg-white border border-[#ebebeb] text-center text-[#333333] hover:text-[#FF482E] transition-colors"
+                  className="flex w-full h-full min-h-[215px] flex-col items-center justify-center bg-white border border-line text-center text-text-secondary hover:text-confirmation transition-colors"
                 >
                   <span className="text-[50px] leading-[50px]">+</span>
                   <span className="text-[15px] leading-[18px]">

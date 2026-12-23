@@ -71,7 +71,7 @@ export default function CategoryTree({ categories, selectedCategories, setSelect
                         type="checkbox"
                         checked={selectedCategories.has(cat.id)}
                         onChange={() => toggleCategory(cat.id)}
-                        className="mr-1 text-[#545454] bg-[#545454]  flex-shrink-0"
+                        className="mr-1 text-text-primary bg-text-primary  flex-shrink-0"
                     />
 
                     <svg className="w-4 h-4 mr-1 flex-shrink-0" viewBox="0 0 16 16" fill="none">
@@ -79,7 +79,7 @@ export default function CategoryTree({ categories, selectedCategories, setSelect
                         <path d="M1 5.5H15V12.5C15 13.33 14.33 14 13.5 14H2.5C1.67 14 1 13.33 1 12.5V5.5Z" fill="#F5DFA0" stroke="#C4A83A" strokeWidth="0.5" />
                     </svg>
 
-                    <span className="text-[13px] text-[#545454] whitespace-nowrap">{cat.name}</span>
+                    <span className="text-[13px] text-text-primary whitespace-nowrap">{cat.name}</span>
                 </div>
 
                 {isExpanded && hasChildren && (
@@ -98,7 +98,7 @@ export default function CategoryTree({ categories, selectedCategories, setSelect
     };
 
     return (
-        <div className="border border-gray-300 rounded p-3  bg-[#eaeaea]">
+        <div className="border border-gray-300 rounded p-3  bg-surface-gray-light">
             {categories.map((cat: any, idx: number) =>
                 renderCategory(cat, 0, idx === categories.length - 1)
             )}

@@ -21,17 +21,17 @@ const ProductOverview = ({ product }: { product: any }) => {
         {/* Product Details Section */}
         <section className="border" aria-labelledby="product-details-heading">
           <div className="px-[21px] py-[21px]">
-            <h2 className="text-[20px] leading-[24px] font-light text-[#333333] mb-[14px]">
+            <h2 className="text-[20px] leading-[24px] font-light text-text-secondary mb-[14px]">
               Description
             </h2>
 
             <div
-              // className="text-[16px] leading-[24px] text-[#333333]"
+              // className="text-[16px] leading-[24px] text-text-secondary"
               className="
     p-4
-    bg-[#F2F2F2]
+    bg-surface-subtle
     text-[14px]
-    text-[#545454]
+    text-text-primary
     prose
     max-w-none
     break-words
@@ -51,12 +51,12 @@ const ProductOverview = ({ product }: { product: any }) => {
           {customFields?.length > 0 && (
             <>
               <div className="px-[21px] pt-[21px]">
-                <h2 className="text-[20px] leading-[24px] font-light text-[#333333]">
+                <h2 className="text-[20px] leading-[24px] font-light text-text-secondary">
                   Details
                 </h2>
               </div>
 
-              <hr className="mx-[21px] my-3 border-t-2 border-[#333333]" />
+              <hr className="mx-[21px] my-3 border-t-2 border-text-secondary" />
 
               <div className="px-[21px] pb-[21px]">
                 <dl className="space-y-2">
@@ -70,7 +70,7 @@ const ProductOverview = ({ product }: { product: any }) => {
                     ) => (
                       <div
                         key={index}
-                        className={`grid grid-cols-[180px_1fr] lg:grid-cols-[350px_1fr] items-center p-2 ${index % 2 === 0 ? "bg-[#F2F2F2]" : ""
+                        className={`grid grid-cols-[180px_1fr] lg:grid-cols-[350px_1fr] items-center p-2 ${index % 2 === 0 ? "bg-surface-subtle" : ""
                           }`}
                       >
                         <dt>{item.name}</dt>

@@ -131,11 +131,11 @@ const Testimonials = () => {
           </p>
         </div>
         <Link href={review?.url || "#"} target="_blank">
-          <h2 className="mt-[15px] mb-[10px] text-[14px] leading-[21px] font-bold text-[#333333] line-clamp-1 underline">
+          <h2 className="mt-[15px] mb-[10px] text-[14px] leading-[21px] font-bold text-text-secondary line-clamp-1 underline">
             {review?.reviewHeading}
           </h2>
         </Link>
-        <div className="text-[14px] leading-[21px] text-[#333333] ">
+        <div className="text-[14px] leading-[21px] text-text-secondary ">
           {displayContent}
           {isTruncated && (
             <>
@@ -143,18 +143,18 @@ const Testimonials = () => {
               <Link
                 href={review?.url || "#"}
                 target="_blank"
-                className="text-[#0000ff] underline"
+                className="text-link underline"
               >
                 Read Full Review on Trustpilot
               </Link>
             </>
           )}
         </div>
-        <p className="mt-[15px] text-[14px] leading-[21px] text-[#333333]">
+        <p className="mt-[15px] text-[14px] leading-[21px] text-text-secondary">
           <span className="font-bold">Date Of Experience:</span>{" "}
           {review.dateOfExperience}
         </p>
-        <p className="mt-[16px] text-[14px] leading-[21px] text-[#333333]">
+        <p className="mt-[16px] text-[14px] leading-[21px] text-text-secondary">
           {review.reviewer}
         </p>
       </div>
@@ -165,14 +165,14 @@ const Testimonials = () => {
     <div>
       {/* Header */}
       <header className="text-center flex flex-col mb-[26px]">
-        <h2 className="text-[25px] leading-[30px] font-normal text-[#333333]">
+        <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary">
           Reviews
         </h2>
       </header>
       <div className="flex flex-col min-[551px]:flex-row items-center justify-between gap-6 min-[551px]:gap-0">
         {/* Left Summary Box */}
         <div className="w-[192px] shrink-0 flex flex-col items-center whitespace-nowrap">
-          <h3 className="text-center text-[24px] leading-[29px] font-normal text-[#333333] mb-[10px]">
+          <h3 className="text-center text-[24px] leading-[29px] font-normal text-text-secondary mb-[10px]">
             {stats?.status || "Excellent"}
           </h3>
           <Image
@@ -185,7 +185,7 @@ const Testimonials = () => {
             height={30}
             className="w-[160px]"
           />
-          <span className="text-[13px] leading-[45px] text-[#333333]">
+          <span className="text-[13px] leading-[45px] text-text-secondary">
             Based on{" "}
             <Link
               href={"https://www.trustpilot.com/review/newtownspares.com"}
@@ -196,7 +196,7 @@ const Testimonials = () => {
           </span>
           <div className="flex items-center justify-center">
             <IoStarSharp size={28} color="#00b67a" />
-            <h4 className="text-[#191919] text-[22px] font-bold">Trustpilot</h4>
+            <h4 className="text-text-darkest text-[22px] font-bold">Trustpilot</h4>
           </div>
         </div>
 

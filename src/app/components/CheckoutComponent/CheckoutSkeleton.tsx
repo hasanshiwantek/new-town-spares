@@ -14,7 +14,7 @@ const StepSkeleton = ({
   lines: string[];
   withMethod?: boolean;
 }) => (
-  <div className="p-6 border-b-[1px] border-b-[#e5e5e5] md:flex md:items-start md:gap-6">
+  <div className="p-6 border-b-[1px] border-b-card-border md:flex md:items-start md:gap-6">
     <div className="md:w-[136px] md:shrink-0 mb-4 md:mb-0">
       <Bar className={`h-8 ${headingWidth}`} />
     </div>
@@ -42,7 +42,7 @@ const CheckoutSkeleton = () => {
       {/* LEFT SECTION - Steps */}
       <div className="lg:col-span-2 space-y-0">
         {/* Customer */}
-        <div className="p-6 border-b-[1px] border-b-[#e5e5e5] md:flex md:items-center md:gap-6">
+        <div className="p-6 border-b-[1px] border-b-card-border md:flex md:items-center md:gap-6">
           <div className="md:w-[136px] md:shrink-0 mb-4 md:mb-0">
             <Bar className="h-8 w-28" />
           </div>

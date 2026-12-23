@@ -61,7 +61,7 @@ const DropdownColumn = ({
     <div className="xl:w-[18rem] 2xl:w-[21rem]  bg-white text-black border-r relative">
       {/* Column Heading (static, no animation) */}
       {heading && (
-        <div className="px-4 py-2 h3-secondary text-[#F15939]! border-b">
+        <div className="px-4 py-2 h3-secondary text-brand-orange! border-b">
           {heading}
         </div>
       )}
@@ -82,7 +82,7 @@ const DropdownColumn = ({
               <MotionLi
                 key={cat.id}
                 variants={listVariants}
-                className="flex justify-between items-center px-4 py-3  hover:bg-gray-100 hover:border-l-2 border-[#F15939] cursor-pointer relative"
+                className="flex justify-between items-center px-4 py-3  hover:bg-gray-100 hover:border-l-2 border-brand-orange cursor-pointer relative"
                 onMouseEnter={() => setActiveCategory(cat.id)}
                 onMouseLeave={() => setActiveCategory(null)}
               >
@@ -181,9 +181,9 @@ const LinkHeader = () => {
             <button
               onClick={toggleDropdown}
               onMouseEnter={() => setIsOpen(true)}
-              className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-[#FF482E]"
+              className="flex items-center justify-center gap-1 sm:gap-2 hover:text-gray-300 focus:outline-none w-[12.3rem] lg:w-[13.3rem] h-[54.5px] border-r lg:mb-4 border-b-2 border-b-transparent hover:border-b-confirmation"
             >
-              <span className="text-sm md:text-xl font-light text-[#333333]">
+              <span className="text-sm md:text-xl font-light text-text-secondary">
                 All Categories
               </span>
               <ChevronDown
@@ -210,7 +210,7 @@ const LinkHeader = () => {
           {/* <ul
             className="hidden md:flex items-center 
             whitespace-nowrap 
-            text-sm md:text-xl text-[#333333] lg:mb-4"
+            text-sm md:text-xl text-text-secondary lg:mb-4"
           >
             <li className="w-[12.3rem] lg:w-[13.3rem] border-r-2 flex justify-center items-center h-[54.5px]">
               <Link href="/about-us">About Us</Link>
@@ -222,14 +222,14 @@ const LinkHeader = () => {
               <Link href="/blogs">Blog</Link>
             </li>
           </ul> */}
-          <ul className="hidden md:flex items-center whitespace-nowrap text-sm md:text-xl font-light text-[#333333] lg:mb-4">
-            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-[#FF482E] transition-colors duration-200">
+          <ul className="hidden md:flex items-center whitespace-nowrap text-sm md:text-xl font-light text-text-secondary lg:mb-4">
+            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-confirmation transition-colors duration-200">
               <Link href="/about-us">About Us</Link>
             </li>
-            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-[#FF482E] transition-colors duration-200">
+            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-confirmation transition-colors duration-200">
               <Link href="/contact-us">Contact Us</Link>
             </li>
-            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-[#FF482E] transition-colors duration-200">
+            <li className="w-[12.3rem] lg:w-[13.3rem] border-r flex justify-center items-center h-[54.5px] border-b-2 border-b-transparent hover:border-b-confirmation transition-colors duration-200">
               <Link href="/blogs">Blog</Link>
             </li>
           </ul>
@@ -261,14 +261,14 @@ const LinkHeader = () => {
             )}
 
             {open && (
-              <div className="absolute right-0 top-full mt-3 z-20 bg-white border border-[#ebebeb] rounded shadow-[0_2px_12px_rgba(0,0,0,0.12)] py-2 min-w-[160px] max-h-72 overflow-y-auto">
+              <div className="absolute right-0 top-full mt-3 z-20 bg-white border border-line rounded shadow-[0_2px_12px_rgba(0,0,0,0.12)] py-2 min-w-[160px] max-h-72 overflow-y-auto">
                 {currencies?.map((c) => {
                   const isSelected = c?.code === selectedCurrency;
                   return (
                     <button
                       type="button"
                       key={c?.code}
-                      className="w-full flex items-center gap-2 px-4 py-[6px] text-left text-[15px] text-[#333] cursor-pointer whitespace-nowrap"
+                      className="w-full flex items-center gap-2 px-4 py-[6px] text-left text-[15px] text-text-secondary cursor-pointer whitespace-nowrap"
                       onClick={() => {
                         dispatch(setSelectedCurrency(c?.code));
                         setOpen(false);
@@ -278,7 +278,7 @@ const LinkHeader = () => {
                         className={`currency-flag currency-flag-${c?.code?.toLowerCase()} w-[21px]! h-[14px]! shrink-0`}
                       />
                       <span
-                        className={`underline underline-offset-2 hover:text-[#FF482E] ${isSelected ? "font-semibold" : "font-normal"}`}
+                        className={`underline underline-offset-2 hover:text-confirmation ${isSelected ? "font-semibold" : "font-normal"}`}
                       >
                         {c?.name || c?.code}
                       </span>

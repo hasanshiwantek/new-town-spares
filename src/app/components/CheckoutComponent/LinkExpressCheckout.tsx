@@ -172,7 +172,7 @@ const ExpressButtons = ({
 
   return (
     <div className={available ? "mb-6" : "hidden"}>
-      <p className="mb-3 text-center text-[15px] font-semibold text-[#333333]">
+      <p className="mb-3 text-center text-[15px] font-semibold text-text-secondary">
         Check out faster with:
       </p>
       <div className="mx-auto max-w-[680px]">
@@ -213,9 +213,9 @@ const ExpressButtons = ({
         />
       </div>
       <div className="mt-5 flex items-center gap-4">
-        <span className="h-px flex-1 bg-[#8b8b8b]" />
-        <span className="text-[13px] font-semibold text-[#333333]">OR</span>
-        <span className="h-px flex-1 bg-[#8b8b8b]" />
+        <span className="h-px flex-1 bg-border-strong" />
+        <span className="text-[13px] font-semibold text-text-secondary">OR</span>
+        <span className="h-px flex-1 bg-border-strong" />
       </div>
     </div>
   );

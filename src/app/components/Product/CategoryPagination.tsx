@@ -24,13 +24,13 @@ export default function CategoryPagination({
   for (let p = start; p <= end; p++) pages.push(p);
 
   return (
-    <ul className="flex items-center justify-center gap-[7px] my-[21px] text-[14px] leading-none text-[#333333]">
+    <ul className="flex items-center justify-center gap-[7px] my-[21px] text-[14px] leading-none text-text-secondary">
       {currentPage > 1 && (
         <li>
           <button
             type="button"
             onClick={() => onPageChange(currentPage - 1)}
-            className="underline flex items-center px-[7px] hover:text-[#FF482E]"
+            className="underline flex items-center px-[7px] hover:text-confirmation"
           >
             <ChevronLeft size={20} strokeWidth={1.5} />
             Previous
@@ -40,14 +40,14 @@ export default function CategoryPagination({
       {pages.map((p) =>
         p === currentPage ? (
           <li key={p}>
-            <span className="cursor-pointer hover:text-[#FF482E] border rounded-sm px-[7px]">{p}</span>
+            <span className="cursor-pointer hover:text-confirmation border rounded-sm px-[7px]">{p}</span>
           </li>
         ) : (
           <li key={p}>
             <button
               type="button"
               onClick={() => onPageChange(p)}
-              className="px-[7px] hover:text-[#FF482E]"
+              className="px-[7px] hover:text-confirmation"
             >
               {p}
             </button>
@@ -59,7 +59,7 @@ export default function CategoryPagination({
           <button
             type="button"
             onClick={() => onPageChange(currentPage + 1)}
-            className="underline flex items-center px-[7px] hover:text-[#FF482E]"
+            className="underline flex items-center px-[7px] hover:text-confirmation"
           >
             Next
             <ChevronRight size={20} strokeWidth={1.5} />

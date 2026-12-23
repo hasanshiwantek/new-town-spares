@@ -138,11 +138,11 @@ const JourneyTimeline = () => {
       <div className=" mx-auto">
         {/* Header */}
         <div className="text-left mb-16 sm:mb-24">
-          <h1 className="h1-lg !text-[#FFFFFF]">
+          <h1 className="h1-lg !text-white">
             Journey Of Excellence
           </h1>
-          <p className="h1-lg !text-[#FFFFFF]">
-            Shaping <span className="text-[#F15939]">The Future</span> Of
+          <p className="h1-lg !text-white">
+            Shaping <span className="text-brand-orange">The Future</span> Of
             Customer Success
           </p>
         </div>
@@ -182,14 +182,14 @@ const JourneyTimeline = () => {
               <div className="lg:hidden">
                 {/* Content */}
                 <div className="w-full">
-                  <div className={`bg-[#212121] border-3 ${index === 0 ? 'border-[#F15939]' : 'border-[#444444]'} rounded-lg p-6 sm:p-8 mb-4`}>
-                    <h3 className="h2-medium !text-[#FFFFFF] mb-4">
+                  <div className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange' : 'border-border-dark'} rounded-lg p-6 sm:p-8 mb-4`}>
+                    <h3 className="h2-medium !text-white mb-4">
                       {milestone.title}
                     </h3>
-                    <p className="h5-regular !text-[#FFFFFF] leading-relaxed mb-6">
+                    <p className="h5-regular !text-white leading-relaxed mb-6">
                       {milestone.description}
                     </p>
-                    <div className="text-6xl sm:text-8xl text-right opacity-30 font-bold !text-[#FFFFFF]">
+                    <div className="text-6xl sm:text-8xl text-right opacity-30 font-bold !text-white">
                       {milestone.year}
                     </div>
                   </div>
@@ -217,15 +217,15 @@ const JourneyTimeline = () => {
                         ref={(el) => {
                           if (el) cardRefs.current[index] = el;
                         }}
-                        className={`bg-[#212121] border-3 ${index === 0 ? 'border-[#F15939]' : 'border-[#444444]'} rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10`}
+                        className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange' : 'border-border-dark'} rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10`}
                       >
-                        <h3 className="h2-medium !text-[#FFFFFF] mb-4 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-2xl">
+                        <h3 className="h2-medium !text-white mb-4 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-2xl">
                           {milestone.title}
                         </h3>
-                        <p className="h5-regular !text-[#FFFFFF] leading-relaxed mb-6 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-[80%]">
+                        <p className="h5-regular !text-white leading-relaxed mb-6 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-[80%]">
                           {milestone.description}
                         </p>
-                        <div className="text-8xl text-right opacity-30 font-bold !text-[#FFFFFF]">
+                        <div className="text-8xl text-right opacity-30 font-bold !text-white">
                           {milestone.year}
                         </div>
                       </div>
@@ -247,15 +247,15 @@ const JourneyTimeline = () => {
                         ref={(el) => {
                           if (el) cardRefs.current[index] = el;
                         }}
-                        className="bg-[#212121] border-3 border-[#444444] rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10"
+                        className="bg-surface-dark border-3 border-border-dark rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10"
                       >
-                        <h3 className="h2-medium !text-[#FFFFFF] mb-4 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-2xl">
+                        <h3 className="h2-medium !text-white mb-4 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-2xl">
                           {milestone.title}
                         </h3>
-                        <p className="h5-regular !text-[#FFFFFF] leading-relaxed mb-6 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-[80%]">
+                        <p className="h5-regular !text-white leading-relaxed mb-6 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-[80%]">
                           {milestone.description}
                         </p>
-                        <div className="text-8xl text-right opacity-30 font-bold !text-[#FFFFFF]">
+                        <div className="text-8xl text-right opacity-30 font-bold !text-white">
                           {milestone.year}
                         </div>
                       </div>

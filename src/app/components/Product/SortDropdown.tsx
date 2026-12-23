@@ -37,7 +37,7 @@ export default function SortDropdown({ filters, setFilters }: any) {
           appearance-none w-full
           px-3 py-[12px] pr-9
           text-[13px] font-normal tracking-wide text-left rounded-sm
-          border hover:border-[#F15939] bg-white cursor-pointer
+          border hover:border-brand-orange bg-white cursor-pointer
           transition-all
           ${open ? " " : ""}
         `}

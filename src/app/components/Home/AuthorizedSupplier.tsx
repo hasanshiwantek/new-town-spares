@@ -37,7 +37,7 @@ const AuthorizedSupplier: React.FC = () => {
   ];
 
   const FeatureCard: React.FC<FeatureCard> = ({ icon, title, description }) => (
-    <div className="flex flex-col items-center border-y justify-center text-center px-6 bg-[#FAFAFA] border-r border-gray-200 last:border-r-0 h-[28.2rem]">
+    <div className="flex flex-col items-center border-y justify-center text-center px-6 bg-surface-soft border-r border-gray-200 last:border-r-0 h-[28.2rem]">
       <div className="mb-4 inline-block w-16 h-16 relative">
         <Image
           src={icon}
@@ -46,9 +46,9 @@ const AuthorizedSupplier: React.FC = () => {
           className="object-contain"
         />
       </div>
-      <h3 className="h3-secondary !text-[#2A2A2A] mb-3">{title}</h3>
-      <p className="h5-regular !text-[#666666] mb-4">{description}</p>
-      <Link href="#" className="h4-rwgular !text-[#F15939]">
+      <h3 className="h3-secondary !text-text-dark-alt mb-3">{title}</h3>
+      <p className="h5-regular !text-text-muted-dark mb-4">{description}</p>
+      <Link href="#" className="h4-rwgular !text-brand-orange">
         Learn more
       </Link>
     </div>
@@ -75,10 +75,10 @@ const AuthorizedSupplier: React.FC = () => {
 
           {/* Content */}
           <div className="text-left">
-            <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] mt-8 mb-[11px]">
+            <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary mt-8 mb-[11px]">
               Authorized Supplier on SAM.gov
             </h2>
-            <p className="text-[17px] leading-[25.5px] text-[#808080]">
+            <p className="text-[17px] leading-[25.5px] text-text-gray">
               We feel tremendous pride in having achieved verified vendor status due to our ongoing commitment to
               adhering to the exacting requirements set by the US Federal Contractor Registration. We take great pride
               in our membership among the renowned ranks of SAM participants, which further establishes our standing
@@ -102,10 +102,10 @@ const AuthorizedSupplier: React.FC = () => {
 
           {/* Content */}
           <div className="text-left">
-            <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] mt-8 mb-[11px]">
+            <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary mt-8 mb-[11px]">
               Dun & Bradstreet Rating
             </h2>
-            <p className="text-[17px] leading-[25.5px] text-[#808080]">
+            <p className="text-[17px] leading-[25.5px] text-text-gray">
               Our continuous commitment centers on providing the highest standard computer accessories to our
               esteemed consumers. Our outstanding Duns & Bradstreet rating, which is a loud statement of not just
               our unrivaled financial stability but also the formidable prowess we wield within the business, is

@@ -154,7 +154,7 @@ export default function Sidebar({
                   expandedSection === "Top Brands" ? "rotate-180" : "rotate-0"
                 }`}
               >
-                <ChevronDown size={18} className="!text-[#4A4A4A]" />
+                <ChevronDown size={18} className="!text-text-body" />
               </span>
             </div>
 
@@ -202,7 +202,7 @@ export default function Sidebar({
                       : "rotate-0"
                   }`}
                 >
-                  <ChevronDown size={18} className="!text-[#4A4A4A]" />
+                  <ChevronDown size={18} className="!text-text-body" />
                 </span>
               </div>
 
@@ -237,7 +237,7 @@ export default function Sidebar({
       <hr className="my-[28px]" />
       {/* Shop By Price - clean list UI */}
       <div className="w-full">
-        <h2 className="text-[#333333] text-xl mb-3">Shop By Price</h2>
+        <h2 className="text-text-secondary text-xl mb-3">Shop By Price</h2>
         <PriceFilter filters={filters} setFilters={setFilters} />
         {/* <div className="mt-4 text-sm text-gray-600">
           {products?.length ?? 0} products

@@ -29,11 +29,11 @@ const AOSWrapper = dynamic(
 // globals.css has an unlayered `input { font-size: 1.1rem }` rule that beats
 // Tailwind utilities, so the font-size here has to be forced.
 const labelClass =
-  "block text-[14px] leading-[21px] font-light text-[#333333] mb-[7px]";
+  "block text-[14px] leading-[21px] font-light text-text-secondary mb-[7px]";
 const requiredClass =
-  "text-[10px] leading-[15px] font-light uppercase text-[#333333]";
+  "text-[10px] leading-[15px] font-light uppercase text-text-secondary";
 const inputClass =
-  "w-full h-[42px] px-[14px] py-[10.5px] border border-[#ebebeb] rounded-[4px] bg-white !text-[14px] text-[#333333] focus:outline-none focus:border-[#FF482E]";
+  "w-full h-[42px] px-[14px] py-[10.5px] border border-line rounded-[4px] bg-white !text-[14px] text-text-secondary focus:outline-none focus:border-confirmation";
 const ContactUs = () => {
   const {
     register,
@@ -77,7 +77,7 @@ const ContactUs = () => {
   };
   return (
     <div className="w-full">
-      <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-[#333333]">
+      <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-text-secondary">
         <Link href="/" className="underline">
           Home
         </Link>
@@ -87,7 +87,7 @@ const ContactUs = () => {
       {!showSuccess ? (
         <div>
           <div className="max-w-[800px] mx-auto flow-root">
-            <h1 className="text-3xl md:text-[28px] leading-[33.6px] text-[#333333] mt-[26.25px] mb-10 text-center">
+            <h1 className="text-3xl md:text-[28px] leading-[33.6px] text-text-secondary mt-[26.25px] mb-10 text-center">
               Contact Us
             </h1>
             <div className="mt-10 space-y-6">
@@ -156,7 +156,7 @@ const ContactUs = () => {
             <div className="w-full py-8">
               <div className="max-w-6xl mx-auto">
                 {/* Top Text */}
-                <p className="text-[14px] leading-[21px] text-[#333333] mb-[21px]">
+                <p className="text-[14px] leading-[21px] text-text-secondary mb-[21px]">
                   Please fill out the form below if you need assistance.
                 </p>
 
@@ -260,7 +260,7 @@ const ContactUs = () => {
                         required: "Message is required",
                       })}
                       rows={5}
-                      className="w-full px-[14px] py-[10.5px] border border-[#ebebeb] rounded-[4px] bg-white text-[14px]! leading-[21px] text-[#333333] focus:outline-none focus:border-[#FF482E]"
+                      className="w-full px-[14px] py-[10.5px] border border-line rounded-[4px] bg-white text-[14px]! leading-[21px] text-text-secondary focus:outline-none focus:border-confirmation"
                     ></textarea>
                   </div>
                   <div className="mt-6">
@@ -275,7 +275,7 @@ const ContactUs = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full min-[551px]:w-auto h-[39px] px-[32px] bg-[#FF482E] text-white text-[14px]! font-light rounded-[4px] hover:bg-[#e03d25] transition-colors disabled:opacity-70"
+                      className="w-full min-[551px]:w-auto h-[39px] px-[32px] bg-confirmation text-white text-[14px]! font-light rounded-[4px] hover:bg-confirmation-pressed transition-colors disabled:opacity-70"
                     >
                       {loading ? "Loading..." : "Submit Form"}
                     </button>
@@ -289,14 +289,14 @@ const ContactUs = () => {
         <div>
           <div className="w-full flex justify-center py-10">
             <div className="text-center">
-              <h1 className="text-[35px] font-light text-[#3F3F3F] mb-8 roboto-only-font">
+              <h1 className="text-[35px] font-light text-text-charcoal-soft mb-8 roboto-only-font">
                 Contact Us
               </h1>
 
-              <p className="text-[14px] text-[#545454] roboto-font">
+              <p className="text-[14px] text-text-primary roboto-font">
                 We've received your feedback and will respond shortly if
                 required.{" "}
-                <Link href="/" className="underline hover:text-[#FF482E]">
+                <Link href="/" className="underline hover:text-confirmation">
                   Continue.
                 </Link>
               </p>

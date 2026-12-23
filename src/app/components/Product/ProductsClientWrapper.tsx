@@ -205,7 +205,7 @@ export default function ProductsClientWrapper({
           />
         </main>
       </div>
-      <ProductRecent headingClassName="text-[25px] leading-[30px] font-normal text-[#333333] text-center sm:text-start w-full my-[26px]" />
+      <ProductRecent headingClassName="text-[25px] leading-[30px] font-normal text-text-secondary text-center sm:text-start w-full my-[26px]" />
     </>
   );
 }

@@ -19,7 +19,7 @@ const RelatedProducts = ({ products = [] }: { products?: RelatedProductItem[] })
 
   return (
     <div className="bg-transparent">
-      <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] text-center w-full my-[26px]">
+      <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary text-center w-full my-[26px]">
         Related Products
       </h2>
 

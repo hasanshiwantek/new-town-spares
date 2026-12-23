@@ -58,17 +58,17 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
             role="status"
             aria-label="Adding to cart"
           >
-            <div className="w-10 h-10 border-2 border-[#333] border-l-transparent border-b-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-2 border-text-secondary border-l-transparent border-b-transparent rounded-full animate-spin" />
           </div>
         )}
-        <DialogTitle className="text-[26px] font-light text-[#333] px-8 py-4 border-b border-[#ebebeb]">
+        <DialogTitle className="text-[26px] font-light text-text-secondary px-8 py-4 border-b border-line">
           You added to your cart
         </DialogTitle>
 
         <div className="flex flex-col lg:flex-row gap-5 p-4 sm:p-8">
           {/* Left: Added product */}
-          <div className="flex-1 border border-[#ebebeb] p-5 flex flex-col sm:flex-row gap-5 sm:items-center">
-            <div className="w-full sm:w-[250px] sm:h-[350px] h-[220px] shrink-0 border border-[#ebebeb] flex items-center justify-center">
+          <div className="flex-1 border border-line p-5 flex flex-col sm:flex-row gap-5 sm:items-center">
+            <div className="w-full sm:w-[250px] sm:h-[350px] h-[220px] shrink-0 border border-line flex items-center justify-center">
               <Image
                 src={product.image}
                 alt={product.name}
@@ -78,13 +78,13 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-[20px] leading-[26px] text-[#333]">
+              <p className="text-[20px] leading-[26px] text-text-secondary">
                 {product.name}
               </p>
               {product.brand && (
-                <p className="text-[14px] text-[#333]">{product.brand}</p>
+                <p className="text-[14px] text-text-secondary">{product.brand}</p>
               )}
-              <p className="text-[14px] text-[#333] flex items-center gap-1">
+              <p className="text-[14px] text-text-secondary flex items-center gap-1">
                 {productQtyInCart} ×{" "}
                 <ProductPrice price={product.price} inline />
               </p>
@@ -92,7 +92,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
           </div>
 
           {/* Right: Cart summary & actions */}
-          <div className="w-full lg:w-[400px] shrink-0 border border-[#ebebeb] p-5 flex flex-col gap-3 text-center">
+          <div className="w-full lg:w-[400px] shrink-0 border border-line p-5 flex flex-col gap-3 text-center">
             {canPurchase && (
             <button
               type="button"
@@ -100,17 +100,17 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
                 onClose();
                 router.push("/checkout");
               }}
-              className="w-full h-[42px] bg-[#FF482E] hover:bg-[#e04f33] text-white text-[14px] rounded-[4px] transition-colors"
+              className="w-full h-[42px] bg-confirmation hover:bg-brand-orange-muted text-white text-[14px] rounded-[4px] transition-colors"
             >
               Proceed to checkout
             </button>
             )}
 
             <div className="mt-3">
-              <p className="text-[14px] text-[#333]">Order subtotal</p>
+              <p className="text-[14px] text-text-secondary">Order subtotal</p>
               <p className="text-[20px] font-semibold">
                 {cartTotals ? (
-                  <span className="text-[#FF482E] !text-[20px]">
+                  <span className="text-confirmation !text-[20px]">
                     {formatExact(cartTotals.exact.subtotal)}
                   </span>
                 ) : (
@@ -124,7 +124,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
               </p>
             </div>
 
-            <p className="text-[14px] text-[#333] my-2">
+            <p className="text-[14px] text-text-secondary my-2">
               Your cart contains {totalItems}{" "}
               {totalItems === 1 ? "item" : "items"}
             </p>
@@ -132,14 +132,14 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-[42px] border border-[#ebebeb] text-[#FF482E] text-[14px] rounded-[4px] hover:bg-gray-50 transition-colors"
+              className="w-full h-[42px] border border-line text-confirmation text-[14px] rounded-[4px] hover:bg-gray-50 transition-colors"
             >
               Continue Shopping
             </button>
             <Link
               href="/cart"
               onClick={onClose}
-              className="w-full h-[42px] flex items-center justify-center border border-[#ebebeb] text-[#FF482E] text-[14px] rounded-[4px] hover:bg-gray-50 transition-colors"
+              className="w-full h-[42px] flex items-center justify-center border border-line text-confirmation text-[14px] rounded-[4px] hover:bg-gray-50 transition-colors"
             >
               View or edit your cart
             </Link>

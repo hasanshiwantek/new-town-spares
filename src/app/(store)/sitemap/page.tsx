@@ -20,7 +20,7 @@ const CategoryList: React.FC<{
         <li key={cat.slug}>
           <Link
             href={pathHref("/", cat?.slug)}
-            className="text-[#333333] font-normal! text-[14px] underline"
+            className="text-text-secondary font-normal! text-[14px] underline"
           >
             {cat.name}
           </Link>
@@ -34,7 +34,7 @@ const CategoryList: React.FC<{
           <li style={{ listStyleType: "circle" }}>
             <Link
               href="/sitemap/categories"
-              className="text-[#333333] font-normal! text-[14px] underline"
+              className="text-text-secondary font-normal! text-[14px] underline"
             >
               Show All
             </Link>
@@ -56,7 +56,7 @@ function BrandsList({ brands }: { brands: any[] }) {
         >
           <Link
             href={pathHref("/brand/", brand?.brand?.slug)}
-            className="text-[#333333] text-[14px] font-normal! underline"
+            className="text-text-secondary text-[14px] font-normal! underline"
           >
             {brand?.brand?.name}
           </Link>
@@ -66,7 +66,7 @@ function BrandsList({ brands }: { brands: any[] }) {
         <li style={{ listStyleType: "circle" }}>
           <Link
             href="/sitemap/brands"
-            className="text-[#333333] font-normal! text-[14px] underline"
+            className="text-text-secondary font-normal! text-[14px] underline"
           >
             Show All
           </Link>
@@ -86,13 +86,13 @@ export default async function SitemapPage() {
 
   return (
     <main className="w-full max-w-[1170px]  mx-auto mt-8 lg:px-6 xl:px-4">
-      <h1 className="text-[28px] text-[#333333] font-normal! mb-6">Sitemap</h1>
+      <h1 className="text-[28px] text-text-secondary font-normal! mb-6">Sitemap</h1>
 
       {webPages?.length > 0 && <WebDynamicList webPages={webPages} />}
 
       {categories?.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-[22px] text-[#333333] font-normal! mb-2">
+          <h2 className="text-[22px] text-text-secondary font-normal! mb-2">
             • Categories
           </h2>
           <CategoryList
@@ -104,7 +104,7 @@ export default async function SitemapPage() {
 
       {brands?.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-[22px] text-[#333333] font-normal! mb-2">
+          <h2 className="text-[22px] text-text-secondary font-normal! mb-2">
             • Brands
           </h2>
           <BrandsList brands={brands} />

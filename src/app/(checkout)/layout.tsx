@@ -10,7 +10,7 @@ export default function CheckoutLayout({
 }) {
   return (
     <>
-      <header className="border-b border-[#e5e5e5] lg:px-6">
+      <header className="border-b border-card-border lg:px-6">
         <div className="w-full max-w-[1170px] mx-auto px-4 sm:px-6 py-5 lg:py-10">
           <div className="w-fit">
             <StoreLogo />

@@ -28,9 +28,9 @@ const Page = () => {
           </div>
         </>
       ) : (
-        <div className="border-[1px] border-[#8b8b8b] items-center p-3 flex gap-3  mt-5 text-[#545454]">
+        <div className="border-[1px] border-border-strong items-center p-3 flex gap-3  mt-5 text-text-primary">
           <svg
-            className="text-[#8b8b8b] fill-current"
+            className="text-border-strong fill-current"
             xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"

@@ -51,10 +51,33 @@ const stillConfirming = (err: any) => {
   );
 };
 
-const ordersOf = (body: any) =>
-  Array.isArray(body?.data) && body.data.length
-    ? body.data
-    : [{ orderNumber: body?.orderNumber ?? body?.order_number }];
+// place-order's response as `[{ orderNumber, ... }]`. A multi-address
+// checkout is one order (one number, its addresses are consignments), so
+// only the first entry is ever used. Reads `data[]`, `orderNumbers[]` or a
+// lone `orderNumber`.
+export const ordersOf = (body: any): any[] => {
+  const numbers: string[] = Array.isArray(body?.orderNumbers)
+    ? body.orderNumbers.filter((n: any) => n != null && n !== "").map(String)
+    : [];
+  const data = body?.data;
+  const list = Array.isArray(data)
+    ? data
+    : data && typeof data === "object"
+      ? [data]
+      : [];
+  if (list.length) {
+    const first = list[0];
+    return [
+      {
+        ...first,
+        orderNumber:
+          first?.orderNumber ?? first?.order_number ?? numbers[0] ?? undefined,
+      },
+    ];
+  }
+  const orderNumber = numbers[0] ?? body?.orderNumber ?? body?.order_number;
+  return [{ orderNumber }];
+};
 
 // Makes (or finds) the order of a paid session. Resolves with place-order's
 // `data[]` (each with `orderNumber`); rejects with the backend's error or, if
@@ -98,11 +121,14 @@ export async function completeCheckoutSession(
       forgetCheckoutSession();
       return [{ orderNumber: status.orderNumber }];
     }
-    if (status?.checkoutStatus === "failed" || status?.checkoutStatus === "expired") {
+    if (
+      status?.checkoutStatus === "failed" ||
+      status?.checkoutStatus === "expired"
+    ) {
       forgetCheckoutSession();
       throw new Error(
         status.paymentReleaseStatus === "refunded" ||
-        status.paymentReleaseStatus === "canceled"
+          status.paymentReleaseStatus === "canceled"
           ? "This order couldn't be completed, so your payment has been released."
           : "This order couldn't be completed. Please contact us before paying again.",
       );

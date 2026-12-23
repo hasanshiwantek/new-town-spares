@@ -35,7 +35,7 @@ const BlogHome = () => {
   return (
     <div className=" py-6">
       {/* Heading */}
-      <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] text-center mb-[26px]">
+      <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary text-center mb-[26px]">
         Blogs
       </h2>
 
@@ -76,7 +76,7 @@ const desc = stripHtml(rawDesc).slice(0, 140);
                   className="bg-white transition duration-300 overflow-hidden shadow-[0_0_1px_0_rgba(51,51,51,0.5)] block"
                 >
                   {/* Image */}
-                  <div className="relative h-[200px]! w-full overflow-hidden group bg-[#f5f5f5]">
+                  <div className="relative h-[200px]! w-full overflow-hidden group bg-surface-muted">
                     {imageUrl ? (
                       <Image
                         src={imageUrl}
@@ -93,17 +93,17 @@ const desc = stripHtml(rawDesc).slice(0, 140);
                   {/* Content */}
                   <div className="p-[15px]">
                     {dateText && (
-                      <p className="text-[14px] leading-[21px] text-[#333333] mb-2">
+                      <p className="text-[14px] leading-[21px] text-text-secondary mb-2">
                         {dateText}
                       </p>
                     )}
 
-                    <h3 className="text-[15px] leading-[18px] text-[#333333] mb-[7px] hover:text-blue-600 cursor-pointer line-clamp-3">
+                    <h3 className="text-[15px] leading-[18px] text-text-secondary mb-[7px] hover:text-blue-600 cursor-pointer line-clamp-3">
                       {blog?.title ?? "—"}
                     </h3>
 
                     {desc && (
-                      <p className="text-[14px] leading-[21px] text-[#333333] line-clamp-3 mt-2">
+                      <p className="text-[14px] leading-[21px] text-text-secondary line-clamp-3 mt-2">
                         {desc}
                       </p>
                     )}
@@ -122,7 +122,7 @@ const desc = stripHtml(rawDesc).slice(0, 140);
       <div className="text-center mt-6">
         <Link
           href="/blogs"
-          className="text-[14px] font-normal text-[#333333] underline"
+          className="text-[14px] font-normal text-text-secondary underline"
         >
           View All Articles
         </Link>

@@ -93,7 +93,7 @@ const BlogCategories = ({
                   />
                 </div> */}
 
-                <div className="relative h-72 w-full overflow-hidden bg-[#f5f5f5]">
+                <div className="relative h-72 w-full overflow-hidden bg-surface-muted">
                   {blog.thumbnail && (
                     <Image
                       src={blog.thumbnail}
@@ -109,17 +109,17 @@ const BlogCategories = ({
                 </div>
                 {/* Content */}
                 <div className="p-3">
-                  <p className="text-[13px] text-[#333333] mb-2">
+                  <p className="text-[13px] text-text-secondary mb-2">
                     {blog.createdAt
                       ? dayjs(blog.createdAt).format("MMM D, YYYY")
                       : ""}
                   </p>
 
-                  <h3 className="text-[14px] text-[#333333] mb-3 hover:text-[#FF482E] cursor-pointer transition-colors duration-300">
+                  <h3 className="text-[14px] text-text-secondary mb-3 hover:text-confirmation cursor-pointer transition-colors duration-300">
                     {blog.title} {/* ✅ API field: title */}
                   </h3>
 
-                  <p className="text-[14px] text-[#333333] text-sm line-clamp-3">
+                  <p className="text-[14px] text-text-secondary text-sm line-clamp-3">
                     {getExcerpt(blog.body, 100)} {/* ✅ API field: body */}
                   </p>
                 </div>
