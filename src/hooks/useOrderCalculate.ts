@@ -2,6 +2,7 @@ import { totalsFromExact, type OrderTotals } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
 import { money } from "@/lib/money";
+import type { DraftCustomItem } from "@/redux/slices/cartsSlice";
 import { removeCoupon } from "@/redux/slices/couponSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
@@ -69,6 +70,7 @@ export type CalculateInput = {
   // isMultiAddress: true + destinations[], and `amount` is the one charge for
   // every address.
   destinations?: CalculateMultiDestination[];
+  draftCustomItems?: DraftCustomItem[];
 };
 
 type QuoteCurrency = {
@@ -100,7 +102,14 @@ type CalculateResponse = {
   shippingCost?: number;
   convertedTax?: number;
   matchedRate?: any;
-  items?: { productId: number; quantity: number; lineTotal: number }[];
+  items?: {
+    productId: number | null;
+    quantity: number;
+    lineTotal: number;
+    // A draft's custom product (productId is null)
+    isCustom?: boolean;
+    orderItemId?: number;
+  }[];
 };
 
 export type OrderQuote = {
@@ -241,7 +250,9 @@ const rateParts = (r: any) => {
   if (!r?.showHandlingFeeSeparately) return { shipping: total, handling: 0 };
   const handling = Number(r?.handlingFee) || 0;
   const shipping =
-    r?.shippingCharge != null ? Number(r.shippingCharge) || 0 : total - handling;
+    r?.shippingCharge != null
+      ? Number(r.shippingCharge) || 0
+      : total - handling;
   return { shipping, handling };
 };
 
@@ -278,8 +289,7 @@ const shippingSplit = (
       ? fromBackend
       : picked.every(
             (r) =>
-              r &&
-              String(r.currency ?? currency).toUpperCase() === currency,
+              r && String(r.currency ?? currency).toUpperCase() === currency,
           )
         ? picked
         : [];
@@ -310,13 +320,31 @@ const toQuote = (
   // with the dashboard's decimal places). The charged total is its `amount`;
   // the total shown is its unrounded `amountDecimal`.
   const exactTotal = Number(data.amountDecimal);
+  const cartLines = cart.map((item) => {
+    const line = data.items?.find(
+      (i) => !i.isCustom && String(i.productId) === String(item.id),
+    );
+    return Number(line?.lineTotal) || 0;
+  });
+  // A draft's custom products come after the cart's lines, in the order
+  // cart/list lists them, so the subtotal includes them. Matched by order
+  // line, else by position; without a backend line, their own total
+  // (in the store default) at the quote's rate.
+  const customLines = (data.items ?? []).filter((i) => i.isCustom);
+  const draftLines = input?.draftCustomItems?.map((item, index) => {
+    const line =
+      customLines.find(
+        (i) =>
+          i.orderItemId != null &&
+          String(i.orderItemId) === String(item.orderItemId),
+      ) ?? customLines[index];
+    return line
+      ? Number(line.lineTotal) || 0
+      : (Number(item.lineTotal) || 0) * rate;
+  });
   // (multi-address: a product sent to several addresses has a line per
   // address, so its lines are added up)
-  const lines = cart.map((item) =>
-    (data.items ?? [])
-      .filter((i) => String(i.productId) === String(item.id))
-      .reduce((sum, i) => sum + (Number(i.lineTotal) || 0), 0),
-  );
+  const lines = [...cartLines, ...(draftLines ?? [])];
   const split = shippingSplit(data, input, currency);
   const amounts = {
     lines,
@@ -379,13 +407,20 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
     [currencyPayload],
   );
 
-  const key = JSON.stringify(buildCalculateRequest(input, currencyPayload));
+  // A draft's custom products aren't in the request, but a change to them
+  // still re-prices the order
+  const draftCustomItems = input.draftCustomItems ?? [];
+  const key = JSON.stringify([
+    buildCalculateRequest(input, currencyPayload),
+    draftCustomItems.map((i) => [i.orderItemId, i.quantity, i.lineTotal]),
+  ]);
   const latest = useRef(input);
   const droppedCoupon = useRef<string | null>(null);
   latest.current = input;
 
   useEffect(() => {
-    if (!input.cart.length || !currencyPayload) {
+    // Nothing to price: no cart rows and no custom products on a draft
+    if ((!input.cart.length && !draftCustomItems.length) || !currencyPayload) {
       setQuote(null);
       setLoading(false);
       return;

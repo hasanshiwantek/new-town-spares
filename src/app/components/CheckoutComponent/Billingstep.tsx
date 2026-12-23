@@ -168,7 +168,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
           {/* Trigger */}
           <button
             type="button"
-            className="w-full  border border-border-soft px-3 py-3 text-left text-sm text-text-primary bg-white flex justify-between items-center"
+            className="w-full  border border-line-field px-3 py-3 text-left text-sm text-text-primary bg-white flex justify-between items-center"
             onClick={() => {
               setIsOpen(!isOpen);
             }}
@@ -201,7 +201,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
 
           {/* Dropdown List */}
           {isOpen && (
-            <div className="absolute z-50 w-full border border-border-soft bg-white shadow-lg max-h-72 overflow-y-auto">
+            <div className="absolute z-50 w-full border border-line-field bg-white shadow-lg max-h-72 overflow-y-auto">
               {/* Default option */}
               <div
                 className="px-3 py-2 text-2xl hover:bg-gray-100 cursor-pointer"
@@ -425,6 +425,9 @@ const BillingStep: React.FC<BillingStepProps> = ({
               render={({ field }) => (
                 <Select
                   onValueChange={(val) => {
+                    // "" comes from the dropdown itself when the value is set
+                    // before its options load, never from the shopper
+                    if (!val) return;
                     field.onChange(val);
                     setValue("billingState", "");
                     if (countriesWithoutPostalCode.includes(val)) {
@@ -479,6 +482,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   render={({ field }) => (
                     <Select
                       onValueChange={(val) => {
+                        if (!val) return; // as for country
                         field.onChange(val);
                         setValue("billingCity", "");
                         setValue("billingZip", "");

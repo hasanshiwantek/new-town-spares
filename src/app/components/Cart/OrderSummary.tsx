@@ -8,6 +8,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  draftCustomItemsBaseTotal,
+  draftCustomItemsCount,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
+import {
+  useBaseCurrency,
   useCartRate,
   useFormatRate,
   useMoney,
@@ -109,9 +115,15 @@ const OrderSummary = () => {
     shippingData.country,
   );
 
+  // A draft's custom products count in the subtotal and item count too
+  const draftCustomItems = useDraftCustomItems();
+  const baseCurrency = useBaseCurrency();
   const subtotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  }, [cart]);
+    return (
+      cart.reduce((sum, item) => sum + item.price * item.quantity, 0) +
+      draftCustomItemsBaseTotal(draftCustomItems, baseCurrency)
+    );
+  }, [cart, draftCustomItems, baseCurrency]);
 
   // The rate saved on the cart (from the shipping API, fixed and free
   // shipping included); it carries its own currency
@@ -127,7 +139,9 @@ const OrderSummary = () => {
     [selectedShippingRates, moneyToUsd, ofRate],
   );
 
-  const totalItems = cart?.reduce((sum, i) => sum + (i?.quantity || 0), 0);
+  const totalItems =
+    cart?.reduce((sum, i) => sum + (i?.quantity || 0), 0) +
+    draftCustomItemsCount(draftCustomItems);
   // Total before discount
   const totalBeforeDiscount = subtotal + shipping;
   const shippingCost = Number(savedShippingRate?.total_charge) || 0;
@@ -278,12 +292,12 @@ const OrderSummary = () => {
   };
 
   const handleProceedToCheckout = useCallback(() => {
-    if (!cart.length) {
+    if (!cart.length && !draftCustomItems.length) {
       errorMessage("Please add something");
       return;
     }
     router.push("/checkout");
-  }, [cart.length, router]);
+  }, [cart.length, draftCustomItems.length, router]);
 
   useEffect(() => {
     // if (shippingDetail?.country) return; // already hai, mat karo
@@ -369,7 +383,7 @@ const OrderSummary = () => {
   }, []);
 
   return (
-    <div className="shadow-[0_0_1px_0_rgba(0,0,0,0.5)] 2xl:w-full">
+    <div className="shadow-[0_0_1px_0_var(--overlay)] 2xl:w-full">
       <div className="p-[21px]">
         <div className="flex justify-between items-center py-[14px] border-b border-line">
           <span className="text-[14px] font-bold text-text-secondary">
@@ -540,8 +554,8 @@ const OrderSummary = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full text-white bg-brand-primary !h-[42px] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer !text-[13px]"
-                // className="w-full md:w-[65%] p-2 border-b border-black  bg-danger text-white text-[14px] font-bold"
+                className="w-full text-white bg-primary-color !h-[42px] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer !text-[13px]"
+                // className="w-full md:w-[65%] p-2 border-b border-black  bg-[#D42020] text-white text-[14px] font-bold"
               >
                 {loading ? "Loading..." : "Estimate Shipping"}
               </button>
@@ -677,7 +691,7 @@ const OrderSummary = () => {
           <>
             {/* Manual Discount */}
             <div className="flex justify-between py-[14px]">
-              <span className="text-[14px] font-bold text-text-charcoal">
+              <span className="text-[14px] font-bold text-text-label">
                 Manual Discount:
               </span>
               <span className="text-[14px] font-medium">
@@ -738,7 +752,7 @@ const OrderSummary = () => {
             <button
               type="submit"
               disabled={couponLoading}
-              className="text-[14px] text-white bg-brand-orange border border-brand-orange px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
+              className="text-[14px] text-white bg-confirmation-soft border border-confirmation-soft px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
             >
               {couponLoading ? "..." : "Apply"}
             </button>
@@ -782,7 +796,7 @@ const OrderSummary = () => {
             type="button"
             disabled={shippingCostLoading || loadingDetectCountry || requoting}
             onClick={handleProceedToCheckout}
-            className="w-full h-[39px] bg-confirmation hover:bg-brand-orange-muted text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+            className="w-full h-[39px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-white rounded-[4px] mt-2 transition"
           >
             Check out
           </button>

@@ -1,4 +1,5 @@
 import { getSavedShippingRate } from "@/app/components/CheckoutComponent/Shippingstep";
+import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useMoney } from "@/hooks/useFormatPrice";
 import { useOrderCalculate } from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -23,6 +24,10 @@ export function CartQuoteSync() {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  // A draft's custom products: priced by the backend with the cart, so a
+  // draft with only custom products still has a total
+  const draftCustomItems = useDraftCustomItems();
+  const hasItems = cart.length > 0 || draftCustomItems.length > 0;
   const { appliedCoupon, manualDiscount } = useAppSelector(
     (state: RootState) => state.coupon,
   );
@@ -123,6 +128,7 @@ export function CartQuoteSync() {
       },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      draftCustomItems,
     },
     !awaitingMethodId && !awaitingPricing && !checkoutPrices,
   );
@@ -133,7 +139,7 @@ export function CartQuoteSync() {
     loading ||
     awaitingMethodId ||
     awaitingPricing ||
-    (cart.length > 0 && !quote && !error);
+    (hasItems && !quote && !error);
   // Display-only currency: the backend prices in the store default and sends
   // the same order in the currency shown (displayTotals). Without those,
   // cart views keep their own conversion.
@@ -148,13 +154,13 @@ export function CartQuoteSync() {
     if (checkoutPrices) return; // checkout publishes its own quote
     dispatch(
       setCartQuote({
-        totals: cart.length ? shownTotals : null,
-        chargeTotal: cart.length && shownTotals ? (quote?.totals.total ?? null) : null,
-        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
+        totals: hasItems ? shownTotals : null,
+        chargeTotal: hasItems && shownTotals ? (quote?.totals.total ?? null) : null,
+        coupon: hasItems ? (quote?.raw.coupon ?? null) : null,
         loading: updating,
       }),
     );
-  }, [dispatch, shownTotals, quote, updating, cart.length, checkoutPrices]);
+  }, [dispatch, shownTotals, quote, updating, hasItems, checkoutPrices]);
 
   return null;
 }

@@ -79,6 +79,20 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --color-status-badge: var(--status-badge);
   --color-skeleton: var(--skeleton);
   --color-overlay: var(--overlay);
+  --color-store-bg: var(--store-bg);
+  --color-icon-muted: var(--icon-muted);
+  --color-primary-color: var(--primary-color);
+  --color-confirmation-soft: var(--confirmation-soft);
+  --color-confirmation-hover-dark: var(--confirmation-hover-dark);
+  --color-confirmation-bright: var(--confirmation-bright);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-line-radio: var(--line-radio);
+  --color-line-soft: var(--line-soft);
+  --color-text-faint: var(--text-faint);
+  --color-text-label: var(--text-label);
+  --color-text-hover: var(--text-hover);
+  --color-danger-soft: var(--danger-soft);
 
   /* Extended palette — replaces hardcoded text-[#hex] / bg-[#hex] / border-[#hex] (values in :root) */
   /* Brand / orange */
@@ -258,6 +272,18 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --status-badge: #bfbfbf;
   --skeleton: #d1d5db; /* loading placeholders */
   --overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
+  --icon-muted: #b5b5b5; /* no-image placeholder icon */
+  --confirmation-soft: #f15939; /* link and button hover */
+  --confirmation-hover-dark: #e04f33; /* checkout button hover */
+  --confirmation-bright: #ff4f2f; /* empty cart button */
+  --line-strong: #8b8b8b; /* checkout step dividers */
+  --line-field: #cac9c9; /* saved address dropdown */
+  --line-radio: #d9d9d9; /* radio border */
+  --line-soft: #d6d6d6; /* empty cart box */
+  --text-faint: #959595; /* brand / small print */
+  --text-label: #393939; /* shipping method name */
+  --text-hover: #2b2b2b; /* dark text on hover */
+  --danger-soft: #cc4749; /* delete warning icon */
 
   /* Extended palette (see @theme inline) */
   /* Brand / orange */
