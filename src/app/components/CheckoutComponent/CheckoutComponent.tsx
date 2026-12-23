@@ -19,6 +19,7 @@ import {
 import {
   buildCalculateRequest,
   buildSingleCalculateRequest,
+  toCalculateDestinations,
   useOrderCalculate,
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
@@ -613,30 +614,7 @@ const CheckoutForm = () => {
   // and destination, as order-calculate prices them
   const multiDestinations = useMemo(() => {
     if (!isMultiAddress) return undefined;
-    return destinations.map((dest) => {
-      const qty: Record<string, number> = {};
-      dest.allocatedItems?.forEach((slot) => {
-        const id = slot.split("-")[0];
-        qty[id] = (qty[id] || 0) + 1;
-      });
-      const rate =
-        (destShippingRates[dest.id] || []).find(
-          (r: any) => r.service_type === dest.selectedShippingMethod,
-        ) ?? null;
-      return {
-        products: Object.entries(qty).map(([id, quantity]) => ({
-          id,
-          quantity,
-        })),
-        shippingRate: dest.selectedShippingMethod ? rate : null,
-        destination: {
-          country_code: dest.address?.country || undefined,
-          state: dest.address?.state || undefined,
-          city: dest.address?.city?.trim() || undefined,
-          postal_code: dest.address?.zip?.trim() || undefined,
-        },
-      };
-    });
+    return toCalculateDestinations(destinations, destShippingRates);
   }, [isMultiAddress, destinations, destShippingRates]);
 
   // Multi-address: not priced until every item is allocated and every
@@ -961,6 +939,10 @@ const CheckoutForm = () => {
   const buildOrderPayload = useCallback(
     (data: CheckoutFormValues) => {
       // ✅ Multi address mode
+      const priced = buildSingleCalculateRequest(calcInput, {
+        id: orderCurrency?.id,
+        exchangeRate: orderCurrency?.exchangeRate,
+      });
       if (isMultiAddress && destinations.length > 0) {
         return {
           userType: token ? null : "guest",
@@ -975,7 +957,7 @@ const CheckoutForm = () => {
           paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
           manualDiscount: chargeManualDiscount,
-          couponCode: appliedCoupon?.couponCode,
+          coupon: priced.coupon,
           shippingCost: chargeShipping,
           comments: data.orderComment || "",
           // Minor units of `currency` — the amount Stripe charged
@@ -1040,10 +1022,6 @@ const CheckoutForm = () => {
 
       // ✅ Single address: the same pricing fields order-calculate got, so
       // the backend can re-price the order and check it against `amount`
-      const priced = buildSingleCalculateRequest(calcInput, {
-        id: orderCurrency?.id,
-        exchangeRate: orderCurrency?.exchangeRate,
-      });
       return {
         paymentMethodId: data.paymentMethodId ?? "",
         ...(data.checkoutSessionId

@@ -1,17 +1,22 @@
 import { getSavedShippingRate } from "@/app/components/CheckoutComponent/Shippingstep";
 import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useMoney } from "@/hooks/useFormatPrice";
-import { useOrderCalculate } from "@/hooks/useOrderCalculate";
+import {
+  toCalculateDestinations,
+  useOrderCalculate,
+} from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import axiosInstance from "@/lib/axiosInstance";
 import { setCartQuote } from "@/redux/slices/cartQuoteSlice";
 import { fetchMyCouponUsage } from "@/redux/slices/couponSlice";
+import { setDestShippingRate } from "@/redux/slices/multiAddressSlice";
 import {
   fetchShippingRate,
   fetchShippingRates,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // These pages load the saved rate and coupon themselves
 const PAGES_THAT_LOAD_CART_PRICING = ["/cart", "/checkout"];
@@ -40,6 +45,16 @@ export function CartQuoteSync() {
   // publishes that quote to the store; pricing here too would be a second
   // order-calculate for the same order.
   const checkoutPrices = pathname === "/checkout";
+
+  // A multi-address cart (e.g. opened from a multi-address draft link) is
+  // priced per address, like checkout prices it
+  const { isMultiAddress, destinations, destShippingRates } = useAppSelector(
+    (state: RootState) => state.multiAddress,
+  );
+  const multiAddress =
+    !checkoutPrices &&
+    isMultiAddress &&
+    destinations.some((d) => d.allocatedItems.length > 0);
 
   // Load the saved rate and coupon for a changed cart (the backend drops the
   // saved rate whenever the cart's items change)
@@ -80,6 +95,7 @@ export function CartQuoteSync() {
     : cartRate;
   const methodIdKey =
     !checkoutPrices &&
+    !multiAddress &&
     cartRate &&
     cartRate.method_id == null &&
     !quotedRate &&
@@ -114,30 +130,103 @@ export function CartQuoteSync() {
   // shipping first (if the method isn't quoted any more, price it as is)
   const awaitingMethodId = !!methodIdKey && methodIdLookedUp !== methodIdKey;
 
+  // Multi-address (e.g. a multi-address draft link): priced like checkout,
+  // with isMultiAddress + destinations[]. Each address's rate needs its
+  // method_id, which only that address's quote has: quote every address
+  // once (kept in the store, so checkout starts with them too).
+  const currencyCode = useAppSelector(
+    (state: RootState) =>
+      state.currency.selectedCurrency || state.currency.baseCurrency,
+  );
+  const destQuoteKey = (d: (typeof destinations)[number]) =>
+    [
+      d.id,
+      d.address?.country,
+      d.address?.state,
+      d.address?.city,
+      d.address?.zip,
+      currencyCode,
+    ].join("|");
+  const destsToQuote = multiAddress
+    ? destinations.filter((d) => d.address?.country && d.selectedShippingMethod)
+    : [];
+  const destKeys = destsToQuote.map(destQuoteKey);
+  const [destQuoted, setDestQuoted] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    destsToQuote.forEach((dest, i) => {
+      const k = destKeys[i];
+      if (destQuoted[k] !== undefined) return;
+      setDestQuoted((prev) => ({ ...prev, [k]: false }));
+      const a = dest.address!;
+      axiosInstance
+        .post("web/checkout/get-shipping-rates", {
+          destination: {
+            country_code: a.country,
+            state: a.state || "",
+            postal_code: a.zip || "",
+            ...(a.city && { city: a.city }),
+          },
+          currency: currencyCode,
+        })
+        .then((res) => {
+          const list = res.data?.data?.rates?.rates ?? [];
+          return Array.isArray(list) ? list : [];
+        })
+        .catch(() => [])
+        .then((rates) => {
+          dispatch(setDestShippingRate({ destId: dest.id, rates }));
+          setDestQuoted((prev) => ({ ...prev, [k]: true }));
+        });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destKeys.join(",")]);
+  // Hold the quote until every address's rates are in (if a method isn't
+  // quoted any more, that address is priced without it)
+  const awaitingDestRates = destKeys.some((k) => !destQuoted[k]);
+  const multiDestinations = useMemo(
+    () =>
+      multiAddress
+        ? toCalculateDestinations(
+            destinations.filter(
+              (d) =>
+                d.allocatedItems.length > 0 ||
+                (d.customProducts?.length ?? 0) > 0,
+            ),
+            destShippingRates,
+          )
+        : undefined,
+    [multiAddress, destinations, destShippingRates],
+  );
+
   const { quote, loading, error } = useOrderCalculate(
     {
       currency: display,
       cart,
-      shippingRate,
+      shippingRate: multiAddress ? null : shippingRate,
       // The address the saved rate was quoted for
-      destination: {
-        country_code: shippingDetail?.country || undefined,
-        state: shippingDetail?.state || undefined,
-        city: shippingDetail?.city?.trim() || undefined,
-        postal_code: shippingDetail?.zip?.trim() || undefined,
-      },
+      destination: multiAddress
+        ? {}
+        : {
+            country_code: shippingDetail?.country || undefined,
+            state: shippingDetail?.state || undefined,
+            city: shippingDetail?.city?.trim() || undefined,
+            postal_code: shippingDetail?.zip?.trim() || undefined,
+          },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      destinations: multiDestinations,
       draftCustomItems,
     },
-    !awaitingMethodId && !awaitingPricing && !checkoutPrices,
+    (multiAddress ? !awaitingDestRates : !awaitingMethodId) &&
+      !awaitingPricing &&
+      !checkoutPrices,
   );
 
   // Also "updating" in the render between the inputs becoming ready and the
   // request starting, so cart views never show the subtotal as the total
   const updating =
     loading ||
-    awaitingMethodId ||
+    (multiAddress ? awaitingDestRates : awaitingMethodId) ||
     awaitingPricing ||
     (hasItems && !quote && !error);
   // Display-only currency: the backend prices in the store default and sends
