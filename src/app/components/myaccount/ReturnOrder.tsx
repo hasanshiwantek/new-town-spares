@@ -1,14 +1,13 @@
 "use client";
-import { cn } from "@/lib/utils";
+import { DateTimeFormat } from "@/const/appConstants";
 import {
   apiErrorMessage,
   fetchMyReturns,
-  formatOrderAmount,
-  formatReturnDate,
   ReturnRequest,
   returnImageSrc,
   ReturnsPage,
 } from "@/lib/api/returns";
+import { cn, formatDateTime } from "@/lib/utils";
 import { pathHref } from "@/utils/href";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,11 +22,8 @@ export const returnTotal = (ret: ReturnRequest) =>
     0,
   );
 
-export const returnItemCount = (ret: ReturnRequest) =>
-  (ret.items ?? []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-
 export const ReturnStatusBadge = ({ status }: { status: string }) => (
-  <span className="shrink-0 bg-status-badge text-text-on-brand font-bold text-[13px] leading-[15px] px-3 py-[6px] rounded">
+  <span className="inline-block shrink-0 bg-text-disabled text-text-on-brand text-[13px] leading-[15px] px-[7px] py-[3px]">
     {status || "Pending"}
   </span>
 );
@@ -68,25 +64,19 @@ const ReturnOrder = () => {
         {[...Array(3)].map((_, idx) => (
           <div
             key={idx}
-            className="border border-line rounded-lg p-4 flex flex-col sm:flex-row gap-4 w-full bg-card-bg animate-pulse"
+            className="mb-[5px] w-full border border-line bg-card-bg animate-pulse"
           >
-            <div className="w-24 h-24 bg-skeleton rounded-md shrink-0 self-center sm:self-start"></div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-2 flex-1">
-                  <div className="h-5 bg-skeleton rounded w-1/3"></div>
-                  <div className="h-4 bg-skeleton rounded w-1/2"></div>
+            <div className="grid grid-cols-2 gap-[11px] border-b border-line p-[11px] min-[801px]:grid-cols-5">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex flex-col gap-[7px]">
+                  <div className="h-3 w-3/4 rounded bg-skeleton"></div>
+                  <div className="h-4 w-1/2 rounded bg-skeleton"></div>
                 </div>
-                <div className="h-7 w-20 bg-skeleton rounded shrink-0"></div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3 mt-3 pt-3 border-t border-line">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="flex flex-col gap-1">
-                    <div className="h-3 bg-skeleton rounded w-1/2"></div>
-                    <div className="h-4 bg-skeleton rounded w-3/4"></div>
-                  </div>
-                ))}
-              </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-[21px] p-[11px]">
+              <div className="h-[54px] w-[54px] shrink-0 bg-skeleton"></div>
+              <div className="h-4 w-1/2 rounded bg-skeleton"></div>
             </div>
           </div>
         ))}
@@ -119,118 +109,109 @@ const ReturnOrder = () => {
     );
   }
 
-  const labelClass = "text-[12px] leading-[16px] text-text-subtle";
-  const valueClass = "text-[14px] leading-[21px] text-text-secondary break-words";
+  // Same card as the Orders tab: below 801 each detail is a full-width row
+  // (label left, value right); from 801 they sit side by side, label on top.
+  const cellClass =
+    "flex items-baseline justify-between gap-[11px] border-b border-line p-[11px] min-[801px]:block min-[801px]:min-w-0 min-[801px]:border-b-0";
+  const labelClass =
+    "block shrink-0 text-[13px] leading-[15.6px] text-text-secondary min-[801px]:mb-[2px]";
+  const valueClass =
+    "block min-w-0 text-[14px] leading-[21px] text-text-secondary wrap-break-word";
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-4 max-w-[800px] mx-auto",
-        loading && "opacity-60",
-      )}
-    >
-      {returns.map((ret) => {
-        const count = returnItemCount(ret);
-        const firstItem = ret.items?.[0];
-        const refunded = (ret.refunds ?? []).reduce(
-          (sum, refund) => sum + (Number(refund.totalAmount) || 0),
-          0,
-        );
-        return (
-          <div
+    <div className={cn("max-w-[800px] mx-auto", loading && "opacity-60")}>
+      <ul className="list-none p-0 m-0">
+        {returns.map((ret) => (
+          <li
             key={ret.id}
-            className="border border-line rounded-lg p-4 flex flex-col sm:flex-row gap-4 w-full bg-card-bg"
+            className="mb-[21px] border border-line bg-card-bg text-text-secondary"
           >
-            <div className="w-24 h-24 relative shrink-0 self-center sm:self-start">
-              <Image
-                src={returnImageSrc(firstItem?.image)}
-                alt={firstItem?.name || "Product Image"}
-                fill
-                sizes="96px"
-                className="object-contain border border-line rounded-md"
-              />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[18px] leading-[24px] text-text-secondary">
-                    <Link
-                      href={pathHref("/my-account/returns/", ret.id)}
-                      className="hover:text-confirmation"
-                    >
-                      Return #{ret.id}
-                    </Link>
-                    <span className="text-[14px] text-text-subtle">
-                      {" "}
-                      for{" "}
-                      <Link
-                        href={pathHref("/my-account/orders/", ret.orderNumber)}
-                        className="underline text-confirmation"
-                      >
-                        Order #{ret.orderNumber}
-                      </Link>
-                    </span>
-                  </p>
-                  <p className="text-[14px] leading-[21px] text-text-secondary mt-1">
-                    {count} item{count === 1 ? "" : "s"} totaling{" "}
-                    {formatOrderAmount(
-                      returnTotal(ret),
-                      ret.currencyCode,
-                      ret.currencySymbol,
-                    )}
-                  </p>
-                </div>
+            <div className="grid grid-cols-1 min-[801px]:grid-cols-5 min-[801px]:border-b min-[801px]:border-line">
+              <div className={cellClass}>
+                <span className={labelClass}>Return Requested</span>
+                <span className={valueClass}>
+                  {formatDateTime(
+                    ret.createdAtIso || ret.createdAt,
+                    DateTimeFormat.ORDINAL_DATE,
+                  )}
+                </span>
+              </div>
+              <div className={cellClass}>
+                <span className={labelClass}>Return Reason</span>
+                <span className={valueClass}>{ret.reason || "-"}</span>
+              </div>
+              <div className={cellClass}>
+                <span className={labelClass}>Status</span>
                 <ReturnStatusBadge status={ret.status} />
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3 mt-3 pt-3 border-t border-line">
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className={labelClass}>Return Requested</span>
-                  <span className={valueClass}>
-                    {formatReturnDate(ret.createdAtIso, ret.createdAt)}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className={labelClass}>Return Action</span>
-                  <span className={valueClass}>{ret.returnAction || "-"}</span>
-                </div>
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className={labelClass}>Return Reason</span>
-                  <span className={valueClass}>{ret.reason || "-"}</span>
-                </div>
-                {refunded > 0 && (
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <span className={labelClass}>Refunded</span>
-                    <span className={valueClass}>
-                      {formatOrderAmount(
-                        refunded,
-                        ret.currencyCode,
-                        ret.currencySymbol,
-                      )}
-                    </span>
-                  </div>
-                )}
-                <div className="flex flex-col gap-1 min-w-0 sm:col-span-3">
-                  <span className={labelClass}>Your Comments</span>
-                  <span className={valueClass}>
-                    {ret.comments || "No comments"}
-                  </span>
-                </div>
+              <div className={cellClass}>
+                <span className={labelClass}>Return Action</span>
+                <span className={valueClass}>{ret.returnAction || "-"}</span>
               </div>
-
-              <div className="mt-3 text-right">
+              {/* First on phones, last (right-aligned) from 801 */}
+              <div
+                className={cn(
+                  cellClass,
+                  "order-first min-[801px]:order-none min-[801px]:text-right",
+                )}
+              >
                 <Link
                   href={pathHref("/my-account/returns/", ret.id)}
-                  className="text-[14px] underline hover:text-confirmation"
+                  className="text-[14px] leading-[21px] hover:text-confirmation hover:underline"
                 >
-                  View Return
+                  Return #{ret.id}
                 </Link>
               </div>
             </div>
-          </div>
-        );
-      })}
+
+            {(ret.items ?? []).map((item, index) => (
+              <div
+                key={item.orderItemId ?? index}
+                className={cn(
+                  "flex min-w-0 items-center",
+                  index > 0 && "border-t border-line",
+                )}
+              >
+                <div className="h-[75px] w-[75px] shrink-0 p-[5px]">
+                  <div className="relative h-full w-full">
+                    <Image
+                      src={returnImageSrc(item.image)}
+                      alt={item.name || "Product"}
+                      fill
+                      sizes="65px"
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+                <p className="m-0 min-w-0 flex-1 px-[11px] py-[11px] text-[14px] leading-[21px] wrap-break-word">
+                  Returning {item.quantity} ×{" "}
+                  {/* The product's page, else this return's own page */}
+                  <Link
+                    href={
+                      item.productUrl ||
+                      pathHref("/my-account/returns/", ret.id)
+                    }
+                    className="underline hover:text-confirmation"
+                  >
+                    {item.name}
+                  </Link>
+                </p>
+              </div>
+            ))}
+
+            {ret.comments && (
+              <div className="border-t border-line p-[11px]">
+                <span className="block text-[13px] leading-[15.6px]">
+                  Your Comments
+                </span>
+                <p className="m-0 text-[14px] leading-[21px] whitespace-pre-line wrap-break-word">
+                  {ret.comments}
+                </p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
 
       {meta && meta.lastPage > 1 && (
         <nav

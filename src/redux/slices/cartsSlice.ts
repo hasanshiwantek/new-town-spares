@@ -23,6 +23,8 @@ interface CartState {
   items: CartItem[];
   loading: boolean;
   cartLoading: boolean;
+  // The cart list has come back (or failed) once since the page loaded
+  loaded: boolean;
   redirectToCart: string | null;
   error: any;
 }
@@ -169,6 +171,7 @@ const initialState: CartState = {
   items: [],
   loading: false,
   cartLoading: false,
+  loaded: false,
   redirectToCart: "false",
   error: null as string | any,
 };
@@ -268,6 +271,7 @@ const cartsSlice = createSlice({
       })
       .addCase(fetchCartList.fulfilled, (state, action) => {
         state.cartLoading = false;
+        state.loaded = true;
         state.redirectToCart =
           action.payload?.data?.length == 0 ? "true" : "false";
         state.items =
@@ -279,6 +283,7 @@ const cartsSlice = createSlice({
       })
       .addCase(fetchCartList.rejected, (state, action) => {
         state.cartLoading = false;
+        state.loaded = true;
         state.redirectToCart = "true";
         state.error = rejectedMessage(action, "Failed to load cart");
       })

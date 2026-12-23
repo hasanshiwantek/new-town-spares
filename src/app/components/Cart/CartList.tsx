@@ -36,7 +36,7 @@ const CartList = () => {
   const [quantities, setQuantities] = useState<{
     [key: string]: number | string;
   }>({});
-  const { loading, cartLoading } = useAppSelector(
+  const { loading, cartLoading, loaded } = useAppSelector(
     (state: RootState) => state.carts,
   );
   const [updatingQty, setUpdatingQty] = useState<string | null>(null);
@@ -121,8 +121,8 @@ const CartList = () => {
     }
   };
 
-  const isEmpty = !cart?.length;
-  const isInitialLoading = loading || cartLoading;
+  const isInitialLoading = !loaded || loading || cartLoading;
+  const isEmpty = !cart?.length && !isInitialLoading;
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
@@ -188,11 +188,11 @@ const CartList = () => {
                 {/* Mobile Layout */}
                 <div className="min-[801px]:hidden py-4">
                   <Image
-                    width={98}
-                    height={105}
+                    width={167}
+                    height={167}
                     src={item.image?.[0]?.path || "/default-product-image.svg"}
                     alt={item.name}
-                    className="float-left w-[112px] min-[551px]:w-[167px] h-auto object-contain mr-5"
+                    className="float-left size-[112px] min-[551px]:size-[167px] object-contain mr-5"
                   />
 
                   <p className="text-[14px] text-[#959595]">
@@ -251,13 +251,13 @@ const CartList = () => {
                 <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] items-center pt-[11px] pb-[21px]">
                   <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
                     <Image
-                      width={98}
-                      height={105}
+                      width={84}
+                      height={84}
                       src={
                         item.image?.[0]?.path || "/default-product-image.svg"
                       }
                       alt={item.name}
-                      className="w-[21%] h-auto shrink-0 object-contain"
+                      className="size-[84px] shrink-0 object-contain"
                     />
 
                     <div className="min-w-0">
@@ -315,7 +315,8 @@ const CartList = () => {
         <div className="flex justify-end items-center">
           <button
             onClick={() => dispatch(clearAllCart())}
-            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-[#333333] border border-[#ebebeb] rounded-[4px] hover:bg-gray-100 transition"
+            disabled={!cart?.length}
+            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
           >
             Empty Cart
           </button>

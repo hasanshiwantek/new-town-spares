@@ -1,13 +1,22 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
+import {
+  fetchOrderRefunds,
+  fetchReturnForm,
+  OrderRefunds,
+  ReturnForm,
+} from "@/lib/api/returns";
 import axiosInstance from "@/lib/axiosInstance";
 import { cn, formatDateTime } from "@/lib/utils";
+import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { orderDetailById } from "@/redux/slices/OrderMessage";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import {
@@ -20,17 +29,10 @@ import {
   orderTotal,
   paymentInstructionsOf,
   paymentLabel,
+  refundedQuantity,
+  shipmentMethodLabel,
 } from "./helpers/OrderDetails";
-import {
-  fetchOrderRefunds,
-  fetchReturnForm,
-  formatOrderAmount,
-  OrderRefunds,
-  ReturnForm,
-} from "@/lib/api/returns";
-import RefundList from "./RefundList";
 import ReturnItemsModal from "./ReturnItemsModal";
-import Link from "next/link";
 interface OrderData {
   id: number;
   orderNumber: string;
@@ -48,6 +50,8 @@ interface OrderData {
   displayExchangeRate?: string;
   manualDiscount?: number;
   discountAmount?: number;
+  // Store credit used on the order (the total is already less this)
+  storeCredit?: number | string | null;
   couponCode?: string;
   createdAt?: string | null;
   createdAtIso?: string | null;
@@ -112,10 +116,25 @@ interface OrderShipment {
   shippingMethodName?: string | null;
 }
 
+/** A "Label: value" line of the top band; the value wraps under the label */
+const DetailRow = ({
+  label,
+  children,
+}: {
+  label: string;
+  children?: React.ReactNode;
+}) => (
+  <div className="clear-both">
+    <dt className="float-left mr-[5px]">{label}:</dt>
+    <dd className="m-0">{children}</dd>
+  </div>
+);
+
 const SingleOrder = () => {
   const params = useParams();
   const orderNumber = params?.slug as string;
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,11 +147,14 @@ const SingleOrder = () => {
   const [shipments, setShipments] = useState<OrderShipment[]>([]);
 
   // GET web/returns/order/{n}: the "Return Items" button shows only when
-  // isReturnable. GET web/refunds/order/{n}: refunded amount and each refund.
+  // isReturnable. GET web/refunds/order/{n}: how many of each item were refunded.
   const [returnForm, setReturnForm] = useState<ReturnForm | null>(null);
   const [refunds, setRefunds] = useState<OrderRefunds | null>(null);
   const [returnModalOpen, setReturnModalOpen] = useState(false);
   const [returnSubmitted, setReturnSubmitted] = useState(false);
+  // Products ticked for "Reorder"
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [reordering, setReordering] = useState(false);
 
   const loadReturnForm = React.useCallback(() => {
     if (!orderNumber) return;
@@ -191,6 +213,42 @@ const SingleOrder = () => {
     }
   };
 
+  // Adds the ticked items, in the quantities ordered, and opens the cart
+  const handleReorder = async () => {
+    const items = (order?.products ?? []).filter(
+      (item, index, list) =>
+        selectedIds.includes(item.id) &&
+        list.findIndex((other) => other.id === item.id) === index,
+    );
+    if (!items.length) {
+      errorMessage("Please select one or more items to reorder.");
+      return;
+    }
+
+    setReordering(true);
+    let added = 0;
+    // One at a time: each request changes the same cart
+    for (const item of items) {
+      const { quantity } = orderLine(order, item);
+      try {
+        await dispatch(
+          addCart({ data: { productId: item.id, quantity } }),
+        ).unwrap();
+        added += 1;
+      } catch (err) {
+        const reason = typeof err === "string" ? err : "Failed to add to cart";
+        errorMessage(`${item.name}: ${reason}`);
+      }
+    }
+    if (added > 0) {
+      // Stays disabled until the cart opens, so a second click can't add twice
+      dispatch(fetchCartList());
+      router.push("/cart");
+    } else {
+      setReordering(false);
+    }
+  };
+
   useEffect(() => {
     const loadOrderDetails = async () => {
       if (!orderNumber) {
@@ -209,9 +267,7 @@ const SingleOrder = () => {
         if (detail?.orderNumber) {
           setOrder(orderFromDetail(detail));
           setPaymentInstructions(paymentInstructionsOf(detail.paymentMethod));
-          setShipments(
-            Array.isArray(detail.shipments) ? detail.shipments : [],
-          );
+          setShipments(Array.isArray(detail.shipments) ? detail.shipments : []);
         } else {
           setError("Order not found");
         }
@@ -262,6 +318,7 @@ const SingleOrder = () => {
       ? parseFloat(order.handlingFee)
       : 0;
   const manualDiscount = Number(order?.manualDiscount) || 0;
+  const storeCredit = Number(order?.storeCredit) || 0;
   const coupon = {
     couponCode: order?.couponCode,
     discountAmount: Number(order?.discountAmount),
@@ -284,63 +341,58 @@ const SingleOrder = () => {
   const shippingAddress = order.shippingDestinations?.[0]?.address;
   const billingAddress = order.billingInformation;
 
-  const blockTypography = "text-[15px] leading-[22.5px] text-[#333333]";
-  const blockClass = `${blockTypography} w-full p-[21px] border-b border-[#ebebeb] min-[801px]:w-1/2 min-[1261px]:w-auto min-[1261px]:flex-1 min-[1261px]:border-b-0 min-[1261px]:p-0`;
-
-  const actionsBlockClass = `${blockTypography} w-full p-[21px] pb-0 min-[801px]:w-full min-[801px]:flex-[1_0_auto] min-[1261px]:max-w-[120px] min-[1261px]:p-0`;
+  const blockTypography = "text-[15px] leading-[22.5px] text-text-secondary";
+  const blockClass = cn(
+    blockTypography,
+    "w-full p-[21px] border-b border-line min-[801px]:w-1/2 min-[1261px]:w-auto min-[1261px]:min-w-0 min-[1261px]:flex-1 min-[1261px]:border-b-0 min-[1261px]:p-0",
+  );
+  const actionsBlockClass = cn(
+    blockTypography,
+    "w-full p-[21px] min-[801px]:pb-0 min-[1261px]:w-[120px] min-[1261px]:shrink-0 min-[1261px]:p-0",
+  );
   const blockHeading =
-    "text-[13px] leading-[15.6px] capitalize text-[#333333] mb-[5px] pb-[5px]";
+    "text-[13px] leading-[15.6px] capitalize text-text-secondary mb-[5px] pb-[5px]";
   const summaryRow =
-    "overflow-hidden text-[14px] leading-[21px] text-[#333333] mb-[5px] pt-[5px]";
+    "overflow-hidden text-[14px] leading-[21px] text-text-secondary py-[5px] border-t border-line first-of-type:border-t-0";
 
   return (
-    <div className="max-w-[800px] mx-auto text-[#333333]">
-      {/* Sidebar band — Order Details / Ship To / Bill To / (spacer) / Actions.
+    <div className="max-w-[800px] mx-auto text-text-secondary">
+      {/* Sidebar band — Order Details / Ship To / Bill To / Shipping Details / Actions.
           A bordered white card in a horizontal flex row on desktop, stacked
           full-width below 801 (matches live .order-details-sidebar). */}
       <div className="hidden print:block">
         <Invoice ref={invoiceRef} order={order} />
       </div>
-      <div className="bg-white border border-[#ebebeb] mb-[21px] w-full min-[801px]:flex min-[801px]:flex-wrap min-[801px]:pb-[21px] min-[1261px]:flex-nowrap min-[1261px]:p-[21px]">
+      <div className="bg-card-bg border border-line mb-[21px] w-full min-[801px]:flex min-[801px]:flex-wrap min-[801px]:pb-[21px] min-[1261px]:flex-nowrap min-[1261px]:p-[21px]">
         {/* Order Details */}
         <section className={blockClass}>
           <h6 className={blockHeading}>Order Details</h6>
           <dl className="pr-[11px] overflow-hidden">
-            <div className="clear-both">
-              <dt className="float-left mr-[5px]">Order status:</dt>
-              <dd className="m-0">{order.status}</dd>
-            </div>
-            <div className="clear-both">
-              <dt className="float-left mr-[5px]">Order date:</dt>
-              <dd className="m-0">
-                {formatDateTime(
-                  order?.createdAtIso ?? order?.createdAt,
-                  DateTimeFormat.MEDIUM_DATE,
-                  "",
-                )}
-              </dd>
-            </div>
-            <div className="clear-both">
-              <dt className="float-left mr-[5px]">Order total:</dt>
-              <dd className="m-0">
-                <ProductPrice price={total} inline={true} {...currencyProps} />
-              </dd>
-            </div>
+            <DetailRow label="Order status">{order.status}</DetailRow>
+            <DetailRow label="Order date">
+              {formatDateTime(
+                order?.createdAtIso ?? order?.createdAt,
+                DateTimeFormat.ORDINAL_DATE,
+                "",
+              )}
+            </DetailRow>
+            <DetailRow label="Order total">
+              <ProductPrice price={total} inline={true} {...currencyProps} />
+            </DetailRow>
             {paymentMethodName && (
-              <div className="clear-both">
-                <dt className="float-left mr-[5px]">Payment method:</dt>
-                <dd className="m-0">{paymentLabel(paymentMethodName)}</dd>
-              </div>
+              <DetailRow label="Payment method">
+                {paymentLabel(paymentMethodName)}
+              </DetailRow>
             )}
             {displayCurrencyNote && (
-              <p className="clear-both text-[12px] text-[#757575] m-0">
+              <p className="clear-both text-[12px] text-text-subtle m-0">
                 {displayCurrencyNote}
               </p>
             )}
           </dl>
           {paymentInstructions && (
             <div className="clear-both mt-[15px] pr-[11px]">
-              <p className="m-0 mb-[5px] text-[#757575]">
+              <p className="m-0 mb-[5px] text-confirmation">
                 Here&apos;s how to pay for your order:
               </p>
               <p className="m-0 whitespace-pre-line">{paymentInstructions}</p>
@@ -391,25 +443,85 @@ const SingleOrder = () => {
           </ul>
         </section>
 
-        {/* Spacer — live has an empty block that pushes Actions to the right
-            (>=1261) / fills the wrap grid (801-1260). Hidden below 801. */}
-        <section
-          className={`${blockClass} hidden min-[801px]:block`}
-          aria-hidden="true"
-        />
+        {/* Shipping Details: one group per shipment. Without shipments the empty
+            block keeps Actions on the right (hidden below 801). */}
+        {shipments.length > 0 ? (
+          <section className={blockClass}>
+            <h6 className={blockHeading}>Shipping Details</h6>
+            {shipments.map((shipment, index) => (
+              <dl
+                key={shipment.id ?? index}
+                className="pr-[11px] overflow-hidden"
+              >
+                <DetailRow label="Date Shipped">
+                  {formatDateTime(
+                    shipment.dateShipped,
+                    DateTimeFormat.ORDINAL_DATE,
+                    shipment.dateShippedFormatted || "-",
+                  )}
+                </DetailRow>
+                <DetailRow label="Shipping Method">
+                  {shipmentMethodLabel(shipment)}
+                </DetailRow>
+                <DetailRow label="Tracking ID">
+                  {shipment.trackingNumber && shipment.trackingUrl ? (
+                    <a
+                      href={shipment.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block max-w-full wrap-break-word underline hover:text-confirmation"
+                    >
+                      {shipment.trackingNumber}
+                    </a>
+                  ) : (
+                    <span className="inline-block max-w-full wrap-break-word">
+                      {shipment.trackingNumber}
+                    </span>
+                  )}
+                </DetailRow>
+              </dl>
+            ))}
+          </section>
+        ) : (
+          <section
+            className={cn(blockClass, "hidden min-[801px]:block")}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Actions */}
+        <section className={actionsBlockClass}>
+          <h6 className={blockHeading}>Actions</h6>
+          <button
+            type="button"
+            onClick={handleReorder}
+            disabled={reordering}
+            className="h-[40px] w-full rounded-[4px] bg-confirmation text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:cursor-not-allowed! disabled:opacity-50"
+          >
+            {reordering ? "Adding..." : "Reorder"}
+          </button>
+        </section>
       </div>
 
       {/* Items list (left, ~80%) + Order Summary (right, 250px); stacks <801 */}
       <div className="min-[801px]:flex min-[801px]:items-start">
         {/* Items */}
         <div className="mb-[21px] min-[801px]:mb-0 min-[801px]:flex-1 min-[801px]:min-w-0 min-[801px]:pr-[21px]">
-          <div className="border border-[#ebebeb] bg-white grid grid-cols-[40px_100px_minmax(0,1fr)]">
+          <div className="border border-line bg-card-bg grid grid-cols-[40px_100px_minmax(0,1fr)]">
             {/* Items-shipped-to header spans all 3 columns */}
-            <div className="col-span-3 p-[21px] border-b border-[#ebebeb]">
-              <h5 className="text-[15px] leading-[18px] text-[#333333]">
-                Items shipped to {shippingAddress?.addressLine1},{" "}
-                {shippingAddress?.city}, {shippingAddress?.state},{" "}
-                {shippingAddress?.zip}, {shippingAddress?.country}
+            <div className="col-span-3 p-[21px] border-b border-line">
+              <h5 className="text-[15px] leading-[18px] text-text-secondary">
+                Items shipped to{" "}
+                {[
+                  shippingAddress?.addressLine1,
+                  shippingAddress?.addressLine2,
+                  shippingAddress?.city,
+                  shippingAddress?.state,
+                  shippingAddress?.zip,
+                  shippingAddress?.country,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
               </h5>
             </div>
 
@@ -418,14 +530,31 @@ const SingleOrder = () => {
               const primaryImage = (
                 Array.isArray(item.image) ? item.image : []
               ).find((img) => img.isPrimary === 1);
-              const notLast = index !== list.length - 1;
-              const rowBorder = notLast ? "border-b border-[#ebebeb]" : "";
+              const refunded = refundedQuantity(refunds?.refunds, item);
+              const rowBorder =
+                index !== list.length - 1 && "border-b border-line";
               return (
                 <React.Fragment key={item.id}>
                   <div
-                    className={`flex items-center justify-center py-[21px] ${rowBorder}`}
-                  ></div>
-                  <div className={`flex items-center py-[21px] ${rowBorder}`}>
+                    className={cn(
+                      "flex items-center justify-center py-[21px]",
+                      rowBorder,
+                    )}
+                  >
+                    <Checkbox
+                      checked={selectedIds.includes(item.id)}
+                      onCheckedChange={(checked) =>
+                        setSelectedIds((ids) =>
+                          checked === true
+                            ? [...ids, item.id]
+                            : ids.filter((id) => id !== item.id),
+                        )
+                      }
+                      aria-label={`Select ${item.name} to reorder`}
+                      className="size-[16px] rounded-[3px] border-line bg-card-bg shadow-none data-[state=checked]:border-confirmation data-[state=checked]:bg-confirmation [&_svg]:size-[12px]"
+                    />
+                  </div>
+                  <div className={cn("flex items-center py-[21px]", rowBorder)}>
                     <div className="relative w-[90px] h-[50px]">
                       <Image
                         fill
@@ -436,18 +565,25 @@ const SingleOrder = () => {
                     </div>
                   </div>
                   <div
-                    className={`flex flex-col justify-center py-[21px] pr-[21px] ${rowBorder}`}
+                    className={cn(
+                      "flex min-w-0 flex-col justify-center py-[21px] pr-[21px]",
+                      rowBorder,
+                    )}
                   >
-                    <h5 className="text-[15px] leading-[18px] text-[#333333]">
-                      {quantity} × {item.sku} - {item.name}
+                    <h5 className="text-[15px] leading-[18px] text-text-secondary wrap-break-word">
+                      {quantity} × {item.name}
                     </h5>
-                    <div className="text-[15px] leading-[22.5px] text-[#FF482E]">
-                      <ProductPrice
-                        price={price * quantity}
-                        inline={true}
-                        {...currencyProps}
-                      />
-                    </div>
+                    {refunded > 0 && (
+                      <p className="m-0 mt-[7px] text-[14px] leading-[21px] text-text-disabled">
+                        ({refunded} refunded)
+                      </p>
+                    )}
+                    <ProductPrice
+                      price={price}
+                      inline={true}
+                      {...currencyProps}
+                      className="font-semibold! text-confirmation"
+                    />
                   </div>
                 </React.Fragment>
               );
@@ -456,8 +592,8 @@ const SingleOrder = () => {
         </div>
 
         {/* Order Summary */}
-        <div className="border border-[#ebebeb] bg-white p-[21px] min-[801px]:w-[250px] min-[801px]:shrink-0">
-          <h6 className="text-[13px] leading-[15.6px] uppercase text-[#333333] mb-[11px]">
+        <div className="border border-line bg-card-bg p-[21px] min-[801px]:w-[250px] min-[801px]:shrink-0">
+          <h6 className="text-[13px] leading-[15.6px] uppercase text-text-secondary mb-[11px]">
             Order Summary
           </h6>
 
@@ -490,7 +626,7 @@ const SingleOrder = () => {
               <span className="min-w-0">
                 <span className="block">Coupon:</span>
                 <span
-                  className="block text-[11px] leading-[16px] text-[#757575] break-all"
+                  className="block text-[11px] leading-[16px] text-text-subtle break-all"
                   title={coupon.couponCode}
                 >
                   ({coupon.couponCode})
@@ -506,19 +642,21 @@ const SingleOrder = () => {
               </span>
             </div>
           )}
-          <div className={summaryRow}>
-            <span>Shipping:</span>
-            <span className="float-right">
-              <ProductPrice
-                price={shippingCost}
-                inline={true}
-                {...currencyProps}
-              />
-            </span>
-          </div>
-          {handlingFee ? (
+          {shippingCost > 0 && (
             <div className={summaryRow}>
-              <span>Handling Fee:</span>
+              <span>Shipping:</span>
+              <span className="float-right">
+                <ProductPrice
+                  price={shippingCost}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </span>
+            </div>
+          )}
+          {handlingFee > 0 && (
+            <div className={summaryRow}>
+              <span>Handling:</span>
               <span className="float-right">
                 <ProductPrice
                   price={handlingFee}
@@ -527,36 +665,29 @@ const SingleOrder = () => {
                 />
               </span>
             </div>
-          ) : (
-            <></>
           )}
-          <div
-            className={cn(
-              summaryRow,
-              "font-semibold border-t border-[#ebebeb]",
-            )}
-          >
+          {storeCredit > 0 && (
+            <div className={summaryRow}>
+              <span>Store Credit:</span>
+              <span className="float-right">
+                -
+                <ProductPrice
+                  price={storeCredit}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </span>
+            </div>
+          )}
+          <div className={summaryRow}>
             <span>Grand total:</span>
             <span className="float-right">
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </span>
           </div>
-          {refunds && Number(refunds.refundedAmount) > 0 && (
-            <div className={summaryRow}>
-              <span>Refunded:</span>
-              <span className="float-right">
-                -
-                {formatOrderAmount(
-                  refunds.refundedAmount,
-                  refunds.currencyCode,
-                  refunds.currencySymbol,
-                )}
-              </span>
-            </div>
-          )}
 
           <button
-            className="mt-[5px] w-full bg-white text-[#333333] border border-[#ebebeb] rounded-[4px] h-[39px] text-[14px]"
+            className="mt-[5px] w-full bg-card-bg text-text-secondary border border-line rounded-[4px] h-[39px] text-[14px] hover:border-text-disabled"
             onClick={() => handlePrint(order?.id)}
           >
             Print Invoice
@@ -580,81 +711,6 @@ const SingleOrder = () => {
           )}
         </div>
       </div>
-
-      {/* Shipments with tracking (like BigCommerce's account order page) */}
-      {shipments.length > 0 && (
-        <section className="mt-[21px] border border-line bg-card-bg">
-          <h5 className="p-[21px] border-b border-line text-[15px] leading-[18px] text-text-secondary">
-            Shipments
-          </h5>
-          <ul className="list-none p-0 m-0">
-            {shipments.map((shipment, index) => (
-              <li
-                key={shipment.id ?? index}
-                className={cn(
-                  "p-[21px] text-[14px] leading-[21px] text-text-secondary",
-                  index !== shipments.length - 1 && "border-b border-line",
-                )}
-              >
-                <div>
-                  Shipped:{" "}
-                  {shipment.dateShippedFormatted || shipment.dateShipped || "-"}
-                  {shipment.shippingMethodName
-                    ? ` · ${shipment.shippingMethodName}`
-                    : ""}
-                </div>
-                {shipment.trackingNumber && (
-                  <div>
-                    Tracking
-                    {shipment.trackingCarrier
-                      ? ` (${shipment.trackingCarrier})`
-                      : ""}
-                    :{" "}
-                    {shipment.trackingUrl ? (
-                      <a
-                        href={shipment.trackingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline hover:text-confirmation"
-                      >
-                        {shipment.trackingNumber}
-                      </a>
-                    ) : (
-                      shipment.trackingNumber
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Refunds */}
-      {refunds && refunds.refunds?.length > 0 && (
-        <section className="mt-[21px] border border-line bg-card-bg">
-          <div className="p-[21px] border-b border-line flex flex-wrap items-baseline justify-between gap-[11px]">
-            <h5 className="text-[15px] leading-[18px] text-text-secondary">
-              Refunds
-            </h5>
-            <span className="text-[14px] leading-[21px] text-text-secondary">
-              Total refunded:{" "}
-              <span className="font-semibold">
-                {formatOrderAmount(
-                  refunds.refundedAmount,
-                  refunds.currencyCode,
-                  refunds.currencySymbol,
-                )}
-              </span>
-            </span>
-          </div>
-          <RefundList
-            refunds={refunds.refunds}
-            currencyCode={refunds.currencyCode}
-            currencySymbol={refunds.currencySymbol}
-          />
-        </section>
-      )}
 
       <ReturnItemsModal
         isOpen={returnModalOpen}

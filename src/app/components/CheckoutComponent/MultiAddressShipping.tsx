@@ -457,7 +457,7 @@ const AllocateModal: React.FC<{
                     <img
                       src={img}
                       alt={item.name}
-                      className="w-[47px] object-contain flex-shrink-0"
+                      className="w-[47px] h-[39px] object-contain flex-shrink-0"
                     />
                   ) : (
                     <div className="w-[47px] h-[39px] bg-gray-100 flex-shrink-0" />

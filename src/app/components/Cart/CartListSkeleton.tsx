@@ -1,29 +1,22 @@
 "use client";
 
-const CartListSkeleton = () => {
+import { cn } from "@/lib/utils";
+
+const CartListSkeleton = ({ length = 3 }) => {
   return (
     <div className="w-full animate-pulse">
-      {/* Table Header */}
-      <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] pb-[14px]">
-        {["Item", "SKU", "Price", "Quantity", "Total"].map((heading) => (
-          <div
-            key={heading}
-            className="h-[17px] w-[55px] rounded bg-gray-200"
-          />
-        ))}
-      </div>
-
       {/* Skeleton Cards */}
-      {[1, 2].map((item) => (
+      {Array.from({ length }).map((_, index) => (
         <div
-          key={item}
-          className={`min-[801px]:grid min-[801px]:grid-cols-[1fr_12%_15%_15%_15%] min-[801px]:items-center min-[801px]:pt-[11px] min-[801px]:pb-[21px] py-4 ${
-            item === 1 ? "border-b border-[#ebebeb]" : ""
-          }`}
+          key={index}
+          className={cn(
+            "py-4 min-[801px]:grid min-[801px]:grid-cols-[1fr_12%_15%_15%_15%] min-[801px]:items-center min-[801px]:pt-[11px] min-[801px]:pb-[21px]",
+            index !== length - 1 && "border-b border-line",
+          )}
         >
           {/* Product */}
           <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
-            <div className="w-[80px] h-[80px] min-[801px]:w-[70px] min-[801px]:h-[70px] shrink-0 rounded bg-gray-200" />
+            <div className="size-[112px] min-[551px]:size-[167px] min-[801px]:size-[84px] shrink-0 rounded bg-gray-200" />
 
             <div className="flex-1 space-y-3">
               <div className="h-4 w-16 rounded bg-gray-200" />
@@ -61,11 +54,6 @@ const CartListSkeleton = () => {
           </div>
         </div>
       ))}
-
-      {/* Empty Cart Button Skeleton */}
-      <div className="flex justify-end pt-4">
-        <div className="h-[45px] w-[160px] rounded-md bg-gray-200" />
-      </div>
     </div>
   );
 };

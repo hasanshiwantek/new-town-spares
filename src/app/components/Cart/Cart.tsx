@@ -1,6 +1,7 @@
 "use client";
 import { useCartRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { cn } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import {
@@ -30,9 +31,15 @@ const Cart = () => {
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
   const auth = useAppSelector((state: RootState) => state?.auth);
   const cart = useAppSelector((state: RootState) => state.carts.items);
-  const { loading: cartUpdating, cartLoading } = useAppSelector(
-    (state: RootState) => state.carts,
-  );
+  const {
+    loading: cartUpdating,
+    cartLoading,
+    loaded: cartLoaded,
+  } = useAppSelector((state: RootState) => state.carts);
+  const cartBusy = !cartLoaded || cartUpdating || cartLoading;
+  // The summary keeps its column while the cart loads, so a reload and a cart
+  // change show the same layout. Only a cart known to be empty goes without it.
+  const showSummary = cart?.length > 0 || cartBusy;
   const isLoggedIn = Boolean(auth?.isAuthenticated);
   const toCartRate = useCartRate();
   const [quoteLoading, setQuoteLoading] = useState(shouldLoadQuote);
@@ -111,6 +118,8 @@ const Cart = () => {
 
           <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
             {(() => {
+              // Not "0 items" before the cart is known
+              if (!cartLoaded && !cart?.length) return "Your Cart";
               const count =
                 cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) ||
                 0;
@@ -121,9 +130,7 @@ const Cart = () => {
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
           <div
-            className={
-              cart?.length ? "w-full min-[1261px]:w-[68.3%]" : "w-full"
-            }
+            className={cn("w-full", showSummary && "min-[1261px]:w-[68.3%]")}
           >
             <CartList />
             {isLoggedIn ? (
@@ -140,12 +147,10 @@ const Cart = () => {
             )}
           </div>
 
-          {cart?.length > 0 && (
+          {showSummary && (
             <div className="relative w-full min-[801px]:w-[49.9%] min-[1261px]:w-[30%]">
               <OrderSummary />
-              {(cartUpdating || cartLoading || quoteLoading) && (
-                <CartLoadingOverlay />
-              )}
+              {(cartBusy || quoteLoading) && <CartLoadingOverlay />}
             </div>
           )}
         </div>

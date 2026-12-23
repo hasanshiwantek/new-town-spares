@@ -211,8 +211,8 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                       }
                       alt={item.name}
                       width={60}
-                      height={45}
-                      className="w-[60px] h-auto object-contain"
+                      height={60}
+                      className="size-[60px] object-contain"
                     />
                   </div>
                   <div className="flex-1 flex min-w-0 gap-4">

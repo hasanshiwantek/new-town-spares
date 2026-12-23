@@ -3,6 +3,7 @@
 import navlogo from "@/assets/navlogoreal.webp";
 import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import type { Refund } from "@/lib/api/returns";
 import { formatAmount } from "@/lib/money";
 import { formatDateTime } from "@/lib/utils";
 import { fetchLogos } from "@/redux/slices/homeSlice";
@@ -203,7 +204,7 @@ export const orderTotal = (order: any) => {
 
 // An order's subtotal as shown. The stored line prices are rounded to the
 // penny, so with `amountDecimal` it's worked back from the exact total:
-// total − shipping − tax + discounts. Older orders add up the lines.
+// total − shipping − tax + discounts + store credit used. Older orders add up the lines.
 export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   const exact = Number(order?.amountDecimal);
   if (order?.amountDecimal == null || !Number.isFinite(exact))
@@ -213,7 +214,8 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
     (Number(order?.shippingCost) || 0) -
     tax +
     (Number(order?.discountAmount) || 0) +
-    (Number(order?.manualDiscount) || 0)
+    (Number(order?.manualDiscount) || 0) +
+    (Number(order?.storeCredit) || 0)
   );
 };
 
@@ -275,6 +277,36 @@ export const orderLine = (order: any, product: any) => {
     1;
   const price = Number(lines[0]?.price ?? product?.price) || 0;
   return { quantity, price };
+};
+
+// How many of an order's product were refunded, over all its refunds (matched
+// by order line when the product carries its line id, else by product)
+export const refundedQuantity = (
+  refunds: Refund[] | null | undefined,
+  product: any,
+) =>
+  (refunds ?? [])
+    .flatMap((refund) => refund.items ?? [])
+    .filter(
+      (item) =>
+        item.itemType === "PRODUCT" &&
+        (product?.orderItemId != null
+          ? item.itemId === product.orderItemId
+          : item.productId === (product?.productId ?? product?.id)),
+    )
+    .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+
+// "FedEx (Free Shipping)": a shipment's carrier and method, or the one it has
+export const shipmentMethodLabel = (shipment: {
+  trackingCarrier?: string | null;
+  shippingMethodName?: string | null;
+}) => {
+  const carrier = shipment.trackingCarrier?.trim();
+  const method = shipment.shippingMethodName?.trim();
+  if (!carrier || !method) return carrier || method || "-";
+  return method.toLowerCase().includes(carrier.toLowerCase())
+    ? method
+    : `${carrier} (${method})`;
 };
 
 // The invoice date: the order's, else today's
