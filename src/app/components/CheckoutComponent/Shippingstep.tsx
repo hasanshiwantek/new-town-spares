@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { countriesWithoutPostalCode } from "@/const/country-level";
 import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
+import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -42,13 +43,13 @@ const rateRowCls = (selected: boolean, enabled: boolean) =>
   cn(
     "flex items-center gap-4 px-5 py-[14px] transition-colors",
     enabled
-      ? "cursor-pointer hover:bg-[#ebebeb]"
+      ? "cursor-pointer hover:bg-line"
       : "cursor-not-allowed opacity-50",
-    selected && "bg-[#ebebeb]",
+    selected && "bg-line",
   );
 
 const rateRadioCls =
-  "appearance-none shrink-0 w-[24px] h-[24px] rounded-full border border-[#d9d9d9] bg-white checked:border-2 checked:border-[#FF482E] checked:bg-[#FF482E] checked:shadow-[inset_0_0_0_4px_#fff]";
+  "appearance-none shrink-0 w-[24px] h-[24px] rounded-full border border-line-radio bg-white checked:border-2 checked:border-confirmation checked:bg-confirmation checked:shadow-[inset_0_0_0_4px_var(--card-bg)]";
 
 interface ShippingStepProps {
   register: UseFormRegister<any>;
@@ -173,6 +174,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     (state: RootState) => state.currency.selectedCurrency,
   );
   const cart = useAppSelector((state: RootState) => state?.carts?.items);
+  const draftCustomItems = useDraftCustomItems();
   const auth = useAppSelector((state: RootState) => state?.auth);
   const shippingCostLoading = useAppSelector(
     (state: RootState) => state.shippingZone?.loading,
@@ -243,10 +245,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       zip?.trim()
     );
   }, [firstName, lastName, address1, city, country, zip]);
-  const hasCart = (cart?.length ?? 0) > 0;
+  // A draft with only custom products needs shipping rates too
+  const hasCart = (cart?.length ?? 0) > 0 || draftCustomItems.length > 0;
   useEffect(() => {
     if (!city?.trim() && !country?.trim() && !zip?.trim()) return;
-    if (country?.trim() && cart?.length && (!hasPostalCode || zip?.trim())) {
+    if (country?.trim() && hasCart && (!hasPostalCode || zip?.trim())) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -442,7 +445,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
           <button
             type="button"
             onClick={onEdit}
-            className="text-[13px] text-[#333333] hover:text-[#FF482E] shrink-0"
+            className="text-[13px] text-text-secondary hover:text-confirmation shrink-0"
           >
             Edit
           </button>
@@ -456,29 +459,29 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     return (
       <div className="flex items-start justify-between gap-6 w-full">
         <div className="text-base text-gray-600 min-w-0 flex-1">
-          <p className="font-medium text-[13px] text-[#545454]">
+          <p className="font-medium text-[13px] text-text-primary">
             {shippingInfo?.firstName} {shippingInfo?.lastName}
           </p>
-          <p className=" text-[#545454] text-[13px]">
+          <p className=" text-text-primary text-[13px]">
             {shippingInfo?.company} {shippingInfo?.phone}
           </p>
-          <p className=" text-[#545454] text-[13px]">
+          <p className=" text-text-primary text-[13px]">
             {shippingInfo?.address1}{" "}
             {shippingInfo?.address2 ? ` / ${shippingInfo.address2}` : ""}
           </p>
-          <p className="text-[13px] text-[#545454]">
+          <p className="text-[13px] text-text-primary">
             {shippingInfo?.city}, {shippingInfo?.state} {shippingInfo?.zip}{" "}
             {shippingInfo?.country ? ` / ${shippingInfo.country}` : ""}{" "}
           </p>
           {ratesLoader || shippingCostLoading ? (
             // Collapsed step: re-quoting (e.g. after a currency switch)
-            <p className="mt-3 pt-3 border-t border-[#e5e5e5] text-[13px] text-[#545454] flex items-center gap-2">
-              <span className="h-4 w-4 rounded-full border-2 border-gray-300 border-t-[#FF482E] animate-spin" />
+            <p className="mt-3 pt-3 border-t border-card-border text-[13px] text-text-primary flex items-center gap-2">
+              <span className="h-4 w-4 rounded-full border-2 border-gray-300 border-t-confirmation animate-spin" />
               Updating shipping rates…
             </p>
           ) : (
             selectedRate && (
-              <p className="mt-3 pt-3 border-t border-[#e5e5e5] text-[13px] text-[#545454]">
+              <p className="mt-3 pt-3 border-t border-card-border text-[13px] text-text-primary">
                 {selectedRate.is_fedex
                   ? `FedEx (${selectedRate.service_name})`
                   : selectedRate.display_name}
@@ -495,7 +498,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
           type="button"
           onClick={onEdit}
           // Mobile: sits on the step heading row (parent is relative)
-          className="text-[13px] text-[#333333] hover:text-[#FF482E] shrink-0 max-md:absolute max-md:top-8 max-md:right-6"
+          className="text-[13px] text-text-secondary hover:text-confirmation shrink-0 max-md:absolute max-md:top-8 max-md:right-6"
         >
           Edit
         </button>
@@ -516,7 +519,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       {/* Shipping Address */}
       <div>
         <div className="flex justify-between items-center">
-          <h3 className="text-[15px] font-normal mb-4 text-[#333333]">
+          <h3 className="text-[15px] font-normal mb-4 text-text-secondary">
             {isMultiAddress
               ? "Choose where to ship each item"
               : "Shipping Address"}
@@ -537,7 +540,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                   dispatch(resetShippingRates());
                 });
               }}
-              className="text-[13px] text-[#333333] hover:underline font-normal"
+              className="text-[13px] text-text-secondary hover:underline font-normal"
             >
               {isMultiAddress
                 ? "Ship to a single address"
@@ -552,7 +555,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               {/* Trigger */}
               <button
                 type="button"
-                className="w-full  border border-[#cac9c9] px-3 py-3 text-left text-sm text-[#545454] bg-white flex justify-between items-center"
+                className="w-full  border border-line-field px-3 py-3 text-left text-sm text-text-primary bg-white flex justify-between items-center"
                 onClick={() => {
                   dispatch(resetShippingRates());
                   setIsOpen(!isOpen);
@@ -586,7 +589,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
 
               {/* Dropdown List */}
               {isOpen && (
-                <div className="absolute z-50 w-full border border-[#cac9c9] bg-white shadow-lg max-h-72 overflow-y-auto">
+                <div className="absolute z-50 w-full border border-line-field bg-white shadow-lg max-h-72 overflow-y-auto">
                   {/* Default option */}
                   <div
                     className="px-3 py-2 text-2xl hover:bg-gray-100 cursor-pointer"
@@ -633,7 +636,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           item?.country?.trim() &&
                           item?.zip?.trim() &&
                           item?.state?.trim() &&
-                          cart?.length
+                          hasCart
                         ) {
                           const pkg = calculatePackage(cart);
                           dispatch(
@@ -654,19 +657,19 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         }
                       }}
                     >
-                      <p className="font-medium text-[13px] text-[#545454]">
+                      <p className="font-medium text-[13px] text-text-primary">
                         {item.firstName} {item.lastName}
                       </p>
-                      <p className=" text-[#545454] text-[13px]">
+                      <p className=" text-text-primary text-[13px]">
                         {item.companyName} {item.phone}
                       </p>
-                      <p className=" text-[#545454] text-[13px]">
+                      <p className=" text-text-primary text-[13px]">
                         {item.addressLine1} / {item.addressLine2}
                       </p>
-                      <p className="text-[13px] text-[#545454]">
+                      <p className="text-[13px] text-text-primary">
                         {item.city}, {item.state} {item.zip} / {item.country}
                       </p>
-                      <p className="text-[13px] text-[#545454]"></p>
+                      <p className="text-[13px] text-text-primary"></p>
                     </div>
                   ))}
                 </div>
@@ -692,14 +695,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                   <div className="flex flex-col">
                     <label
                       htmlFor="firstName"
-                      className="text-[13px] font-medium mb-2 text-[#333333]"
+                      className="text-[13px] font-medium mb-2 text-text-secondary"
                     >
                       First Name <span className="text-red-500">*</span>
                     </label>
                     <Input
                       id="firstName"
                       type="text"
-                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-line ${
                         errors.firstName ? "border-red-500" : ""
                       }`}
                       {...register("firstName", {
@@ -716,14 +719,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                   <div className="flex flex-col">
                     <label
                       htmlFor="lastName"
-                      className="text-[13px] font-medium mb-2 text-[#333333]"
+                      className="text-[13px] font-medium mb-2 text-text-secondary"
                     >
                       Last Name <span className="text-red-500">*</span>
                     </label>
                     <Input
                       id="lastName"
                       type="text"
-                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-line ${
                         errors.lastName ? "border-red-500" : ""
                       }`}
                       {...register("lastName", {
@@ -741,14 +744,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="company"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     Company Name <span>(Optional)</span>
                   </label>
                   <Input
                     id="company"
                     type="text"
-                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb]"
+                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line"
                     {...register("company")}
                   />
                 </div>
@@ -756,14 +759,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="phone"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     Phone Number <span>(Optional)</span>
                   </label>
                   <Input
                     id="phone"
                     type="text"
-                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb]"
+                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line"
                     {...register("phone")}
                   />
                 </div>
@@ -771,14 +774,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="address1"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     Address Line 1 <span className="text-red-500">*</span>
                   </label>
                   <Input
                     id="address1"
                     type="text"
-                    className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                    className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${
                       errors.address1 ? "border-red-500" : ""
                     }`}
                     {...register("address1", {
@@ -795,14 +798,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="address2"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     Address Line 2 <span>(Optional)</span>
                   </label>
                   <Input
                     id="address2"
                     type="text"
-                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb]"
+                    className="w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line"
                     {...register("address2")}
                   />
                 </div>
@@ -810,14 +813,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="city"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     City <span className="text-red-500">*</span>
                   </label>
                   <Input
                     id="city"
                     type="text"
-                    className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${errors.city ? "border-red-500" : ""}`}
+                    className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${errors.city ? "border-red-500" : ""}`}
                     {...register("city", {
                       required: "City is required",
                     })}
@@ -832,7 +835,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 <div className="flex flex-col mt-4">
                   <label
                     htmlFor="country"
-                    className="text-[13px] font-medium mb-2 text-[#333333]"
+                    className="text-[13px] font-medium mb-2 text-text-secondary"
                   >
                     Country <span className="text-red-500">*</span>
                   </label>
@@ -843,6 +846,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     render={({ field }) => (
                       <Select
                         onValueChange={(val) => {
+                          // The dropdown sends "" by itself when the value is
+                          // set before its options load: not a choice, and it
+                          // would wipe the restored country and state
+                          if (!val) return;
                           field.onChange(val);
                           setValue("state", ""); //  state reset
                           if (countriesWithoutPostalCode.includes(val)) {
@@ -853,7 +860,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         value={field.value}
                       >
                         <SelectTrigger
-                          className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                          className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${
                             errors.country ? "border-red-500" : ""
                           }`}
                         >
@@ -880,7 +887,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                   <div className="flex flex-col">
                     <label
                       htmlFor="state"
-                      className="text-[13px] font-medium mb-2 text-[#333333] flex items-baseline"
+                      className="text-[13px] font-medium mb-2 text-text-secondary flex items-baseline"
                     >
                       <span className="">State/Province</span>
                       {stateList.length > 0 ? (
@@ -899,11 +906,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           <Select
                             // field.onChange sets the value; register's onChange
                             // wants a DOM event, not the picked code
-                            onValueChange={field.onChange}
+                            // ("" is the dropdown's own, as for country)
+                            onValueChange={(val) => {
+                              if (val) field.onChange(val);
+                            }}
                             value={field.value}
                           >
                             <SelectTrigger
-                              className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                              className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-line ${
                                 errors.state ? "border-red-500" : ""
                               }`}
                             >
@@ -923,7 +933,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                       <Input
                         id="state"
                         type="text"
-                        className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                        className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${
                           errors.state ? "border-red-500" : ""
                         }`}
                         {...register("state")}
@@ -939,7 +949,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                   <div className="flex flex-col">
                     <label
                       htmlFor="zip"
-                      className="mb-2 flex items-baseline justify-between gap-2 text-[13px] text-[#333333]"
+                      className="mb-2 flex items-baseline justify-between gap-2 text-[13px] text-text-secondary"
                     >
                       <span>
                         Postal Code{" "}
@@ -956,7 +966,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     <Input
                       id="zip"
                       type="text"
-                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-[#ebebeb] ${
+                      className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-line ${
                         errors.zip ? "border-red-500" : ""
                       }`}
                       {...register("zip", {
@@ -985,7 +995,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     />
                     <label
                       htmlFor="isSaveAddressForShipping"
-                      className="text-[13px] text-[#545454]"
+                      className="text-[13px] text-text-primary"
                     >
                       Save this address in my address book.
                     </label>
@@ -998,11 +1008,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 type="checkbox"
                 id="billingSame"
                 {...register("billingSame")}
-                className="w-4 h-4 accent-[#FF482E]"
+                className="w-4 h-4 accent-confirmation"
               />
               <label
                 htmlFor="billingSame"
-                className="text-[13px] text-[#333333]"
+                className="text-[13px] text-text-secondary"
               >
                 My Billing address is the same as my Shipping address
               </label>
@@ -1018,7 +1028,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             <h3
               className={cn(
                 "mb-3 text-[16px] font-normal",
-                errors.shippingMethod ? "text-red-500" : "text-[#333333]",
+                errors.shippingMethod ? "text-red-500" : "text-text-secondary",
               )}
             >
               Shipping Method
@@ -1035,7 +1045,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             )}
 
             {(ratesLoader || shippingRates?.length > 0) && (
-              <div className="border border-[#e5e5e5] rounded-[4px] overflow-hidden divide-y divide-[#ebebeb]">
+              <div className="border border-card-border rounded-[4px] overflow-hidden divide-y divide-line">
                 {ratesLoader
                   ? // Skeleton
                     Array.from({ length: 3 }).map((_, i) => (
@@ -1092,7 +1102,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                             disabled={!isShippingComplete}
                           />
                           <div className="min-w-0 flex-1 flex items-center justify-between gap-4">
-                            <div className="min-w-0 text-[15px] leading-[1.5] text-[#333333]">
+                            <div className="min-w-0 text-[15px] leading-[1.5] text-text-secondary">
                               <p
                                 className={cn(
                                   watchedShippingMethod == rate.service_type &&
@@ -1104,7 +1114,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                                   : rate.display_name}
                               </p>
                             </div>
-                            <span className="text-[15px] text-[#333333] shrink-0">
+                            <span className="text-[15px] text-text-secondary shrink-0">
                               {formatRate(rate)}
                             </span>
                           </div>
@@ -1125,14 +1135,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="orderComment"
-              className="text-[15px] font-medium mb-2 text-[#333333]"
+              className="text-[15px] font-medium mb-2 text-text-secondary"
             >
               Order Comments
             </label>
             <textarea
               id="orderComment"
               rows={4}
-              className="w-full border border-[#ebebeb] rounded-[4px] p-3 text-[13px]! resize-none max-h-[45px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-300 focus-visible:border-orange-500"
+              className="w-full border border-line rounded-[4px] p-3 text-[13px]! resize-none max-h-[45px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-300 focus-visible:border-orange-500"
               {...register("orderComment")}
               placeholder="Add any special instructions..."
             />

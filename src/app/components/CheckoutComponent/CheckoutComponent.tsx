@@ -20,6 +20,10 @@ import {
   useOrderCalculate,
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
+import {
+  draftCustomItemsBaseTotal,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
@@ -252,10 +256,22 @@ const CheckoutForm = () => {
   const { loading, redirectToCart, cartLoading } = useAppSelector(
     (state: RootState) => state?.carts,
   );
+  // A draft order's custom products: shown and priced (by the backend) with
+  // the order, never sent in products[]
+  const draftCustomItems = useDraftCustomItems();
+  // Something to check out: cart products, or a draft's custom products
+  // (a draft can have only custom products)
+  const hasOrderItems = cart?.length > 0 || draftCustomItems.length > 0;
+  // The address of a draft with only custom products (null for other carts)
+  const savedDraftAddress = useAppSelector(
+    (state: RootState) => state.carts.draftAddress,
+  );
+  const draftAddress =
+    !cart?.length && draftCustomItems.length > 0 ? savedDraftAddress : null;
   // The cart has loaded: it has items, or the fetch came back empty/failed
   // (the slice sets redirectToCart then)
   const cartReady =
-    cart?.length > 0 || (!cartLoading && redirectToCart === "true");
+    hasOrderItems || (!cartLoading && redirectToCart === "true");
   const auth = useAppSelector((state: RootState) => state?.auth);
 
   // ADD COUPON STATE FROM REDUX
@@ -331,14 +347,14 @@ const CheckoutForm = () => {
   // doesn't update redirectToCart). Not after an order is placed: the
   // cart is cleared then on the way to the order page.
   const cartIsEmpty =
-    cart?.length === 0 &&
+    !hasOrderItems &&
     !cartLoading &&
     !loading &&
     (redirectToCart === "true" || isCheckoutReady);
   // Never show the steps and a $0 summary for an empty cart: the skeleton
   // stays up until the redirect lands
   const showCheckout =
-    isCheckoutReady && (cart?.length > 0 || skipEmptyCartCheckRef.current);
+    isCheckoutReady && (hasOrderItems || skipEmptyCartCheckRef.current);
   useEffect(() => {
     if (!cartIsEmpty || skipEmptyCartCheckRef.current) {
       emptyCartWarningShownRef.current = false;
@@ -472,11 +488,13 @@ const CheckoutForm = () => {
   const watchedShippingMethod = watch("shippingMethod");
   // Memoized calculations
   const subtotal = useMemo(() => {
-    return cart.reduce(
-      (acc, item) => acc + Number(item.price) * (item.quantity || 1),
-      0,
+    return (
+      cart.reduce(
+        (acc, item) => acc + Number(item.price) * (item.quantity || 1),
+        0,
+      ) + draftCustomItemsBaseTotal(draftCustomItems, baseCurrency)
     );
-  }, [cart]);
+  }, [cart, draftCustomItems, baseCurrency]);
 
   useEffect(() => {
     const detectCountry = async () => {
@@ -513,6 +531,14 @@ const CheckoutForm = () => {
   }, [setValue]);
 
   useEffect(() => {
+   
+    const chosen = getValues("shippingMethod");
+    const methodChosen =
+      !!chosen &&
+      !!shippingRates?.some(
+        (rate: any) => String(rate.service_type) === String(chosen),
+      );
+    if (methodChosen) return;
     if (shippingDetail?.country && !hasRestoredRef.current) {
       setValue("country", shippingDetail.country);
       setValue("state", shippingDetail.state);
@@ -524,11 +550,10 @@ const CheckoutForm = () => {
     }
   }, [shippingDetail]);
 
-  // The shipping rate(s) the order will be charged for — one per destination
-  // in multi-address mode. Each rate keeps its own currency.
+  
   const selectedShippingRates = useMemo((): any[] => {
     if (isMultiAddress) {
-      return destinations.flatMap((dest) => {
+      return destinations.flatMap((dest:any) => {
         if (!dest.selectedShippingMethod) return [];
 
         // ✅ Per-dest rates check karo
@@ -579,17 +604,12 @@ const CheckoutForm = () => {
   ]);
   const tax = 0;
 
-  // Shipping in the store default currency — only for the backend fields that
-  // are in it (order payload, coupon check). The summary and the charge use
-  // `orderTotals` below.
+
   const shipping = useMemo(
     () => selectedShippingRates.reduce((sum, r) => sum + rateToUsd(r), 0),
     [selectedShippingRates, rateToUsd],
   );
 
-  // Summary + charge, worked out on the frontend in whole minor units. Used
-  // for multi-address orders (order-calculate prices one address only), and
-  // for the display currency when it differs from the charge currency.
   const orderTotals = useOrderTotals({
     cart,
     manualDiscountUsd: Number(manualDiscount) || 0,
@@ -598,12 +618,9 @@ const CheckoutForm = () => {
     taxUsd: tax,
   });
 
-  // Single address: the backend prices the order, and that quote is what
-  // the summary shows, Stripe charges and the order records
+
   const serverPricing = !isMultiAddress;
-  // What the order is priced on; place-order sends the same fields. The
-  // selected currency is sent even when it is display-only: the backend
-  // then prices in the default currency and records what the shopper saw.
+
   const calcInput = useMemo<CalculateInput>(
     () => ({
       currency: selectedCurrency,
@@ -617,10 +634,12 @@ const CheckoutForm = () => {
       },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      draftCustomItems,
     }),
     [
       selectedCurrency,
       cart,
+      draftCustomItems,
       selectedShippingRates,
       watchedCountry,
       watchedState,
@@ -630,14 +649,7 @@ const CheckoutForm = () => {
       manualDiscount,
     ],
   );
-  // A shipping method is chosen but its rate isn't here yet (rates still
-  // loading or being re-saved). Pricing now would send no shipping rate and
-  // the backend rejects it (422), so wait for the rate.
-  // Also wait for:
-  // - the saved form to be restored (pricing before that uses a partial address)
-  // - the first carrier quote for a quotable address: until it returns, the
-  //   only rate is the one saved on the cart, and pricing with it is redone
-  //   moments later with the fresh rate
+
   const addressQuotable =
     !!watchedCountry?.trim() &&
     !!watchedState?.trim() &&
@@ -655,16 +667,12 @@ const CheckoutForm = () => {
     notReadyMessage: quoteNotReadyMessage,
   } = useOrderCalculate(calcInput, serverPricing && !shippingRatePending);
 
-  // The backend decides the charge currency. A quote in another currency than
-  // the one Stripe would be set up for (e.g. the dashboard switched this
-  // currency to display-only since it loaded) must never be charged.
+
   const quoteCurrencyMismatch =
     serverPricing && !!quote && quote.chargeCurrency !== chargeCurrency;
   const serverQuote = quoteCurrencyMismatch ? null : quote;
 
-  // Publish this quote as the cart's quote, for the header cart and other
-  // cart totals: <CartQuoteSync /> stands down on single-address checkout so
-  // the order isn't priced twice (same shape it would publish)
+
   useEffect(() => {
     if (!serverPricing) return;
     const shown = !quote
@@ -676,9 +684,9 @@ const CheckoutForm = () => {
           : null;
     dispatch(
       setCartQuote({
-        totals: cart.length ? shown : null,
-        chargeTotal: cart.length && shown ? quote!.totals.total : null,
-        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
+        totals: hasOrderItems ? shown : null,
+        chargeTotal: hasOrderItems && shown ? quote!.totals.total : null,
+        coupon: hasOrderItems ? (quote?.raw.coupon ?? null) : null,
         loading: quoteLoading || shippingRatePending,
       }),
     );
@@ -687,18 +695,16 @@ const CheckoutForm = () => {
     serverPricing,
     quote,
     displayCurrency,
-    cart.length,
+    hasOrderItems,
     quoteLoading,
     shippingRatePending,
   ]);
 
-  // Totals in the charge currency, and as the summary shows them
+  
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
     : orderTotals.charge;
-  // Display-only currency: the backend's display amounts (displayAmountDecimal
-  // / displayShippingCost) — what the order records. The frontend conversion
-  // only for multi-address, or a backend without display amounts.
+
   const serverDisplayTotals =
     serverQuote?.displayTotals?.currency === displayCurrency
       ? serverQuote.displayTotals
@@ -732,13 +738,11 @@ const CheckoutForm = () => {
     [totalBeforeDiscount, discountTotal],
   );
 
-  // Exactly the total the summary shows (same rounded lines), in Stripe's
-  // minor units of the charge currency
+
   const chargeTotalMinor =
     chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, baseCurrency));
 
-  // Order payload amounts, in the charge currency — the same rounded amounts
-  // the summary shows and Stripe charges
+
   const chargeAmount = (
     key: "shipping" | "couponDiscount" | "manualDiscount",
     base: number,
@@ -756,9 +760,7 @@ const CheckoutForm = () => {
     Number(manualDiscount) || 0,
   );
 
-  // A shipping rate with its amounts in the charge currency (API rates are
-  // quoted in the selected currency; frontend-built fixed/free/flat rates are
-  // in the store default)
+
   const toChargeRate = useCallback(
     (rate: any) => {
       if (!rate || typeof rate !== "object") return rate;
@@ -790,8 +792,7 @@ const CheckoutForm = () => {
           couponCode: promoCode,
           total: totalBeforeDiscount,
           cart,
-          // The shipping saved on the cart (saved when a method is picked),
-          // not the address fields as currently typed
+         
           destination: couponDestinationOf(shippingDetail),
           shippingMethodId:
             getSavedShippingRate(shippingDetail)?.method_id ?? null,
@@ -846,9 +847,7 @@ const CheckoutForm = () => {
     [setValue],
   );
 
-  // Keep the selection on a method the store offers: when the list changes
-  // (currency/country switch) and the current one is gone, clear it so the
-  // customer picks again
+  
   useEffect(() => {
     if (paymentMethodsLoading) return;
     const current = getValues("paymentMethod");
@@ -886,8 +885,7 @@ const CheckoutForm = () => {
     },
     [paymentOptions, stripeMethodType],
   );
-  // The store's method code (e.g. "stripe", "bank_deposit") for the order.
-  // The express wallet buttons pay through Stripe too.
+  
   const paymentMethodCodeOf = useCallback(
     (value: string) => {
       if (["stripe", "credit_card", "apple_pay", "google_pay"].includes(value))
@@ -1153,16 +1151,12 @@ const CheckoutForm = () => {
     [buildOrderPayload, afterOrderPlaced],
   );
 
-  // Checkout Sessions flow: the backend makes a Stripe Checkout Session for
-  // the order total once the payment step is open and the total is final,
-  // and a new one whenever the total, currency or email changes
+  
   const payViaCheckoutSession = ENV_CONFIG.stripeCheckoutSessions;
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
-  // Stripe on the store's account, for the card form and the Link button
-  // (cached per key + account, so the same promise each render)
+
   const storeStripe = storeStripeAccountOf(stripeOption?.stripe);
-  // The card form's methods, as place-order will charge them. Elements can't
-  // change them once loaded, so a different set remounts the form.
+
   const cardMethodsKey = JSON.stringify([
     stripeOption?.stripe?.paymentMethodConfigurationId ?? null,
     !!stripeOption?.stripe?.options.link,
@@ -1180,7 +1174,7 @@ const CheckoutForm = () => {
       payViaCheckoutSession &&
       currentStep === 4 &&
       !!stripeOption &&
-      cart.length > 0 &&
+      hasOrderItems &&
       chargeTotalMinor > 0 &&
       !chargeNotReadyMessage &&
       !shippingUpdating,
@@ -1294,7 +1288,7 @@ const CheckoutForm = () => {
     const currentState = getValues("state");
     const currentZip = getValues("zip");
 
-    if (currentCountry && currentState && currentZip && cart?.length) {
+    if (currentCountry && currentState && currentZip && hasOrderItems) {
       dispatch(
         fetchShippingRates({
           data: {
@@ -1381,7 +1375,7 @@ const CheckoutForm = () => {
     !auth?.isAuthenticated &&
     currentStep !== 4 &&
     !isMultiAddress &&
-    cart.length > 0 &&
+    hasOrderItems &&
     linkAmountWithoutShipping > 0;
 
   const getLinkShippingRates = useCallback(
@@ -1571,7 +1565,7 @@ const CheckoutForm = () => {
     !!storeStripe &&
     currentStep === 4 &&
     !!chargeCurrency &&
-    cart.length > 0 &&
+    hasOrderItems &&
     chargeTotalMinor > 0;
 
   // The same checks as "Place order", before the wallet opens
@@ -1965,6 +1959,7 @@ const CheckoutForm = () => {
       });
     };
     const restoreData = async () => {
+      let filledFromDraft = false;
       try {
         // No saved form must still fall through to the account details
         const result = await dispatch(getCheckoutForm())
@@ -2103,15 +2098,38 @@ const CheckoutForm = () => {
           String(saved?.firstName ?? "").trim() ||
           String(saved?.address1 ?? "").trim()
         );
-        if (!hasSavedDetails && auth?.isAuthenticated) {
+        if (draftAddress) {
+          // A draft with only custom products: its own address fills what the
+          // saved form left empty, or everything when nothing is saved. A
+          // detected country arriving later must not replace it.
+          hasRestoredRef.current = true;
+          const draftFields = Object.keys(
+            draftAddress,
+          ) as (keyof typeof draftAddress)[];
+          // Saved for another country: don't mix the two addresses
+          const otherAddress =
+            hasSavedDetails &&
+            !isEmpty(saved?.country) &&
+            saved.country !== draftAddress.country;
+          draftFields.forEach((field) => {
+            if (otherAddress) return;
+            if (hasSavedDetails && !isEmpty(saved?.[field])) return;
+            setValue(field, draftAddress[field]);
+            filledFromDraft = true;
+          });
+          if (isEmpty(getValues("email")) && auth?.user?.email)
+            setValue("email", auth.user.email);
+        } else if (!hasSavedDetails && auth?.isAuthenticated) {
           await fillFromAccount();
         }
       } catch (e) {
       } finally {
         // What was just restored is what the server already has: record it
-        // as saved, so the autosave doesn't send it straight back
+        // as saved, so the autosave doesn't send it straight back. Not what
+        // came from the draft: that isn't saved yet, and a reload needs it.
         const restored = buildFormPayload(getValues());
-        if (restored) lastSavedFormRef.current = JSON.stringify(restored);
+        if (restored && !filledFromDraft)
+          lastSavedFormRef.current = JSON.stringify(restored);
         isRestored.current = true;
         setIsCheckoutReady(true);
         setTimeout(() => {
@@ -2299,14 +2317,14 @@ const CheckoutForm = () => {
                   stepRefs.current[1] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 2 && "md:flex md:items-start md:gap-6",
                 )}
               >
                 <h2
                   className={cn(
-                    "text-[1.92308rem] font-normal mb-4 text-[#545454]",
+                    "text-[1.92308rem] font-normal mb-4 text-text-primary",
                     currentStep >= 2 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2330,14 +2348,14 @@ const CheckoutForm = () => {
                   stepRefs.current[2] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   currentStep >= 3 &&
                     "relative md:flex md:items-start md:gap-6",
                 )}
               >
                 <h2
                   className={cn(
-                    "text-[25px] font-normal mt-6 mb-6 text-[#545454]",
+                    "text-[25px] font-normal mt-6 mb-6 text-text-primary",
                     currentStep >= 3 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2370,7 +2388,7 @@ const CheckoutForm = () => {
                   stepRefs.current[3] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 4 &&
                     "relative md:flex md:items-start md:gap-6",
@@ -2378,7 +2396,7 @@ const CheckoutForm = () => {
               >
                 <h2
                   className={cn(
-                    "text-[25px] font-normal mb-4 text-[#545454]",
+                    "text-[25px] font-normal mb-4 text-text-primary",
                     currentStep >= 4 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2404,14 +2422,14 @@ const CheckoutForm = () => {
               </div>
 
               {/* STEP 4: Payment */}
-              {cart?.length > 0 && (
+              {hasOrderItems && (
                 <div
                   ref={(el) => {
                     stepRefs.current[4] = el;
                   }}
-                  className="p-6  border-b border-b-[#8b8b8b]"
+                  className="p-6  border-b border-b-line-strong"
                 >
-                  <h2 className="text-[1.92308rem] font-normal mb-4 text-[#545454]">
+                  <h2 className="text-[1.92308rem] font-normal mb-4 text-text-primary">
                     Payment
                   </h2>
                   {/* The card form's own Stripe, on the store's account (a
