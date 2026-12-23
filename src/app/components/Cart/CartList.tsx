@@ -8,6 +8,7 @@ import { useFormatLine } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
   clampQty,
+  cn,
   getMinQty,
   getQtyError,
   replaceNullWithPlaceholder,
@@ -181,7 +182,10 @@ const CartList = () => {
   const imagePlaceholder = (className: string) => (
     <div
       aria-hidden="true"
-      className={`${className} aspect-square flex items-center justify-center border border-[#ebebeb] bg-[#fafafa] text-[#b5b5b5]`}
+      className={cn(
+        "aspect-square flex items-center justify-center border border-line bg-store-bg text-icon-muted",
+        className,
+      )}
     >
       <ImageIcon className="w-2/5 h-2/5" strokeWidth={1} />
     </div>
@@ -330,9 +334,7 @@ const CartList = () => {
           {draftCustomItems.map((item, idx) => (
             <div
               key={`custom-${item.orderItemId}`}
-              className={
-                hasCartItems || idx > 0 ? "border-t border-[#ebebeb]" : ""
-              }
+              className={cn((hasCartItems || idx > 0) && "border-t border-line")}
             >
               {/* Mobile Layout */}
               <div className="min-[801px]:hidden py-4">
@@ -340,42 +342,42 @@ const CartList = () => {
                   "float-left w-[112px] min-[551px]:w-[167px] mr-5",
                 )}
 
-                <p className="text-[15px] leading-[18px] text-[#333333] break-words">
+                <p className="text-[15px] leading-[18px] text-text-secondary break-words">
                   {replaceNullWithPlaceholder(item.name, "N/A")}
                 </p>
 
                 <div className="clear-both pt-4">
                   <div className="flex items-center gap-3 py-1">
-                    <span className="min-w-[90px] text-[14px] font-bold text-[#333333]">
+                    <span className="min-w-[90px] text-[14px] font-bold text-text-secondary">
                       SKU
                     </span>
-                    <span className="text-[14px] text-[#333333]">
+                    <span className="text-[14px] text-text-secondary">
                       {replaceNullWithPlaceholder(item.sku, "N/A")}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 min-[551px]:grid-cols-3 gap-y-1">
                     <div className="flex items-center gap-3 py-1">
-                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                         Price
                       </span>
-                      <span className="text-[14px] text-[#333333]">
+                      <span className="text-[14px] text-text-secondary">
                         {formatDraftAmount(item.price, 1, item.currencyCode)}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 py-1">
-                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                         Quantity
                       </span>
                       {qtyInput(item)}
                     </div>
 
                     <div className="flex items-center gap-3 py-1">
-                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                      <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                         Total
                       </span>
-                      <strong className="text-[14px] font-bold text-[#333333]">
+                      <strong className="text-[14px] font-bold text-text-secondary">
                         {formatDraftAmount(
                           item.price,
                           item.quantity,
@@ -392,23 +394,23 @@ const CartList = () => {
                 <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
                   {imagePlaceholder("w-[21%] shrink-0")}
 
-                  <p className="text-[15px] leading-[18px] text-[#333333] break-words min-w-0">
+                  <p className="text-[15px] leading-[18px] text-text-secondary break-words min-w-0">
                     {replaceNullWithPlaceholder(item.name, "N/A")}
                   </p>
                 </div>
 
-                <p className="text-[14px] text-[#333333]">
+                <p className="text-[14px] text-text-secondary">
                   {replaceNullWithPlaceholder(item.sku, "N/A")}
                 </p>
 
-                <p className="text-[14px] text-[#333333] text-right pr-[11px]">
+                <p className="text-[14px] text-text-secondary text-right pr-[11px]">
                   {formatDraftAmount(item.price, 1, item.currencyCode)}
                 </p>
 
                 <div className="flex justify-center">{qtyInput(item)}</div>
 
                 <div className="flex items-center justify-end">
-                  <strong className="text-[14px] font-bold text-[#333333]">
+                  <strong className="text-[14px] font-bold text-text-secondary">
                     {formatDraftAmount(
                       item.price,
                       item.quantity,

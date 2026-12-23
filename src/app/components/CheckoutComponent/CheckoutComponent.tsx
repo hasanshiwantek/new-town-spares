@@ -1151,16 +1151,12 @@ const CheckoutForm = () => {
     [buildOrderPayload, afterOrderPlaced],
   );
 
-  // Checkout Sessions flow: the backend makes a Stripe Checkout Session for
-  // the order total once the payment step is open and the total is final,
-  // and a new one whenever the total, currency or email changes
+  
   const payViaCheckoutSession = ENV_CONFIG.stripeCheckoutSessions;
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
-  // Stripe on the store's account, for the card form and the Link button
-  // (cached per key + account, so the same promise each render)
+
   const storeStripe = storeStripeAccountOf(stripeOption?.stripe);
-  // The card form's methods, as place-order will charge them. Elements can't
-  // change them once loaded, so a different set remounts the form.
+
   const cardMethodsKey = JSON.stringify([
     stripeOption?.stripe?.paymentMethodConfigurationId ?? null,
     !!stripeOption?.stripe?.options.link,

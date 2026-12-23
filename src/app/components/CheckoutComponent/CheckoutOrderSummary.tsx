@@ -156,10 +156,10 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             >
               <div className="w-[60px] shrink-0" />
               <div className="flex-1 flex min-w-0 gap-4">
-                <p className="flex-1 text-[13px] leading-[19.5px] text-[#333333]">
+                <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
                   {item.quantity} x {item.name}
                 </p>
-                <p className="text-[13px] text-[#333333] whitespace-nowrap">
+                <p className="text-[13px] text-text-secondary whitespace-nowrap">
                   {line
                     ? formatShown(line)
                     : formatDraftAmount(
