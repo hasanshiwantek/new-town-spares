@@ -147,6 +147,27 @@ export const removeShippingRate = createAsyncThunk(
   },
 );
 
+// The rates to offer from a get-shipping-rates answer. A draft order
+// (`isDraftShipping`) gets only the method chosen on it in the dashboard
+// (`draftMethodId`), so checkout selects that one and it can't be changed.
+// Matched by method id: the draft's saved rate can carry another service_type
+// ("custom") than the list does. Every other cart gets the whole list.
+export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
+  const rates: any[] = data?.rates?.rates ?? [];
+  if (data?.isDraftShipping !== true || data.draftMethodId == null)
+    return rates;
+  const draftRates = rates.filter(
+    (rate) => String(rate.method_id) === String(data.draftMethodId),
+  );
+  // Not offered for this address: the shopper picks from the list as usual
+  if (!draftRates.length) return rates;
+  // A carrier has several services under one method: keep the saved one
+  const saved = draftRates.find(
+    (rate) => rate.service_type === savedServiceType,
+  );
+  return saved ? [saved] : draftRates;
+};
+
 const initialState = {
   shippingRates: [] as any[],
   shippingDetail: null,
@@ -198,7 +219,10 @@ const shippingZoneSlice = createSlice({
         if (action.meta.requestId !== state.ratesRequestId) return;
         state.ratesLoader = false;
         state.ratesQuoted = true;
-        state.shippingRates = action.payload?.data?.rates?.rates ?? [];
+        state.shippingRates = offeredRatesOf(
+          action.payload?.data,
+          (state.shippingDetail as any)?.rate?.service_type,
+        );
         state.error = null;
       })
       .addCase(fetchShippingRates.rejected, (state, action) => {
