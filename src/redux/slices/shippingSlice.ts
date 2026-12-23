@@ -5,7 +5,11 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 export const fetchShippingRates = createAsyncThunk(
   "shippingZone/fetchShippingRates",
   async ({ data }: { data: any }, thunkAPI) => {
-    const { destination } = data;
+    // products: multi-address only, the items going to this address
+    // ({ productId, quantity }); its rates are quoted for those alone
+    const { destination, products } = data;
+    console.log("products", products);
+
     const state = thunkAPI.getState() as any;
     const currency =
       state?.currency?.selectedCurrency || state?.currency?.baseCurrency;
@@ -13,6 +17,7 @@ export const fetchShippingRates = createAsyncThunk(
       const res = await axiosInstance.post(`web/checkout/get-shipping-rates`, {
         destination,
         currency,
+        ...(products?.length && { products }),
       });
       return res.data;
     } catch (err: any) {
@@ -77,8 +82,7 @@ export const oldestAddressOf = (addresses: any[] | null | undefined) => {
   };
   return (
     [...list].sort(
-      (a, b) =>
-        time(a) - time(b) || Number(a?.id ?? 0) - Number(b?.id ?? 0),
+      (a, b) => time(a) - time(b) || Number(a?.id ?? 0) - Number(b?.id ?? 0),
     )[0] ?? null
   );
 };
