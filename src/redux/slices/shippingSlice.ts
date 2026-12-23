@@ -147,11 +147,7 @@ export const removeShippingRate = createAsyncThunk(
   },
 );
 
-// The rates to offer from a get-shipping-rates answer. A draft order
-// (`isDraftShipping`) gets only the method chosen on it in the dashboard
-// (`draftMethodId`), so checkout selects that one and it can't be changed.
-// Matched by method id: the draft's saved rate can carry another service_type
-// ("custom") than the list does. Every other cart gets the whole list.
+
 export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
   const rates: any[] = data?.rates?.rates ?? [];
   if (data?.isDraftShipping !== true || data.draftMethodId == null)
@@ -159,7 +155,7 @@ export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
   const draftRates = rates.filter(
     (rate) => String(rate.method_id) === String(data.draftMethodId),
   );
-  // Not offered for this address: the shopper picks from the list as usual
+ 
   if (!draftRates.length) return rates;
   // A carrier has several services under one method: keep the saved one
   const saved = draftRates.find(
@@ -173,13 +169,11 @@ const initialState = {
   shippingDetail: null,
   saveDetail: null as any,
   ratesLoader: false,
-  // A carrier quote has come back (or failed) at least once this page load.
-  // Until then the rates list is empty only because it hasn't loaded yet.
+ 
   ratesQuoted: false,
   loading: false,
   error: null as string | null,
-  // requestId of the latest fetchShippingRates: quotes take seconds and aren't
-  // cancelled, so an older address's answer can arrive after a newer one
+ 
   ratesRequestId: null as string | null,
 };
 
