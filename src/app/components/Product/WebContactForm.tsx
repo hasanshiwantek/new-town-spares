@@ -74,7 +74,7 @@ const WebContactForm = ({ showTheseFields }: { showTheseFields: string[] }) => {
               <div key={field.id}>
                 <label
                   htmlFor={field.id}
-                  className={`mb-2 text-[14px] font-normal text-[#545454] ${
+                  className={`mb-2 text-[14px] font-normal text-text-primary ${
                     field.required
                       ? "flex items-baseline justify-between gap-2"
                       : "block"
@@ -83,7 +83,7 @@ const WebContactForm = ({ showTheseFields }: { showTheseFields: string[] }) => {
                   <span>{field.label}</span>
                   {field.required && (
                     <span
-                      className="shrink-0 text-[#545454]"
+                      className="shrink-0 text-text-primary"
                       aria-hidden="true"
                     >
                       *
@@ -123,10 +123,10 @@ const WebContactForm = ({ showTheseFields }: { showTheseFields: string[] }) => {
           <div>
             <label
               htmlFor="comments"
-              className="mb-2 flex items-baseline justify-between gap-2 text-[14px] font-normal text-[#545454]"
+              className="mb-2 flex items-baseline justify-between gap-2 text-[14px] font-normal text-text-primary"
             >
               <span>Comments/Questions</span>
-              <span className="shrink-0 text-[#545454]" aria-hidden="true">
+              <span className="shrink-0 text-text-primary" aria-hidden="true">
                 *
               </span>
             </label>

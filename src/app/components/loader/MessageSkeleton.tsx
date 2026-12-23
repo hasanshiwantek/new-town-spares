@@ -3,7 +3,7 @@ import React from 'react'
 export const MessageSkeleton = () => {
     return (
         <div
-            className="w-full text-[#545454] py-4 roboto-font "
+            className="w-full text-text-primary py-4 roboto-font "
             
         >
             {[...Array(5)].map((_, index) => (
@@ -22,7 +22,7 @@ export const MessageSkeleton = () => {
                         </div>
                     </div>
 
-                    <hr className="border-t border-[#cac9c9]" />
+                    <hr className="border-t border-border-soft" />
                 </div>
             ))}
         </div>

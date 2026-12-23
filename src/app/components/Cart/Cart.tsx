@@ -1,6 +1,9 @@
 "use client";
 import { useCartRate } from "@/hooks/useFormatPrice";
-import { draftAddressOf, useDraftCustomItems } from "@/hooks/useDraftCustomItems";
+import {
+  draftAddressOf,
+  useDraftCustomItems,
+} from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { cn } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
@@ -10,6 +13,12 @@ import {
   removeCoupon,
   removeManualDiscount,
 } from "@/redux/slices/couponSlice";
+import { destinationsFromQuote } from "@/lib/savedQuoteDestinations";
+import {
+  resetMultiAddress,
+  setDestinations,
+  setIsMultiAddress,
+} from "@/redux/slices/multiAddressSlice";
 import {
   addShippingCost,
   fetchShippingRate,
@@ -73,10 +82,27 @@ const Cart = () => {
         const response = res?.data;
         if (auth?.user?.id != response?.customer?.id) return;
         const list: any = await dispatch(fetchCartList());
-        await saveQuoteShipping(response, list.payload?.data);
-       
+        const rows: any[] = list.payload?.data ?? [];
+        // Multi-address draft: checkout opens on "Ship to multiple
+        // addresses" with the draft's addresses and items per address
+        const destinations = destinationsFromQuote(
+          response,
+          rows.map((row) => ({
+            id: row?.product?.id ?? row?.productId,
+            quantity: Number(row?.quantity) || 0,
+          })),
+        );
+        dispatch(resetMultiAddress());
+        if (destinations) {
+          dispatch(setDestinations(destinations));
+          dispatch(setIsMultiAddress(true));
+        } else {
+          dispatch(setIsMultiAddress(false));
+          await saveQuoteShipping(response, rows);
+        }
+        // A reload would load the draft again over the shopper's changes
         window.history.replaceState(null, "", "/cart");
-        
+
         dispatch(setDraftAddress(draftAddressOf(response)));
         if (response?.isCustomOnly === true) router.push("/checkout");
       })
@@ -106,7 +132,9 @@ const Cart = () => {
               Home
             </Link>
             <span className="mx-4">/</span>
-            <span className="mx-1 text-text-secondary text-[13px]">Your Cart</span>
+            <span className="mx-1 text-text-secondary text-[13px]">
+              Your Cart
+            </span>
           </div>
 
           <p className="text-text-secondary text-[28px] leading-[33.6px] font-normal my-[26.25px]">
@@ -115,9 +143,7 @@ const Cart = () => {
         </div>
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
-          <div
-            className={cn("w-full", hasItems && "min-[1261px]:w-[68.3%]")}
-          >
+          <div className={cn("w-full", hasItems && "min-[1261px]:w-[68.3%]")}>
             <CartList />
             {isLoggedIn ? (
               <>{cart?.length > 0 && false ? <SaveCartToList /> : null}</>

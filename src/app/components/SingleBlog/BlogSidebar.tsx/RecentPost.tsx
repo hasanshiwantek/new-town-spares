@@ -10,7 +10,7 @@ const RecentPost = () => {
   return (
     <>
       {/* Live: 28px/33.6 #333, no margins */}
-      <h3 className="text-[28px] leading-[33.6px] text-[#333333]">
+      <h3 className="text-[28px] leading-[33.6px] text-text-secondary">
         Popular Blogs
       </h3>
       <section className="w-full flex justify-center">
@@ -40,7 +40,7 @@ const RecentPost = () => {
                     <h3 className="text-[13px] leading-[15.6px] uppercase text-black line-clamp-2">
                       {blog?.title}
                     </h3>
-                    <p className="text-[13px] leading-[19.5px] text-[#333333]">
+                    <p className="text-[13px] leading-[19.5px] text-text-secondary">
                       Posted {dayjs(blog?.createdAt).format("MMM DD, YYYY")}
                     </p>
                   </div>

@@ -121,7 +121,7 @@ export default function ProductListCartSidebar() {
   };
 
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-[#ebebeb] overflow-hidden bg-white shrink-0">
+    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -133,7 +133,7 @@ export default function ProductListCartSidebar() {
         onChange={(e) => handleChange(item.cartItemId, e.target.value)}
         onKeyDown={handleQtyKeyDown}
         onBlur={() => handleQtyCommit(item)}
-        className="w-full h-full text-center py-2 outline-none !text-[10px] !font-bold text-[#333333] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-full h-full text-center py-2 outline-none !text-[10px] !font-bold text-text-secondary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
     </div>
   );
@@ -173,14 +173,14 @@ export default function ProductListCartSidebar() {
 
   return (
    <div className="hidden xl:block w-full max-w-[28%] border border-gray-200 shrink-0 p-4.5 sticky top-4 self-start max-h-[calc(100vh-2rem)] overflow-hidden">
-      <h2 className="text-[#333333] text-2xl lg:text-[22px] text-center pb-4 border-b border-gray-200">
+      <h2 className="text-text-secondary text-2xl lg:text-[22px] text-center pb-4 border-b border-gray-200">
         Your Cart
       </h2>
 
       <div className="bg-white  border-gray-200">
         {cart.length === 0 && (
           <div className="bg-white border-b border-gray-200">
-            <p className="text-[#959595] text-[14px] text-center py-4.5">
+            <p className="text-text-placeholder text-[14px] text-center py-4.5">
               Your Cart Is Empty.
             </p>
           </div>
@@ -206,10 +206,10 @@ export default function ProductListCartSidebar() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 min-w-0 break-words">
+                    <p className="text-text-secondary text-[14px] leading-snug line-clamp-2 min-w-0 break-words">
                       {productName}
                     </p>
-                    <p className="text-[#333333] text-[14px] mt-1 truncate">
+                    <p className="text-text-secondary text-[14px] mt-1 truncate">
                       {sku}
                     </p>
 
@@ -217,15 +217,15 @@ export default function ProductListCartSidebar() {
                       <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
                         {qtyInput(item)}
                       </div>
-                      <span className="text-[#333333]">×</span>
-                      <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
+                      <span className="text-text-secondary">×</span>
+                      <span className="text-brand-primary text-[14px] min-w-0 flex-1 truncate">
                         <ProductPrice price={price} inline={true} />
                       </span>
                       <div className="flex-1" />
                       <button
                         type="button"
                         onClick={() => confirmDelete(item)}
-                        className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
+                        className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
                         aria-label="Remove item"
                       >
                         <X size={14} strokeWidth={3} />
@@ -247,7 +247,7 @@ export default function ProductListCartSidebar() {
             value={skuInput}
             onChange={(e) => setSkuInput(e.target.value)}
             placeholder="Add SKU to Cart"
-            className="flex-1 min-w-0 h-[42px] pl-2 border-0 border-r border-gray-300 text-gray-800 text-sm outline-none focus:ring-2 focus:ring-[#FD5430] focus:ring-inset"
+            className="flex-1 min-w-0 h-[42px] pl-2 border-0 border-r border-gray-300 text-gray-800 text-sm outline-none focus:ring-2 focus:ring-brand-primary focus:ring-inset"
           />
           <div className="flex items-center justify-center mx-auto text-center w-16 h-[42px] border-0 border-r border-gray-300 bg-white">
             <input
@@ -266,7 +266,7 @@ export default function ProductListCartSidebar() {
             type="button"
             onClick={handleSkuCart}
             disabled={loading}
-            className="h-[42px] bg-[#FD5430] hover:bg-[#e04a2a] text-white text-[14px] shrink-0 px-4 disabled:opacity-70"
+            className="h-[42px] bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] shrink-0 px-4 disabled:opacity-70"
           >
             {loading ? "loading" : "Add"}
           </button>
@@ -321,7 +321,7 @@ export default function ProductListCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37.58px] rounded bg-[#FD5430] hover:bg-[#e04a2a] text-white text-[14px] font-medium"
+          className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
         >
           Check out
         </button>

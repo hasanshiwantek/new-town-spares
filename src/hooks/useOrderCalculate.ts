@@ -49,6 +49,14 @@ export type CalculateDestination = {
   postal_code?: string;
 };
 
+// One shipping address of a multi-address checkout: its items, its own rate
+// and where it ships (each address is priced on its own)
+export type CalculateMultiDestination = {
+  products: { id?: string | number; quantity?: number }[];
+  shippingRate: any | null;
+  destination: CalculateDestination;
+};
+
 export type CalculateInput = {
   // The currency the shopper selected (sent as selectedCurrency.id). For a
   // display-only one the backend prices and charges the store default.
@@ -58,9 +66,10 @@ export type CalculateInput = {
   destination: CalculateDestination;
   coupon: { id?: number; couponCode?: string } | null;
   manualDiscountUsd: number;
-  // A draft order's custom products (cart/list `draftCustomItems`). Never
-  // sent: the backend adds them to the draft's total itself. They let a
-  // draft with only custom products be priced, and give their lines.
+  // Multi-address checkout: one entry per address. The request is then
+  // isMultiAddress: true + destinations[], and `amount` is the one charge for
+  // every address.
+  destinations?: CalculateMultiDestination[];
   draftCustomItems?: DraftCustomItem[];
 };
 
@@ -119,6 +128,51 @@ export type OrderQuote = {
 // The order-calculate request. place-order sends the same fields, so the
 // order records exactly what was priced.
 export const buildCalculateRequest = (
+  input: CalculateInput,
+  currencyPayload: { id?: number; exchangeRate?: string } | null,
+) =>
+  input.destinations?.length
+    ? buildMultiCalculateRequest(input, currencyPayload)
+    : buildSingleCalculateRequest(input, currencyPayload);
+
+// Multi-address: isMultiAddress + destinations[] (guide §3.1). Each address
+// carries its products, its rate and its destination, in the same fields
+// the single-address request uses (and the place-order destination's
+// address / shippingMethod fields).
+const buildMultiCalculateRequest = (
+  input: CalculateInput,
+  currencyPayload: { id?: number; exchangeRate?: string } | null,
+) => ({
+  isMultiAddress: true,
+  selectedCurrency: {
+    id: currencyPayload?.id,
+    exchangeRate: currencyPayload?.exchangeRate,
+  },
+  coupon: input.coupon?.couponCode
+    ? { id: input.coupon.id, couponCode: input.coupon.couponCode }
+    : null,
+  manualDiscount: input.manualDiscountUsd,
+  products: input.cart.map((item) => ({
+    product_id: Number(item.id),
+    quantity: item.quantity || 1,
+  })),
+  destinations: (input.destinations ?? []).map((d) => ({
+    products: d.products.map((item) => ({
+      product_id: Number(item.id),
+      quantity: item.quantity || 1,
+    })),
+    method_id: d.shippingRate?.method_id,
+    service_type: d.shippingRate?.service_type,
+    shippingMethod: d.shippingRate?.service_type,
+    destination: d.destination,
+    country: d.destination.country_code,
+    state: d.destination.state,
+    city: d.destination.city,
+    zip: d.destination.postal_code,
+  })),
+});
+
+export const buildSingleCalculateRequest = (
   input: CalculateInput,
   currencyPayload: { id?: number; exchangeRate?: string } | null,
 ) => ({
@@ -188,11 +242,77 @@ const toDisplayTotals = (
   );
 };
 
+// A rate's shipping and handling as shown: with showHandlingFeeSeparately,
+// shipping is its shippingCharge and the handling fee its own line;
+// otherwise the whole charge is shipping
+const rateParts = (r: any) => {
+  const total = Number(r?.total_charge ?? r?.totalCharge) || 0;
+  if (!r?.showHandlingFeeSeparately) return { shipping: total, handling: 0 };
+  const handling = Number(r?.handlingFee) || 0;
+  const shipping =
+    r?.shippingCharge != null
+      ? Number(r.shippingCharge) || 0
+      : total - handling;
+  return { shipping, handling };
+};
+
+// Shipping and handling of the quote. Single address: the backend's
+// matchedRate. Multi-address: one rate per address, added up: the
+// backend's per-address matched rates when it sends them, else the rates
+// picked at checkout (only when quoted in the charge currency, so the
+// amounts are comparable). null: no split, use shippingCost as is.
+const shippingSplit = (
+  data: CalculateResponse,
+  input: CalculateInput,
+  currency: string,
+): { shipping: number; handling: number | null } | null => {
+  // Single address: one matchedRate object
+  if (data.matchedRate && !Array.isArray(data.matchedRate)) {
+    const parts = rateParts(data.matchedRate);
+    return data.matchedRate.showHandlingFeeSeparately
+      ? { shipping: parts.shipping, handling: parts.handling }
+      : null;
+  }
+
+  // Multi-address: matchedRate is an array, one rate per address
+  const fromBackend: any[] | null = Array.isArray(data.matchedRate)
+    ? data.matchedRate
+    : Array.isArray((data as any).matchedRates)
+      ? (data as any).matchedRates
+      : Array.isArray((data as any).destinations)
+        ? (data as any).destinations.map((d: any) => d?.matchedRate ?? null)
+        : null;
+  if (!fromBackend && !input.destinations?.length) return null;
+  const picked = (input.destinations ?? []).map((d) => d.shippingRate);
+  const rates: any[] =
+    fromBackend && fromBackend.length && fromBackend.every(Boolean)
+      ? fromBackend
+      : picked.every(
+            (r) =>
+              r && String(r.currency ?? currency).toUpperCase() === currency,
+          )
+        ? picked
+        : [];
+  if (!rates.length || !rates.some((r) => r?.showHandlingFeeSeparately))
+    return null;
+
+  return rates.reduce(
+    (sum, r) => {
+      const parts = rateParts(r);
+      return {
+        shipping: sum.shipping + parts.shipping,
+        handling: (sum.handling ?? 0) + parts.handling,
+      };
+    },
+    { shipping: 0, handling: 0 as number | null },
+  );
+};
+
 const toQuote = (
   data: CalculateResponse,
-  cart: CalculateInput["cart"],
-  draftCustomItems: DraftCustomItem[] = [],
+  input: CalculateInput,
 ): OrderQuote => {
+  const cart = input.cart;
   const currency = data.currency.code.toUpperCase();
   const rate = Number(data.currency.exchangeRate) || 0;
 
@@ -211,7 +331,7 @@ const toQuote = (
   // line, else by position; without a backend line, their own total
   // (in the store default) at the quote's rate.
   const customLines = (data.items ?? []).filter((i) => i.isCustom);
-  const draftLines = draftCustomItems.map((item, index) => {
+  const draftLines = input?.draftCustomItems?.map((item, index) => {
     const line =
       customLines.find(
         (i) =>
@@ -222,7 +342,10 @@ const toQuote = (
       ? Number(line.lineTotal) || 0
       : (Number(item.lineTotal) || 0) * rate;
   });
-  const lines = [...cartLines, ...draftLines];
+  // (multi-address: a product sent to several addresses has a line per
+  // address, so its lines are added up)
+  const lines = [...cartLines, ...(draftLines ?? [])];
+  const split = shippingSplit(data, input, currency);
   const amounts = {
     lines,
     couponDiscount: Number(data.convertedCouponDiscount) || 0,
@@ -230,12 +353,8 @@ const toQuote = (
       Number(
         data.convertedManualDiscount ?? (data.manualDiscount ?? 0) * rate,
       ) || 0,
-    shipping: data?.matchedRate?.showHandlingFeeSeparately
-      ? Number(data?.matchedRate?.shippingCharge)
-      : Number(data.shippingCost) || 0,
-    handling: data.matchedRate?.showHandlingFeeSeparately
-      ? Number(data.matchedRate.handlingFee) || 0
-      : null,
+    shipping: split ? split.shipping : Number(data.shippingCost) || 0,
+    handling: split ? split.handling : null,
     tax: Number(data.convertedTax) || 0,
   };
 
@@ -283,7 +402,7 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
       if (!res.data?.status || !res.data?.data) {
         throw new Error(res.data?.message || "Couldn't calculate the total.");
       }
-      return toQuote(res.data.data, next.cart, next.draftCustomItems);
+      return toQuote(res.data.data, next);
     },
     [currencyPayload],
   );

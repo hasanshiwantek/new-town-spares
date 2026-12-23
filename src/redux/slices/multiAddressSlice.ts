@@ -19,6 +19,12 @@ interface Destination {
   allocatedItems: string[];
   selectedShippingMethod: string;
   showItems: boolean;
+  // From a saved checkout form / draft: the backend's consignment, sent back
+  // on save so the same address is updated, not added again
+  consignmentId?: number | null;
+  // Custom items (not catalog products, not in the cart) of this address
+  // from a saved form, sent back on save as they came
+  customProducts?: any[];
 }
 
 interface MultiAddressState {

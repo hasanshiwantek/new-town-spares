@@ -44,8 +44,8 @@ const FAQSection = () => {
     <div className="w-full py-16 md:px-[7%] lg:px-[5.2%] xl:px-[5.2%] 2xl:px-[5.2%] px-[7%] bg-white">
       {/* Header - Top Left */}
       <div className="mb-8">
-        <p className="h3-regular text-[#666666] mb-2">Common quires</p>
-        <h2 className="h1-lg text-[#4A4A4A]">Frequently Asked Question</h2>
+        <p className="h3-regular text-text-muted-dark mb-2">Common quires</p>
+        <h2 className="h1-lg text-text-body">Frequently Asked Question</h2>
       </div>
 
       {/* Content Row - Image Left, FAQ Right */}
@@ -89,19 +89,19 @@ const FAQSection = () => {
                     <div className="flex items-center gap-4 flex-1">
                       {/* Number Circle */}
                       <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
-                        <span className="h3-regular text-[#666666]">{faq.id}</span>
+                        <span className="h3-regular text-text-muted-dark">{faq.id}</span>
                       </div>
                       
                       {/* Question */}
                       <div className="flex-1 text-left">
-                        <p className="h4-medium text-[#4A4A4A]">{faq.question}</p>
+                        <p className="h4-medium text-text-body">{faq.question}</p>
                       </div>
                     </div>
                     
                     {/* Custom Icon (X for open, + for closed) */}
                     <div className="flex-shrink-0 relative w-5 h-5">
-                      <X className="w-5 h-5 text-[#F15939] absolute inset-0 opacity-0 group-data-[state=open]:opacity-100 transition-opacity" />
-                      <Plus className="w-5 h-5 text-[#F15939] absolute inset-0 opacity-100 group-data-[state=open]:opacity-0 transition-opacity" />
+                      <X className="w-5 h-5 text-brand-orange absolute inset-0 opacity-0 group-data-[state=open]:opacity-100 transition-opacity" />
+                      <Plus className="w-5 h-5 text-brand-orange absolute inset-0 opacity-100 group-data-[state=open]:opacity-0 transition-opacity" />
                     </div>
                   </AccordionPrimitive.Trigger>
                 </AccordionPrimitive.Header>
@@ -110,7 +110,7 @@ const FAQSection = () => {
                   className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden"
                 >
                   <div className="pt-4 pb-2 pl-16">
-                    <p className="h6-regular !text-[#666666] leading-relaxed">
+                    <p className="h6-regular !text-text-muted-dark leading-relaxed">
                       {faq.answer}
                     </p>
                   </div>

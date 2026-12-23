@@ -18,12 +18,12 @@ export function FieldLabel({
     <div className="flex items-center justify-between gap-2 mb-[7px]">
       <Label
         htmlFor={htmlFor}
-        className="text-[14px] text-[#333333] font-light leading-none"
+        className="text-[14px] text-text-secondary font-light leading-none"
       >
         {children}
       </Label>
       {required && (
-        <span className="text-[10px] text-[#333333] uppercase shrink-0">
+        <span className="text-[10px] text-text-secondary uppercase shrink-0">
           REQUIRED
         </span>
       )}
@@ -35,7 +35,7 @@ export function FieldLabel({
 export function ErrorMsg({ show, label }: { show: boolean; label: string }) {
   if (!show) return null;
   return (
-    <p className="flex items-center gap-[3px] text-[#cc4749] text-[14px] leading-[24px] mt-[5px]">
+    <p className="flex items-center gap-[3px] text-danger-muted text-[14px] leading-[24px] mt-[5px]">
       <X size={14} strokeWidth={2.5} className="shrink-0" />
       {`The '${label}' field cannot be blank.`}
     </p>
@@ -43,14 +43,14 @@ export function ErrorMsg({ show, label }: { show: boolean; label: string }) {
 }
 
 const inputBase =
-  "w-full h-[42px] !max-w-full !text-[14px] bg-white border rounded-[4px] px-[14px] text-[#333333] focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E]";
+  "w-full h-[42px] !max-w-full !text-[14px] bg-white border rounded-[4px] px-[14px] text-text-secondary focus:ring-2 focus:ring-confirmation focus:border-confirmation";
 
 /** Input classes; red border (#cc4749) when invalid, else #ebebeb — like live. */
 export const addrInputCls = (invalid?: boolean) =>
-  `${inputBase} ${invalid ? "border-[#cc4749]" : "border-[#ebebeb]"}`;
+  `${inputBase} ${invalid ? "border-danger-muted" : "border-line"}`;
 
 /** Select classes (extra right padding for the arrow). */
 export const addrSelectCls = (invalid?: boolean) =>
-  `w-full h-[42px] max-w-full text-[14px] bg-white border rounded-[4px] pl-[14px] pr-[42px] text-[#333333] cursor-pointer focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E] focus:outline-none ${
-    invalid ? "border-[#cc4749]" : "border-[#ebebeb]"
+  `w-full h-[42px] max-w-full text-[14px] bg-white border rounded-[4px] pl-[14px] pr-[42px] text-text-secondary cursor-pointer focus:ring-2 focus:ring-confirmation focus:border-confirmation focus:outline-none ${
+    invalid ? "border-danger-muted" : "border-line"
   }`;

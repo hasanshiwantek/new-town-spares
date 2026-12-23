@@ -9,8 +9,13 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
+import { formatAmount } from "@/lib/money";
+import OrderConsignments from "../CheckoutComponent/OrderConsignments";
 import {
   Invoice,
+  addressLine,
+  isMultiAddressOrder,
+  orderConsignments,
   orderCurrency,
   orderDisplayCurrencyNote,
   orderLine,
@@ -291,25 +296,31 @@ const SingleOrder = () => {
 
   const shippingAddress = order.shippingDestinations?.[0]?.address;
   const billingAddress = order.billingInformation;
+  // Multi-address order: one block per shipping address, with its tracking
+  const consignments = isMultiAddressOrder(order)
+    ? orderConsignments(order)
+    : [];
+  const money = (amount: number) =>
+    formatAmount(amount, currencyProps.currency, currencyProps.symbol);
 
-  const blockTypography = "text-[15px] leading-[22.5px] text-[#333333]";
-  const blockClass = `${blockTypography} w-full p-[21px] border-b border-[#ebebeb] min-[801px]:w-1/2 min-[1261px]:w-auto min-[1261px]:flex-1 min-[1261px]:border-b-0 min-[1261px]:p-0`;
+  const blockTypography = "text-[15px] leading-[22.5px] text-text-secondary";
+  const blockClass = `${blockTypography} w-full p-[21px] border-b border-line min-[801px]:w-1/2 min-[1261px]:w-auto min-[1261px]:flex-1 min-[1261px]:border-b-0 min-[1261px]:p-0`;
 
   const actionsBlockClass = `${blockTypography} w-full p-[21px] pb-0 min-[801px]:w-full min-[801px]:flex-[1_0_auto] min-[1261px]:max-w-[120px] min-[1261px]:p-0`;
   const blockHeading =
-    "text-[13px] leading-[15.6px] capitalize text-[#333333] mb-[5px] pb-[5px]";
+    "text-[13px] leading-[15.6px] capitalize text-text-secondary mb-[5px] pb-[5px]";
   const summaryRow =
-    "overflow-hidden text-[14px] leading-[21px] text-[#333333] mb-[5px] pt-[5px]";
+    "overflow-hidden text-[14px] leading-[21px] text-text-secondary mb-[5px] pt-[5px]";
 
   return (
-    <div className="max-w-[800px] mx-auto text-[#333333]">
+    <div className="max-w-[800px] mx-auto text-text-secondary">
       {/* Sidebar band — Order Details / Ship To / Bill To / (spacer) / Actions.
           A bordered white card in a horizontal flex row on desktop, stacked
           full-width below 801 (matches live .order-details-sidebar). */}
       <div className="hidden print:block">
         <Invoice ref={invoiceRef} order={order} />
       </div>
-      <div className="bg-white border border-[#ebebeb] mb-[21px] w-full min-[801px]:flex min-[801px]:flex-wrap min-[801px]:pb-[21px] min-[1261px]:flex-nowrap min-[1261px]:p-[21px]">
+      <div className="bg-white border border-line mb-[21px] w-full min-[801px]:flex min-[801px]:flex-wrap min-[801px]:pb-[21px] min-[1261px]:flex-nowrap min-[1261px]:p-[21px]">
         {/* Order Details */}
         <section className={blockClass}>
           <h6 className={blockHeading}>Order Details</h6>
@@ -335,14 +346,14 @@ const SingleOrder = () => {
               </div>
             )}
             {displayCurrencyNote && (
-              <p className="clear-both text-[12px] text-[#757575] m-0">
+              <p className="clear-both text-[12px] text-text-subtle m-0">
                 {displayCurrencyNote}
               </p>
             )}
           </dl>
           {paymentInstructions && (
             <div className="clear-both mt-[15px] pr-[11px]">
-              <p className="m-0 mb-[5px] text-[#757575]">
+              <p className="m-0 mb-[5px] text-text-subtle">
                 Here&apos;s how to pay for your order:
               </p>
               <p className="m-0 whitespace-pre-line">{paymentInstructions}</p>
@@ -353,23 +364,34 @@ const SingleOrder = () => {
         {/* Ship To */}
         <section className={blockClass}>
           <h6 className={blockHeading}>Ship To</h6>
-          <ul className="list-none p-0 m-0">
-            <li>
-              {shippingAddress?.firstName} {shippingAddress?.lastName}
-            </li>
-            {shippingAddress?.companyName && (
-              <li>{shippingAddress.companyName}</li>
-            )}
-            <li>{shippingAddress?.addressLine1}</li>
-            {shippingAddress?.addressLine2 && (
-              <li>{shippingAddress.addressLine2}</li>
-            )}
-            <li>
-              {shippingAddress?.city}, {shippingAddress?.state}{" "}
-              {shippingAddress?.zip}
-            </li>
-            <li>{shippingAddress?.country}</li>
-          </ul>
+          {consignments.length > 0 ? (
+            <ul className="list-none p-0 m-0">
+              <li className="font-semibold">{consignments.length} addresses</li>
+              {consignments.map((c) => (
+                <li key={c.id} className="mt-[5px]">
+                  {c.sequence}. {addressLine(c.address)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="list-none p-0 m-0">
+              <li>
+                {shippingAddress?.firstName} {shippingAddress?.lastName}
+              </li>
+              {shippingAddress?.companyName && (
+                <li>{shippingAddress.companyName}</li>
+              )}
+              <li>{shippingAddress?.addressLine1}</li>
+              {shippingAddress?.addressLine2 && (
+                <li>{shippingAddress.addressLine2}</li>
+              )}
+              <li>
+                {shippingAddress?.city}, {shippingAddress?.state}{" "}
+                {shippingAddress?.zip}
+              </li>
+              <li>{shippingAddress?.country}</li>
+            </ul>
+          )}
         </section>
 
         {/* Bill To */}
@@ -405,61 +427,71 @@ const SingleOrder = () => {
       <div className="min-[801px]:flex min-[801px]:items-start">
         {/* Items */}
         <div className="mb-[21px] min-[801px]:mb-0 min-[801px]:flex-1 min-[801px]:min-w-0 min-[801px]:pr-[21px]">
-          <div className="border border-[#ebebeb] bg-white grid grid-cols-[40px_100px_minmax(0,1fr)]">
-            {/* Items-shipped-to header spans all 3 columns */}
-            <div className="col-span-3 p-[21px] border-b border-[#ebebeb]">
-              <h5 className="text-[15px] leading-[18px] text-[#333333]">
-                Items shipped to {shippingAddress?.addressLine1},{" "}
-                {shippingAddress?.city}, {shippingAddress?.state},{" "}
-                {shippingAddress?.zip}, {shippingAddress?.country}
-              </h5>
-            </div>
+          {consignments.length > 0 ? (
+            <OrderConsignments
+              consignments={consignments}
+              money={money}
+              showTracking
+            />
+          ) : (
+            <div className="border border-line bg-white grid grid-cols-[40px_100px_minmax(0,1fr)]">
+              {/* Items-shipped-to header spans all 3 columns */}
+              <div className="col-span-3 p-[21px] border-b border-line">
+                <h5 className="text-[15px] leading-[18px] text-text-secondary">
+                  Items shipped to {shippingAddress?.addressLine1},{" "}
+                  {shippingAddress?.city}, {shippingAddress?.state},{" "}
+                  {shippingAddress?.zip}, {shippingAddress?.country}
+                </h5>
+              </div>
 
-            {(order.products ?? []).map((item, index, list) => {
-              const { quantity, price } = orderLine(order, item);
-              const primaryImage = (
-                Array.isArray(item.image) ? item.image : []
-              ).find((img) => img.isPrimary === 1);
-              const notLast = index !== list.length - 1;
-              const rowBorder = notLast ? "border-b border-[#ebebeb]" : "";
-              return (
-                <React.Fragment key={item.id}>
-                  <div
-                    className={`flex items-center justify-center py-[21px] ${rowBorder}`}
-                  ></div>
-                  <div className={`flex items-center py-[21px] ${rowBorder}`}>
-                    <div className="relative w-[90px] h-[50px]">
-                      <Image
-                        fill
-                        className="object-contain"
-                        src={primaryImage?.path || "/default-product-image.svg"}
-                        alt={primaryImage?.altText || item.name}
-                      />
+              {(order.products ?? []).map((item, index, list) => {
+                const { quantity, price } = orderLine(order, item);
+                const primaryImage = (
+                  Array.isArray(item.image) ? item.image : []
+                ).find((img) => img.isPrimary === 1);
+                const notLast = index !== list.length - 1;
+                const rowBorder = notLast ? "border-b border-line" : "";
+                return (
+                  <React.Fragment key={(item as any).orderItemId ?? item.id}>
+                    <div
+                      className={`flex items-center justify-center py-[21px] ${rowBorder}`}
+                    ></div>
+                    <div className={`flex items-center py-[21px] ${rowBorder}`}>
+                      <div className="relative w-[90px] h-[50px]">
+                        <Image
+                          fill
+                          className="object-contain"
+                          src={
+                            primaryImage?.path || "/default-product-image.svg"
+                          }
+                          alt={primaryImage?.altText || item.name}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div
-                    className={`flex flex-col justify-center py-[21px] pr-[21px] ${rowBorder}`}
-                  >
-                    <h5 className="text-[15px] leading-[18px] text-[#333333]">
-                      {quantity} × {item.sku} - {item.name}
-                    </h5>
-                    <div className="text-[15px] leading-[22.5px] text-[#FF482E]">
-                      <ProductPrice
-                        price={price * quantity}
-                        inline={true}
-                        {...currencyProps}
-                      />
+                    <div
+                      className={`flex flex-col justify-center py-[21px] pr-[21px] ${rowBorder}`}
+                    >
+                      <h5 className="text-[15px] leading-[18px] text-text-secondary">
+                        {quantity} × {item.sku} - {item.name}
+                      </h5>
+                      <div className="text-[15px] leading-[22.5px] text-confirmation">
+                        <ProductPrice
+                          price={price * quantity}
+                          inline={true}
+                          {...currencyProps}
+                        />
+                      </div>
                     </div>
-                  </div>
-                </React.Fragment>
-              );
-            })}
-          </div>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Order Summary */}
-        <div className="border border-[#ebebeb] bg-white p-[21px] min-[801px]:w-[250px] min-[801px]:shrink-0">
-          <h6 className="text-[13px] leading-[15.6px] uppercase text-[#333333] mb-[11px]">
+        <div className="border border-line bg-white p-[21px] min-[801px]:w-[250px] min-[801px]:shrink-0">
+          <h6 className="text-[13px] leading-[15.6px] uppercase text-text-secondary mb-[11px]">
             Order Summary
           </h6>
 
@@ -492,7 +524,7 @@ const SingleOrder = () => {
               <span className="min-w-0">
                 <span className="block">Coupon:</span>
                 <span
-                  className="block text-[11px] leading-[16px] text-[#757575] break-all"
+                  className="block text-[11px] leading-[16px] text-text-subtle break-all"
                   title={coupon.couponCode}
                 >
                   ({coupon.couponCode})
@@ -535,7 +567,7 @@ const SingleOrder = () => {
           <div
             className={cn(
               summaryRow,
-              "font-semibold border-t border-[#ebebeb]",
+              "font-semibold border-t border-line",
             )}
           >
             <span>Grand total:</span>
@@ -558,7 +590,7 @@ const SingleOrder = () => {
           )}
 
           <button
-            className="mt-[5px] w-full bg-white text-[#333333] border border-[#ebebeb] rounded-[4px] h-[39px] text-[14px]"
+            className="mt-[5px] w-full bg-white text-text-secondary border border-line rounded-[4px] h-[39px] text-[14px]"
             onClick={() => handlePrint(order?.id)}
           >
             Print Invoice

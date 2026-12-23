@@ -68,11 +68,11 @@ const AccountForm = () => {
   };
 
   const inputClass =
-    "!w-full !max-w-full h-[42px] !text-[14px] border-[#ebebeb] rounded-[4px] bg-white text-[#333333] px-[14px]";
+    "!w-full !max-w-full h-[42px] !text-[14px] border-line rounded-[4px] bg-white text-text-secondary px-[14px]";
   const labelClass =
-    "flex items-center justify-between !text-[14px] !font-light !text-[#333333] mb-[7px]";
+    "flex items-center justify-between !text-[14px] !font-light !text-text-secondary mb-[7px]";
   const RequiredTag = () => (
-    <span className="text-[10px] font-light uppercase tracking-[0.5px] text-[#333333]">
+    <span className="text-[10px] font-light uppercase tracking-[0.5px] text-text-secondary">
       Required
     </span>
   );
@@ -236,7 +236,7 @@ const AccountForm = () => {
         <div className="flex justify-end mt-[28px]">
           <button
             type="submit"
-            className="h-[39px] px-[32px] rounded-[4px] bg-[#FF482E] text-white text-[14px] font-light"
+            className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light"
           >
             {loading ? "Loading..." : "Update Details"}
           </button>

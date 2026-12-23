@@ -114,7 +114,7 @@ const ProductCardSkeleton = () => {
               </div>
 
               {/* Purchase-order note: 34x42 icon + ~4 lines of 11.2px text */}
-              <div className="mt-6 bg-[#F5F5F5] px-[20px] py-[10px] hidden min-[801px]:flex items-center">
+              <div className="mt-6 bg-surface-muted px-[20px] py-[10px] hidden min-[801px]:flex items-center">
                 <Skeleton className="w-[34px] h-[42px] shrink-0 bg-gray-300" />
                 <div className="ml-5 flex-1">
                   {["w-full", "w-full", "w-full", "w-1/2"].map((w, idx) => (
@@ -133,7 +133,7 @@ const ProductCardSkeleton = () => {
 
             {/* Right: buy box (ProductRight) */}
             <aside className="w-full mt-3 [grid-area:buy]">
-              <div className="border border-[#ebebeb] w-full p-7">
+              <div className="border border-line w-full p-7">
                 {/* Price (20px, mb-[16px]) */}
                 <Line lineHeight="30px" barHeight="20px" barClassName="w-28" className="mb-[16px]" />
                 {/* Availability (14px, mt-[8px]) */}
@@ -148,7 +148,7 @@ const ProductCardSkeleton = () => {
               </div>
 
               {/* Expert Team Support */}
-              <div className="border border-[#ebebeb] w-full mt-6 p-7 hidden min-[801px]:block">
+              <div className="border border-line w-full mt-6 p-7 hidden min-[801px]:block">
                 <Line lineHeight="22.5px" barHeight="15px" barClassName="w-2/3" className="justify-center" />
                 <div className="w-full flex gap-2 justify-between items-center mt-4">
                   {Array.from({ length: 3 }).map((_, idx) => (

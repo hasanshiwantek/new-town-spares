@@ -13,7 +13,7 @@ const SupportTeam = () => {
       <div className="product-right w-full ">
         {/* Support Card 1 */}
         <div className="border border-gray-300 rounded-[20px] h-max w-full">
-          <div className="bg-[#F5F6FA] px-6 py-4 rounded-t-[20px] text-center">
+          <div className="bg-page-bg-cool px-6 py-4 rounded-t-[20px] text-center">
             <h3 className="h5-bold my-2">Dedicated Support Team, 24/7</h3>
           </div>
           <div className="flex justify-center my-2">
@@ -52,7 +52,7 @@ const SupportTeam = () => {
 
         {/* Support Card 2 */}
         <div className="mt-6 border border-gray-300 rounded-[20px] h-max lg:h-max">
-          <div className="bg-[#F5F6FA] px-6 py-4 rounded-t-[20px] text-center">
+          <div className="bg-page-bg-cool px-6 py-4 rounded-t-[20px] text-center">
             <h3 className="h5-bold my-2">Looking for a Bulk Quantity?</h3>
           </div>
           <div className="px-6 py-6 flex flex-col items-center xl:items-center">
@@ -76,7 +76,7 @@ const SupportTeam = () => {
               height={24}
               className="2xl:w-[2rem] 2xl:h-[2rem] xl:w-[2rem] xl:h-[2rem] w-[2rem] h-[2rem] object-contain "
             />
-            <p className="h6-regular !text-[#4A4A4A]">
+            <p className="h6-regular !text-text-body">
               <span className="font-medium">Dun & Broadcast Rating</span>{" "}
               <span className="cursor-pointer underline">Learn more</span>
             </p>
@@ -91,7 +91,7 @@ const SupportTeam = () => {
               height={24}
               className="2xl:w-[2rem] 2xl:h-[2rem] xl:w-[2rem] xl:h-[2rem] w-[2rem] h-[2rem] object-contain"
             />
-            <p className="h6-regular !text-[#4A4A4A]">
+            <p className="h6-regular !text-text-body">
               <span className="font-medium">SAM.GOV Authorize supplier</span>{" "}
               <span className="cursor-pointer underline">Learn more</span>
             </p>

@@ -5,10 +5,10 @@ const BlogHeader = ({ blogPost }: { blogPost: any }) => {
   return (
     <section className="w-full bg-white">
       <div>
-        <h1 className="text-[30px] leading-[36px] text-[#FD5430] mt-[32px] mb-[11px]">
+        <h1 className="text-[30px] leading-[36px] text-brand-primary mt-[32px] mb-[11px]">
           {blogPost?.title}
         </h1>
-        <div className="flex flex-wrap items-center text-[14px] leading-[21px] text-[#333333] mb-[14px]">
+        <div className="flex flex-wrap items-center text-[14px] leading-[21px] text-text-secondary mb-[14px]">
           <span>{dayjs(blogPost?.createdAt).format("MMM D, YYYY")}</span>
         </div>
       </div>

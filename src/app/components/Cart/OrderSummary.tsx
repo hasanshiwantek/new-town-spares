@@ -417,7 +417,7 @@ const OrderSummary = () => {
             </span>
           ) : savedShippingRate ? (
             <button
-              // className="text-[14px] text-[#333333] underline hover:text-[#F15939] transition-colors"
+              // className="text-[14px] text-text-secondary underline hover:text-brand-orange transition-colors"
               className="text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
               onClick={() => setShowShipping(!showShipping)}
             >
@@ -658,7 +658,7 @@ const OrderSummary = () => {
                     }}
                     disabled={shippingCostLoading}
                     className="w-full md:w-[68%] text-[18px] btn-primary"
-                    // className="w-full md:w-[65%] p-2 border-b border-black  bg-[#D42020] text-white text-[14px] font-bold"
+                    // className="w-full md:w-[65%] p-2 border-b border-black  bg-danger text-white text-[14px] font-bold"
                   >
                     {shippingCostLoading
                       ? "Loading..."
@@ -806,7 +806,7 @@ const OrderSummary = () => {
           </p>
         )}
 
-        {/* <p className="text-center text-[14px] text-[#333333] py-6">
+        {/* <p className="text-center text-[14px] text-text-secondary py-6">
           -- or use --
         </p>
 

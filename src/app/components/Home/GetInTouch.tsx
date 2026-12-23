@@ -53,15 +53,15 @@ const GetInTouch: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-full mx-auto py-16 md:px-[7%] lg:px-[5.2%] xl:px-[5.2%] 2xl:px-[5.2%] px-[7%] bg-[#FAFAFA]">
-      <div className="flex flex-col lg:flex-row gap-10 bg-[#FAFAFA] rounded-lg overflow-hidden">
+    <div className="w-full max-w-full mx-auto py-16 md:px-[7%] lg:px-[5.2%] xl:px-[5.2%] 2xl:px-[5.2%] px-[7%] bg-surface-soft">
+      <div className="flex flex-col lg:flex-row gap-10 bg-surface-soft rounded-lg overflow-hidden">
         <div className="w-full 2xl:w-[54.7%] relative">
           <div className="relative z-10">
             <h1 className="h1-lg mb-4">
               Let's Get In Touch{" "}
-              <span className="!text-[#F15939]">with Us</span>
+              <span className="!text-brand-orange">with Us</span>
             </h1>
-            <p className="h3-regular !text-[#666666] mb-8 max-w-3xl">
+            <p className="h3-regular !text-text-muted-dark mb-8 max-w-3xl">
               Have questions about our products, need expert advice, or want a
               custom IT hardware solution?
             </p>
@@ -73,7 +73,7 @@ const GetInTouch: React.FC = () => {
             >
               <div>
                 <label htmlFor="fullName" className="block h5-regular">
-                  Full Name <span className="text-[#F15939]">*</span>
+                  Full Name <span className="text-brand-orange">*</span>
                 </label>
                 <Input
                   id="fullName"
@@ -90,7 +90,7 @@ const GetInTouch: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="email" className="block h5-regular">
-                    Email <span className="text-[#F15939]">*</span>
+                    Email <span className="text-brand-orange">*</span>
                   </label>
                   <Input
                     id="email"
@@ -140,7 +140,7 @@ const GetInTouch: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                   <label htmlFor="company" className="block h5-regular">
-                    Company <span className="text-[#F15939]">*</span>
+                    Company <span className="text-brand-orange">*</span>
                   </label>
                   <Input
                     id="company"
@@ -168,7 +168,7 @@ const GetInTouch: React.FC = () => {
                 </div>
                 <div>
                   <label htmlFor="requiredQty" className="block h5-regular">
-                    Required QTY <span className="text-[#F15939]">*</span>
+                    Required QTY <span className="text-brand-orange">*</span>
                   </label>
                   <Input
                     id="requiredQty"
@@ -195,7 +195,7 @@ const GetInTouch: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full lg:w-64 xl:w-[21.6%] px-6 py-5 rounded-full h4-medium !text-white bg-[#F15939] border border-transparent hover:!border-[#F15939] hover:!bg-white hover:!text-[#F15939] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full lg:w-64 xl:w-[21.6%] px-6 py-5 rounded-full h4-medium !text-white bg-brand-orange border border-transparent hover:!border-brand-orange hover:!bg-white hover:!text-brand-orange disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? "Submitting..." : "Submit"}
                 </button>

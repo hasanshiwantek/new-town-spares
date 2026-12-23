@@ -32,7 +32,7 @@ const blogs = [
 
 const GridCard = () => {
   return (
- <section className="w-full flex justify-center bg-[#F5F6FA] py-24 px-4 border sm:px-6 lg:px-5">
+ <section className="w-full flex justify-center bg-page-bg-cool py-24 px-4 border sm:px-6 lg:px-5">
   <div className="w-full xl:max-w-[1440px] 2xl:max-w-[1920px]">
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-10 justify-items-center">
       {blogs.map((blog) => (
@@ -71,10 +71,10 @@ const GridCard = () => {
               text-left py-3 sm:py-2
             "
           >
-            <p className="h6-18-px-regular  !text-[#F15939]">
+            <p className="h6-18-px-regular  !text-brand-orange">
               By {blog.author}
             </p>
-            <h3 className="h5-regular group-hover:text-[#F15939] transition-colors duration-200">
+            <h3 className="h5-regular group-hover:text-brand-orange transition-colors duration-200">
               {blog.title}
             </h3>
             <p className="h6-18-px-regular ">{blog.date}</p>

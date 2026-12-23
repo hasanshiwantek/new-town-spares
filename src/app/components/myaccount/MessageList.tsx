@@ -55,26 +55,26 @@ const MessageList = () => {
               outside its right edge at >=801 (live .sent-message grid with
               margin-right:-40px) and sits inside bottom-right below 801. */}
             <div
-              className={`relative w-full border border-[#d2d2d2] p-[21px] ${
-                isCustomer ? "bg-[#e6e6e6]" : "bg-white"
+              className={`relative w-full border border-border-mid-light p-[21px] ${
+                isCustomer ? "bg-surface-gray" : "bg-white"
               }`}
             >
               {/* Tail pointing toward the avatar */}
               <div
-                className={`absolute -right-[8px] top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 border-r border-t border-[#d2d2d2] ${
-                  isCustomer ? "bg-[#e6e6e6]" : "bg-white"
+                className={`absolute -right-[8px] top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 border-r border-t border-border-mid-light ${
+                  isCustomer ? "bg-surface-gray" : "bg-white"
                 }`}
               />
 
-              <p className="text-[14px] leading-[21px] text-[#ff482e]">
+              <p className="text-[14px] leading-[21px] text-confirmation">
                 {formatDate(msg.createdAt)}
               </p>
 
-              <h3 className="mt-2 text-[15px] leading-[18px] font-light text-[#333333]">
+              <h3 className="mt-2 text-[15px] leading-[18px] font-light text-text-secondary">
                 {msg.subject}
               </h3>
 
-              <p className="mt-2 text-[14px] leading-[21px] text-[#333333]">
+              <p className="mt-2 text-[14px] leading-[21px] text-text-secondary">
                 {msg.message}
               </p>
             </div>
@@ -82,7 +82,7 @@ const MessageList = () => {
             {/* User Icon — live: absolute, right:21px bottom:10px (<801),
               right:-55px vertically centered (>=801) */}
             <div
-              className={`absolute flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#cccccc] bg-[#e5e5e5]
+              className={`absolute flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border-light bg-card-border
   ${
     isCustomer
       ? "right-[-40px] md:right-[21px] bottom-[10px] min-[801px]:bottom-auto min-[801px]:-right-[55px] min-[801px]:top-1/2 min-[801px]:-translate-y-1/2"

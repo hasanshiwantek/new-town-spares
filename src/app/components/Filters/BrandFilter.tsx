@@ -21,7 +21,7 @@ export default function BrandFilter({
               ${
                 isActive
                   ? "font-bold text-black"
-                  : "text-[#333333] hover:bg-gray-100"
+                  : "text-text-secondary hover:bg-gray-100"
               }`}
           >
             {b.brand.name}

@@ -48,7 +48,7 @@ const ProductLeft = ({ selectedImage }: { selectedImage: string }) => {
           onMouseLeave={() => setZooming(false)}
           className="relative overflow-hidden rounded-md sm:mt-0 flex items-center justify-center
           w-full lg:h-[35rem] lg:w-[100%] xl:w-[100%]  2xl:w-[100%] xl:h-[41.5rem]
-           p-1 bg-[#FFF]"
+           p-1 bg-white"
         >
           <Image
             src={selectedImage || "/default-product-image.svg"}
@@ -81,7 +81,7 @@ const ProductLeft = ({ selectedImage }: { selectedImage: string }) => {
           )}
         </figure>
 
-        <figcaption className="flex justify-center text-[14px] text-[#808080] items-start h-[5.1rem] xl:w-[100%] 2xl:w-[100%] xl:h-[10.7rem] text-center">
+        <figcaption className="flex justify-center text-[14px] text-text-gray items-start h-[5.1rem] xl:w-[100%] 2xl:w-[100%] xl:h-[10.7rem] text-center">
           Image may differ from the actual product
         </figcaption>
       </div>

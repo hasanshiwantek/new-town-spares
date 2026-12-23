@@ -17,7 +17,7 @@ const Line = ({
 );
 
 const ProductCardGridSkeleton = () => (
-  <div className="bg-[#FFFFFF] border flex flex-col h-full p-[21px]">
+  <div className="bg-white border flex flex-col h-full p-[21px]">
     {/* Image */}
     <Bar className="w-full aspect-square rounded-none" />
 
@@ -40,7 +40,7 @@ const ProductCardGridSkeleton = () => (
           <Line lineClass="h-[20px]" barClass="h-[18px] w-20" />
         </div>
 
-        <hr className="border-t border-[#ebebeb]" />
+        <hr className="border-t border-line" />
 
         {/* Availability: pt-[11px] mb-[10px], 14/21 */}
         <Line

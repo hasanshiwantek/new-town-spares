@@ -26,7 +26,7 @@ const IndustryCard: React.FC<IndustryCardProps> = ({
     <div
       className={`group p-[30px] 2xl:p-[60px] rounded-lg  flex flex-col 2xl:gap-[32px]  gap-10 justify-between h-full
         transition-colors  bg-white  border hover:shadow-md hover:border-[var(--primary-color)] 
-hover:bg-[#FEF7F5]
+hover:bg-brand-tint
       `}
     >
       <div className="flex items-center ">
@@ -50,7 +50,7 @@ hover:bg-[#FEF7F5]
 
       <div className="">
         <span
-          className={`text-3xl text-[#AEAEAE] transition-colors hover:translate-x-1`}
+          className={`text-3xl text-text-faint transition-colors hover:translate-x-1`}
         >
           <HiArrowLongRight
             className="2xl:w-[60px] 2xl:h-[60px] w-[30px] h-[30px] group-hover:text-[var(--primary-color)] " // Tailwind arbitrary values
@@ -102,7 +102,7 @@ const TopIndustries: React.FC = () => {
   ];
 
   return (
-    <div className="w-full bg-[#FAFAFA] py-5">
+    <div className="w-full bg-surface-soft py-5">
       <div className="mx-auto text-center mb-10 flex flex-col 2xl:gap-5 gap-3">
         <h2 className="h1-lg mb-2">Top Industries</h2>
         <p className="h3-24px-regular mx-auto">

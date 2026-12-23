@@ -27,7 +27,7 @@ const DynamicWebPage = ({ webPages }: { webPages: any }) => {
                             >
                                 Home
                             </Link> {" "} <span className="mt-2 mx-3 text-gray-400 text-[11px]" aria-hidden="true">/</span> {" "} <span
-                                className="!text-[#D42020] text-[11px]"
+                                className="!text-danger text-[11px]"
                                 itemProp="name"
                             >
                                     {webPages?.pageName}
@@ -37,7 +37,7 @@ const DynamicWebPage = ({ webPages }: { webPages: any }) => {
                             {/* Page Title */}
 
                            <div className="w-full max-w-[900px]  mx-auto pt-10">
-                            <h1 className="!text-[28px] mb-4 text-[#333333] mt-5">
+                            <h1 className="!text-[28px] mb-4 text-text-secondary mt-5">
                                 {webPages?.pageName}
                             </h1>
 

@@ -37,7 +37,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   return (
     <div className="bg-transparent">
-      <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] text-center w-full my-[26.25px]">
+      <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary text-center w-full my-[26.25px]">
         {title}
       </h2>
 

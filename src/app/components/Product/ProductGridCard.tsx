@@ -62,7 +62,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
           <h3 className="h6-18-px-medium w-full line-clamp-2">
             {productName}
           </h3>
-          <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-[#F15939] transition-all duration-300 group-hover:w-full"></span>
+          <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-brand-orange transition-all duration-300 group-hover:w-full"></span>
         </Link>
 
         {/* SKU */}
@@ -75,7 +75,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
           <ProductPrice
             price={price}
             inline={true}
-            className="h6-18-px-medium !text-[#191919]"
+            className="h6-18-px-medium !text-text-darkest"
           />
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
           className="xl:!text-2xl 2xl:!text-[22px] 2xl:!font-medium 
                w-full sm:w-[48%] md:w-[45%] lg:w-[50%] xl:w-[45%]
                2xl:w-[173.875px] 2xl:h-[50px]
-               text-[#4A4A4A] bg-white border border-[#4A4A4A] 
+               text-text-body bg-white border border-text-body 
                rounded-md px-4 py-2 transition-all duration-200 cursor-default whitespace-nowrap"
         >
           Get Quote

@@ -67,25 +67,25 @@ const CheckoutComplete = () => {
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       {error ? (
         <>
-          <h1 className="text-xl font-semibold text-[#333333]">
+          <h1 className="text-xl font-semibold text-text-secondary">
             We couldn&apos;t finish your order
           </h1>
-          <p className="mt-3 text-sm text-[#545454]">{error}</p>
-          <p className="mt-3 text-sm text-[#545454]">
+          <p className="mt-3 text-sm text-text-primary">{error}</p>
+          <p className="mt-3 text-sm text-text-primary">
             If you were charged, please contact us with the reference above
             instead of paying again.
           </p>
           <Link
             href="/checkout"
-            className="mt-6 inline-block font-semibold text-[#333333] underline"
+            className="mt-6 inline-block font-semibold text-text-secondary underline"
           >
             Back to checkout
           </Link>
         </>
       ) : (
         <div role="status" className="space-y-3">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#d9d9d9] border-t-[#333333]" />
-          <p className="text-sm text-[#545454]">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-border-muted border-t-text-secondary" />
+          <p className="text-sm text-text-primary">
             Confirming your payment and placing your order…
           </p>
         </div>
