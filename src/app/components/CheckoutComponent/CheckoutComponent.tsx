@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ENV_CONFIG } from "@/config/envConfig";
+import { CheckCircle2 } from "lucide-react";
 import {
   useCartRate,
   useChargeCurrency,
@@ -638,9 +639,7 @@ const CheckoutForm = () => {
       allocated !== inCart ||
       multiDestinations.some(
         (d) =>
-          !d.products.length ||
-          !d.shippingRate ||
-          !d.destination.country_code,
+          !d.products.length || !d.shippingRate || !d.destination.country_code,
       )
     );
   }, [isMultiAddress, multiDestinations, cart]);
@@ -1926,8 +1925,7 @@ const CheckoutForm = () => {
                 : {}),
               ...(rate
                 ? {
-                    shippingMethod:
-                      rate.display_name || rate.displayName || "",
+                    shippingMethod: rate.display_name || rate.displayName || "",
                     // In the charge currency, as place-order sends it
                     shippingCost: toChargeMajor(ofRate(rate)),
                   }
@@ -1952,26 +1950,10 @@ const CheckoutForm = () => {
             };
           });
         if (!email || !shippingDestinations.length) return null;
-        // Address 1 also at the top level, for readers of the single-address
-        // fields (cart page estimate, older restores)
-        const first = shippingDestinations[0];
+        // Only the destinations: each address lives in its own entry
         return {
           shippingFormData: {
             email,
-            firstName: first.address.firstName,
-            lastName: first.address.lastName,
-            company: first.address.company,
-            phone: first.address.phone,
-            address1: first.address.address1,
-            address2: first.address.address2,
-            city: first.address.city,
-            state: first.address.state,
-            zip: first.address.zip,
-            country: first.address.country,
-            shippingMethod: first.serviceType ?? "",
-            newsletter: values.newsletter || false,
-            orderComment: values.orderComment || "",
-            billingSame: false,
             isMultiAddress: true,
             shippingDestinations,
           },
@@ -2249,7 +2231,9 @@ const CheckoutForm = () => {
         const saved = savedShipping;
         const hasSavedDetails = !!(
           String(saved?.firstName ?? "").trim() ||
-          String(saved?.address1 ?? "").trim()
+          String(saved?.address1 ?? "").trim() ||
+          (Array.isArray(saved?.shippingDestinations) &&
+            saved.shippingDestinations.length > 0)
         );
         if (!hasSavedDetails && auth?.isAuthenticated) {
           await fillFromAccount();
@@ -2276,6 +2260,10 @@ const CheckoutForm = () => {
 
   // ✅ Save to localStorage on form changes (debounced)
   const watchedValues = watch();
+
+  // Multi-address Shipping step, done and collapsed: shown as address cards
+  const multiShippingDone =
+    isMultiAddress && currentStep >= 3 && completedSteps.includes(2);
 
   // Multi-address: billing is never "same as shipping" (there are several
   // shipping addresses), so it must be filled in. Its checkbox is only on
@@ -2504,18 +2492,31 @@ const CheckoutForm = () => {
                 className={cn(
                   "p-6 border-b border-b-[#8b8b8b]",
                   currentStep >= 3 &&
-                    "relative md:flex md:items-start md:gap-6",
+                    (multiShippingDone
+                      ? "relative"
+                      : "relative md:flex md:items-start md:gap-6"),
                 )}
               >
-                <h2
-                  className={cn(
-                    "text-[25px] font-normal mt-6 mb-6 text-[#545454]",
-                    currentStep >= 3 &&
-                      "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
-                  )}
-                >
-                  Shipping
-                </h2>
+                {multiShippingDone ? (
+                  // Multi-address: heading on top, one card per address below
+                  <h2 className="text-[20px] font-semibold mb-4 text-[#333333] flex items-center gap-2">
+                    Shipping
+                    <CheckCircle2
+                      className="h-5 w-5 fill-[#16a34a] text-white"
+                      aria-hidden
+                    />
+                  </h2>
+                ) : (
+                  <h2
+                    className={cn(
+                      "text-[25px] font-normal mt-6 mb-6 text-[#545454]",
+                      currentStep >= 3 &&
+                        "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
+                    )}
+                  >
+                    Shipping
+                  </h2>
+                )}
                 <ShippingStep
                   register={register}
                   errors={errors}
@@ -2644,47 +2645,26 @@ const CheckoutForm = () => {
             </div>
 
             {/* RIGHT SECTION - Order Summary */}
-            {!isMultiAddress ? (
-              <CheckoutOrderSummary
-                totals={displayTotals}
-                shippingUpdating={shippingUpdating || quoteLoading}
-                selectedShippingRates={selectedShippingRates}
-                cart={cart}
-                subtotal={subtotal}
-                shipping={shipping}
-                tax={tax}
-                total={totalBeforeDiscount}
-                finalTotal={finalTotal}
-                chargeTotal={chargeTotals?.total ?? null}
-                discountAmount={discountAmount}
-                appliedCoupon={appliedCoupon}
-                manualDiscount={manualDiscount}
-                discountTotal={discountTotal}
-                promoCode={promoCode}
-                setPromoCode={setPromoCode}
-                onApplyCoupon={handleApplyCoupon}
-                onRemoveCoupon={handleRemoveCoupon}
-              />
-            ) : (
-              <CheckoutMultipleOrderSummary
-                totals={displayTotals}
-                shippingUpdating={shippingUpdating}
-                selectedShippingRates={selectedShippingRates}
-                cart={cart}
-                subtotal={subtotal}
-                shipping={shipping}
-                tax={tax}
-                total={totalBeforeDiscount}
-                finalTotal={finalTotal}
-                chargeTotal={chargeTotals?.total ?? null}
-                discountAmount={discountAmount}
-                appliedCoupon={appliedCoupon}
-                promoCode={promoCode}
-                setPromoCode={setPromoCode}
-                onApplyCoupon={handleApplyCoupon}
-                onRemoveCoupon={handleRemoveCoupon}
-              />
-            )}
+            <CheckoutOrderSummary
+              totals={displayTotals}
+              shippingUpdating={shippingUpdating || quoteLoading}
+              selectedShippingRates={selectedShippingRates}
+              cart={cart}
+              subtotal={subtotal}
+              shipping={shipping}
+              tax={tax}
+              total={totalBeforeDiscount}
+              finalTotal={finalTotal}
+              chargeTotal={chargeTotals?.total ?? null}
+              discountAmount={discountAmount}
+              appliedCoupon={appliedCoupon}
+              manualDiscount={manualDiscount}
+              discountTotal={discountTotal}
+              promoCode={promoCode}
+              setPromoCode={setPromoCode}
+              onApplyCoupon={handleApplyCoupon}
+              onRemoveCoupon={handleRemoveCoupon}
+            />
           </div>
         </form>
       </div>

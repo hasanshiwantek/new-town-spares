@@ -185,7 +185,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
       )}
       <div className="bg-white border border-[#ebebeb] rounded-[4px] h-fit sticky top-9">
         <div className="flex items-center justify-between p-[19.5px] border-b border-[#ebebeb]">
-          <h2 className="text-[15px] text-[#333333]">Order Summary</h2>
+          <h2 className="text-[15px] text-[#333333]">Order Summary Multi-Address</h2>
           <Link
             href="/cart"
             className="text-[13px] text-[#333333] hover:underline"

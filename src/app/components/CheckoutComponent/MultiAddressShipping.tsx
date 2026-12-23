@@ -251,7 +251,13 @@ const AddressModal: React.FC<{
             <Select
               value={value.country}
               onValueChange={(v) => {
-                onChange({ ...value, country: v, state: "", city: "", zip: "" });
+                onChange({
+                  ...value,
+                  country: v,
+                  state: "",
+                  city: "",
+                  zip: "",
+                });
                 setErrors((p) => ({ ...p, country: "", state: "" }));
               }}
               disabled={countriesLoading}
@@ -1001,42 +1007,53 @@ const MultiAddressShipping = ({
                         </p>
                       ) : (
                         <div className="space-y-2">
-                          {activeRates.map((rate: any) => (
-                            <label
-                              key={rate.service_type}
-                              className="flex items-center gap-2 text-[13px] text-[#333333] cursor-pointer"
-                            >
-                              <input
-                                type="radio"
-                                name={`shipping-${dest.id}`}
-                                value={rate.service_type}
-                                checked={
-                                  dest.selectedShippingMethod ===
-                                  rate.service_type
-                                }
-                                onChange={() =>
-                                  dispatch(
-                                    updateDestinationShippingMethod({
-                                      destId: dest.id,
-                                      method: rate.service_type,
-                                    }),
-                                  )
-                                }
-                                className="accent-[#F15B3A]"
-                              />
-                              <span className="flex-1 items-center text-[13px] leading-[19.5px] font-normal">
-                                {/* e.g. "FedEx (FedEx Ground®)", "Flat rate" */}
-                                {rate.display_name ||
-                                  rate.displayName ||
-                                  rate.service_name}
-                              </span>
-                              <span className="text-[13px] font-medium text-[#292929]">
-                                {Number(rate.total_charge) === 0
-                                  ? "Free"
-                                  : formatRate(rate)}
-                              </span>
-                            </label>
-                          ))}
+                          {activeRates.map((rate: any) => {
+                            // const shown = shippingRate.showHandlingFeeSeparately
+                            //   ? shippingRate.shippingCharge
+                            //   : (shippingRate.total_charge ??
+                            //     shippingRate.totalCharge);
+                            // const rate = {
+                            //   ...shippingRate,
+                            //   total_charge: shown,
+                            //   totalCharge: shown,
+                            // };
+                            return (
+                              <label
+                                key={rate.service_type}
+                                className="flex items-center gap-2 text-[13px] text-[#333333] cursor-pointer"
+                              >
+                                <input
+                                  type="radio"
+                                  name={`shipping-${dest.id}`}
+                                  value={rate.service_type}
+                                  checked={
+                                    dest.selectedShippingMethod ===
+                                    rate.service_type
+                                  }
+                                  onChange={() =>
+                                    dispatch(
+                                      updateDestinationShippingMethod({
+                                        destId: dest.id,
+                                        method: rate.service_type,
+                                      }),
+                                    )
+                                  }
+                                  className="accent-[#F15B3A]"
+                                />
+                                <span className="flex-1 items-center text-[13px] leading-[19.5px] font-normal">
+                                  {/* e.g. "FedEx (FedEx Ground®)", "Flat rate" */}
+                                  {rate.display_name ||
+                                    rate.displayName ||
+                                    rate.service_name}
+                                </span>
+                                <span className="text-[13px] font-medium text-[#292929]">
+                                  {Number(rate.total_charge) === 0
+                                    ? "Free"
+                                    : formatRate(rate)}
+                                </span>
+                              </label>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
