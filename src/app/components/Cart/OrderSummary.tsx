@@ -322,7 +322,8 @@ const OrderSummary = () => {
         setLoadingDetectCountry(false);
       }
     };
-    if (cart?.length > 0) {
+    // A draft with only custom products has a saved rate too
+    if (cart?.length > 0 || draftCustomItems.length > 0) {
       const getShippingRates = async () => {
         try {
           await dispatch(fetchShippingRate()).unwrap();
