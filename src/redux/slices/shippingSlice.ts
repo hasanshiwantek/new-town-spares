@@ -151,18 +151,33 @@ export const removeShippingRate = createAsyncThunk(
   },
 );
 
+
+export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
+  const rates: any[] = data?.rates?.rates ?? [];
+  if (data?.isDraftShipping !== true || data.draftMethodId == null)
+    return rates;
+  const draftRates = rates.filter(
+    (rate) => String(rate.method_id) === String(data.draftMethodId),
+  );
+ 
+  if (!draftRates.length) return rates;
+  // A carrier has several services under one method: keep the saved one
+  const saved = draftRates.find(
+    (rate) => rate.service_type === savedServiceType,
+  );
+  return saved ? [saved] : draftRates;
+};
+
 const initialState = {
   shippingRates: [] as any[],
   shippingDetail: null,
   saveDetail: null as any,
   ratesLoader: false,
-  // A carrier quote has come back (or failed) at least once this page load.
-  // Until then the rates list is empty only because it hasn't loaded yet.
+ 
   ratesQuoted: false,
   loading: false,
   error: null as string | null,
-  // requestId of the latest fetchShippingRates: quotes take seconds and aren't
-  // cancelled, so an older address's answer can arrive after a newer one
+ 
   ratesRequestId: null as string | null,
 };
 
@@ -202,7 +217,10 @@ const shippingZoneSlice = createSlice({
         if (action.meta.requestId !== state.ratesRequestId) return;
         state.ratesLoader = false;
         state.ratesQuoted = true;
-        state.shippingRates = action.payload?.data?.rates?.rates ?? [];
+        state.shippingRates = offeredRatesOf(
+          action.payload?.data,
+          (state.shippingDetail as any)?.rate?.service_type,
+        );
         state.error = null;
       })
       .addCase(fetchShippingRates.rejected, (state, action) => {
