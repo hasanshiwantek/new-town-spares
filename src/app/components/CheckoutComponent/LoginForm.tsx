@@ -76,7 +76,7 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
           <div>
             <label
               htmlFor="email"
-              className="block text-[14px]  font-normal text-[#545454]  mb-2"
+              className="block text-[14px]  font-normal text-text-primary  mb-2"
             >
               Email Address:
             </label>
@@ -103,7 +103,7 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
           <div className="relative">
             <label
               htmlFor="password"
-              className="block text-[14px]  font-normal text-[#545454] mb-2"
+              className="block text-[14px]  font-normal text-text-primary mb-2"
             >
               Password:
             </label>
@@ -121,7 +121,7 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
             />
             {/* Eye Icon */}
             <span
-              className="absolute right-3 top-[38px] cursor-pointer text-[#545454]"
+              className="absolute right-3 top-[38px] cursor-pointer text-text-primary"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <FiEyeOff /> : <FiEye />}
@@ -136,16 +136,16 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
           <div className="mt-3 text-[13px] flex items-center justify-between w-full">
             <span
               onClick={() => setSignInLinkOpen(true)}
-              className="cursor-pointer  border-0 bg-transparent p-0 text-[14px] text-text-secondary transition-colors duration-200 hover:text-[#F15B3A]"
+              className="cursor-pointer  border-0 bg-transparent p-0 text-[14px] text-text-secondary transition-colors duration-200 hover:text-brand-orange-alt"
             >
               Send me a sign-in link instead
             </span>
 
-            <p className="text-[#545454]">
+            <p className="text-text-primary">
               Don’t have an account?
               <button
                 type="button"
-                className="text-[#333333]  mx-[3px] hover:text-[#F15B3A]"
+                className="text-text-secondary  mx-[3px] hover:text-brand-orange-alt"
                 onClick={() => setShowSignup(true)}
               >
                 Create an account

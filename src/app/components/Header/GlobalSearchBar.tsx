@@ -226,7 +226,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
               setQuery(e.target.value);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full pl-[14px] pr-[92px] border-[#d9d9d9] border rounded-sm py-[10.5px] bg-white text-[#333333] text-[14px]! focus:outline-none focus:border-[#FF482E] focus:ring-1 focus:ring-[#FF482E] h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full pl-[14px] pr-[92px] border-border-muted border rounded-sm py-[10.5px] bg-white text-text-secondary text-[14px]! focus:outline-none focus:border-confirmation focus:ring-1 focus:ring-confirmation h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
             {query && (
@@ -250,7 +250,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
                 e.preventDefault();
                 handleAdvancedSearch();
               }}
-              className="bg-[#FF482E] w-16 lg:w-14 xl:w-[52px] h-[42px] rounded-r-sm flex items-center justify-center"
+              className="bg-confirmation w-16 lg:w-14 xl:w-[52px] h-[42px] rounded-r-sm flex items-center justify-center"
             >
               <FaSearch className="w-5 h-5 text-white" />
             </button>
@@ -261,7 +261,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       {/* Dropdown Results */}
       {showDropdownResult && (
         <div
-          className="absolute top-full left-0 w-full mt-1 bg-white text-[#333333] border border-gray-200 shadow-lg overflow-hidden max-h-[400px] overflow-y-auto custom-scrollbar"
+          className="absolute top-full left-0 w-full mt-1 bg-white text-text-secondary border border-gray-200 shadow-lg overflow-hidden max-h-[400px] overflow-y-auto custom-scrollbar"
           style={{ zIndex: 9999 }}
         >
           {loading && <div className="p-3 text-gray/80">Searching...</div>}

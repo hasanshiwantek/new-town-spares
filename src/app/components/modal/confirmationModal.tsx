@@ -33,7 +33,7 @@ export default function ConfirmationModal({
         description ||
         "Are you sure you want to enable this? This will take effect immediately.",
       confirmLabel: "Enable",
-      confirmClass: "bg-[#031033] hover:bg-[#031033] text-white",
+      confirmClass: "bg-header-bg hover:bg-header-bg text-white",
     },
     disable: {
       icon: <ShieldOff className="w-5 h-5 text-red-500" />,

@@ -17,7 +17,7 @@ interface RecentViewedProductProps {
 
 const RecentViewedProduct = ({
   hideHeading = false,
-  headingClassName = "text-[25px] leading-[30px] font-normal text-[#333333] text-center w-full my-[26px]",
+  headingClassName = "text-[25px] leading-[30px] font-normal text-text-secondary text-center w-full my-[26px]",
 }: RecentViewedProductProps) => {
   const dispatch = useAppDispatch();
   // Get recent viewed products from Redux

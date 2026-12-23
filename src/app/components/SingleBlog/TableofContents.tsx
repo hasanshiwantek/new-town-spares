@@ -41,12 +41,12 @@ const TableOfContents = () => {
                 <span className="text-gray-400 text-xl font-medium w-[30px]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="h3-secondary   group-hover:text-[#F15939] transition-colors">
+                <span className="h3-secondary   group-hover:text-brand-orange transition-colors">
                   {item.title}
                 </span>
               </div>
 
-              <div className="bg-[#F15939] text-white p-1.5 rounded-xs">
+              <div className="bg-brand-orange text-white p-1.5 rounded-xs">
                 <ChevronRight size={18} />
               </div>
             </button>

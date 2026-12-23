@@ -171,14 +171,13 @@ const CartList = () => {
         setItemToDelete(item);
         setIsDialogOpen(true);
       }}
-      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-confirmation-soft text-white flex items-center justify-center transition"
+      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-brand-orange text-white flex items-center justify-center transition"
       aria-label="Remove item"
     >
       <X size={14} strokeWidth={3} />
     </button>
   );
 
- 
   const imagePlaceholder = (className: string) => (
     <div
       aria-hidden="true"
@@ -330,11 +329,12 @@ const CartList = () => {
             </div>
           ))}
 
-     
           {draftCustomItems.map((item, idx) => (
             <div
               key={`custom-${item.orderItemId}`}
-              className={cn((hasCartItems || idx > 0) && "border-t border-line")}
+              className={cn(
+                (hasCartItems || idx > 0) && "border-t border-line",
+              )}
             >
               {/* Mobile Layout */}
               <div className="min-[801px]:hidden py-4">

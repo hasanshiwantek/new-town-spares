@@ -33,7 +33,7 @@ const BlogTrending = () => {
     <section className="w-full flex justify-center bg-white text-black py-10">
       <div className="w-full xl:max-w-[1290px] 2xl:max-w-[1720px]">
         {/* Heading */}
-        {/* <h2 className="h1-secondary uppercase tracking-wide mb-8 !text-[#4A4A4A]">
+        {/* <h2 className="h1-secondary uppercase tracking-wide mb-8 !text-text-body">
           What’s Trending
         </h2> */}
 
@@ -56,15 +56,15 @@ const BlogTrending = () => {
               </div>
 
               <div className="flex flex-col justify-between mt-4">
-                <h3 className="h2-medium !text-[#4A4A4A] mb-2 line-clamp-1">
+                <h3 className="h2-medium !text-text-body mb-2 line-clamp-1">
                   {blog.title}
                 </h3>
-                <p className="h4-regular !text-[#666666] leading-relaxed mb-4 line-clamp-3">
+                <p className="h4-regular !text-text-muted-dark leading-relaxed mb-4 line-clamp-3">
                   {blog.description}
                 </p>
                 <Link
                   href={`/blog/${blog.slug}`}
-                  className="h4-regular !text-[#666666] hover:underline"
+                  className="h4-regular !text-text-muted-dark hover:underline"
                 >
                   Read More
                 </Link>
@@ -80,7 +80,7 @@ const BlogTrending = () => {
 
       {/* Support Card 1 */}
       <div className="border border-gray-300 rounded-[20px] h-max w-full">
-        <div className="bg-[#F5F6FA] px-6 py-4 rounded-t-[20px] text-center">
+        <div className="bg-page-bg-cool px-6 py-4 rounded-t-[20px] text-center">
           <h3 className="h5-bold my-2">Dedicated Support Team, 24/7</h3>
         </div>
         <div className="flex justify-center my-2">
@@ -122,7 +122,7 @@ const BlogTrending = () => {
 
       {/* Support Card 2 */}
       <div className="mt-6 border border-gray-300 rounded-[20px] h-max lg:h-max">
-        <div className="bg-[#F5F6FA] px-6 py-4 rounded-t-[20px] text-center">
+        <div className="bg-page-bg-cool px-6 py-4 rounded-t-[20px] text-center">
           <h3 className="h5-bold my-2">Looking for a Bulk Quantity?</h3>
         </div>
         <div className="px-6 py-6 flex flex-col items-center xl:items-center">
@@ -146,7 +146,7 @@ const BlogTrending = () => {
             height={24}
             className="2xl:w-[2rem] 2xl:h-[2rem] xl:w-[2rem] xl:h-[2rem] w-[2rem] h-[2rem] object-contain "
           />
-          <p className="h6-regular !text-[#4A4A4A]">
+          <p className="h6-regular !text-text-body">
             <span className="font-medium">Dun & Broadcast Rating</span>{" "}
             <span className="cursor-pointer underline">Learn more</span>
           </p>
@@ -161,7 +161,7 @@ const BlogTrending = () => {
             height={24}
            className="2xl:w-[2rem] 2xl:h-[2rem] xl:w-[2rem] xl:h-[2rem] w-[2rem] h-[2rem] object-contain"
           />
-          <p className="h6-regular !text-[#4A4A4A]">
+          <p className="h6-regular !text-text-body">
             <span className="font-medium">SAM.GOV Authorize supplier</span>{" "}
             <span className="cursor-pointer underline">Learn more</span>
           </p>

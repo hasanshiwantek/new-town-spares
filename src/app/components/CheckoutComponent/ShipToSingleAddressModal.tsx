@@ -11,7 +11,10 @@ import {
   resetMultiAddress,
   setIsMultiAddress,
 } from "@/redux/slices/multiAddressSlice";
-import { resetShippingRates } from "@/redux/slices/shippingSlice";
+import {
+  checkoutFormSave,
+  resetShippingRates,
+} from "@/redux/slices/shippingSlice";
 import React from "react";
 
 interface ShipToSingleAddressModalProps {
@@ -25,8 +28,16 @@ const ShipToSingleAddressModal: React.FC<ShipToSingleAddressModalProps> = ({
 }) => {
   const dispatch = useAppDispatch();
 
-  const handleProceed = () => {
+  const handleProceed = async () => {
     // dispatch(clearMultiAddressProgress());
+    await dispatch(
+      checkoutFormSave({
+        data: {
+          shippingFormData: null,
+          billingFormData: null,
+        },
+      }),
+    );
     dispatch(resetMultiAddress());
     dispatch(resetShippingRates());
     dispatch(setIsMultiAddress(false));
@@ -48,7 +59,11 @@ const ShipToSingleAddressModal: React.FC<ShipToSingleAddressModalProps> = ({
         </p>
 
         <div className="flex justify-end py-[21px] px-[24px]">
-          <button type="button" onClick={handleProceed} className="btn-primary rounded-sm! px-8!">
+          <button
+            type="button"
+            onClick={handleProceed}
+            className="btn-primary rounded-sm! px-8!"
+          >
             Proceed
           </button>
         </div>

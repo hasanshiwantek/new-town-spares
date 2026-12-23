@@ -107,24 +107,24 @@ const PriceAndActions = ({
       }`}
     >
       <div className="pb-[11px]">
-        <div className="text-[14px] leading-[21px] text-[#333333]">
+        <div className="text-[14px] leading-[21px] text-text-secondary">
           Price: {formatPrice(item.wasPrice)}
         </div>
-        <span className="block text-[20px] leading-[20px] font-light text-[#ff482e]">
+        <span className="block text-[20px] leading-[20px] font-light text-confirmation">
           {formatPrice(item.nowPrice)}
         </span>
       </div>
 
-      <div className="border-t-[0.667px] border-[#ebebeb] pt-[22px]">
+      <div className="border-t-[0.667px] border-line pt-[22px]">
         <Link
           href={item.href}
-          className="block w-full text-center bg-[#ff482e] hover:bg-[#e63e26] text-white text-[14px] leading-[14px] font-light py-[14px] px-[11px] rounded-[4px] mb-[11px] transition-colors"
+          className="block w-full text-center bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] leading-[14px] font-light py-[14px] px-[11px] rounded-[4px] mb-[11px] transition-colors"
         >
           Choose Options
         </Link>
         <button
           type="button"
-          className="block w-full text-center bg-white hover:!border-[#F15939] text-[#333333] text-[14px] leading-[14px] font-light py-[14px] px-[32px] border-[0.667px] border-[#ebebeb] rounded-[4px] transition-colors"
+          className="block w-full text-center bg-white hover:!border-brand-orange text-text-secondary text-[14px] leading-[14px] font-light py-[14px] px-[32px] border-[0.667px] border-line rounded-[4px] transition-colors"
         >
           Remove Item
         </button>
@@ -158,11 +158,11 @@ const WishlistRow = ({ item }: { item: WishlistItem }) => (
     </Link>
 
     <div className="min-w-0 mt-[11px] min-[801px]:mt-0 min-[801px]:col-start-2 min-[801px]:px-[21px]">
-      <p className="mt-[8px] text-[13px] leading-[19.5px] text-[#333333]">
+      <p className="mt-[8px] text-[13px] leading-[19.5px] text-text-secondary">
         SKU: {item.sku}
       </p>
       <Link href={item.href}>
-        <p className="mt-[7px] text-[15px] leading-[18px] text-[#333333] hover:text-[#ff482e]">
+        <p className="mt-[7px] text-[15px] leading-[18px] text-text-secondary hover:text-confirmation">
           {item.name}
         </p>
       </Link>
@@ -192,11 +192,11 @@ const WishlistCard = ({ item }: { item: WishlistItem }) => (
         unoptimized
       />
     </Link>
-    <p className="text-[13px] leading-[19.5px] text-[#333333]">
+    <p className="text-[13px] leading-[19.5px] text-text-secondary">
       SKU: {item.sku}
     </p>
     <Link href={item.href} className="mb-[7px]">
-      <p className="text-[15px] leading-[18px] text-[#333333] hover:text-[#ff482e]">
+      <p className="text-[15px] leading-[18px] text-text-secondary hover:text-confirmation">
         {item.name}
       </p>
     </Link>
@@ -222,7 +222,7 @@ const WishlistView = () => {
     <div>
       <nav
         aria-label="breadcrumb"
-        className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-[#333333] mb-[21px] mt-[9px]"
+        className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-text-secondary mb-[21px] mt-[9px]"
       >
         <Link href="/" className="underline">
           Home
@@ -239,7 +239,7 @@ const WishlistView = () => {
         <span>View List</span>
       </nav>
 
-      <h1 className="text-[25px] leading-[30px] font-normal tracking-[0.25px] text-[#333333] text-center my-[26.25px]">
+      <h1 className="text-[25px] leading-[30px] font-normal tracking-[0.25px] text-text-secondary text-center my-[26.25px]">
         {WISHLIST.name}
       </h1>
 
@@ -248,7 +248,7 @@ const WishlistView = () => {
           <Link
             key={tab.name}
             href={tab.href}
-            className="text-[14px] leading-[21px] font-semibold underline text-[#ff482e] transition-colors duration-200"
+            className="text-[14px] leading-[21px] font-semibold underline text-confirmation transition-colors duration-200"
           >
             {tab.name}
           </Link>
@@ -256,7 +256,7 @@ const WishlistView = () => {
       </div>
 
       <div className="mb-[21px]">
-        <h5 className="text-[15px] leading-[18px] font-normal uppercase tracking-[0.25px] text-[#333333] mb-[11px]">
+        <h5 className="text-[15px] leading-[18px] font-normal uppercase tracking-[0.25px] text-text-secondary mb-[11px]">
           Share this list:
         </h5>
         <div className="flex w-full max-w-[540px]">
@@ -265,13 +265,13 @@ const WishlistView = () => {
             readOnly
             value={WISHLIST.shareUrl}
             onFocus={(e) => e.target.select()}
-            className="flex-1 min-w-0 h-[42px] px-[14px] py-[10.5px] bg-[#e5e5e5] !text-[14px] text-[#757575] border-[0.667px] border-[#999999] rounded-l-[4px] focus:outline-none"
+            className="flex-1 min-w-0 h-[42px] px-[14px] py-[10.5px] bg-card-border !text-[14px] text-text-subtle border-[0.667px] border-text-disabled rounded-l-[4px] focus:outline-none"
           />
           <button
             type="button"
             onClick={handleCopy}
             aria-label="Copy share link"
-            className="h-[42px] px-[32px] bg-[#ff482e] hover:bg-[#e63e26] text-white rounded-r-[4px] flex items-center justify-center transition-colors"
+            className="h-[42px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-white rounded-r-[4px] flex items-center justify-center transition-colors"
           >
             <Files className="w-[18px] h-[18px]" />
           </button>
@@ -285,7 +285,7 @@ const WishlistView = () => {
             onClick={() => setView("grid")}
             aria-label="Grid view"
             className={`ml-[11px] transition-colors ${
-              view === "grid" ? "text-[#ff482e]" : "text-[#333333]"
+              view === "grid" ? "text-confirmation" : "text-text-secondary"
             }`}
           >
             <LayoutGrid />
@@ -295,7 +295,7 @@ const WishlistView = () => {
             onClick={() => setView("list")}
             aria-label="List view"
             className={`ml-[11px] transition-colors ${
-              view === "list" ? "text-[#ff482e]" : "text-[#333333]"
+              view === "list" ? "text-confirmation" : "text-text-secondary"
             }`}
           >
             <List />
@@ -326,7 +326,7 @@ const WishlistView = () => {
                 <li>
                   <span
                     aria-current="page"
-                    className="block px-[7px] text-[14px] leading-[15px] text-[#333333]"
+                    className="block px-[7px] text-[14px] leading-[15px] text-text-secondary"
                   >
                     1
                   </span>

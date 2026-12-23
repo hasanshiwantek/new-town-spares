@@ -66,20 +66,20 @@ export default function SaveCartToList() {
         <button
           type="button"
           onClick={openModal}
-          className="h-[42px] text-[14px] leading-[19px] text-[#333333] underline hover:text-[#ff482e] transition-colors"
+          className="h-[42px] text-[14px] leading-[19px] text-text-secondary underline hover:text-confirmation transition-colors"
         >
           Add new list
         </button>
 
         <div className="text-right">
-          <span className="block text-[14px] leading-[21px] text-[#333333]">
+          <span className="block text-[14px] leading-[21px] text-text-secondary">
             or save this cart to a list:
           </span>
           <div className="relative mt-[1px]">
             <select
               value={selected}
               onChange={(e) => setSelected(Number(e.target.value))}
-              className="h-[42px] w-[263px] max-w-[70vw] border-[0.667px] border-[#ebebeb] rounded-[4px] pl-[14px] pr-[42px] !text-[14px] text-[#333333] bg-white appearance-none outline-none focus:ring-1 focus:ring-[#ff482e]"
+              className="h-[42px] w-[263px] max-w-[70vw] border-[0.667px] border-line rounded-[4px] pl-[14px] pr-[42px] !text-[14px] text-text-secondary bg-white appearance-none outline-none focus:ring-1 focus:ring-confirmation"
             >
               {lists.map((l, i) => (
                 <option key={i} value={i}>
@@ -87,13 +87,13 @@ export default function SaveCartToList() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-[#333333]" />
+            <ChevronDown className="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-text-secondary" />
           </div>
         </div>
 
         <button
           type="button"
-          className="h-[42px] px-[32px] border-[0.667px] border-[#ebebeb] rounded-[4px] text-[14px] font-light text-[#333333] bg-white hover:bg-gray-50 transition-colors"
+          className="h-[42px] px-[32px] border-[0.667px] border-line rounded-[4px] text-[14px] font-light text-text-secondary bg-white hover:bg-gray-50 transition-colors"
         >
           Save Cart
         </button>
@@ -101,8 +101,8 @@ export default function SaveCartToList() {
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="p-0 gap-0 overflow-hidden border-0 w-[92vw] sm:max-w-[900px] rounded-none!">
-          <DialogHeader className="px-[32px] py-[14px] border-b-[0.667px] border-[#ebebeb] text-left space-y-0">
-            <DialogTitle className="text-[25px] leading-[30px] font-normal text-[#333333]">
+          <DialogHeader className="px-[32px] py-[14px] border-b-[0.667px] border-line text-left space-y-0">
+            <DialogTitle className="text-[25px] leading-[30px] font-normal text-text-secondary">
               Add a new list
             </DialogTitle>
           </DialogHeader>
@@ -113,10 +113,10 @@ export default function SaveCartToList() {
                 htmlFor="new-list-name"
                 className="flex items-baseline justify-between mb-[7px]"
               >
-                <span className="text-[14px] leading-[21px] font-light text-[#333333]">
+                <span className="text-[14px] leading-[21px] font-light text-text-secondary">
                   List Name:
                 </span>
-                <span className="text-[10px] leading-[15px] font-light uppercase text-[#333333]">
+                <span className="text-[10px] leading-[15px] font-light uppercase text-text-secondary">
                   Required
                 </span>
               </label>
@@ -125,7 +125,7 @@ export default function SaveCartToList() {
                 type="text"
                 value={listName}
                 onChange={(e) => setListName(e.target.value)}
-                className="h-[42px] w-full border-[0.667px] border-[#ebebeb] rounded-[4px] px-[14px] py-[10.5px] !text-[14px] text-[#333333] bg-white outline-none focus:ring-1 focus:ring-[#ff482e]"
+                className="h-[42px] w-full border-[0.667px] border-line rounded-[4px] px-[14px] py-[10.5px] !text-[14px] text-text-secondary bg-white outline-none focus:ring-1 focus:ring-confirmation"
               />
             </div>
 
@@ -135,11 +135,11 @@ export default function SaveCartToList() {
                 type="checkbox"
                 checked={shareList}
                 onChange={(e) => setShareList(e.target.checked)}
-                className="w-[18px] h-[18px] accent-[#ff482e] cursor-pointer"
+                className="w-[18px] h-[18px] accent-confirmation cursor-pointer"
               />
               <label
                 htmlFor="share-list"
-                className="text-[14px] leading-[21px] font-light text-[#333333] cursor-pointer"
+                className="text-[14px] leading-[21px] font-light text-text-secondary cursor-pointer"
               >
                 Share List?
               </label>
@@ -149,7 +149,7 @@ export default function SaveCartToList() {
               <button
                 type="button"
                 onClick={handleCreate}
-                className="h-[39px] px-[32px] bg-[#ff482e] hover:bg-[#e63e26] text-white text-[14px] font-light rounded-[4px] transition-colors"
+                className="h-[39px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light rounded-[4px] transition-colors"
               >
                 Create New List
               </button>

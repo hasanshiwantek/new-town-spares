@@ -32,19 +32,19 @@ const OurLatestBlogs = () => {
         {/* <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 md:gap-0"> */}
         <nav
           aria-label="breadcrumb"
-          className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-[#333333] mb-[21px]"
+          className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-text-secondary mb-[21px]"
         >
           <Link href="/" className="underline">
             Home
           </Link>
-          <span className="mx-[8px] text-[#333333]" aria-hidden="true">
+          <span className="mx-[8px] text-text-secondary" aria-hidden="true">
             /
           </span>
-          <span className="text-[#333333] text-[13px]"> Blog</span>
+          <span className="text-text-secondary text-[13px]"> Blog</span>
         </nav>
 
         <h1
-          className="text-3xl md:text-[28px] text-[#333333] mt-16"
+          className="text-3xl md:text-[28px] text-text-secondary mt-16"
           style={{ fontFamily: poppinsFont }}
         >
           Blog
@@ -56,7 +56,7 @@ const OurLatestBlogs = () => {
               placeholder="Search..."
               className="!max-w-full h-full flex-1 border border-gray-300"
             />
-            <button className="bg-[#F15939] text-white hover:bg-[#d94d30] transition flex items-center justify-center w-[60px] sm:w-[70px] md:w-[80px] h-full">
+            <button className="bg-brand-orange text-white hover:bg-brand-orange-darker transition flex items-center justify-center w-[60px] sm:w-[70px] md:w-[80px] h-full">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-6 h-6 md:w-7 md:h-7"
@@ -91,7 +91,7 @@ const OurLatestBlogs = () => {
                 {blogPosts[0].title}
               </h4>
               <p className="font-normal text-2xl xl:text-[15px] 2xl:text-[20px]">
-                By {blogPosts[0].author} <span className="text-[#F15939] font-extrabold"> {" "} | {" "} </span>
+                By {blogPosts[0].author} <span className="text-brand-orange font-extrabold"> {" "} | {" "} </span>
                 {dayjs(blogPosts[0].createdAt).format("MMM D, YYYY")}
               </p>
             </div>

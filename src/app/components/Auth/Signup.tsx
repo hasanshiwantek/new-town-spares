@@ -55,12 +55,12 @@ function FieldLabel({
     <div className="flex items-center justify-between gap-2 mb-[7px]">
       <Label
         htmlFor={htmlFor}
-        className="text-[14px] text-[#333333] font-light leading-none"
+        className="text-[14px] text-text-secondary font-light leading-none"
       >
         {children}
       </Label>
       {required && (
-        <span className="text-[10px] text-[#333333] uppercase shrink-0">
+        <span className="text-[10px] text-text-secondary uppercase shrink-0">
           REQUIRED
         </span>
       )}
@@ -68,7 +68,7 @@ function FieldLabel({
   );
 }
 const inputClass =
-  "w-full h-[42px] !max-w-full !text-[14px] bg-white border border-[#ebebeb] rounded-[4px] px-[14px] text-[#333333] focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E]";
+  "w-full h-[42px] !max-w-full !text-[14px] bg-white border border-line rounded-[4px] px-[14px] text-text-secondary focus:ring-2 focus:ring-confirmation focus:border-confirmation";
 const rowClass =
   "grid grid-cols-1 min-[551px]:grid-cols-2 gap-7 min-[551px]:gap-5";
 
@@ -183,14 +183,14 @@ const SignupPage = () => {
     <section className="w-full mt-[9px] mb-20">
       {/* Breadcrumb (live hides it below 551px) */}
       <div className="hidden min-[551px]:block mb-0 text-sm">
-        <Link href="/" className="text-[#333333] text-[13px] underline">
+        <Link href="/" className="text-text-secondary text-[13px] underline">
           Home
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-[#333333] text-[13px]">Create Account</span>
+        <span className="text-text-secondary text-[13px]">Create Account</span>
       </div>
       <div className="max-w-full mx-auto w-full">
-        <h1 className="text-[28px] leading-[34px] tracking-[0.25px] text-[#333333] mt-[26.25px] mb-[26.25px]">
+        <h1 className="text-[28px] leading-[34px] tracking-[0.25px] text-text-secondary mt-[26.25px] mb-[26.25px]">
           New Account
         </h1>
 
@@ -480,18 +480,18 @@ const SignupPage = () => {
           <div className="flex flex-col min-[551px]:flex-row justify-between items-center pt-4 gap-4">
             <p className="text-[14px] text-gray-600 mb-0">
               {/* Already have an account?{" "}
-              <Link href="/auth/login" className="text-[#FD5430] hover:underline">
+              <Link href="/auth/login" className="text-brand-primary hover:underline">
                 Sign in
               </Link> */}
             </p>
             {registerLoading ? (
               <div className="flex justify-center min-[551px]:justify-end w-full min-[551px]:w-[174px]">
-                <div className="w-8 h-8 border-4 border-t-transparent border-[#FF482E] rounded-full animate-spin" />
+                <div className="w-8 h-8 border-4 border-t-transparent border-confirmation rounded-full animate-spin" />
               </div>
             ) : (
               <Button
                 type="submit"
-                className="w-full min-[551px]:w-[174px] bg-[#FF482E] hover:bg-[#e04a2a] text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                className="w-full min-[551px]:w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
               >
                 Create Account
               </Button>

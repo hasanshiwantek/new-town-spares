@@ -89,21 +89,21 @@ const ResetPassword = () => {
       <div className="mb-7 text-sm">
         <Link
           href="/"
-          className="hover:text-[#F15939] transition-colors text-[#333333] text-[13px] underline"
+          className="hover:text-brand-orange transition-colors text-text-secondary text-[13px] underline"
         >
           Home
         </Link>{" "}
         /{" "}
-        <span className="text-[#333333] text-[13px] ml-1">Reset Password</span>
+        <span className="text-text-secondary text-[13px] ml-1">Reset Password</span>
       </div>
 
       {/* Title */}
-      <h1 className="text-[28px] font-normal text-[#333333] mb-4">
+      <h1 className="text-[28px] font-normal text-text-secondary mb-4">
         Change Password
       </h1>
 
       {/* Description */}
-      <p className="text-[#333333] text-[14px] mb-8">
+      <p className="text-text-secondary text-[14px] mb-8">
         Passwords must be at least 7 characters and contain both alphabetic and
         numeric characters.
       </p>
@@ -113,10 +113,10 @@ const ResetPassword = () => {
         {/* New Password Field */}
         <div className="mb-6 ">
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[#333333] text-[14px] font-normal">
+            <label className="text-text-secondary text-[14px] font-normal">
               New Password
             </label>
-            <span className="text-[#999999] text-[12px] uppercase tracking-wide">
+            <span className="text-text-disabled text-[12px] uppercase tracking-wide">
               REQUIRED
             </span>
           </div>
@@ -124,8 +124,8 @@ const ResetPassword = () => {
             id="password"
             type="password"
             placeholder=""
-            className={`w-full h-[50px] bg-white border rounded-sm px-3 focus:ring-2 focus:ring-[#FD5430] focus:border-[#FD5430] !ring-offset-0 ${
-              errors.password ? "border-[#FD5430] border-2" : "border-gray-300"
+            className={`w-full h-[50px] bg-white border rounded-sm px-3 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary !ring-offset-0 ${
+              errors.password ? "border-brand-primary border-2" : "border-gray-300"
             }`}
             {...register("password", {
               required: "You must enter a password.",
@@ -141,7 +141,7 @@ const ResetPassword = () => {
             })}
           />
           {errors.password && (
-            <p className="text-[13px] text-[#FD5430] mt-1 flex items-center gap-1">
+            <p className="text-[13px] text-brand-primary mt-1 flex items-center gap-1">
               <span>✕</span> {errors.password.message}
             </p>
           )}
@@ -150,10 +150,10 @@ const ResetPassword = () => {
         {/* Confirm Password Field */}
         <div className="mb-10">
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[#333333] text-[14px] font-normal">
+            <label className="text-text-secondary text-[14px] font-normal">
               Confirm Password
             </label>
-            <span className="text-[#999999] text-[12px] uppercase tracking-wide">
+            <span className="text-text-disabled text-[12px] uppercase tracking-wide">
               REQUIRED
             </span>
           </div>
@@ -161,9 +161,9 @@ const ResetPassword = () => {
             id="password_confirmation"
             type="password"
             placeholder=""
-            className={`w-full h-[50px] bg-white border rounded-sm px-3 focus:ring-2 focus:ring-[#FD5430] focus:border-[#FD5430] !ring-offset-0 ${
+            className={`w-full h-[50px] bg-white border rounded-sm px-3 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary !ring-offset-0 ${
               errors.password_confirmation
-                ? "border-[#FD5430] border-2"
+                ? "border-brand-primary border-2"
                 : "border-gray-300"
             }`}
             {...register("password_confirmation", {
@@ -173,7 +173,7 @@ const ResetPassword = () => {
             })}
           />
           {errors.password_confirmation && (
-            <p className="text-[13px] text-[#FD5430] mt-1 flex items-center gap-1">
+            <p className="text-[13px] text-brand-primary mt-1 flex items-center gap-1">
               <span>✕</span> {errors.password_confirmation.message}
             </p>
           )}
@@ -182,14 +182,14 @@ const ResetPassword = () => {
         {/* Continue Button — bottom right */}
         <div className="flex justify-end">
           {loading ? (
-            <div className="flex items-center justify-center w-[140px] h-[46px] bg-[#FD5430] rounded-md">
+            <div className="flex items-center justify-center w-[140px] h-[46px] bg-brand-primary rounded-md">
               <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin" />
             </div>
           ) : (
             <Button
               type="submit"
               disabled={loading}
-              className="w-[140px] h-[46px] bg-[#FD5430] hover:bg-[#e04a2a] text-white font-medium rounded-md text-[14px]"
+              className="w-[140px] h-[46px] bg-brand-primary hover:bg-brand-orange-dark text-white font-medium rounded-md text-[14px]"
             >
               Continue
             </Button>

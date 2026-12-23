@@ -98,7 +98,7 @@ const AddressForm = () => {
 
   return (
     <div className="max-w-[800px] mx-auto">
-      <h2 className="text-[25px] leading-[30px] font-normal text-[#333333] text-center my-[26.25px]">
+      <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary text-center my-[26.25px]">
         Add New Address
       </h2>
 
@@ -274,14 +274,14 @@ const AddressForm = () => {
         <div className="flex justify-end items-center gap-[11px] mt-[4px]">
           <button
             type="submit"
-            className="h-[39px] px-[32px] rounded-[4px] bg-[#FF482E] text-white text-[14px] font-light hover:bg-[#D42020] transition-colors"
+            className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light hover:bg-danger transition-colors"
           >
             {loading ? "Saving..." : "Save Address"}
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className="h-[39px] px-[32px] rounded-[4px] bg-white border border-[#ebebeb] text-[#333333] text-[14px] font-light hover:border-[#FF482E] transition-colors"
+            className="h-[39px] px-[32px] rounded-[4px] bg-white border border-line text-text-secondary text-[14px] font-light hover:border-confirmation transition-colors"
           >
             Cancel
           </button>

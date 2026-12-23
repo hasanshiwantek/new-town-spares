@@ -19,7 +19,7 @@ const ChargeCurrencyNote = ({
       : "";
 
   return (
-    <p className="mt-2 text-[12px] text-[#757575] text-right">
+    <p className="mt-2 text-[12px] text-text-subtle text-right">
       *You will be charged and invoiced {amount} ({currency}) for this order.
     </p>
   );

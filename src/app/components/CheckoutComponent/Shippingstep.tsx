@@ -39,17 +39,30 @@ import {
 import MultiAddressShipping from "./MultiAddressShipping";
 import ShipToSingleAddressModal from "./ShipToSingleAddressModal";
 
+// "US" → "United States"; anything not a country code is shown as given
+const countryNameOf = (code?: string) => {
+  const value = String(code ?? "").trim();
+  if (!/^[A-Za-z]{2}$/.test(value)) return value;
+  try {
+    return (
+      new Intl.DisplayNames(["en"], { type: "region" }).of(
+        value.toUpperCase(),
+      ) || value
+    );
+  } catch {
+    return value;
+  }
+};
+
 const rateRowCls = (selected: boolean, enabled: boolean) =>
   cn(
     "flex items-center gap-4 px-5 py-[14px] transition-colors",
-    enabled
-      ? "cursor-pointer hover:bg-line"
-      : "cursor-not-allowed opacity-50",
+    enabled ? "cursor-pointer hover:bg-line" : "cursor-not-allowed opacity-50",
     selected && "bg-line",
   );
 
 const rateRadioCls =
-  "appearance-none shrink-0 w-[24px] h-[24px] rounded-full border border-line-radio bg-white checked:border-2 checked:border-confirmation checked:bg-confirmation checked:shadow-[inset_0_0_0_4px_var(--card-bg)]";
+  "appearance-none shrink-0 w-[24px] h-[24px] rounded-full border border-border-muted bg-white checked:border-2 checked:border-confirmation checked:bg-confirmation checked:shadow-[inset_0_0_0_4px_white]";
 
 interface ShippingStepProps {
   register: UseFormRegister<any>;
@@ -232,6 +245,8 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     const rate = rates.find(
       (r: any) => r.service_type === dest.selectedShippingMethod,
     );
+    // console.log("rates", rates, rate);
+
     return rate || null;
   };
 
@@ -382,73 +397,83 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   if (isCompleted && !isActive) {
     if (isMultiAddress) {
       return (
-        <div className="flex items-start justify-between">
-          <div className="space-y-6">
-            {/* Destinations list — pass from parent */}
-            {completedDestinations?.map((dest: any, index: number) => {
-              const grouped: Record<string, number> = {};
-              dest.allocatedItems?.forEach((slot: string) => {
-                const id = slot.split("-")[0];
-                grouped[id] = (grouped[id] || 0) + 1;
-              });
-              // ✅ Rate find karo
-              const rate = getDestRate(dest);
-              const rateLabel = rate
-                ? rate.is_fedex
-                  ? `${rate.service_name}`
-                  : rate.display_name
-                : dest.selectedShippingMethod || "";
-              return (
-                <div key={dest.id} className="space-y-1">
-                  <p className="font-bold text-gray-800 text-base">
-                    Destination #{index + 1}
-                  </p>
-                  {dest.address && (
-                    <>
-                      <p className="text-sm text-gray-600">
-                        {dest.address.firstName} {dest.address.lastName}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {dest.address.address1}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {dest.address.city && `${dest.address.city}, `}
-                        {dest.address.state && `${dest.address.state}, `}
-                        {dest.address.country}
-                        {dest.address.zip && ` ${dest.address.zip}`}
-                      </p>
-                    </>
-                  )}
-                  <p className="text-sm text-gray-600 mt-2">
-                    {dest.allocatedItems?.length} Items
+        <div className="space-y-3">
+          {/* On the step's heading row (the step container is relative) */}
+          <button
+            type="button"
+            onClick={onEdit}
+            className="absolute top-6 right-6 text-[13px] text-text-secondary hover:text-confirmation"
+          >
+            Edit
+          </button>
+          {completedDestinations?.map((dest: any, index: number) => {
+            const grouped: Record<string, number> = {};
+            dest.allocatedItems?.forEach((slot: string) => {
+              const id = slot.split("-")[0];
+              grouped[id] = (grouped[id] || 0) + 1;
+            });
+            const itemCount = dest.allocatedItems?.length ?? 0;
+            const rate = getDestRate(dest);
+            const rateLabel = rate
+              ? rate.is_fedex
+                ? `FedEx (${rate.service_name})`
+                : rate.display_name || rate.service_name
+              : "";
+            const a = dest.address;
+            const street = [a?.address1, a?.address2]
+              .filter((s) => String(s ?? "").trim())
+              .join(", ");
+            const region = [a?.city, a?.state, countryNameOf(a?.country)]
+              .filter((s) => String(s ?? "").trim())
+              .join(", ");
+            return (
+              <div
+                key={dest.id}
+                className="border border-card-border rounded-md bg-white p-3"
+              >
+                <p className="font-semibold text-[14px] text-text-secondary">
+                  Destination #{index + 1}
+                </p>
+                {a && (
+                  <div className="mt-3 text-[12px] leading-[1.5] text-text-primary">
+                    <p>
+                      {a.firstName} {a.lastName}
+                    </p>
+                    {street && <p>{street}</p>}
+                    <p>
+                      {region}
+                      {a.zip ? ` ${a.zip}` : ""}
+                    </p>
+                  </div>
+                )}
+                <div className="mt-3 pt-3 border-t border-card-border">
+                  <p className="font-semibold text-[14px] text-text-secondary">
+                    {itemCount} {itemCount === 1 ? "Item" : "Items"}
                   </p>
                   {Object.entries(grouped).map(([itemId, count]) => {
                     const item = cart.find((c: any) => String(c.id) === itemId);
                     return item ? (
-                      <p key={itemId} className="text-xs text-gray-600">
-                        {count} x {item.name}
+                      <p
+                        key={itemId}
+                        className="mt-1 text-[12px] text-text-primary"
+                      >
+                        <span className="font-semibold text-text-secondary">
+                          {count} x
+                        </span>{" "}
+                        {item.name}
                       </p>
                     ) : null;
                   })}
-                  {/* {dest.selectedShippingMethod && (
-                    <div className="mt-1">
-                      <p className="text-xs text-gray-600">{rateLabel}</p>
-                      <p className="text-xs text-gray-600 ml-2">
-                        {formatRate(rate ?? { total_charge: 0, currency: getBaseCurrency() })}
-                      </p>
-                    </div>
-                  )} */}
                 </div>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="text-[13px] text-text-secondary hover:text-confirmation shrink-0"
-          >
-            Edit
-          </button>
+                {rate && (
+                  <div className="mt-3 pt-3 border-t border-card-border text-[13px] text-text-secondary">
+                    {rateLabel}
+                    <span className="ml-2">{formatRate(rate)}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       );
     }
@@ -525,20 +550,20 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               : "Shipping Address"}
           </h3>
           {/* temperary comment */}
-          {/* {cart?.reduce((sum, item) => sum + (item.quantity || 1), 0) > 1 && (
+          {cart?.reduce((sum, item) => sum + (item?.quantity || 1), 0) > 1 && (
             <button
               type="button"
               onClick={() => {
                 if (isMultiAddress) {
                   setShowSingleAddressModal(true);
                 } else {
-                  localStorage.removeItem(CHECKOUT_STORAGE_KEY);
+                  // localStorage.removeItem(CHECKOUT_STORAGE_KEY);
                   dispatch(setIsMultiAddress(true));
                 }
-                dispatch(removeShippingRate()).finally(() => {
-                  dispatch(fetchShippingRate({}));
-                  dispatch(resetShippingRates());
-                });
+                // dispatch(removeShippingRate()).finally(() => {
+                //   dispatch(fetchShippingRate({}));
+                //   dispatch(resetShippingRates());
+                // });
               }}
               className="text-[13px] text-text-secondary hover:underline font-normal"
             >
@@ -546,7 +571,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 ? "Ship to a single address"
                 : "Ship to multiple addresses"}
             </button>
-          )} */}
+          )}
         </div>
         {!isMultiAddress &&
           auth?.isAuthenticated &&
@@ -1069,7 +1094,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                       </div>
                     ))
                   : shippingRates?.map((rate, i) => {
-
                       return (
                         <label
                           key={`${rate.method_id}-${rate.service_type}`}

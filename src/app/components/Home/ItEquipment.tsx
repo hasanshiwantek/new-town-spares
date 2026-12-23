@@ -36,9 +36,9 @@ const ItEquipment: React.FC = () => {
       <h2 className="h1-lg leading-tight mb-10">
         We're Expert In New & Refurbished
         <br className="hidden xl:block" /> IT{" "}
-        <span className="!text-[#F15939]">Equipment </span>
+        <span className="!text-brand-orange">Equipment </span>
         And
-        <span className="!text-[#F15939]"> Solutions.</span>
+        <span className="!text-brand-orange"> Solutions.</span>
       </h2>
 
       {/* Content Grid */}
@@ -53,7 +53,7 @@ const ItEquipment: React.FC = () => {
               } border-b`}
             >
               <h3 className="h2-32px-medium mb-2">{service.title}</h3>
-              <p className="h3-regular text-[#666666]">{service.description}</p>
+              <p className="h3-regular text-text-muted-dark">{service.description}</p>
             </div>
           ))}
         </div>

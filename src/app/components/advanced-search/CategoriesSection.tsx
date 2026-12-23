@@ -44,7 +44,7 @@ const CategoriesSection = ({ categories }: { categories: any[] }) => {
             <React.Fragment key={cat.slug || i}>
               <Link
                 href={pathHref("/", cat?.slug)}
-                className="text-[#333333] underline hover:text-black"
+                className="text-text-secondary underline hover:text-black"
               >
                 {cat.name}
               </Link>

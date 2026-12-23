@@ -46,7 +46,7 @@ export default function CategoryFilter({
                   ${
                     isActive
                       ? "font-bold text-black"
-                      : "text-[#333333] hover:bg-gray-100"
+                      : "text-text-secondary hover:bg-gray-100"
                   }`}
               >
                 {cat.name}
@@ -64,7 +64,7 @@ export default function CategoryFilter({
                 >
                   {/* <ChevronDown
                     size={18}
-                    className={`text-[#4A4A4A] transform transition-transform duration-300 ${
+                    className={`text-text-body transform transition-transform duration-300 ${
                       isExpanded ? "rotate-180" : "rotate-0"
                     }`}
                   /> */}

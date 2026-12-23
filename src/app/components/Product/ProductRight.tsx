@@ -64,8 +64,8 @@ const ProductRight = ({
       <aside className="product-right w-full mt-3 [grid-area:buy]">
         {/* Top: Price, Stock, Quantity, Add to Cart */}
         {availableForSale ? (
-          <div className="border border-[#ebebeb] w-full p-7 ">
-            <div className="text-[20px] font-semibold text-[#FF482E] mb-[16px]">
+          <div className="border border-line w-full p-7 ">
+            <div className="text-[20px] font-semibold text-confirmation mb-[16px]">
               {price > 0 && (
                 <ProductPrice
                   price={price}
@@ -75,18 +75,18 @@ const ProductRight = ({
                 />
               )}
             </div>
-            <p className="text-[#333] text-[14px] mt-[8px] font-light">
+            <p className="text-text-secondary text-[14px] mt-[8px] font-light">
               {stockStatusText}
             </p>
 
             {!canPurchase && (
-              <p className="mt-4 text-[#333] text-[14px] font-light">
+              <p className="mt-4 text-text-secondary text-[14px] font-light">
                 {PURCHASING_DISABLED_MESSAGE}.
               </p>
             )}
             {canPurchase && (
             <div className="mt-4 flex flex-col gap-2 items-start">
-              <label className="text-[#333] text-[13px] mb-1 font-light">
+              <label className="text-text-secondary text-[13px] mb-1 font-light">
                 Quantity:
               </label>
               <input
@@ -100,7 +100,7 @@ const ProductRight = ({
                     setQuantity(val === "" ? "" : Number(val));
                   }
                 }}
-                className="font-bold! w-[50px] h-[40px] text-center text-[14px] border border-[#ebebeb] rounded bg-white text-[#000000] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="font-bold! w-[50px] h-[40px] text-center text-[14px] border border-line rounded bg-white text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Quantity"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -157,7 +157,7 @@ const ProductRight = ({
                     .finally(() => setIsAdding(false));
                 }}
                 disabled={disabledAddToCart || isAdding}
-                className="w-full mt-8 py-3 bg-[#F15939] hover:bg-[#4d2017] text-white text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-[#F15939]"
+                className="w-full mt-8 py-3 bg-brand-orange hover:bg-brand-brown text-white text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-brand-orange"
               >
                 ADD TO CART
               </button>
@@ -167,7 +167,7 @@ const ProductRight = ({
           <div className="border border-gray-300 rounded-lg w-full p-7 ">
             <Link
               href={callForPricingTel}
-              className="w-full block text-center py-3 bg-[#F15939] hover:bg-[#e04d2e] text-white font-semibold text-[15px] transition-colors"
+              className="w-full block text-center py-3 bg-brand-orange hover:bg-brand-orange-deep text-white font-semibold text-[15px] transition-colors"
             >
               CALL FOR PRICE
             </Link>
@@ -181,14 +181,14 @@ const ProductRight = ({
         )}
 
         {/* Expert Team Support */}
-        <div className="border border-[#ebebeb] w-full mt-6 p-7 hidden min-[801px]:block">
-          <p className="text-center text-[#888888] text-[15px] leading-[22.5px] font-normal uppercase tracking-wide">
+        <div className="border border-line w-full mt-6 p-7 hidden min-[801px]:block">
+          <p className="text-center text-text-gray-light text-[15px] leading-[22.5px] font-normal uppercase tracking-wide">
             Expert Team Support
           </p>
           <div className="w-full flex gap-2 justify-between items-center flex-nowrap mt-4">
             <a
               href="mailto:support@newtownspares.com"
-              className="px-[6px] py-[5px] bg-[#2c2d2c] text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Email
             </a>
@@ -196,7 +196,7 @@ const ProductRight = ({
               href={`https://wa.me/${CONTACT_INFO.phone.number}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-[#2c2d2c] text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               WhatsApp
             </a>
@@ -204,18 +204,18 @@ const ProductRight = ({
               href=""
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-[#2c2d2c] text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Teams
             </a>
           </div>
-          <p className="text-center text-[#333]! text-[14px]! mt-4">
+          <p className="text-center text-text-secondary! text-[14px]! mt-4">
             <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
           </p>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="w-full mt-4 py-3 bg-white border border-[#333333] text-[#333] font-normal text-[14px] hover:bg-[#333] hover:text-white transition-colors"
+            className="w-full mt-4 py-3 bg-white border border-text-secondary text-text-secondary font-normal text-[14px] hover:bg-text-secondary hover:text-white transition-colors"
           >
             Request A Bulk Quote
           </button>
