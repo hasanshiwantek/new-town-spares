@@ -1955,6 +1955,7 @@ const CheckoutForm = () => {
           shippingFormData: {
             email,
             isMultiAddress: true,
+            orderComment: values.orderComment || "",
             shippingDestinations,
           },
           billingFormData: billingFields,
