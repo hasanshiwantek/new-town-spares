@@ -22,7 +22,11 @@ import {
   FaCcMastercard,
   FaCcStripe,
   FaCcVisa,
+  FaEnvelope,
+  FaPrint,
 } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import useContactInfo from "@/hooks/useContactInfo";
 interface ProductRightProps {
   product: ProductInfoSource;
   quantity: number | string;
@@ -43,6 +47,7 @@ const ProductRight = ({
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const dispatch = useAppDispatch();
   const { allowed: canPurchase } = useAllowPurchasing();
+  const { email } = useContactInfo();
   const {
     id,
     productName,
@@ -162,6 +167,33 @@ const ProductRight = ({
                 ADD TO CART
               </button>
             )}
+
+           <div className="flex items-center  mt-4">
+  <Button
+    type="button"
+    variant="ghost"
+    size="icon"
+     onClick={() => {
+    if (email.href) window.location.href = email.href;
+  }}
+  aria-label="Email"
+  disabled={!email.href}
+    className="h-9 w-9 hover:text-orange-500!"
+  >
+    <FaEnvelope  className="h-6! w-6! shrink-0  "/>
+  </Button>
+
+  <Button
+    type="button"
+    variant="ghost"
+    size="icon"
+    onClick={() => window.print()}
+    aria-label="Print"
+    className="h-11 w-11 hover:text-orange-500!"
+  >
+   <FaPrint className="h-6! w-6! shrink-0  " />
+  </Button>
+</div>
           </div>
         ) : (
           <div className="border border-gray-300 rounded-lg w-full p-7 ">

@@ -134,6 +134,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
           </div>
         )}
 
+
       </div>
 
       {/* Totals */}
