@@ -17,6 +17,7 @@ import {
   deleteCart,
   fetchCartList,
   updateCart,
+  updateCustomItem,
 } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
@@ -32,6 +33,11 @@ import {
   removeShippingRate,
   resetShippingRates,
 } from "@/redux/slices/shippingSlice";
+
+// A draft's custom product has no cart row: it goes by its order line
+const getQtyKey = (item: any): string =>
+  item.isCustom ? `custom-${item.orderItemId}` : item.cartItemId;
+
 const CartList = () => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts.items);
@@ -88,10 +94,12 @@ const CartList = () => {
   }, [cart]);
 
   const handleQtyCommit = (item: any) => {
-    const id = item.cartItemId;
-    const qtyError = getQtyError(quantities[id], item);
+    const id = getQtyKey(item);
+    // Nothing typed yet: the quantity it has
+    const entered = quantities[id] ?? item.quantity;
+    const qtyError = getQtyError(entered, item);
     if (qtyError) errorMessage(qtyError);
-    const newQty = clampQty(quantities[id], item);
+    const newQty = clampQty(entered, item);
 
     if (newQty === Number(item.quantity)) {
       setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
@@ -100,15 +108,19 @@ const CartList = () => {
 
     setQuantities((prev) => ({ ...prev, [id]: newQty }));
     setUpdatingQty(id);
-    dispatch(
-      updateCart({
-        id,
-        data: {
-          quantity: newQty,
-        },
-      }),
-    )
-      .unwrap()
+    const update = item.isCustom
+      ? dispatch(
+          updateCustomItem({ orderItemId: item.orderItemId, quantity: newQty }),
+        ).unwrap()
+      : dispatch(
+          updateCart({
+            id,
+            data: {
+              quantity: newQty,
+            },
+          }),
+        ).unwrap();
+    update
       .then(() => {
         removeLocalShipping();
         return dispatch(fetchCartList());
@@ -140,11 +152,11 @@ const CartList = () => {
         type="number"
         min={getMinQty(item)}
         value={
-          quantities[item.cartItemId] === undefined
+          quantities[getQtyKey(item)] === undefined
             ? item.quantity
-            : quantities[item.cartItemId]
+            : quantities[getQtyKey(item)]
         }
-        onChange={(e) => handleChange(item.cartItemId, e.target.value)}
+        onChange={(e) => handleChange(getQtyKey(item), e.target.value)}
         onKeyDown={handleQtyKeyDown}
         onBlur={() => handleQtyCommit(item)}
         className="w-[50px] h-[40px] text-center py-2 outline-none !text-[15px] !font-bold text-[#333333] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -356,9 +368,7 @@ const CartList = () => {
                       <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
                         Quantity
                       </span>
-                      <span className="text-[15px] font-bold text-[#333333]">
-                        {item.quantity}
-                      </span>
+                      {qtyInput(item)}
                     </div>
 
                     <div className="flex items-center gap-3 py-1">
@@ -395,9 +405,7 @@ const CartList = () => {
                   {formatDraftAmount(item.price, 1, item.currencyCode)}
                 </p>
 
-                <p className="text-center text-[15px] font-bold text-[#333333]">
-                  {item.quantity}
-                </p>
+                <div className="flex justify-center">{qtyInput(item)}</div>
 
                 <div className="flex items-center justify-end">
                   <strong className="text-[14px] font-bold text-[#333333]">

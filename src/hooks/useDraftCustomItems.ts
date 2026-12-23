@@ -8,7 +8,7 @@ import { useCallback } from "react";
 const NO_ITEMS: DraftCustomItem[] = [];
 
 // A draft order's custom products (cart/list `draftCustomItems`): shown after
-// the cart's products, with no image, quantity change or remove. Empty for a
+// the cart's products, with no image or remove (only the quantity can change). Empty for a
 // normal cart.
 export function useDraftCustomItems() {
   return useAppSelector(

@@ -146,6 +146,26 @@ export const updateCart = createAsyncThunk(
     }
   },
 );
+
+// A draft's custom product: only its quantity can change (at least 1)
+export const updateCustomItem = createAsyncThunk(
+  "cart/updateCustomItem",
+  async (
+    { orderItemId, quantity }: { orderItemId: number; quantity: number },
+    { rejectWithValue },
+  ) => {
+    try {
+      const response = await axiosInstance.put(
+        `web/cart/update-custom-item/${orderItemId}`,
+        { quantity },
+      );
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || error.message);
+    }
+  },
+);
+
 export const fetchOrderDetails = createAsyncThunk(
   "cart/fetchOrderDetails",
   async ({ orderId }: { orderId: any }, thunkAPI) => {
@@ -313,6 +333,18 @@ const cartsSlice = createSlice({
         state.loading = false;
       })
       .addCase(updateCart.rejected, (state, action) => {
+        state.loading = false;
+        state.error = rejectedMessage(action, "Failed to update cart");
+      })
+
+      // update a custom product
+      .addCase(updateCustomItem.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(updateCustomItem.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(updateCustomItem.rejected, (state, action) => {
         state.loading = false;
         state.error = rejectedMessage(action, "Failed to update cart");
       })
