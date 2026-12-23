@@ -144,7 +144,7 @@ const AddressModal: React.FC<{
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-[13px] text-gray-700 mb-1 block">
-                First Name
+                First Name <span className="text-red-500">*</span>
               </label>
               <Input
                 value={value.firstName}
@@ -160,7 +160,7 @@ const AddressModal: React.FC<{
             </div>
             <div>
               <label className="text-[13px] text-gray-700 mb-1 block">
-                Last Name
+                Last Name <span className="text-red-500">*</span>
               </label>
               <Input
                 value={value.lastName}
@@ -197,7 +197,7 @@ const AddressModal: React.FC<{
           </div>
           <div>
             <label className="text-[13px] text-gray-700 mb-1 block">
-              Address Line 1
+              Address Line 1 <span className="text-red-500">*</span>
             </label>
             <Input
               value={value.address1}
@@ -222,7 +222,9 @@ const AddressModal: React.FC<{
             />
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">City</label>
+            <label className="text-[13px] text-gray-700 mb-1 block">
+              City <span className="text-red-500">*</span>
+            </label>
             <Input
               value={value.city}
               onChange={(e) => {
@@ -246,7 +248,7 @@ const AddressModal: React.FC<{
                     </div> */}
           <div>
             <label className="text-[13px] text-gray-700 mb-1 block">
-              Country
+              Country <span className="text-red-500">*</span>
             </label>
             <Select
               value={value.country}
@@ -328,7 +330,7 @@ const AddressModal: React.FC<{
             </div>
             <div>
               <label className="text-[13px] text-gray-700 mb-1 block">
-                Postal Code
+                Postal Code <span className="text-red-500">*</span>
               </label>
               <Input
                 value={value.zip}

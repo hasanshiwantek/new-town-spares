@@ -992,6 +992,7 @@ const CheckoutForm = () => {
           currency: chargeCurrency,
           selectedCurrency: orderCurrency,
           newsletter: data.newsletter || false,
+              orderPlaceCountry:    orderPlaceCountry,
           // ✅ Multi destination array
           isMultiAddress: true,
           destinations: destinations.map((dest) => {
