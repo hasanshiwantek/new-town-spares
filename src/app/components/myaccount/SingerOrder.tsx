@@ -24,6 +24,16 @@ import {
   paymentInstructionsOf,
   paymentLabel,
 } from "./helpers/OrderDetails";
+import {
+  fetchOrderRefunds,
+  fetchReturnForm,
+  formatOrderAmount,
+  OrderRefunds,
+  ReturnForm,
+} from "@/lib/api/returns";
+import RefundList from "./RefundList";
+import ReturnItemsModal from "./ReturnItemsModal";
+import Link from "next/link";
 interface OrderData {
   id: number;
   orderNumber: string;
@@ -106,6 +116,33 @@ const SingleOrder = () => {
   const [paymentInstructions, setPaymentInstructions] = useState<string | null>(
     null,
   );
+  // GET web/returns/order/{n}: the "Return Items" button shows only when
+  // isReturnable. GET web/refunds/order/{n}: refunded amount and each refund.
+  const [returnForm, setReturnForm] = useState<ReturnForm | null>(null);
+  const [refunds, setRefunds] = useState<OrderRefunds | null>(null);
+  const [returnModalOpen, setReturnModalOpen] = useState(false);
+  const [returnSubmitted, setReturnSubmitted] = useState(false);
+
+  const loadReturnForm = React.useCallback(() => {
+    if (!orderNumber) return;
+    fetchReturnForm(orderNumber)
+      .then(setReturnForm)
+      .catch(() => setReturnForm(null)); // no button: the order still shows
+  }, [orderNumber]);
+
+  useEffect(() => {
+    if (!orderNumber) return;
+    fetchOrderRefunds(orderNumber)
+      .then(setRefunds)
+      .catch(() => setRefunds(null));
+  }, [orderNumber]);
+
+  // Returns are offered on Completed orders only: no form request otherwise
+  const orderStatus = order?.status;
+  useEffect(() => {
+    if (orderStatus === "Completed") loadReturnForm();
+    else setReturnForm(null);
+  }, [orderStatus, loadReturnForm]);
   // The invoices endpoint takes the order's database id, not its order number
   const handlePrint = async (orderId: number | undefined) => {
     if (!orderId) {
@@ -538,6 +575,19 @@ const SingleOrder = () => {
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </span>
           </div>
+          {refunds && Number(refunds.refundedAmount) > 0 && (
+            <div className={summaryRow}>
+              <span>Refunded:</span>
+              <span className="float-right">
+                -
+                {formatOrderAmount(
+                  refunds.refundedAmount,
+                  refunds.currencyCode,
+                  refunds.currencySymbol,
+                )}
+              </span>
+            </div>
+          )}
 
           <button
             className="mt-[5px] w-full bg-white text-[#333333] border border-[#ebebeb] rounded-[4px] h-[39px] text-[14px]"
@@ -545,8 +595,61 @@ const SingleOrder = () => {
           >
             Print Invoice
           </button>
+          {/* Completed orders with something left to return */}
+          {order.status === "Completed" && returnForm?.isReturnable && (
+            <button
+              className="mt-[7px] w-full bg-card-bg text-text-secondary border border-line rounded-[4px] h-[39px] text-[14px] hover:border-confirmation hover:text-confirmation"
+              onClick={() => setReturnModalOpen(true)}
+            >
+              Return Items?
+            </button>
+          )}
+          {returnSubmitted && (
+            <p className="mt-[7px] text-[13px] leading-[19.5px] text-text-secondary">
+              Your return request was sent.{" "}
+              <Link href="/my-account/returns" className="underline">
+                View your returns
+              </Link>
+            </p>
+          )}
         </div>
       </div>
+
+      {/* Refunds */}
+      {refunds && refunds.refunds?.length > 0 && (
+        <section className="mt-[21px] border border-line bg-card-bg">
+          <div className="p-[21px] border-b border-line flex flex-wrap items-baseline justify-between gap-[11px]">
+            <h5 className="text-[15px] leading-[18px] text-text-secondary">
+              Refunds
+            </h5>
+            <span className="text-[14px] leading-[21px] text-text-secondary">
+              Total refunded:{" "}
+              <span className="font-semibold">
+                {formatOrderAmount(
+                  refunds.refundedAmount,
+                  refunds.currencyCode,
+                  refunds.currencySymbol,
+                )}
+              </span>
+            </span>
+          </div>
+          <RefundList
+            refunds={refunds.refunds}
+            currencyCode={refunds.currencyCode}
+            currencySymbol={refunds.currencySymbol}
+          />
+        </section>
+      )}
+
+      <ReturnItemsModal
+        isOpen={returnModalOpen}
+        onClose={() => setReturnModalOpen(false)}
+        orderNumber={order.orderNumber || orderNumber}
+        onSuccess={() => {
+          setReturnSubmitted(true);
+          loadReturnForm(); // quantities left (or the button goes)
+        }}
+      />
     </div>
   );
 };
