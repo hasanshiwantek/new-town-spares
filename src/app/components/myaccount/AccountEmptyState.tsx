@@ -1,5 +1,5 @@
 const AccountEmptyState = ({ message }: { message: string }) => (
-  <div className="max-w-[800px] mx-auto bg-[#dfdfdf] text-[#666666] rounded-[4px] py-[11px] px-[16px] flex items-center gap-[16px]">
+  <div className="max-w-[800px] mx-auto bg-surface-pale text-text-muted-dark rounded-[4px] py-[11px] px-[16px] flex items-center gap-[16px]">
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="25"

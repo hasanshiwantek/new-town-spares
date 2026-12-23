@@ -47,20 +47,20 @@ const ProductMiddle = ({ product }: any) => {
       <div>
         <div className="flex flex-col gap-1">
           {/* <h6 className="h6-regular">{product?.brand?.name}</h6> */}
-          <h1 className="font-light text-[20px] leading-[24px] tracking-[0.0075em] text-[#333333]">
+          <h1 className="font-light text-[20px] leading-[24px] tracking-[0.0075em] text-text-secondary">
             {productName}
           </h1>
 
-          <p className="text-[14px] leading-[21px] text-[#333333] mt-1">
+          <p className="text-[14px] leading-[21px] text-text-secondary mt-1">
             Brand:{" "}
             <Link href={brandUrl || "#"}>{hasBrand ? brandName : "N/A"}</Link>
           </p>
-          <p className="text-[14px] leading-[21px] text-[#333333]">
+          <p className="text-[14px] leading-[21px] text-text-secondary">
             SKU: <span>{sku || "N/A"}</span>
           </p>
 
           {/* Rating & Reviews */}
-          <div className="flex flex-wrap items-center gap-2 text-[14px] leading-[21px] text-[#333333]">
+          <div className="flex flex-wrap items-center gap-2 text-[14px] leading-[21px] text-text-secondary">
             <>
               <button
                 type="button"
@@ -78,16 +78,16 @@ const ProductMiddle = ({ product }: any) => {
           {availableForSale ? (
             <div className="hidden min-[1261px]:flex flex-col items-start">
               {hasMsrp && (
-                <p className="text-[15px] text-[#333333]">
+                <p className="text-[15px] text-text-secondary">
                   Price:{" "}
                   <ProductPrice
                     price={msrp}
                     inline={true}
-                    className="text-[15px]! text-[#333333]"
+                    className="text-[15px]! text-text-secondary"
                   />
                 </p>
               )}
-              <h2 className="text-[20px] text-[#FF482E]">
+              <h2 className="text-[20px] text-confirmation">
                 {price > 0 && (
                   <ProductPrice
                     price={price}
@@ -98,7 +98,7 @@ const ProductMiddle = ({ product }: any) => {
                 )}
               </h2>
               {savings > 0 && (
-                <p className="text-[15px] text-[#CC0000]">
+                <p className="text-[15px] text-danger-deep">
                   You save{" "}
                   <ProductPrice
                     price={savings}
@@ -113,15 +113,15 @@ const ProductMiddle = ({ product }: any) => {
             <div className="flex flex-col items-start">
               <Link
                 href={callForPricingTel}
-                className=" py-[6px] px-[20px] bg-[#F15939] hover:bg-[#e04d2e] text-white font-light text-[18px] tracking-wide transition-colors"
+                className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
                 CALL FOR PRICE
               </Link>
             </div>
           )}
           {/* {availableForSale && (
-            <div className="mt-3 text-[14px] leading-[21px] text-[#121e4d]">
-              <span className="inline-flex items-center align-middle gap-[3.5px] rounded-[7px] bg-[#E2E2FF] text-[#4242CF] text-[14px] leading-[21px] font-normal py-[1.75px] px-[7px] mr-2 whitespace-nowrap">
+            <div className="mt-3 text-[14px] leading-[21px] text-navy-dark">
+              <span className="inline-flex items-center align-middle gap-[3.5px] rounded-[7px] bg-indigo-tint text-indigo text-[14px] leading-[21px] font-normal py-[1.75px] px-[7px] mr-2 whitespace-nowrap">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="w-[14px] h-[14px] shrink-0"
@@ -148,7 +148,7 @@ const ProductMiddle = ({ product }: any) => {
         <div className="mt-6 hidden min-[801px]:grid grid-cols-1 sm:grid-cols-2 border border-gray-200 overflow-hidden bg-white">
           {/* Free Shipping */}
           <div className="pl-3 pr-8 py-3.5 flex flex-col justify-center border-b sm:border-b-0 sm:border-r border-gray-200">
-            <span className="flex items-center text-[16px] font-medium leading-[21px] text-[#333333]">
+            <span className="flex items-center text-[16px] font-medium leading-[21px] text-text-secondary">
               {/* Tick Icon, tick is #333333, bg none, size bardha di but text align with tick */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -167,13 +167,13 @@ const ProductMiddle = ({ product }: any) => {
               <span className="leading-none">Free Shipping</span>
             </span>
             {/* Text below, right-aligned with the above */}
-            <span className="text-[14px] font-normal leading-[21px] text-[#808080] ml-[24px]">
+            <span className="text-[14px] font-normal leading-[21px] text-text-gray ml-[24px]">
               Upto 10 LBS
             </span>
           </div>
           {/* Best Price */}
           <div className="pl-3 pr-8 py-3.5 flex flex-col justify-center border-b sm:border-b-0 border-gray-200">
-            <span className="flex items-center text-[16px] font-medium leading-[21px] text-[#333333]">
+            <span className="flex items-center text-[16px] font-medium leading-[21px] text-text-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-7 h-7 mr-2 -ml-[2px]"
@@ -190,13 +190,13 @@ const ProductMiddle = ({ product }: any) => {
               </svg>
               <span className="leading-none">Best Price</span>
             </span>
-            <span className="text-[14px] font-normal leading-[21px] text-[#808080] ml-[24px]">
+            <span className="text-[14px] font-normal leading-[21px] text-text-gray ml-[24px]">
               Guarantee
             </span>
           </div>
           {/* Customer Help */}
           <div className="pl-3 pr-8 py-3.5 flex flex-col justify-center border-t  border-r border-gray-200">
-            <span className="flex items-center text-[16px] font-medium leading-[21px] text-[#333333]">
+            <span className="flex items-center text-[16px] font-medium leading-[21px] text-text-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-7 h-7 mr-2 -ml-[2px]"
@@ -213,13 +213,13 @@ const ProductMiddle = ({ product }: any) => {
               </svg>
               <span className="leading-none">Customer Help</span>
             </span>
-            <span className="text-[14px] font-normal leading-[21px] text-[#808080] ml-[24px]">
+            <span className="text-[14px] font-normal leading-[21px] text-text-gray ml-[24px]">
               <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
             </span>
           </div>
           {/* Secure Payment */}
           <div className="pl-3 pr-8 py-3.5 flex flex-col justify-center border-t border-gray-200">
-            <span className="flex items-center text-[16px] font-medium leading-[21px] text-[#333333]">
+            <span className="flex items-center text-[16px] font-medium leading-[21px] text-text-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-7 h-7 mr-2 -ml-[2px]"
@@ -236,14 +236,14 @@ const ProductMiddle = ({ product }: any) => {
               </svg>
               <span className="leading-none">Secure Payment</span>
             </span>
-            <span className="text-[14px] font-normal leading-[21px] text-[#808080] ml-[24px]">
+            <span className="text-[14px] font-normal leading-[21px] text-text-gray ml-[24px]">
               Method
             </span>
           </div>
         </div>
       </div>
       {/* Note with icon and text side by side */}
-      <div className="mt-6 bg-[#F5F5F5] px-[20px] py-[10px] hidden min-[801px]:flex items-center">
+      <div className="mt-6 bg-surface-muted px-[20px] py-[10px] hidden min-[801px]:flex items-center">
         {/* Icon 34x42 with color #333333 */}
         <svg
           version="1.1"
@@ -270,7 +270,7 @@ const ProductMiddle = ({ product }: any) => {
           />
         </svg>
         {/* Text */}
-        <p className="ml-5 text-[11.2px] text-[#333333]">
+        <p className="ml-5 text-[11.2px] text-text-secondary">
           All Business Entities, Corporations, Public &amp; Private School
           Systems, Governmental Organizations, Colleges, Universities &amp;
           Libraries are welcome to submit purchase orders.

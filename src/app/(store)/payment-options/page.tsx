@@ -36,7 +36,7 @@ const Page = () => {
         {/* Sidebar (Sticky) */}
         <div className="w-full lg:w-[28%] xl:w-[23.6%] 2xl:w-[412px]">
           <div className="border rounded-xl sticky top-8">
-            <div className="bg-[#F5F6FA] p-[1.25rem] border-b rounded-t-xl">
+            <div className="bg-page-bg-cool p-[1.25rem] border-b rounded-t-xl">
               <h2 className="h3-secondary">Services</h2>
             </div>
 
@@ -45,7 +45,7 @@ const Page = () => {
                 <li>
                   <Link
                     href="#affirm"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Affirm
                   </Link>
@@ -53,7 +53,7 @@ const Page = () => {
                 <li>
                   <Link
                     href="#stripe"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Stripe
                   </Link>
@@ -61,7 +61,7 @@ const Page = () => {
                 <li>
                   <Link
                     href="#google-pay"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Google Pay
                   </Link>
@@ -69,7 +69,7 @@ const Page = () => {
                 <li>
                   <Link
                     href="#wire-transfer"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Wire Transfer
                   </Link>
@@ -77,7 +77,7 @@ const Page = () => {
                 <li>
                   <Link
                     href="#net-terms"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Net Terms
                   </Link>
@@ -90,16 +90,16 @@ const Page = () => {
         {/* Content (8/10) */}
         <div className="w-full lg:w-[68%] xl:w-[72.2%] 2xl:w-[1260px] px-[3%] md:px-[2.5%] xl:px-[2%] 2xl:px-[24px]">
           {/* Page Heading */}
-          <h2 className="h1-secondary-medium mb-2 text-[#4A4A4A]">
+          <h2 className="h1-secondary-medium mb-2 text-text-body">
             Payment Options
           </h2>
-          <p className="h4-regular text-[#666666] mb-6">
+          <p className="h4-regular text-text-muted-dark mb-6">
             Last Updated: May 26, 2025
           </p>
 
           {/* Section:Options For Payment */}
           <section>
-            <h3 className="h2-medium text-[#4A4A4A] mb-3 ">
+            <h3 className="h2-medium text-text-body mb-3 ">
               Options for Payment
             </h3>
             <p className="h5-regular leading-[28px] mb-4">
@@ -111,7 +111,7 @@ const Page = () => {
 
           {/* Section: Affirm*/}
           <section id="affirm" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]" id="easy-return">
+            <h3 className="h2-medium mb-3 text-text-body" id="easy-return">
               1. Affirm
             </h3>
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">
@@ -125,7 +125,7 @@ const Page = () => {
 
           {/* Section: Stripe */}
           <section id="stripe" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]" id="easy-return">
+            <h3 className="h2-medium mb-3 text-text-body" id="easy-return">
               2. Stripe
             </h3>
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">
@@ -139,7 +139,7 @@ const Page = () => {
 
           {/* Section: G-Pay */}
           <section id="google-pay" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]" id="easy-return">
+            <h3 className="h2-medium mb-3 text-text-body" id="easy-return">
               3. Google Pay
             </h3>
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">
@@ -153,7 +153,7 @@ const Page = () => {
 
           {/* Section: WireTransfer */}
           <section id="wire-transfer" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]" id="easy-return">
+            <h3 className="h2-medium mb-3 text-text-body" id="easy-return">
               4. Wire Transfer
             </h3>
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">
@@ -167,7 +167,7 @@ const Page = () => {
 
           {/* Section: Net Terms */}
           <section id="net-terms" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]" id="easy-return">
+            <h3 className="h2-medium mb-3 text-text-body" id="easy-return">
               5. Net Terms
             </h3>
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">

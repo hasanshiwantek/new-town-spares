@@ -112,15 +112,15 @@ const Cart = () => {
           <div className=" hidden md:flex text-[13px]">
             <Link
               href="/"
-              className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[13px] underline"
+              className="hover:text-brand-orange transition-colors mx-1 text-text-secondary text-[13px] underline"
             >
               Home
             </Link>
             <span className="mx-4">/</span>
-            <span className="mx-1 text-[#333333] text-[13px]">Your Cart</span>
+            <span className="mx-1 text-text-secondary text-[13px]">Your Cart</span>
           </div>
 
-          <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
+          <p className="text-text-secondary text-[28px] leading-[33.6px] font-normal my-[26.25px]">
             Your Cart (
             {cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0}{" "}
             items)
@@ -140,7 +140,7 @@ const Cart = () => {
               <div className="flex justify-center sm:justify-end mt-[21px]">
                 <Link
                   href="/auth/login"
-                  className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[14px] underline"
+                  className="hover:text-brand-orange transition-colors mx-1 text-text-secondary text-[14px] underline"
                 >
                   Sign in to save your cart
                 </Link>{" "}

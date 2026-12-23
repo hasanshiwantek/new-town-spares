@@ -53,10 +53,10 @@ export default function PriceFilter({ filters, setFilters }: Props) {
               <button
                 type="button"
                 onClick={() => handleRangeClick(min, max)}
-                className={`w-full text-left text-[#333333] text-[13px] transition-colors ${
+                className={`w-full text-left text-text-secondary text-[13px] transition-colors ${
                   isActive
                     ? "font-semibold text-black"
-                    : "hover:text-[#FD5430]"
+                    : "hover:text-brand-primary"
                 }`}
               >
                 {formatPrice(min)} - {formatPrice(max)}

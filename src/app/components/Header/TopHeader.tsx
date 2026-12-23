@@ -10,7 +10,7 @@ const TopHeader = () => {
   const languages = ["English", "Français", "Español"];
 
   return (
-    <header className="bg-[#484848] py-2 px-[7%] font-josh text-sm text-white border-b">
+    <header className="bg-surface-graphite py-2 px-[7%] font-josh text-sm text-white border-b">
       <div className="w-full flex flex-col md:flex-row items-center justify-between gap-2">
         {/* Left: Flags + Text */}
         <div className="flex items-center space-x-2 md:space-x-3">

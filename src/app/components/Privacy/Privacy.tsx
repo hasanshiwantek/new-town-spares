@@ -34,7 +34,7 @@ const Privacy = () => {
         {/* Sidebar */}
         <div className="w-full lg:w-[28%] xl:w-[23.6%] 2xl:w-[412px] ">
           <div className="border rounded-xl sticky top-8">
-            <div className="bg-[#F5F6FA] p-[1.25rem] border-b rounded-t-xl">
+            <div className="bg-page-bg-cool p-[1.25rem] border-b rounded-t-xl">
               <h2 className="h3-secondary">Services</h2>
             </div>
             <div className="p-[1.25rem] overflow-y-auto max-h-[90vh]">
@@ -42,7 +42,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#data-collection"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Transparent Data Collection
                   </Link>
@@ -50,7 +50,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#personal-data"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Utilization of Personal Data
                   </Link>
@@ -58,7 +58,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#phone-policy"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Mobile/ Phone Number Policy
                   </Link>
@@ -66,7 +66,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#sharing-personal-data"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Sharing and Protecting Personal Data
                   </Link>
@@ -74,7 +74,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#secure-your-data"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Secure Your Data
                   </Link>
@@ -82,7 +82,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#control-over-your-personal-data"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Giving You Control Over Your Personal Data
                   </Link>
@@ -90,7 +90,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#protecting-children-privacy"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Protecting Children's Privacy
                   </Link>
@@ -98,7 +98,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#update-to-privacy-policy"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Updates to the Privacy Policy
                   </Link>
@@ -106,7 +106,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#put-your-privacy-first"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     We Put Your Privacy First
                   </Link>
@@ -114,7 +114,7 @@ const Privacy = () => {
                 <li>
                   <Link
                     href="#connect-with-us"
-                    className="hover:text-[#F15939] transition-colors duration-200"
+                    className="hover:text-brand-orange transition-colors duration-200"
                   >
                     Connect with Us
                   </Link>
@@ -126,7 +126,7 @@ const Privacy = () => {
 
         {/* Content */}
         <div className="w-full lg:w-[68%] xl:w-[72.2%] 2xl:w-[1260px] px-[3%] md:px-[2.5%] xl:px-[2%] 2xl:px-[24px]">
-          <h2 className="h1-secondary-medium mb-2 text-[#4A4A4A]">
+          <h2 className="h1-secondary-medium mb-2 text-text-body">
             Privacy Policy
           </h2>
           <p className="h5-regular leading-[28px] mb-4">
@@ -136,7 +136,7 @@ const Privacy = () => {
 
           {/* Section: Transparent Data Collection */}
           <section id="data-collection" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Transparent Data Collection
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -152,7 +152,7 @@ const Privacy = () => {
 
           {/* Section: Utilization of Personal Data */}
           <section id="personal-data" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Utilization of Personal Data
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -165,7 +165,7 @@ const Privacy = () => {
 
           {/* Section: Mobile/ Phone Number Policy */}
           <section id="phone-policy" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Mobile/ Phone Number Policy
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -178,7 +178,7 @@ const Privacy = () => {
 
           {/* Section: Sharing and Protecting Personal Data */}
           <section id="sharing-personal-data" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Sharing and Protecting Personal Data
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -192,7 +192,7 @@ const Privacy = () => {
 
           {/* Section: Secure Your Data */}
           <section id="secure-your-data" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">Secure Your Data</h3>
+            <h3 className="h2-medium mb-3 text-text-body">Secure Your Data</h3>
             <p className="h5-regular leading-[28px] mb-6">
               We take data security seriously, employing physical,
               administrative, and technical safeguards to protect your
@@ -206,7 +206,7 @@ const Privacy = () => {
             id="control-over-your-personal-data"
             className="scroll-mt-28"
           >
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Giving You Control Over Your Personal Data
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -218,7 +218,7 @@ const Privacy = () => {
 
           {/* Section: Protecting Children's Privacy */}
           <section id="protecting-children-privacy" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Protecting Children's Privacy
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -230,7 +230,7 @@ const Privacy = () => {
 
           {/* Section: Updates to the Privacy Policy */}
           <section id="update-to-privacy-policy" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               Updates to the Privacy Policy
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -242,7 +242,7 @@ const Privacy = () => {
 
           {/* Section: We Put Your Privacy First */}
           <section id="put-your-privacy-first" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">
+            <h3 className="h2-medium mb-3 text-text-body">
               We Put Your Privacy First
             </h3>
             <p className="h5-regular leading-[28px] mb-6">
@@ -254,7 +254,7 @@ const Privacy = () => {
 
           {/* Section: Connect with Us */}
           <section id="connect-with-us" className="scroll-mt-28">
-            <h3 className="h2-medium mb-3 text-[#4A4A4A]">Connect with Us</h3>
+            <h3 className="h2-medium mb-3 text-text-body">Connect with Us</h3>
             <p className="h5-regular leading-[28px] mb-6">
               If you have any questions or concerns about our privacy practices,
               you can reach us via:

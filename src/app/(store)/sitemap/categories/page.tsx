@@ -13,7 +13,7 @@ const CategoryList: React.FC<{ categories: any[] }> = ({ categories }) => {
         <li key={cat.slug}>
           <Link
             href={pathHref("/", cat?.slug)}
-            className="text-[#33333] text-[14px] underline"
+            className="text-text-secondary text-[14px] underline"
           >
             {cat.name}
           </Link>
@@ -32,11 +32,11 @@ export default async function SitemapPage() {
   );
   return (
     <main className="w-full max-w-[1170px] font-roboto mx-auto mt-8 lg:px-6 xl:px-4">
-      <h1 className="text-[28px] text-[#333333] mb-6">Sitemap</h1>
+      <h1 className="text-[28px] text-text-secondary mb-6">Sitemap</h1>
       {/* Categories */}
       {categories?.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-[22px] text-[#333333] mb-2">• Categories</h2>
+          <h2 className="text-[22px] text-text-secondary mb-2">• Categories</h2>
           <CategoryList categories={categories} />
         </section>
       )}

@@ -82,7 +82,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
     <span
       role="status"
       aria-label="Updating shipping"
-      className="inline-block h-4 w-4 align-middle rounded-full border-2 border-gray-300 border-t-[#FF482E] animate-spin"
+      className="inline-block h-4 w-4 align-middle rounded-full border-2 border-gray-300 border-t-confirmation animate-spin"
     />
   );
   // ✅ Redux se destinations lo
@@ -183,23 +183,23 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           onClose={() => setShowSingleAddressModal(false)}
         />
       )}
-      <div className="bg-white border border-[#ebebeb] rounded-[4px] h-fit sticky top-9">
-        <div className="flex items-center justify-between p-[19.5px] border-b border-[#ebebeb]">
-          <h2 className="text-[15px] text-[#333333]">Order Summary Multi-Address</h2>
+      <div className="bg-white border border-line rounded-[4px] h-fit sticky top-9">
+        <div className="flex items-center justify-between p-[19.5px] border-b border-line">
+          <h2 className="text-[15px] text-text-secondary">Order Summary Multi-Address</h2>
           <Link
             href="/cart"
-            className="text-[13px] text-[#333333] hover:underline"
+            className="text-[13px] text-text-secondary hover:underline"
           >
             Edit Cart
           </Link>
         </div>
 
-        <div className="text-[13px] text-[#333333] px-[19.5px] pt-[19.5px]">
+        <div className="text-[13px] text-text-secondary px-[19.5px] pt-[19.5px]">
           {cartItemCount} Item{cartItemCount !== 1 ? "s" : ""}
         </div>
 
         {/* Cart Items */}
-        <div className="space-y-4 max-h-[400px] overflow-y-auto p-[19.5px] border-b border-[#ebebeb]">
+        <div className="space-y-4 max-h-[400px] overflow-y-auto p-[19.5px] border-b border-line">
           <div className="space-y-0 px-6">
             {visibleItems.map((item) => {
               const primaryImage =
@@ -220,10 +220,10 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                     />
                   </div>
                   <div className="flex-1 flex min-w-0 gap-4">
-                    <p className="flex-1 text-[13px] leading-[19.5px] text-[#333333]">
+                    <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
                       {item.quantity} x {item.name}
                     </p>
-                    <p className="text-[13px] text-[#333333] whitespace-nowrap">
+                    <p className="text-[13px] text-text-secondary whitespace-nowrap">
                       {formatLine(item.price, item.quantity)}
                     </p>
                   </div>
@@ -282,7 +282,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
 
         {/* Coupon */}
         {!isOrderInfo && (
-          <div className="border-b border-[#ebebeb] px-[19.5px] py-[19.5px]">
+          <div className="border-b border-line px-[19.5px] py-[19.5px]">
             <button
               type="button"
               className="text-[13px] w-full text-left"
@@ -338,7 +338,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
 
         {/* Totals */}
         <div className="space-y-3 text-[13px] pt-[19.5px] px-[19.5px]">
-          <div className="flex justify-between text-[#333333]">
+          <div className="flex justify-between text-text-secondary">
             <span>Subtotal</span>
             <span>
               {amount((t) => t.exact.subtotal, subtotal)}
@@ -347,7 +347,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           {appliedCoupon && discountAmount > 0 && (
             <div className="mt-2">
               <div
-                className="flex text-[13px]  justify-between items-center text-[#545454] cursor-pointer select-none"
+                className="flex text-[13px]  justify-between items-center text-text-primary cursor-pointer select-none"
                 onClick={() => setDiscountOpen((prev) => !prev)}
               >
                 <span className="flex items-center gap-1 font-medium">
@@ -387,7 +387,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
               )}
             </div>
           )}
-          <div className="flex justify-between text-[#333333]">
+          <div className="flex justify-between text-text-secondary">
             <span>Shipping</span>
             <span>
               {shippingUpdating
@@ -400,12 +400,12 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
             </span>
           </div>
           {handling && !shippingUpdating && (
-            <div className="flex justify-between text-[#333333]">
+            <div className="flex justify-between text-text-secondary">
               <span>Handling Fee</span>
               <span>{formatShown(handling)}</span>
             </div>
           )}
-          <div className="flex justify-between text-[#333333]">
+          <div className="flex justify-between text-text-secondary">
             <span>Tax</span>
             <span>
               {amount((t) => t.exact.tax, tax)}
@@ -414,10 +414,10 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
         </div>
 
         {/* Total */}
-        <div className="flex flex-col py-[19.5px] px-[19.5px] mt-[19.5px] border-t border-[#ebebeb] text-[#333333]">
+        <div className="flex flex-col py-[19.5px] px-[19.5px] mt-[19.5px] border-t border-line text-text-secondary">
           <div className="flex justify-between items-center">
             <span className="text-[15px]">Total</span>
-            <span className="text-[30px] font-bold leading-none text-[#FF482E]">
+            <span className="text-[30px] font-bold leading-none text-confirmation">
               {shippingUpdating ? spinner : amount((t) => t.exact.total, finalTotal)}
             </span>
           </div>

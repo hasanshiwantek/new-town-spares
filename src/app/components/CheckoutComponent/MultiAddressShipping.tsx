@@ -136,7 +136,7 @@ const AddressModal: React.FC<{
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="border-none outline-none sm:max-w-[680px] max-h-[80vh] flex flex-col overflow-hidden bg-white py-[21px]! px-[24px]!">
         <DialogHeader className="shrink-0">
-          <DialogTitle className="text-[18px] mb-[21px] font-normal text-left text-[#333333]">
+          <DialogTitle className="text-[18px] mb-[21px] font-normal text-left text-text-secondary">
             Add Address
           </DialogTitle>
         </DialogHeader>
@@ -353,7 +353,7 @@ const AddressModal: React.FC<{
             <button
               type="button"
               onClick={handleSave}
-              className="h-[42px] px-[29.25px] uppercase bg-[#FD5430] text-[13px] text-white rounded-sm "
+              className="h-[42px] px-[29.25px] uppercase bg-brand-primary text-[13px] text-white rounded-sm "
             >
               Save Address
             </button>
@@ -410,11 +410,11 @@ const AllocateModal: React.FC<{
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="border-none outline-none sm:max-w-[680px] max-h-[80vh] flex flex-col gap-0 overflow-hidden bg-white p-0 rounded-[6px] shadow-[0_2px_12px_0_rgba(153,153,153,0.4)]">
         <div className="shrink-0 px-[24px] pt-[22px] pb-[13px]">
-          <h2 className="text-[18px] leading-[22.5px] font-normal text-left text-[#333333]">
+          <h2 className="text-[18px] leading-[22.5px] font-normal text-left text-text-secondary">
             Destination #{destIndex + 1}
           </h2>
           {currentDest?.address && (
-            <p className="text-[13px] leading-[16.25px] font-semibold text-[#292929] mt-[13px]">
+            <p className="text-[13px] leading-[16.25px] font-semibold text-text-dark mt-[13px]">
               {currentDest.address.firstName} {currentDest.address.lastName},{" "}
               {currentDest.address.address1},{" "}
               {currentDest.address.city && `${currentDest.address.city}, `}
@@ -426,7 +426,7 @@ const AllocateModal: React.FC<{
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-[24px] pt-[22px]">
           <div className="flex justify-between items-center mb-[13px]">
-            <span className="text-[13px] leading-[19.5px] text-[#333333]">
+            <span className="text-[13px] leading-[19.5px] text-text-secondary">
               {totalLeft} item{totalLeft !== 1 ? "s" : ""} left to allocate
             </span>
             <div className="flex gap-[20px]">
@@ -439,7 +439,7 @@ const AllocateModal: React.FC<{
                   });
                   setQuantities(c);
                 }}
-                className="text-[13px] leading-[19.5px] text-[#333333] hover:text-[#FF482E]"
+                className="text-[13px] leading-[19.5px] text-text-secondary hover:text-confirmation"
               >
                 Clear all
               </button>
@@ -452,13 +452,13 @@ const AllocateModal: React.FC<{
                   });
                   setQuantities(a);
                 }}
-                className="text-[13px] leading-[19.5px] text-[#333333] hover:text-[#FF482E]"
+                className="text-[13px] leading-[19.5px] text-text-secondary hover:text-confirmation"
               >
                 Select all items left
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-[1fr_90px_95px] min-[551px]:grid-cols-[1fr_154px_154px] border-y border-[#e1e6eb] text-[13px] leading-[19.5px] font-semibold text-[#333333]">
+          <div className="grid grid-cols-[1fr_90px_95px] min-[551px]:grid-cols-[1fr_154px_154px] border-y border-slate-line text-[13px] leading-[19.5px] font-semibold text-text-secondary">
             <div className="p-[13px]">Item</div>
             <div className="p-[13px] text-right">Left to allocate</div>
             <div className="p-[13px] text-right">Quantity</div>
@@ -466,7 +466,7 @@ const AllocateModal: React.FC<{
           {/* Only items this address can still take: one fully allocated to
               other addresses has nothing left here, so it isn't listed */}
           {allocatableItems.length === 0 && (
-            <p className="p-[13px] text-[13px] text-[#757575] border-b border-[#e1e6eb]">
+            <p className="p-[13px] text-[13px] text-text-subtle border-b border-slate-line">
               All items are allocated to other destinations.
             </p>
           )}
@@ -478,7 +478,7 @@ const AllocateModal: React.FC<{
             return (
               <div
                 key={String(item.id)}
-                className="grid grid-cols-[1fr_90px_95px] min-[551px]:grid-cols-[1fr_154px_154px] border-b border-[#e1e6eb] items-center"
+                className="grid grid-cols-[1fr_90px_95px] min-[551px]:grid-cols-[1fr_154px_154px] border-b border-slate-line items-center"
               >
                 <div className="p-[13px] flex items-center gap-[13px]">
                   {img ? (
@@ -490,11 +490,11 @@ const AllocateModal: React.FC<{
                   ) : (
                     <div className="w-[47px] h-[39px] bg-gray-100 flex-shrink-0" />
                   )}
-                  <span className="text-[13px] leading-[19.5px] font-medium text-[#556273]">
+                  <span className="text-[13px] leading-[19.5px] font-medium text-slate">
                     {item.name}
                   </span>
                 </div>
-                <div className="p-[13px] text-right text-[13px] text-[#333333]">
+                <div className="p-[13px] text-right text-[13px] text-text-secondary">
                   {left}
                 </div>
                 <div className="p-[13px] flex justify-end">
@@ -513,7 +513,7 @@ const AllocateModal: React.FC<{
                         [String(item.id)]: v,
                       }));
                     }}
-                    className="w-[77px] h-[45px] border border-[#ebebeb] rounded-[4px] text-right px-[10px] text-[13px] text-[#333333]"
+                    className="w-[77px] h-[45px] border border-line rounded-[4px] text-right px-[10px] text-[13px] text-text-secondary"
                   />
                 </div>
               </div>
@@ -524,7 +524,7 @@ const AllocateModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[42px] px-[29.25px] text-[13px] uppercase text-[#333333] rounded-[3px]"
+            className="h-[42px] px-[29.25px] text-[13px] uppercase text-text-secondary rounded-[3px]"
           >
             Cancel
           </button>
@@ -540,7 +540,7 @@ const AllocateModal: React.FC<{
               onClose();
             }}
             className={`h-[42px] px-[29.25px] text-[13px] uppercase rounded-[3px] text-white ${
-              anySelected ? "bg-[#F15B3A]" : "bg-[#cccccc]"
+              anySelected ? "bg-brand-orange-alt" : "bg-border-light"
             }`}
           >
             Allocate
@@ -815,18 +815,18 @@ const MultiAddressShipping = ({
     <div className="space-y-[13px]">
       {/* Allocation status */}
       {unallocatedCount > 0 ? (
-        <div className="flex items-center gap-[10px] bg-[#f5f5f5] rounded-[4px] px-[19.5px] py-[13px] text-[13px] leading-[19.5px] text-[#333333]">
-          <Info size={20} className="text-white fill-[#5f5f5f] flex-shrink-0" />
+        <div className="flex items-center gap-[10px] bg-surface-muted rounded-[4px] px-[19.5px] py-[13px] text-[13px] leading-[19.5px] text-text-secondary">
+          <Info size={20} className="text-white fill-icon-gray flex-shrink-0" />
           <span>
             {unallocatedCount} item{unallocatedCount > 1 ? "s" : ""} left to
             allocate
           </span>
         </div>
       ) : (
-        <div className="flex items-center gap-[10px] bg-[#d3f5d9] rounded-[4px] px-[19.5px] py-[13px] text-[13px] leading-[19.5px] text-[#004d0d]">
+        <div className="flex items-center gap-[10px] bg-success-tint-soft rounded-[4px] px-[19.5px] py-[13px] text-[13px] leading-[19.5px] text-success-dark">
           <CheckCircle2
             size={20}
-            className="text-white fill-[#004d0d] flex-shrink-0"
+            className="text-white fill-success-dark flex-shrink-0"
           />
           <span>All items are allocated.</span>
         </div>
@@ -841,10 +841,10 @@ const MultiAddressShipping = ({
         return (
           <div
             key={dest.id}
-            className="border border-[#e1e6eb] rounded-[4px] p-[13px]"
+            className="border border-slate-line rounded-[4px] p-[13px]"
           >
             <div className="flex items-center justify-between mb-[19.5px]">
-              <h4 className="text-[16.25px] leading-[20.3px] font-bold text-[#292929]">
+              <h4 className="text-[16.25px] leading-[20.3px] font-bold text-text-dark">
                 Destination #{index + 1}
               </h4>
               <button
@@ -864,7 +864,7 @@ const MultiAddressShipping = ({
                         ]),
                       )
                 }
-                className="text-[#999999] hover:text-[#333333]"
+                className="text-text-disabled hover:text-text-secondary"
               >
                 <X size={20} />
               </button>
@@ -872,7 +872,7 @@ const MultiAddressShipping = ({
             <div className="space-y-[19.5px]">
               {dest.address ? (
                 <div className="flex items-start gap-[13px]">
-                  <p className="text-[13px] leading-[19.5px] text-[#333333]">
+                  <p className="text-[13px] leading-[19.5px] text-text-secondary">
                     {dest.address.firstName} {dest.address.lastName},{" "}
                     {dest.address.address1},{" "}
                     {dest.address.city && `${dest.address.city}, `}
@@ -883,20 +883,20 @@ const MultiAddressShipping = ({
                   <button
                     type="button"
                     onClick={() => openAddressModal(dest.id, dest.address!)}
-                    className="text-[#999] fill-[#999] shrink-0"
+                    className="text-text-disabled fill-text-disabled shrink-0"
                   >
                     <HiPencil size={16} />
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-4">
-                  <span className="text-[13px] leading-[19.5px] font-bold text-[#292929]">
+                  <span className="text-[13px] leading-[19.5px] font-bold text-text-dark">
                     No shipping address entered
                   </span>
                   <button
                     type="button"
                     onClick={() => openAddressModal(dest.id)}
-                    className="text-[13px] leading-[19.5px] hover:text-[#F15B3A]"
+                    className="text-[13px] leading-[19.5px] hover:text-brand-orange-alt"
                   >
                     Enter shipping address
                   </button>
@@ -909,14 +909,14 @@ const MultiAddressShipping = ({
                     <div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-[16px]">
-                          <span className="text-[13px] leading-[19.5px] font-bold text-[#292929]">
+                          <span className="text-[13px] leading-[19.5px] font-bold text-text-dark">
                             {totalAllocatedSlots} item
                             {totalAllocatedSlots > 1 ? "s" : ""} allocated
                           </span>
                           <button
                             type="button"
                             onClick={() => dispatch(toggleShowItems(dest.id))}
-                            className="flex items-center gap-[4px] text-[13px] leading-[19.5px] text-[#333333] hover:text-[#F15B3A]"
+                            className="flex items-center gap-[4px] text-[13px] leading-[19.5px] text-text-secondary hover:text-brand-orange-alt"
                           >
                             {dest.showItems ? "Hide items" : "Show items"}
                             {dest.showItems ? (
@@ -932,7 +932,7 @@ const MultiAddressShipping = ({
                             setEditingDestId(dest.id);
                             setAllocateModalOpen(true);
                           }}
-                          className="text-[13px] leading-[19.5px] hover:text-[#F15B3A]"
+                          className="text-[13px] leading-[19.5px] hover:text-brand-orange-alt"
                         >
                           Reallocate items
                         </button>
@@ -946,7 +946,7 @@ const MultiAddressShipping = ({
                             return item ? (
                               <p
                                 key={itemId}
-                                className="text-[13px] leading-[19.5px] text-[#333333]"
+                                className="text-[13px] leading-[19.5px] text-text-secondary"
                               >
                                 {count} x {item.name}
                               </p>
@@ -957,7 +957,7 @@ const MultiAddressShipping = ({
                     </div>
                   ) : (
                     <div className="flex items-center gap-4">
-                      <span className="text-[13px] leading-[19.5px] font-bold text-[#292929]">
+                      <span className="text-[13px] leading-[19.5px] font-bold text-text-dark">
                         No item allocated
                       </span>
                       <button
@@ -966,7 +966,7 @@ const MultiAddressShipping = ({
                           setEditingDestId(dest.id);
                           setAllocateModalOpen(true);
                         }}
-                        className="text-[13px] leading-[19.5px] text-[#F15B3A]"
+                        className="text-[13px] leading-[19.5px] text-brand-orange-alt"
                       >
                         Allocate items
                       </button>
@@ -975,7 +975,7 @@ const MultiAddressShipping = ({
 
                   {totalAllocatedSlots > 0 && (
                     <div>
-                      <h5 className="text-[13px] leading-[19.5px] font-bold text-[#292929] mb-[9.75px]">
+                      <h5 className="text-[13px] leading-[19.5px] font-bold text-text-dark mb-[9.75px]">
                         Shipping Method
                       </h5>
                       {/* <div className="space-y-2">
@@ -1003,7 +1003,7 @@ const MultiAddressShipping = ({
                           ))}
                         </div>
                       ) : activeRates.length === 0 ? (
-                        <p className="text-[13px] text-[#d32f2f]">
+                        <p className="text-[13px] text-danger-dark">
                           No shipping methods are available for this address.
                           Please check the address or choose another one.
                         </p>
@@ -1022,7 +1022,7 @@ const MultiAddressShipping = ({
                             return (
                               <label
                                 key={rate.service_type}
-                                className="flex items-center gap-2 text-[13px] text-[#333333] cursor-pointer"
+                                className="flex items-center gap-2 text-[13px] text-text-secondary cursor-pointer"
                               >
                                 <input
                                   type="radio"
@@ -1040,7 +1040,7 @@ const MultiAddressShipping = ({
                                       }),
                                     )
                                   }
-                                  className="accent-[#F15B3A]"
+                                  className="accent-brand-orange-alt"
                                 />
                                 <span className="flex-1 items-center text-[13px] leading-[19.5px] font-normal">
                                   {/* e.g. "FedEx (FedEx Ground®)", "Flat rate" */}
@@ -1048,7 +1048,7 @@ const MultiAddressShipping = ({
                                     rate.displayName ||
                                     rate.service_name}
                                 </span>
-                                <span className="text-[13px] font-medium text-[#292929]">
+                                <span className="text-[13px] font-medium text-text-dark">
                                   {Number(rate.total_charge) === 0
                                     ? "Free"
                                     : formatRate(rate)}
@@ -1072,7 +1072,7 @@ const MultiAddressShipping = ({
           type="button"
           disabled={!lastDestComplete}
           onClick={handleAddDestination}
-          className="rounded-sm border border-gray-300 hover:border-red-600 transition-colors bg-white text-[#556273] text-[13px] font-normal px-[29.25px] py-[13px] uppercase"
+          className="rounded-sm border border-gray-300 hover:border-red-600 transition-colors bg-white text-slate text-[13px] font-normal px-[29.25px] py-[13px] uppercase"
         >
           ADD NEW DESTINATION
         </button>
@@ -1091,7 +1091,7 @@ const MultiAddressShipping = ({
           rows={2}
           value={orderComment}
           onChange={(e) => dispatch(setOrderComment(e.target.value))}
-          className="w-full border border-[#ebebeb] rounded-[4px] p-3 !text-[13px] resize-none max-h-[45px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-300 focus-visible:border-orange-500"
+          className="w-full border border-line rounded-[4px] p-3 !text-[13px] resize-none max-h-[45px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-300 focus-visible:border-orange-500"
         />
       </div>
 
@@ -1106,7 +1106,7 @@ const MultiAddressShipping = ({
           }
         }}
         disabled={!canContinue}
-        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-[var(--primary-color)] text-white cursor-pointer hover:opacity-90" : "bg-[#ebebeb] text-white cursor-not-allowed"}`}
+        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-[var(--primary-color)] text-white cursor-pointer hover:opacity-90" : "bg-line text-white cursor-not-allowed"}`}
       >
         CONTINUE
       </button>

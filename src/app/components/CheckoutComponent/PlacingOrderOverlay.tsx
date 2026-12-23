@@ -21,11 +21,11 @@ const PlacingOrderOverlay = () => {
       aria-live="polite"
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center gap-4 bg-white/85 backdrop-blur-[2px]"
     >
-      <span className="h-12 w-12 animate-spin rounded-full border-4 border-[#e5e5e5] border-t-[#FF482E]" />
-      <p className="text-lg font-semibold text-[#333333]">
+      <span className="h-12 w-12 animate-spin rounded-full border-4 border-card-border border-t-confirmation" />
+      <p className="text-lg font-semibold text-text-secondary">
         Placing your order...
       </p>
-      <p className="text-sm text-[#666666]">
+      <p className="text-sm text-text-muted-dark">
         Please don&apos;t refresh or close this page.
       </p>
     </div>

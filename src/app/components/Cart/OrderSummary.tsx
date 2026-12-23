@@ -371,24 +371,24 @@ const OrderSummary = () => {
   return (
     <div className="shadow-[0_0_1px_0_rgba(0,0,0,0.5)] 2xl:w-full">
       <div className="p-[21px]">
-        <div className="flex justify-between items-center py-[14px] border-b border-[#ebebeb]">
-          <span className="text-[14px] font-bold text-[#333333]">
+        <div className="flex justify-between items-center py-[14px] border-b border-line">
+          <span className="text-[14px] font-bold text-text-secondary">
             Total Items:
           </span>
-          <span className="text-[14px] text-[#333333]">{totalItems}</span>
+          <span className="text-[14px] text-text-secondary">{totalItems}</span>
         </div>
 
-        <div className="flex justify-between items-center py-[14px] border-b border-[#ebebeb]">
-          <span className="text-[14px] font-bold text-[#333333]">
+        <div className="flex justify-between items-center py-[14px] border-b border-line">
+          <span className="text-[14px] font-bold text-text-secondary">
             Subtotal:
           </span>
-          <span className="text-[14px] text-[#333333]">
+          <span className="text-[14px] text-text-secondary">
             {amount((t) => t.exact.subtotal, subtotal)}
           </span>
         </div>
 
         <div className="flex justify-between items-center py-[14px]">
-          <span className="text-[14px] font-bold text-[#333333]">
+          <span className="text-[14px] font-bold text-text-secondary">
             Shipping:
           </span>
           {shippingCostLoading || loadingDetectCountry || requoting ? (
@@ -403,7 +403,7 @@ const OrderSummary = () => {
             </span>
           ) : savedShippingRate ? (
             <button
-              // className="text-[14px] text-[#333333] underline hover:text-[#F15939] transition-colors"
+              // className="text-[14px] text-text-secondary underline hover:text-brand-orange transition-colors"
               className="text-[14px] text-orange-500 border-b border-orange-500 inline-block cursor-pointer"
               onClick={() => setShowShipping(!showShipping)}
             >
@@ -540,8 +540,8 @@ const OrderSummary = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full text-white bg-[#fd5430] !h-[42px] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer !text-[13px]"
-                // className="w-full md:w-[65%] p-2 border-b border-black  bg-[#D42020] text-white text-[14px] font-bold"
+                className="w-full text-white bg-brand-primary !h-[42px] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer !text-[13px]"
+                // className="w-full md:w-[65%] p-2 border-b border-black  bg-danger text-white text-[14px] font-bold"
               >
                 {loading ? "Loading..." : "Estimate Shipping"}
               </button>
@@ -580,7 +580,7 @@ const OrderSummary = () => {
                             }
                             className="mt-1"
                           />
-                          <div className="min-w-0 flex-1 flex items-center justify-between gap-3 text-[#545454] text-[14px] ">
+                          <div className="min-w-0 flex-1 flex items-center justify-between gap-3 text-text-primary text-[14px] ">
                             <div className="flex items-center gap-2 font-normal">
                               {rate.is_fedex && <span>FedEx</span>}
                               <span className="">
@@ -644,7 +644,7 @@ const OrderSummary = () => {
                     }}
                     disabled={shippingCostLoading}
                     className="w-full md:w-[68%] text-[18px] btn-primary"
-                    // className="w-full md:w-[65%] p-2 border-b border-black  bg-[#D42020] text-white text-[14px] font-bold"
+                    // className="w-full md:w-[65%] p-2 border-b border-black  bg-danger text-white text-[14px] font-bold"
                   >
                     {shippingCostLoading
                       ? "Loading..."
@@ -662,10 +662,10 @@ const OrderSummary = () => {
             <>
               <hr />
               <div className="flex justify-between items-center py-[14px]">
-                <span className="text-[14px] font-bold text-[#333333]">
+                <span className="text-[14px] font-bold text-text-secondary">
                   Handling Fee:
                 </span>
-                <span className="text-[14px] text-[#333333]">
+                <span className="text-[14px] text-text-secondary">
                   {formatShown(handlingFee)}
                 </span>
               </div>
@@ -677,7 +677,7 @@ const OrderSummary = () => {
           <>
             {/* Manual Discount */}
             <div className="flex justify-between py-[14px]">
-              <span className="text-[14px] font-bold text-[#393939]">
+              <span className="text-[14px] font-bold text-text-charcoal">
                 Manual Discount:
               </span>
               <span className="text-[14px] font-medium">
@@ -690,7 +690,7 @@ const OrderSummary = () => {
         <hr />
 
         <div className="flex justify-between items-center py-[14px]">
-          <span className="text-[14px] font-bold text-[#333333]">
+          <span className="text-[14px] font-bold text-text-secondary">
             {appliedCoupon
               ? couponLabel(appliedCoupon?.couponCode)
               : "Coupon Code:"}
@@ -733,12 +733,12 @@ const OrderSummary = () => {
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
               disabled={couponLoading}
-              className="flex-1 h-10 border border-gray-300 text-[14px] text-[#333333] rounded-none rounded-l!"
+              className="flex-1 h-10 border border-gray-300 text-[14px] text-text-secondary rounded-none rounded-l!"
             />
             <button
               type="submit"
               disabled={couponLoading}
-              className="text-[14px] text-white bg-[#F15939] border border-[#F15939] px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
+              className="text-[14px] text-white bg-brand-orange border border-brand-orange px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
             >
               {couponLoading ? "..." : "Apply"}
             </button>
@@ -748,18 +748,18 @@ const OrderSummary = () => {
         <hr />
         {/* {discountAmount > 0 && (
           <div className="flex justify-between items-center py-2">
-            <span className="text-[14px] text-[#333333]">Discount:</span>
-            <span className="text-[14px] text-[#333333] font-semibold">
+            <span className="text-[14px] text-text-secondary">Discount:</span>
+            <span className="text-[14px] text-text-secondary font-semibold">
               -${discountAmount.toFixed(2)}
             </span>
           </div>
         )} */}
 
         <div className="flex justify-between items-center py-[14px]">
-          <span className="text-[14px] font-bold text-[#333333]">
+          <span className="text-[14px] font-bold text-text-secondary">
             Grand total:
           </span>
-          <span className="text-[25px] leading-none text-[#333333] font-bold">
+          <span className="text-[25px] leading-none text-text-secondary font-bold">
             {requoting || shippingCostLoading || quoteLoading ? (
               // Shipping is being re-quoted or the backend is re-pricing the
               // cart: total isn't final yet
@@ -782,17 +782,17 @@ const OrderSummary = () => {
             type="button"
             disabled={shippingCostLoading || loadingDetectCountry || requoting}
             onClick={handleProceedToCheckout}
-            className="w-full h-[39px] bg-[#FF482E] hover:bg-[#e04f33] text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+            className="w-full h-[39px] bg-confirmation hover:bg-brand-orange-muted text-[14px] font-light text-white rounded-[4px] mt-2 transition"
           >
             Check out
           </button>
         ) : (
-          <p className="mt-2 text-center text-[14px] text-[#333333]">
+          <p className="mt-2 text-center text-[14px] text-text-secondary">
             {PURCHASING_DISABLED_MESSAGE}.
           </p>
         )}
 
-        {/* <p className="text-center text-[14px] text-[#333333] py-6">
+        {/* <p className="text-center text-[14px] text-text-secondary py-6">
           -- or use --
         </p>
 

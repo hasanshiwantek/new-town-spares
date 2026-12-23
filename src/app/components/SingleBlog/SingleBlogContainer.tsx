@@ -55,7 +55,7 @@ const SingleBlogContainer = ({ singleBlog }: SingleBlogContainerProps) => {
         itemType="https://schema.org/BlogPosting"
         className="w-full"
       >
-        <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-[#333333]">
+        <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-text-secondary">
           <Link href="/" className="underline">
             Home
           </Link>

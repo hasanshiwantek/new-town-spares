@@ -14,12 +14,12 @@ const ActionSuccess = () => {
 <main className="flex min-h-[300px] w-full flex-col">
   <div className="mx-auto flex w-full max-w-[1170px] flex-1 flex-col px-4 pt-8 lg:px-0">
     {/* Heading */}
-    <h1 className="mt-1 text-[32px] text-center font-light leading-tight text-[#333333]">
+    <h1 className="mt-1 text-[32px] text-center font-light leading-tight text-text-secondary">
       Your account has been created
     </h1>
 
     {/* Account Confirmation */}
-    <div className="mt-8 ml-16 flex w-full flex-col items-start gap-7 text-[#545454]">
+    <div className="mt-8 ml-16 flex w-full flex-col items-start gap-7 text-text-primary">
       <p className="text-[16px] font-light leading-relaxed">
         Thank you for creating your account at New Town Spares Inc. Your
         account details have been emailed to

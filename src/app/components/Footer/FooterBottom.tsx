@@ -91,9 +91,9 @@ const FooterBottom = () => {
   return (
     <React.Fragment>
       <div className="w-full">
-        <footer className="bg-[#333333] text-white w-full mx-auto">
+        <footer className="bg-text-secondary text-white w-full mx-auto">
           {/* 🔹 Newsletter Section */}
-          <section className="bg-[#2C2D2C] flex justify-center items-center h-auto min-h-[7.91rem]">
+          <section className="bg-surface-charcoal flex justify-center items-center h-auto min-h-[7.91rem]">
             <div
               className="
         w-full
@@ -104,7 +104,7 @@ const FooterBottom = () => {
                 <h3 className="text-[19px] text-white!">
                   Subscribe to our Newsletter
                 </h3>
-                <p className="text-[#FFFFFF]! text-[14px]">
+                <p className="text-white! text-[14px]">
                   Get the latest updates on new products and upcoming sales
                 </p>
               </div>
@@ -128,12 +128,12 @@ const FooterBottom = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email address"
-                  className=" w-[240px] md:h-[44px] lg:w-full px-4 py-3 border border-white font-normal! text-[#333] bg-white focus:outline-none text-sm md:text-base"
+                  className=" w-[240px] md:h-[44px] lg:w-full px-4 py-3 border border-white font-normal! text-text-secondary bg-white focus:outline-none text-sm md:text-base"
                 />
                 <button
                   type="submit"
                   disabled={newsletterLoading}
-                  className="btn-primary md:bg-[#FD5430]! rounded-none! h-[44px] text-[14px] font-light! px-4 py-3 hover:bg-[#FD5430]! text-white!"
+                  className="btn-primary md:bg-brand-primary! rounded-none! h-[44px] text-[14px] font-light! px-4 py-3 hover:bg-brand-primary! text-white!"
                 >
                   {newsletterLoading ? "Loading" : "Subscribe"}
                 </button>
@@ -340,7 +340,7 @@ const FooterBottom = () => {
           </section>
 
           {/* 🔹 Bottom Bar */}
-          <div className="text-[14px] flex items-center flex-wrap sm:flex-nowrap justify-between bg-[#2C2D2C] min-h-[4.5rem] px-[5%]">
+          <div className="text-[14px] flex items-center flex-wrap sm:flex-nowrap justify-between bg-surface-charcoal min-h-[4.5rem] px-[5%]">
             {/* Center Content */}
             <p className="text-white! text-center sm:text-left w-full">
               &copy; {new Date().getFullYear()} New Town Spares Inc.

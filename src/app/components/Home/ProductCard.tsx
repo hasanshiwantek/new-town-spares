@@ -75,7 +75,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <div className="bg-[#FFFFFF] border transition flex flex-col h-full p-[21px]">
+    <div className="bg-white border transition flex flex-col h-full p-[21px]">
       <Link href={productUrl}>
         <div className="relative w-full aspect-square">
           <Image
@@ -89,7 +89,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
       {/* Info Wrapper */}
       <div className="flex flex-col flex-1">
-        <p className="text-[14px] leading-[21px] text-[#333333] mb-2">
+        <p className="text-[14px] leading-[21px] text-text-secondary mb-2">
           <span
             className="font-bold "
           >
@@ -99,7 +99,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </p>
 
         <Link href={productUrl}>
-          <p className="text-[#212529] text-[15px] leading-[18px] font-normal mb-[7px] line-clamp-4 hover:text-[#D42020]">
+          <p className="text-text-dark-cool text-[15px] leading-[18px] font-normal mb-[7px] line-clamp-4 hover:text-danger">
             {productName}
           </p>
         </Link>
@@ -111,17 +111,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="flex flex-col items-start pb-[11px]">
               {hasMsrp ? (
                 <>
-                  <span className="text-[#333333] text-[14px] leading-[21px]">
+                  <span className="text-text-secondary text-[14px] leading-[21px]">
                     Price:{" "}
                     <span>
                       <ProductPrice
                         price={msrp}
                         inline={true}
-                        className="text-[15px]! text-[#333333]"
+                        className="text-[15px]! text-text-secondary"
                       />
                     </span>
                   </span>
-                  <span className="text-[20px] leading-[20px] font-light text-[#ff482e]">
+                  <span className="text-[20px] leading-[20px] font-light text-confirmation">
                     <ProductPrice
                       price={price}
                       inline={true}
@@ -131,7 +131,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   </span>
                 </>
               ) : (
-                <span className="text-[20px] leading-[20px] font-light text-[#ff482e]">
+                <span className="text-[20px] leading-[20px] font-light text-confirmation">
                   <ProductPrice
                     price={price}
                     inline={true}
@@ -145,7 +145,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="flex flex-col items-start mb-2">
               <Link
                 href={callForPricingTel}
-                className=" py-[6px] px-[20px] bg-[#F15939] hover:bg-[#e04d2e] text-white font-light text-[18px] tracking-wide transition-colors"
+                className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
                 CALL FOR PRICE
               </Link>
@@ -153,10 +153,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
 
           {/* Divider */}
-          <hr className="border-t border-[#ebebeb]" />
+          <hr className="border-t border-line" />
 
           {/* In Stock */}
-          <p className="text-[14px] text-[#333333] pt-[11px] mb-[10px]">
+          <p className="text-[14px] text-text-secondary pt-[11px] mb-[10px]">
             {stockStatusText}
           </p>
 
@@ -169,7 +169,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 value={quantity}
                 min={minQty}
                 onChange={handleQuantityChange}
-                className="w-12 h-[42px] border border-[#ebebeb] bg-white text-center text-[14px] text-[#333333] focus:outline-none focus:border-[#ff482e] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-12 h-[42px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
 
               <button
@@ -215,7 +215,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-[#ff482e] text-white text-[14px] font-light transition-colors hover:bg-[#D42020] disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-[#ff482e]"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 ADD TO CART
               </button>

@@ -10,7 +10,7 @@ const GlobalSupplier = () => {
           <div className="flex-1">
             <h2 className="h1-lg">
               A Global Leading{" "}
-              <span className="!text-[#F15939]">IT Supplier</span>
+              <span className="!text-brand-orange">IT Supplier</span>
               <br />
               Empowering Enterprise
               <br />
@@ -62,7 +62,7 @@ const GlobalSupplier = () => {
               <Link href={"/products"}>
               <button
                 type="button"
-                className="  md:[w-60%] xl:[w-80%] 2xl:[w-70%] lg:[w-80%] w-full      px-6 py-3 rounded-full h4-medium !text-white bg-[#F15939] border border-transparent hover:!border-[#F15939] hover:!bg-white hover:!text-[#F15939] whitespace-nowrap"
+                className="  md:[w-60%] xl:[w-80%] 2xl:[w-70%] lg:[w-80%] w-full      px-6 py-3 rounded-full h4-medium !text-white bg-brand-orange border border-transparent hover:!border-brand-orange hover:!bg-white hover:!text-brand-orange whitespace-nowrap"
                 >
                 Shop Now
               </button>

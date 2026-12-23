@@ -129,17 +129,17 @@ const BillingStep: React.FC<BillingStepProps> = ({
     return (
       <div className="flex items-start justify-between w-full">
         <div className="text-base text-gray-600">
-          <p className="font-medium text-[13px] text-[#545454]">
+          <p className="font-medium text-[13px] text-text-primary">
             {billingInfo?.firstName} {billingInfo?.lastName}
           </p>
-          <p className=" text-[#545454] text-[13px]">
+          <p className=" text-text-primary text-[13px]">
             {billingInfo?.company} {billingInfo?.phone}
           </p>
-          <p className=" text-[#545454] text-[13px]">
+          <p className=" text-text-primary text-[13px]">
             {billingInfo?.address1}{" "}
             {billingInfo?.address2 ? ` / ${billingInfo.address2}` : ""}
           </p>
-          <p className="text-[13px] text-[#545454]">
+          <p className="text-[13px] text-text-primary">
             {billingInfo?.city}, {billingInfo?.state} {billingInfo?.zip}{" "}
             {billingInfo?.country ? ` / ${billingInfo.country}` : ""}{" "}
           </p>
@@ -147,7 +147,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
         <button
           type="button"
           onClick={onEdit}
-          className="text-[13px] text-[#333333] hover:text-[#FF482E] shrink-0 max-md:absolute max-md:top-8 max-md:right-6"
+          className="text-[13px] text-text-secondary hover:text-confirmation shrink-0 max-md:absolute max-md:top-8 max-md:right-6"
         >
           Edit
         </button>
@@ -168,7 +168,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
           {/* Trigger */}
           <button
             type="button"
-            className="w-full  border border-[#cac9c9] px-3 py-3 text-left text-sm text-[#545454] bg-white flex justify-between items-center"
+            className="w-full  border border-border-soft px-3 py-3 text-left text-sm text-text-primary bg-white flex justify-between items-center"
             onClick={() => {
               setIsOpen(!isOpen);
             }}
@@ -201,7 +201,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
 
           {/* Dropdown List */}
           {isOpen && (
-            <div className="absolute z-50 w-full border border-[#cac9c9] bg-white shadow-lg max-h-72 overflow-y-auto">
+            <div className="absolute z-50 w-full border border-border-soft bg-white shadow-lg max-h-72 overflow-y-auto">
               {/* Default option */}
               <div
                 className="px-3 py-2 text-2xl hover:bg-gray-100 cursor-pointer"
@@ -247,19 +247,19 @@ const BillingStep: React.FC<BillingStepProps> = ({
                     onAddressSelect?.(item);
                   }}
                 >
-                  <p className="font-medium text-[13px] text-[#545454]">
+                  <p className="font-medium text-[13px] text-text-primary">
                     {item.firstName} {item.lastName}
                   </p>
-                  <p className=" text-[#545454] text-[13px]">
+                  <p className=" text-text-primary text-[13px]">
                     {item.companyName} {item.phone}
                   </p>
-                  <p className=" text-[#545454] text-[13px]">
+                  <p className=" text-text-primary text-[13px]">
                     {item.addressLine1} / {item.addressLine2}
                   </p>
-                  <p className="text-[13px] text-[#545454]">
+                  <p className="text-[13px] text-text-primary">
                     {item.city}, {item.state} {item.zip} / {item.country}
                   </p>
-                  <p className="text-[13px] text-[#545454]"></p>
+                  <p className="text-[13px] text-text-primary"></p>
                 </div>
               ))}
             </div>
@@ -272,14 +272,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
             <div className="flex flex-col">
               <label
                 htmlFor="billingFirstName"
-                className="text-[13px] font-medium mb-2 text-[#333333]"
+                className="text-[13px] font-medium mb-2 text-text-secondary"
               >
                 First Name
               </label>
               <Input
                 id="billingFirstName"
                 type="text"
-                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                   errors.billingFirstName ? "border-red-500" : ""
                 }`}
                 {...register("billingFirstName", {
@@ -296,14 +296,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
             <div className="flex flex-col">
               <label
                 htmlFor="billingLastName"
-                className="text-[13px] font-medium mb-2 text-[#333333]"
+                className="text-[13px] font-medium mb-2 text-text-secondary"
               >
                 Last Name
               </label>
               <Input
                 id="billingLastName"
                 type="text"
-                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                   errors.billingLastName ? "border-red-500" : ""
                 }`}
                 {...register("billingLastName", {
@@ -321,14 +321,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingCompany"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               Company Name <span className="text-gray-400">(Optional)</span>
             </label>
             <Input
               id="billingCompany"
               type="text"
-              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb]"
+              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line"
               {...register("billingCompany")}
             />
           </div>
@@ -336,14 +336,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingPhone"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               Phone Number <span className="text-gray-400">(Optional)</span>
             </label>
             <Input
               id="billingPhone"
               type="text"
-              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb]"
+              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line"
               {...register("billingPhone")}
             />
           </div>
@@ -351,14 +351,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingAddress1"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               Address Line 1
             </label>
             <Input
               id="billingAddress1"
               type="text"
-              className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+              className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                 errors.billingAddress1 ? "border-red-500" : ""
               }`}
               {...register("billingAddress1", {
@@ -375,14 +375,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingAddress2"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               Address Line 2 <span className="text-gray-400">(Optional)</span>
             </label>
             <Input
               id="billingAddress2"
               type="text"
-              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb]"
+              className="w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line"
               {...register("billingAddress2")}
             />
           </div>
@@ -390,14 +390,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingCity"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               City
             </label>
             <Input
               id="billingCity"
               type="text"
-              className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+              className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                 errors.billingCity ? "border-red-500" : ""
               }`}
               {...register("billingCity", {
@@ -414,7 +414,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
           <div className="flex flex-col">
             <label
               htmlFor="billingCountry"
-              className="text-[13px] font-medium mb-2 text-[#333333]"
+              className="text-[13px] font-medium mb-2 text-text-secondary"
             >
               Country
             </label>
@@ -435,7 +435,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   value={field.value}
                 >
                   <SelectTrigger
-                    className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+                    className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                       errors.billingCountry ? "border-red-500" : ""
                     }`}
                   >
@@ -462,7 +462,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
             <div className="flex flex-col">
               <label
                 htmlFor="billingState"
-                className="text-[13px] font-medium mb-2 text-[#333333]"
+                className="text-[13px] font-medium mb-2 text-text-secondary"
               >
                 State/Province{" "}
                 {stateList.length > 0 ? (
@@ -533,7 +533,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
               <Input
                 id="billingZip"
                 type="text"
-                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+                className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                   errors.billingZip ? "border-red-500" : ""
                 }`}
                 {...register("billingZip", {
@@ -563,7 +563,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
               />
               <label
                 htmlFor="isSaveAddressForBilling"
-                className="text-[13px] text-[#545454]"
+                className="text-[13px] text-text-primary"
               >
                 Save this address in my address book.
               </label>

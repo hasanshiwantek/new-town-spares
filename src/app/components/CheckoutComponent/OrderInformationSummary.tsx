@@ -61,20 +61,20 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   );
 
   return (
-    <div className="bg-white border-[1px] border-[#8b8b8b] rounded-sm shadow-sm py-6 h-fit sticky top-9">
+    <div className="bg-white border-[1px] border-border-strong rounded-sm shadow-sm py-6 h-fit sticky top-9">
 
-      <div className="flex items-center justify-between mb-6 px-6 border-b-[1px] border-[#8b8b8b]">
-        <h2 className="text-xl font-normal text-[#544545] p-4">
+      <div className="flex items-center justify-between mb-6 px-6 border-b-[1px] border-border-strong">
+        <h2 className="text-xl font-normal text-text-warm p-4">
           Order Summary
         </h2>
       </div>
 
-      <div className="mb-4 text-[13px] text-[#544545] px-6 roboto-font">
+      <div className="mb-4 text-[13px] text-text-warm px-6 roboto-font">
         {cartItemCount} Item{cartItemCount !== 1 ? "s" : ""}
       </div>
 
       {/* Cart Items */}
-      <div className="px-6 border-b-[1px] border-[#8b8b8b]">
+      <div className="px-6 border-b-[1px] border-border-strong">
 
         <div className="space-y-4">
           {visibleCartItems.map((item) => (
@@ -96,7 +96,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-normal line-clamp-2 mb-1 text-[#545454] roboto-font">
+                <p className="text-[13px] font-normal line-clamp-2 mb-1 text-text-primary roboto-font">
                   {item.quantity} x {item.name}
                 </p>
 
@@ -105,7 +105,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 </p>
               </div>
 
-              <div className="text-base font-normal text-[13px] text-[#545454] roboto-font">
+              <div className="text-base font-normal text-[13px] text-text-primary roboto-font">
                 <ProductPrice
                   price={Number(item.price) * (item.quantity || 1)}
                   inline={true}
@@ -139,7 +139,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
       {/* Totals */}
       <div className="space-y-3 pt-4 px-6">
 
-        <div className="flex justify-between text-[13px] text-[#545454] roboto-font">
+        <div className="flex justify-between text-[13px] text-text-primary roboto-font">
           <span>Subtotal</span>
           <span className="font-medium">
             <ProductPrice
@@ -201,7 +201,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
           </div>
         )}
 
-        <div className="flex justify-between text-[13px] text-[#545454] roboto-font">
+        <div className="flex justify-between text-[13px] text-text-primary roboto-font">
           <span>Shipping</span>
           <span className="font-medium">
             <ProductPrice
@@ -212,7 +212,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
           </span>
         </div>
         {handlingFee?.showHandlingFee && (
-          <div className="flex justify-between text-[13px] text-[#545454] roboto-font">
+          <div className="flex justify-between text-[13px] text-text-primary roboto-font">
             <span>Handling Fee</span>
             <span className="font-medium">
               <ProductPrice
@@ -223,7 +223,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             </span>
           </div>
         )}
-        <div className="flex justify-between pb-[10px] text-[13px] text-[#545454] roboto-font">
+        <div className="flex justify-between pb-[10px] text-[13px] text-text-primary roboto-font">
           <span>Tax</span>
           <span className="font-medium">
             <ProductPrice
@@ -237,9 +237,9 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
       </div>
 
       {/* Total */}
-      <div className="flex flex-col mt-4 pt-4 pb-2 px-6 border-t-[1px] border-[#8b8b8b] text-gray-700">
+      <div className="flex flex-col mt-4 pt-4 pb-2 px-6 border-t-[1px] border-border-strong text-gray-700">
 
-        <div className="flex justify-between items-center text-[15px] text-[#545454] roboto-font">
+        <div className="flex justify-between items-center text-[15px] text-text-primary roboto-font">
           <span>
             Total <br />
           </span>
@@ -255,9 +255,9 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
 
         {/* Savings Message */}
         {discountTotal > 0 && (
-          <div className="text-[#333] font-medium text-[13px] mt-1 self-end">
+          <div className="text-text-secondary font-medium text-[13px] mt-1 self-end">
             You saved{" "}
-            <span className="text-[#2aab3f]!">
+            <span className="text-success-bright!">
               <ProductPrice
                 price={discountTotal}
                 inline={true}

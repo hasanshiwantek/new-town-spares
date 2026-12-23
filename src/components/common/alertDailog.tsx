@@ -43,11 +43,11 @@ export default function AppAlertDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           {/* px sizes: the site's root font-size is 12px, so rem classes render small */}
-          <AlertDialogTitle className="text-[22px]! leading-[1.3] font-normal text-[#333333]">
+          <AlertDialogTitle className="text-[22px]! leading-[1.3] font-normal text-text-secondary">
             {title}
           </AlertDialogTitle>
 
-          <AlertDialogDescription className="text-[15px]! leading-[1.6] text-[#545454]">
+          <AlertDialogDescription className="text-[15px]! leading-[1.6] text-text-primary">
             {message}
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -52,17 +52,17 @@ const MyAccountTabs = () => {
       {/* Breadcrumb */}
       <nav
         aria-label="breadcrumb"
-        className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-[#333333] mb-[21px]"
+        className="hidden min-[551px]:block text-[13px] leading-[19.5px] text-text-secondary mb-[21px]"
       >
         <Link href="/" className="underline">Home</Link>
-        <span className="mx-[7px] text-[#333333]" aria-hidden="true">/{" "}</span>
+        <span className="mx-[7px] text-text-secondary" aria-hidden="true">/{" "}</span>
         <Link href="/my-account/orders" className="underline">Your Account</Link>
-        <span className="mx-[7px] text-[#333333]" aria-hidden="true">/{" "}</span>
+        <span className="mx-[7px] text-text-secondary" aria-hidden="true">/{" "}</span>
         <span>{getActiveTab()}</span>
       </nav>
 
       {/* Heading */}
-      <h1 className="text-[28px] leading-[33.6px] font-normal text-[#333333] text-center my-[26.25px]">
+      <h1 className="text-[28px] leading-[33.6px] font-normal text-text-secondary text-center my-[26.25px]">
         {pageHeading}
       </h1>
 
@@ -75,7 +75,7 @@ const MyAccountTabs = () => {
               key={tab.name}
               href={tab.href}
               className={`text-[14px] font-semibold underline transition-colors duration-200
-        ${isActive ? "text-[#666666]" : "text-[#FF482E]"}`}
+        ${isActive ? "text-text-muted-dark" : "text-confirmation"}`}
             >
               {tab.name === "Messages"
                 ? `Messages (${messagesCount})`

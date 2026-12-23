@@ -63,17 +63,17 @@ export default function SortingBar({
   return (
     <div className="flex xl:flex-row lg:flex-row md:flex-col sm:flex-col flex-col justify-between items-center  2xl:py-[20px] 2xl:px-[30px] xl:py-[15px] xl:px-[22.5px]    p-5 w-full">
       {/* ✅ Dynamic heading */}
-      <h4 className="text-[14px] hidden sm:block text-[#333333]"></h4>
+      <h4 className="text-[14px] hidden sm:block text-text-secondary"></h4>
 
       <div className="flex xl:flex-row lg:flex-row md:flex-col sm:flex-col flex-col items-center gap-3 ">
-        <span className="text-[13px] text-[#333333]">Sort by</span>
+        <span className="text-[13px] text-text-secondary">Sort by</span>
 
         {/* Sort Dropdown */}
         <SortDropdown filters={filters} setFilters={setFilters} />
 
         {pageSizeOptions.length > 0 && (
           <div className="hidden sm:flex items-center">
-            <span className="text-[13px] font-bold text-[#333333] mr-[11px]">
+            <span className="text-[13px] font-bold text-text-secondary mr-[11px]">
               Show
             </span>
             {pageSizeOptions.map((n) => (
@@ -83,7 +83,7 @@ export default function SortingBar({
                 onClick={() =>
                   setFilters((prev: any) => ({ ...prev, pageSize: n, page: 1 }))
                 }
-                className={`text-[13px] text-[#333333] mr-[11px] hover:text-[#FF482E] ${
+                className={`text-[13px] text-text-secondary mr-[11px] hover:text-confirmation ${
                   filters.pageSize === n ? "" : "underline"
                 }`}
               >
@@ -101,7 +101,7 @@ export default function SortingBar({
             className={`transition-colors ${
               view === "grid"
                 ? "text-[var(--primary-color)]"
-                : "text-[#333333] hover:bg-gray-100"
+                : "text-text-secondary hover:bg-gray-100"
             }`}
           >
             <LayoutGrid />
@@ -112,7 +112,7 @@ export default function SortingBar({
             className={`transition-colors ${
               view === "list"
                 ? "text-[var(--primary-color)]"
-                : "text-[#333333] hover:bg-gray-100"
+                : "text-text-secondary hover:bg-gray-100"
             }`}
           >
             <List />

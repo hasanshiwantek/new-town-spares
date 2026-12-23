@@ -3,7 +3,7 @@ import React from "react";
 const PopularProductSkeleton = () => {
   return (
     <div
-      className="animate-pulse border border-[#D6D6D6] rounded-md bg-white 
+      className="animate-pulse border border-border-input rounded-md bg-white 
                  p-4 lg:p-6 flex flex-col justify-evenly items-start 
                  w-full xl:w-[101.5%] xl:h-[335.55px] 2xl:w-[100.4%] 2xl:h-[449px]"
     >

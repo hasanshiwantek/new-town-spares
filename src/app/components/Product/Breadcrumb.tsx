@@ -51,7 +51,7 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
         {items.map((item, index) => (
           <React.Fragment key={index}>
             {index > 0 && (
-              <span className="text-[13px] text-[#666666] ml-2 mr-4">/</span>
+              <span className="text-[13px] text-text-muted-dark ml-2 mr-4">/</span>
             )}
             <span
               itemProp="itemListElement"
@@ -59,13 +59,13 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
               itemType="https://schema.org/ListItem"
             >
               {index === items.length - 1 ? (
-                <span className="text-[13px] text-[#2a2a2a]" itemProp="name">
+                <span className="text-[13px] text-text-dark-alt" itemProp="name">
                   {item.name}
                 </span>
               ) : (
                 <Link
                   href={item.href}
-                  className="text-[13px] underline text-[#666666] hover:text-[#f15939] transition-colors"
+                  className="text-[13px] underline text-text-muted-dark hover:text-brand-orange transition-colors"
                   itemProp="item"
                 >
                   <span itemProp="name">{item.name}</span>

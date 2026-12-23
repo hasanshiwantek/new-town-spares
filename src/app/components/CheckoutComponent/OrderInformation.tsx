@@ -188,13 +188,13 @@ const CheckoutForm = () => {
             {/* LEFT SIDE */}
             <div className="lg:col-span-2 mt-[18px] roboto-font">
               <div className="mt-[1px]">
-                <h2 className="text-4xl font-normal text-[#545454] mb-8">
+                <h2 className="text-4xl font-normal text-text-primary mb-8">
                   Thank You {orderCustomer?.billingAddress?.name}!
                 </h2>
 
-                <h6 className="text-lg font-medium mb-6 text-[#545454]">
+                <h6 className="text-lg font-medium mb-6 text-text-primary">
                   Your order number is{" "}
-                  <span className="font-bold text-[#545454]">
+                  <span className="font-bold text-text-primary">
                     #{orderCustomer?.orderNumber}
                   </span>
                 </h6>
@@ -214,12 +214,12 @@ const CheckoutForm = () => {
                     email us at{" "}
                     <a
                       href="mailto:orders@newtownspares.com"
-                      className="font-semibold text-[#fd5430] hover:underline"
+                      className="font-semibold text-brand-primary hover:underline"
                     >
                       orders@newtownspares.com
                     </a>{" "}
                     or call us at{" "}
-                    <span className="font-semibold text-[#fd5430]">
+                    <span className="font-semibold text-brand-primary">
                       <a href={CONTACT_INFO.phone.href}>
                         {CONTACT_INFO.phone.display}
                       </a>
@@ -229,8 +229,8 @@ const CheckoutForm = () => {
                 )}
 
                 {paymentInstructions && (
-                  <div className="mb-8 rounded-[10px] border border-[#d9d9d9] bg-[#f9f9f9] p-5">
-                    <h3 className="text-lg font-semibold text-[#333333] mb-1">
+                  <div className="mb-8 rounded-[10px] border border-border-muted bg-surface-lightest p-5">
+                    <h3 className="text-lg font-semibold text-text-secondary mb-1">
                       How to pay
                       {customerOrderDetail?.paymentMethod?.name
                         ? `: ${customerOrderDetail.paymentMethod.name}`
@@ -238,12 +238,12 @@ const CheckoutForm = () => {
                     </h3>
                     {customerOrderDetail?.paymentMethod?.code !==
                       "cash_on_delivery" && (
-                      <p className="text-sm text-[#757575] mb-3">
+                      <p className="text-sm text-text-subtle mb-3">
                         Please include your order number #
                         {orderCustomer?.orderNumber} with your payment.
                       </p>
                     )}
-                    <p className="whitespace-pre-line leading-7 text-[#545454]">
+                    <p className="whitespace-pre-line leading-7 text-text-primary">
                       {paymentInstructions}
                     </p>
                   </div>
@@ -251,7 +251,7 @@ const CheckoutForm = () => {
 
                 {consignments.length > 0 && (
                   <div className="mb-8">
-                    <h3 className="text-lg font-semibold text-[#333333] mb-4">
+                    <h3 className="text-lg font-semibold text-text-secondary mb-4">
                       Shipping to {consignments.length} addresses
                     </h3>
                     <OrderConsignments
@@ -273,7 +273,7 @@ const CheckoutForm = () => {
                   </div>
                 )}
 
-                <hr className="my-8 border-0 h-[0.5px] bg-[#545454]" />
+                <hr className="my-8 border-0 h-[0.5px] bg-text-primary" />
 
                 <Button
                   type="button"
@@ -314,7 +314,7 @@ const CheckoutForm = () => {
                 symbol={summary.symbol}
               />
               {chargedNote && (
-                <p className="mt-2 text-[12px] text-[#757575] text-right">
+                <p className="mt-2 text-[12px] text-text-subtle text-right">
                   {chargedNote}
                 </p>
               )}

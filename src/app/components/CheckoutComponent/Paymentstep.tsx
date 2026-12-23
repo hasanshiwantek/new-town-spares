@@ -41,12 +41,12 @@ const WALLET_LABELS: Record<PaymentWalletType, string> = {
 const WalletMark = ({ wallet }: { wallet: PaymentWalletType }) => (
   <span
     aria-hidden
-    className="flex h-[28px] w-[56px] shrink-0 items-center justify-center rounded-[5px] border border-[#d9d9d9] bg-white text-black"
+    className="flex h-[28px] w-[56px] shrink-0 items-center justify-center rounded-[5px] border border-border-muted bg-white text-black"
   >
     {wallet === "apple_pay" ? (
       <FaApplePay size={38} />
     ) : (
-      <span className="flex items-center gap-[3px] text-[14px] font-medium leading-none text-[#5f6368]">
+      <span className="flex items-center gap-[3px] text-[14px] font-medium leading-none text-text-muted-cool">
         <FcGoogle size={15} />
         Pay
       </span>
@@ -202,8 +202,8 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
         key={value}
         className={`block rounded-[10px] border px-[22px] py-5 cursor-pointer transition-colors ${
           isSelected
-            ? "border-[#333333] bg-[#f4f4f4]"
-            : "border-[#d9d9d9] bg-white hover:border-[#999999]"
+            ? "border-text-secondary bg-surface-light"
+            : "border-border-muted bg-white hover:border-text-disabled"
         }`}
       >
         <div className="flex items-center gap-[18px]">
@@ -217,16 +217,16 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           />
           <span
             aria-hidden
-            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#333333]/40 ${
-              isSelected ? "border-[#333333]" : "border-[#d9d9d9]"
+            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-text-secondary/40 ${
+              isSelected ? "border-text-secondary" : "border-border-muted"
             }`}
           >
             {isSelected && (
-              <span className="h-3 w-3 rounded-full bg-[#333333]" />
+              <span className="h-3 w-3 rounded-full bg-text-secondary" />
             )}
           </span>
           {mark}
-          <span className="text-[15px] font-semibold text-[#333333]">
+          <span className="text-[15px] font-semibold text-text-secondary">
             {label}
           </span>
         </div>
@@ -290,12 +290,12 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
     }
     if (checkoutSession.error) {
       return (
-        <div className="rounded-[10px] border border-[#d9d9d9] px-[22px] py-5 text-sm">
+        <div className="rounded-[10px] border border-border-muted px-[22px] py-5 text-sm">
           <p className="text-red-500">{checkoutSession.error}</p>
           <button
             type="button"
             onClick={checkoutSession.refresh}
-            className="mt-2 font-semibold text-[#333333] underline"
+            className="mt-2 font-semibold text-text-secondary underline"
           >
             Try again
           </button>
@@ -309,13 +309,13 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   if (isCompleted && !isActive) {
     return (
       <div className="flex items-center justify-between gap-4">
-        <span className="text-[13px] text-[#333333]">
+        <span className="text-[13px] text-text-secondary">
           {paymentMethodLabel || "Payment method"}
         </span>
         <button
           type="button"
           onClick={onEdit}
-          className="text-[13px] text-[#333333] hover:text-[#FF482E] shrink-0"
+          className="text-[13px] text-text-secondary hover:text-confirmation shrink-0"
         >
           Edit
         </button>
@@ -356,7 +356,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
       )}
 
       {notReadyMessage && (
-        <p role="status" className="text-sm text-[#757575]">
+        <p role="status" className="text-sm text-text-subtle">
           {notReadyMessage}
         </p>
       )}
@@ -381,7 +381,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           <button
             type="submit"
             disabled={disabled}
-            className="mt-4 h-[52px] w-full rounded-[10px] bg-[#FD5430] text-[16px] font-semibold text-white transition-colors hover:opacity-50 disabled:opacity-60 disabled:cursor-not-allowed!"
+            className="mt-4 h-[52px] w-full rounded-[10px] bg-brand-primary text-[16px] font-semibold text-white transition-colors hover:opacity-50 disabled:opacity-60 disabled:cursor-not-allowed!"
           >
             {isProcessing ? "Processing..." : "Place order"}
           </button>

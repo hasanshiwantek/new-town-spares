@@ -9,7 +9,7 @@ const labelClass = "font-bold text-[14px]";
 const AboutBanner = () => {
   return (
     <div className="w-full">
-      <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-[#333333]">
+      <div className="hidden min-[551px]:block mt-[9px] mb-[21px] text-[13px] leading-[19.5px] text-text-secondary">
         <Link href="/" className="underline">
           Home
         </Link>
@@ -17,10 +17,10 @@ const AboutBanner = () => {
         <span>About Us</span>
       </div>
       <div
-        className="max-w-[800px] mx-auto flow-root text-[#333333]"
+        className="max-w-[800px] mx-auto flow-root text-text-secondary"
         style={{ fontFamily: font3 }}
       >
-        <h1 className="text-[28px] leading-[33.6px] tracking-[0.25px] text-[#333333] !font-normal my-[26.25px] text-center">
+        <h1 className="text-[28px] leading-[33.6px] tracking-[0.25px] text-text-secondary !font-normal my-[26.25px] text-center">
           About Us
         </h1>
 

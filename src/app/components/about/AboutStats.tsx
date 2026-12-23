@@ -26,7 +26,7 @@ const AboutStats = () => {
     <>
       <div>
         <div className="w-full ">
-          <div className="bg-[#f15939] ">
+          <div className="bg-brand-orange ">
             <div className=" px-4 py-20">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 ">
                 {stats.map((stat, index) => (
@@ -66,7 +66,7 @@ const AboutStats = () => {
                         <br />
                         Empowering
                         <br />
-                        <span className="text-[#f15939]">Connectivity</span>
+                        <span className="text-brand-orange">Connectivity</span>
                       </h1>
                     </div>
                   </div>
@@ -75,10 +75,10 @@ const AboutStats = () => {
                   <div className="flex flex-col justify-center gap-8 mt-90">
                     {/* First Vision Card */}
                     <div className=" p-6  border-l">
-                      <h3 className="h3-24px-regular !text-[#DCDCDC]   mb-3">
+                      <h3 className="h3-24px-regular !text-text-pale   mb-3">
                         Our Vision
                       </h3>
-                      <p className="h3-24px-regular !text-[#DCDCDC]  leading-relaxed">
+                      <p className="h3-24px-regular !text-text-pale  leading-relaxed">
                         To be the bridge for connecting the world and innovative
                         technology products.
                       </p>
@@ -86,10 +86,10 @@ const AboutStats = () => {
 
                     {/* Second Vision Card */}
                     <div className=" p-6 border-l">
-                      <h3 className="h3-24px-regular !text-[#DCDCDC]  mb-3">
+                      <h3 className="h3-24px-regular !text-text-pale  mb-3">
                         Our Vision
                       </h3>
-                      <div className="h3-24px-regular !text-[#DCDCDC] leading-relaxed space-y-2">
+                      <div className="h3-24px-regular !text-text-pale leading-relaxed space-y-2">
                         <p>
                           Collaborate with IT partners to build a strong network
                         </p>

@@ -232,11 +232,11 @@ const ProductCarousel = ({ children }: { children: React.ReactNode }) => {
                   type="button"
                   aria-label={`Go to slide ${i + 1}`}
                   onClick={() => goTo(i)}
-                  className="relative w-[10px] h-[10px] p-0 rounded-full border border-[#333333] bg-transparent cursor-pointer"
+                  className="relative w-[10px] h-[10px] p-0 rounded-full border border-text-secondary bg-transparent cursor-pointer"
                 >
                   <span
                     className={`absolute -left-px -top-px w-[10px] h-[10px] rounded-full ${
-                      i === page ? "bg-[#333333]" : "opacity-60"
+                      i === page ? "bg-text-secondary" : "opacity-60"
                     }`}
                   />
                 </button>

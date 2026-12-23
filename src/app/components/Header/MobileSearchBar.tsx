@@ -123,7 +123,7 @@ const MobileSearchBar: React.FC = () => {
 
       {/* Dropdown Results */}
       {showDropdown && (
-        <div className="absolute top-full left-0 w-full mt-2 bg-white text-[#4A4A4A] shadow-lg rounded-md overflow-hidden z-50 max-h-[200px] overflow-y-auto">
+        <div className="absolute top-full left-0 w-full mt-2 bg-white text-text-body shadow-lg rounded-md overflow-hidden z-50 max-h-[200px] overflow-y-auto">
           {loading && <div className="p-3 text-gray/80">Searching...</div>}
 
           {!loading && results.length === 0 && (

@@ -63,7 +63,7 @@ const OrderConsignments = ({
         return (
           <section
             key={c.id}
-            className="rounded-[10px] border border-[#ebebeb] bg-white p-[21px] text-[#333333]"
+            className="rounded-[10px] border border-line bg-white p-[21px] text-text-secondary"
           >
             <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
               <h5 className="text-[15px] leading-[18px] font-semibold">
@@ -73,8 +73,8 @@ const OrderConsignments = ({
                 <span
                   className={`text-[12px] leading-[18px] px-2 rounded-full ${
                     c.isShipped
-                      ? "bg-[#d4f5dd] text-[#1e7b34]"
-                      : "bg-[#f2f2f2] text-[#757575]"
+                      ? "bg-success-tint-alt text-success-alt"
+                      : "bg-surface-subtle text-text-subtle"
                   }`}
                 >
                   {c.isShipped ? "Shipped" : "Not shipped yet"}
@@ -82,18 +82,18 @@ const OrderConsignments = ({
               )}
             </div>
 
-            <p className="text-[14px] leading-[21px] text-[#545454] mb-3">
+            <p className="text-[14px] leading-[21px] text-text-primary mb-3">
               {addressLine(c.address)}
             </p>
 
-            <ul className="list-none p-0 m-0 border-t border-[#ebebeb]">
+            <ul className="list-none p-0 m-0 border-t border-line">
               {c.items.map((item) => {
                 const image = imageOf(item);
                 const price = priceOf(item);
                 return (
                   <li
                     key={item.key}
-                    className="flex items-center gap-3 py-3 border-b border-[#ebebeb]"
+                    className="flex items-center gap-3 py-3 border-b border-line"
                   >
                     <div className="relative w-[60px] h-[40px] shrink-0">
                       <Image
@@ -108,7 +108,7 @@ const OrderConsignments = ({
                       {item.quantity} × {item.sku ? `${item.sku} - ` : ""}
                       {item.name}
                     </div>
-                    <div className="shrink-0 text-[14px] text-[#FF482E]">
+                    <div className="shrink-0 text-[14px] text-confirmation">
                       {money(price * item.quantity)}
                     </div>
                   </li>
@@ -132,7 +132,7 @@ const OrderConsignments = ({
 
             {showTracking &&
               c.shipments.some((s) => s.trackingNumber || s.dateShipped) && (
-                <div className="mt-3 text-[13px] leading-[20px] text-[#545454]">
+                <div className="mt-3 text-[13px] leading-[20px] text-text-primary">
                   {c.shipments.map((s, i) => (
                     <p key={s.id ?? i} className="m-0">
                       {s.dateShipped ? `Shipped ${s.dateShipped}` : "Shipped"}
