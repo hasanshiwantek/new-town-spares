@@ -148,7 +148,7 @@ const CartList = () => {
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
-    <div className="w-[50px] h-[40px] border border-[#ebebeb] overflow-hidden bg-white shrink-0">
+    <div className="w-[50px] h-[40px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getMinQty(item)}
@@ -160,7 +160,7 @@ const CartList = () => {
         onChange={(e) => handleChange(getQtyKey(item), e.target.value)}
         onKeyDown={handleQtyKeyDown}
         onBlur={() => handleQtyCommit(item)}
-        className="w-[50px] h-[40px] text-center py-2 outline-none !text-[15px] !font-bold text-[#333333] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-[50px] h-[40px] text-center py-2 outline-none !text-[15px] !font-bold text-text-secondary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
     </div>
   );
@@ -171,7 +171,7 @@ const CartList = () => {
         setItemToDelete(item);
         setIsDialogOpen(true);
       }}
-      className="shrink-0 w-[18px] h-[18px] rounded-full bg-[#FF482E] hover:bg-[#F15939] text-white flex items-center justify-center transition"
+      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-confirmation-soft text-white flex items-center justify-center transition"
       aria-label="Remove item"
     >
       <X size={14} strokeWidth={3} />
@@ -195,12 +195,12 @@ const CartList = () => {
     <div
       className={
         isEmpty
-          ? "w-full border border-[#D6D6D6] 2xl:w-full p-7 flex items-center min-h-[259px]"
-          : "w-full 2xl:w-full shadow-[0_0_1px_0_rgba(0,0,0,0.5)] p-[21px]"
+          ? "w-full border border-line-soft 2xl:w-full p-7 flex items-center min-h-[259px]"
+          : "w-full 2xl:w-full shadow-[0_0_1px_0_var(--overlay)] p-[21px]"
       }
     >
       {!isEmpty && (
-        <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] pb-[14px] text-[14px] font-bold text-[#333333]">
+        <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] pb-[14px] text-[14px] font-bold text-text-secondary">
           <span>Item</span>
           <span>SKU</span>
           <span className="text-right pr-[11px]">Price</span>
@@ -217,7 +217,7 @@ const CartList = () => {
             <div key={item?.id}>
               <div
                 className={
-                  idx === cart.length - 1 ? "" : "border-b border-[#ebebeb]"
+                  idx === cart.length - 1 ? "" : "border-b border-line"
                 }
               >
                 {/* Mobile Layout */}
@@ -230,49 +230,49 @@ const CartList = () => {
                     className="float-left w-[112px] min-[551px]:w-[167px] h-auto object-contain mr-5"
                   />
 
-                  <p className="text-[14px] text-[#959595]">
+                  <p className="text-[14px] text-text-faint">
                     {replaceNullWithPlaceholder(item.brand?.name, "—")}
                   </p>
 
                   <Link href={`${item?.productUrl || "#"}`}>
-                    <p className="text-[15px] leading-[18px] text-[#333333] break-words">
+                    <p className="text-[15px] leading-[18px] text-text-secondary break-words">
                       {replaceNullWithPlaceholder(item.name, "N/A")}
                     </p>
                   </Link>
 
                   <div className="clear-both pt-4">
                     <div className="flex items-center gap-3 py-1">
-                      <span className="min-w-[90px] text-[14px] font-bold text-[#333333]">
+                      <span className="min-w-[90px] text-[14px] font-bold text-text-secondary">
                         SKU
                       </span>
-                      <span className="text-[14px] text-[#333333]">
+                      <span className="text-[14px] text-text-secondary">
                         {replaceNullWithPlaceholder(item.sku, "N/A")}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 min-[551px]:grid-cols-3 gap-y-1">
                       <div className="flex items-center gap-3 py-1">
-                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                           Price
                         </span>
-                        <span className="text-[14px] text-[#333333]">
+                        <span className="text-[14px] text-text-secondary">
                           <ProductPrice price={item.price} inline={true} />
                         </span>
                       </div>
 
                       <div className="flex items-center gap-3 py-1">
-                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                           Quantity
                         </span>
                         {qtyInput(item)}
                       </div>
 
                       <div className="flex items-center gap-3 py-1">
-                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-[#333333]">
+                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                           Total
                         </span>
 
-                        <strong className="text-[14px] font-bold text-[#333333]">
+                        <strong className="text-[14px] font-bold text-text-secondary">
                           {formatLine(item?.price, item?.quantity)}
                         </strong>
 
@@ -296,30 +296,30 @@ const CartList = () => {
                     />
 
                     <div className="min-w-0">
-                      <p className="text-[14px] leading-[21px] text-[#959595]">
+                      <p className="text-[14px] leading-[21px] text-text-faint">
                         {replaceNullWithPlaceholder(item.brand?.name, "—")}
                       </p>
 
                       <Link href={`${item?.productUrl || "#"}`}>
-                        <p className="text-[15px] leading-[18px] text-[#333333] break-words">
+                        <p className="text-[15px] leading-[18px] text-text-secondary break-words">
                           {replaceNullWithPlaceholder(item.name, "N/A")}
                         </p>
                       </Link>
                     </div>
                   </div>
 
-                  <p className="text-[14px] text-[#333333]">
+                  <p className="text-[14px] text-text-secondary">
                     {replaceNullWithPlaceholder(item.sku, "N/A")}
                   </p>
 
-                  <p className="text-[14px] text-[#333333] text-right pr-[11px]">
+                  <p className="text-[14px] text-text-secondary text-right pr-[11px]">
                     <ProductPrice price={Number(item.price)} inline={true} />
                   </p>
 
                   <div className="flex justify-center">{qtyInput(item)}</div>
 
                   <div className="flex items-center justify-end gap-[14px]">
-                    <strong className="text-[14px] font-bold text-[#333333]">
+                    <strong className="text-[14px] font-bold text-text-secondary">
                       {formatLine(item.price, item.quantity)}
                     </strong>
 
@@ -426,12 +426,12 @@ const CartList = () => {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center text-center w-full">
-          <p className="font-normal text-[22px] text-[#333333] leading-none mb-[11px]">
+          <p className="font-normal text-[22px] text-text-secondary leading-none mb-[11px]">
             Your cart is empty
           </p>
 
           <Link href="/products">
-            <button className="h-[40px] px-4 md:px-12 rounded-md bg-[#FF4F2F] hover:bg-[#F15939] transition text-white text-[14px] font-light">
+            <button className="h-[40px] px-4 md:px-12 rounded-md bg-confirmation-bright hover:bg-confirmation-soft transition text-white text-[14px] font-light">
               Click here to continue shopping
             </button>
           </Link>
@@ -443,7 +443,7 @@ const CartList = () => {
         <div className="flex justify-end items-center">
           <button
             onClick={() => dispatch(clearAllCart())}
-            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-[#333333] border border-[#ebebeb] rounded-[4px] hover:bg-gray-100 transition"
+            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-gray-100 transition"
           >
             Empty Cart
           </button>
@@ -456,13 +456,13 @@ const CartList = () => {
         >
           <DialogTitle className="sr-only">Delete Item</DialogTitle>
 
-          <div className="mx-auto mt-[20px] mb-[30px] flex h-[80px] w-[80px] items-center justify-center rounded-full border-4 border-[#cc4749]">
-            <span className="text-[60px] font-normal leading-none text-[#cc4749]">
+          <div className="mx-auto mt-[20px] mb-[30px] flex h-[80px] w-[80px] items-center justify-center rounded-full border-4 border-danger-soft">
+            <span className="text-[60px] font-normal leading-none text-danger-soft">
               !
             </span>
           </div>
 
-          <p className="text-center text-[16px] font-light text-[#333333]">
+          <p className="text-center text-[16px] font-light text-text-secondary">
             Are you sure you want to delete this item?
           </p>
 
@@ -470,14 +470,14 @@ const CartList = () => {
             <button
               type="button"
               onClick={confirmDelete}
-              className="rounded-[4px] border-[0.667px] border-[#ebebeb] bg-transparent py-[8px] px-[32px] text-[14px] text-[#333333] outline-none transition-colors hover:border-[#ff482e] focus:border-[#ff482e] focus:ring-1 focus:ring-[#ff482e]"
+              className="rounded-[4px] border-[0.667px] border-line bg-transparent py-[8px] px-[32px] text-[14px] text-text-secondary outline-none transition-colors hover:border-confirmation focus:border-confirmation focus:ring-1 focus:ring-confirmation"
             >
               OK
             </button>
             <button
               type="button"
               onClick={() => setIsDialogOpen(false)}
-              className="ml-[11px] rounded-[4px] border-[0.667px] border-[#ff482e] bg-[#ff482e] py-[8px] px-[32px] text-[14px] text-white transition-colors hover:bg-[#e63e26]"
+              className="ml-[11px] rounded-[4px] border-[0.667px] border-confirmation bg-confirmation py-[8px] px-[32px] text-[14px] text-white transition-colors hover:bg-confirmation-hover-light"
             >
               Cancel
             </button>

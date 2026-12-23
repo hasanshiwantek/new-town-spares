@@ -18,8 +18,9 @@ export function useDraftCustomItems() {
 
 // The shipping address of a load-saved-quote draft: its `shippingFormData`,
 // else its billing address when shipping is the same. Null when the draft
-// has no shipping address we can be sure of.
+// has cart products too, or no shipping address we can be sure of.
 export const draftAddressOf = (quote: any): DraftAddress | null => {
+  if (quote?.isCustomOnly !== true) return null;
   const shipping = quote?.shippingFormData;
   const source = shipping?.country
     ? shipping

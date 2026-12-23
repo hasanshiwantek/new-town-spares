@@ -2317,14 +2317,14 @@ const CheckoutForm = () => {
                   stepRefs.current[1] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 2 && "md:flex md:items-start md:gap-6",
                 )}
               >
                 <h2
                   className={cn(
-                    "text-[1.92308rem] font-normal mb-4 text-[#545454]",
+                    "text-[1.92308rem] font-normal mb-4 text-text-primary",
                     currentStep >= 2 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2348,14 +2348,14 @@ const CheckoutForm = () => {
                   stepRefs.current[2] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   currentStep >= 3 &&
                     "relative md:flex md:items-start md:gap-6",
                 )}
               >
                 <h2
                   className={cn(
-                    "text-[25px] font-normal mt-6 mb-6 text-[#545454]",
+                    "text-[25px] font-normal mt-6 mb-6 text-text-primary",
                     currentStep >= 3 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2388,7 +2388,7 @@ const CheckoutForm = () => {
                   stepRefs.current[3] = el;
                 }}
                 className={cn(
-                  "p-6 border-b border-b-[#8b8b8b]",
+                  "p-6 border-b border-b-line-strong",
                   // Completed step: heading column + summary side by side (desktop)
                   currentStep >= 4 &&
                     "relative md:flex md:items-start md:gap-6",
@@ -2396,7 +2396,7 @@ const CheckoutForm = () => {
               >
                 <h2
                   className={cn(
-                    "text-[25px] font-normal mb-4 text-[#545454]",
+                    "text-[25px] font-normal mb-4 text-text-primary",
                     currentStep >= 4 &&
                       "mt-0 mb-3 md:my-0 md:w-[136px] md:shrink-0 md:leading-[1.2]",
                   )}
@@ -2427,9 +2427,9 @@ const CheckoutForm = () => {
                   ref={(el) => {
                     stepRefs.current[4] = el;
                   }}
-                  className="p-6  border-b border-b-[#8b8b8b]"
+                  className="p-6  border-b border-b-line-strong"
                 >
-                  <h2 className="text-[1.92308rem] font-normal mb-4 text-[#545454]">
+                  <h2 className="text-[1.92308rem] font-normal mb-4 text-text-primary">
                     Payment
                   </h2>
                   {/* The card form's own Stripe, on the store's account (a

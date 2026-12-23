@@ -2,6 +2,7 @@
 import { useCartRate } from "@/hooks/useFormatPrice";
 import { draftAddressOf, useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { cn } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
 import { fetchCartList, setDraftAddress } from "@/redux/slices/cartsSlice";
 import {
@@ -76,9 +77,8 @@ const Cart = () => {
        
         window.history.replaceState(null, "", "/cart");
         
-        const isCustomOnly = response?.isCustomOnly === true;
-        dispatch(setDraftAddress(isCustomOnly ? draftAddressOf(response) : null));
-        if (isCustomOnly) router.push("/checkout");
+        dispatch(setDraftAddress(draftAddressOf(response)));
+        if (response?.isCustomOnly === true) router.push("/checkout");
       })
       .catch((error) => {
         if (error) {
@@ -101,22 +101,22 @@ const Cart = () => {
           <div className=" hidden md:flex text-[13px]">
             <Link
               href="/"
-              className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[13px] underline"
+              className="hover:text-confirmation-soft transition-colors mx-1 text-text-secondary text-[13px] underline"
             >
               Home
             </Link>
             <span className="mx-4">/</span>
-            <span className="mx-1 text-[#333333] text-[13px]">Your Cart</span>
+            <span className="mx-1 text-text-secondary text-[13px]">Your Cart</span>
           </div>
 
-          <p className="text-[#333333] text-[28px] leading-[33.6px] font-normal my-[26.25px]">
-            Your Cart ({totalItems} items)
+          <p className="text-text-secondary text-[28px] leading-[33.6px] font-normal my-[26.25px]">
+            Your Cart ({totalItems} {totalItems === 1 ? "item" : "items"})
           </p>
         </div>
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
           <div
-            className={hasItems ? "w-full min-[1261px]:w-[68.3%]" : "w-full"}
+            className={cn("w-full", hasItems && "min-[1261px]:w-[68.3%]")}
           >
             <CartList />
             {isLoggedIn ? (
@@ -125,7 +125,7 @@ const Cart = () => {
               <div className="flex justify-center sm:justify-end mt-[21px]">
                 <Link
                   href="/auth/login"
-                  className="hover:text-[#F15939] transition-colors mx-1 text-[#333333] text-[14px] underline"
+                  className="hover:text-confirmation-soft transition-colors mx-1 text-text-secondary text-[14px] underline"
                 >
                   Sign in to save your cart
                 </Link>{" "}
