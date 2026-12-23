@@ -172,7 +172,7 @@ const Navbar: React.FC = () => {
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-[#ebebeb] overflow-hidden bg-white shrink-0">
+    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -184,7 +184,7 @@ const Navbar: React.FC = () => {
         onChange={(e) => handleChange(item.cartItemId, e.target.value)}
         onKeyDown={handleQtyKeyDown}
         onBlur={() => handleQtyCommit(item)}
-        className="w-full h-full text-center py-2 outline-none text-[10px]! font-bold! text-[#333333] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-full h-full text-center py-2 outline-none text-[10px]! font-bold! text-text-secondary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
     </div>
   );
@@ -264,7 +264,7 @@ const Navbar: React.FC = () => {
     };
   }, [burgerMenuOpen]);
   return (
-    <header className="text-white z-50 border-b-2 border-[#FD5430]">
+    <header className="text-white z-50 border-b-2 border-brand-primary">
       <nav className="relative w-full max-w-[1684px] mx-auto">
         <div
           className="
@@ -308,7 +308,7 @@ const Navbar: React.FC = () => {
                     setValidationMessage("");
                   }}
                   placeholder="Add SKU to Cart"
-                  className="w-[42%] xl:w-[50%] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
+                  className="w-[42%] xl:w-[50%] h-[42px] border px-2 border-border-muted outline-none text-black rounded-l-sm text-[14px]!"
                 />
 
                 <div className="w-[30px] xl:w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
@@ -328,12 +328,12 @@ const Navbar: React.FC = () => {
                   type="button"
                   onClick={handleSkuCart}
                   disabled={loading}
-                  className="w-[30%] xl:w-[34%] h-[42px] bg-[#FF482E] text-[14px] text-white disabled:opacity-70 rounded-r-sm"
+                  className="w-[30%] xl:w-[34%] h-[42px] bg-confirmation text-[14px] text-white disabled:opacity-70 rounded-r-sm"
                 >
                   {loading ? "loading" : "Add to Cart"}
                 </button>
                 {validationMessage && (
-                  <div className="absolute left-0 top-full mt-1 z-50 w-[360px]  h-14 rounded-none bg-[#2f2f2f] px-3 py-4 text-white text-[14px] leading-tight">
+                  <div className="absolute left-0 top-full mt-1 z-50 w-[360px]  h-14 rounded-none bg-surface-charcoal-alt px-3 py-4 text-white text-[14px] leading-tight">
                     {validationMessage}
                   </div>
                 )}
@@ -380,10 +380,10 @@ const Navbar: React.FC = () => {
                 }
                 className="flex items-center gap-2 cursor-pointer"
               >
-                <div className="w-7 h-7 flex items-center justify-center hover:text-[#FF482E]!">
+                <div className="w-7 h-7 flex items-center justify-center hover:text-confirmation!">
                   <FaUser className="text-black w-full h-full" />
                 </div>
-                <span className="hidden min-[1441px]:flex items-center gap-1 text-[16px] text-[#333333]">
+                <span className="hidden min-[1441px]:flex items-center gap-1 text-[16px] text-text-secondary">
                   Account
                   {auth?.isAuthenticated && (
                     <FaChevronDown className="w-3 h-3" />
@@ -399,7 +399,7 @@ const Navbar: React.FC = () => {
                       : "opacity-0 invisible"
                   }`}
                 >
-                  <ul className="flex flex-col gap-3 px-6 py-4 text-[14px] text-gray-700 font-normal *:underline *:decoration-current *:hover:text-[#FF482E] cursor-pointer">
+                  <ul className="flex flex-col gap-3 px-6 py-4 text-[14px] text-gray-700 font-normal *:underline *:decoration-current *:hover:text-confirmation cursor-pointer">
                     <li>
                       <Link href="/my-account/orders">Orders</Link>
                     </li>
@@ -442,7 +442,7 @@ const Navbar: React.FC = () => {
                   <FaShoppingCart className="text-black w-7 h-6" />
                 </div>
 
-                <span className="w-10 h-10 bg-[#EBEBEB] text-black text-xl flex items-center justify-center rounded-full">
+                <span className="w-10 h-10 bg-line text-black text-xl flex items-center justify-center rounded-full">
                   {totalCartItems || 0}
                 </span>
               </button>
@@ -454,11 +454,11 @@ const Navbar: React.FC = () => {
                   </div>
                   <div>
                     <div className="px-5 py-4 border-b border-gray-200">
-                      <h2 className="text-[#333333] text-3xl">Your Cart</h2>
+                      <h2 className="text-text-secondary text-3xl">Your Cart</h2>
                     </div>
                     {cart.length === 0 && (
                       <div className="px-5 py-4 border-b border-gray-200">
-                        <p className="text-[#959595] text-[14px] text-center">
+                        <p className="text-text-placeholder text-[14px] text-center">
                           Your Cart Is Empty.
                         </p>
                       </div>
@@ -486,11 +486,11 @@ const Navbar: React.FC = () => {
                               </div>
 
                               <div className="flex-1 min-w-0">
-                                <p className="text-[#333333] text-[14px] leading-snug line-clamp-2 break-words">
+                                <p className="text-text-secondary text-[14px] leading-snug line-clamp-2 break-words">
                                   {productName}
                                 </p>
 
-                                <p className="text-[#333333] text-[14px] mt-1 truncate">
+                                <p className="text-text-secondary text-[14px] mt-1 truncate">
                                   {sku}
                                 </p>
 
@@ -499,18 +499,18 @@ const Navbar: React.FC = () => {
                                     {qtyInput(item)}
                                   </div>
 
-                                  <span className="text-[#333333] shrink-0">
+                                  <span className="text-text-secondary shrink-0">
                                     ×
                                   </span>
 
-                                  <span className="text-[#FD5430] text-[14px] min-w-0 flex-1 truncate">
+                                  <span className="text-brand-primary text-[14px] min-w-0 flex-1 truncate">
                                     <ProductPrice price={price} inline={true} />
                                   </span>
 
                                   <button
                                     type="button"
                                     onClick={() => confirmDelete(item)}
-                                    className="shrink-0 w-6 h-6 rounded-full bg-[#FD5430] text-white flex items-center justify-center"
+                                    className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
                                     aria-label="Remove item"
                                   >
                                     <X size={14} strokeWidth={3} />
@@ -527,7 +527,7 @@ const Navbar: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="px-5 py-4 space-y-3 text-[14px] text-[#333333]">
+                    <div className="px-5 py-4 space-y-3 text-[14px] text-text-secondary">
                       {(() => {
                         const totalItems = cart.reduce(
                           (sum, i) => sum + (i.quantity || 0),
@@ -613,7 +613,7 @@ const Navbar: React.FC = () => {
                               setIsCartOpen(false);
                               router.push("/checkout");
                             }}
-                            className="flex-1 h-[37.58px] rounded bg-[#FD5430] hover:bg-[#e04a2a] text-white text-[14px] font-medium"
+                            className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
                           >
                             Check out
                           </button>
@@ -640,7 +640,7 @@ const Navbar: React.FC = () => {
                 value={skuInput}
                 onChange={(e) => setSkuInput(e.target.value)}
                 placeholder="Add SKU to Cart"
-                className="w-[170px] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black rounded-l-sm text-[14px]!"
+                className="w-[170px] h-[42px] border px-2 border-border-muted outline-none text-black rounded-l-sm text-[14px]!"
               />
 
               <div className="w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
@@ -661,7 +661,7 @@ const Navbar: React.FC = () => {
                 type="button"
                 onClick={handleSkuCart}
                 disabled={loading}
-                className="h-[42px] px-[11px] bg-[#FF482E] text-white text-[14px] disabled:opacity-70 rounded-r-sm whitespace-nowrap"
+                className="h-[42px] px-[11px] bg-confirmation text-white text-[14px] disabled:opacity-70 rounded-r-sm whitespace-nowrap"
               >
                 {loading ? "loading" : "Add to Cart"}
               </button>
@@ -720,7 +720,7 @@ const Navbar: React.FC = () => {
                     onChange={(e) => setSkuInput(e.target.value)}
                     placeholder="Add SKU to Cart"
                     onFocus={(e) => e.target.select()}
-                    className="w-[50%] h-[42px] border px-2 border-[#d9d9d9] outline-none text-black text-[14px]!"
+                    className="w-[50%] h-[42px] border px-2 border-border-muted outline-none text-black text-[14px]!"
                   />
 
                   <div className="w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
@@ -744,7 +744,7 @@ const Navbar: React.FC = () => {
                     type="button"
                     onClick={handleAddBySku}
                     disabled={adding}
-                    className="flex-1 h-[42px] bg-[#FF482E] text-white text-[14px] disabled:opacity-70"
+                    className="flex-1 h-[42px] bg-confirmation text-white text-[14px] disabled:opacity-70"
                   >
                     {adding ? "..." : "Add"}
                   </button>
@@ -761,7 +761,7 @@ const Navbar: React.FC = () => {
                   <FaShoppingCart className="text-black w-7 h-6" />
                 </Link>
 
-                <span className="w-10 h-10 bg-[#EBEBEB] text-black text-xl flex items-center justify-center rounded-full">
+                <span className="w-10 h-10 bg-line text-black text-xl flex items-center justify-center rounded-full">
                   {totalCartItems || 0}
                 </span>
               </div>
@@ -773,32 +773,32 @@ const Navbar: React.FC = () => {
                     Account
                   </h3>
                   <ul className="space-y-2 text-black">
-                    <li className="hover:text-[#FD5430] cursor-pointer py-2 border-b">
+                    <li className="hover:text-brand-primary cursor-pointer py-2 border-b">
                       <Link href={"/my-account/orders"}>
                         Orders
                       </Link>
                     </li>
-                    <li className="hover:text-[#FD5430] cursor-pointer py-2 border-b">
+                    <li className="hover:text-brand-primary cursor-pointer py-2 border-b">
                       <Link href={"/my-account/messages"}>
                         Messages
                       </Link>
                     </li>
-                    <li className="hover:text-[#FD5430] cursor-pointer py-2 border-b">
+                    <li className="hover:text-brand-primary cursor-pointer py-2 border-b">
                       <Link href={"/my-account/addresses"}>
                         Addresses
                       </Link>
                     </li>
-                    <li className="hover:text-[#FD5430] cursor-pointer py-2 border-b">
+                    <li className="hover:text-brand-primary cursor-pointer py-2 border-b">
                       <Link href={"/my-account/recently-viewed"}>
                         Recently Viewed
                       </Link>
                     </li>
-                    <li className="hover:text-[#FD5430] cursor-pointer py-2 border-b">
+                    <li className="hover:text-brand-primary cursor-pointer py-2 border-b">
                       <Link href={"/my-account/account-settings"}>
                         Account Settings
                       </Link>
                     </li>
-                    <li onClick={handleLogout} className="hover:text-[#FD5430] cursor-pointer py-2">
+                    <li onClick={handleLogout} className="hover:text-brand-primary cursor-pointer py-2">
                       Sign out
                     </li>
                   </ul>

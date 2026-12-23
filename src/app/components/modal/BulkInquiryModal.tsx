@@ -103,15 +103,15 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               </div>
             )}
             {product?.name && (
-              <p className="text-[14px] leading-[21px] font-bold text-[#333333]">
+              <p className="text-[14px] leading-[21px] font-bold text-text-secondary">
                 {product.name}
               </p>
             )}
           </div>
 
           {/* Right Side - Form */}
-          <div className="md:w-1/2 p-[20px] bg-[#f7f7f7]">
-            <DialogTitle className="text-[25px] leading-[30px] font-normal text-[#333333] mt-[32px] mb-[11px]">
+          <div className="md:w-1/2 p-[20px] bg-surface-lighter">
+            <DialogTitle className="text-[25px] leading-[30px] font-normal text-text-secondary mt-[32px] mb-[11px]">
               Request A Bulk Quote
             </DialogTitle>
 
@@ -123,7 +123,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
                 value={formData.fullName}
                 onChange={handleChange}
                 required
-                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-[#cccccc] bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-[#F15939]"
+                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-border-light bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-brand-orange"
               />
 
               <Input
@@ -133,7 +133,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-[#cccccc] bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-[#F15939]"
+                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-border-light bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-brand-orange"
               />
 
               <Input
@@ -143,7 +143,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
                 value={formData.phone}
                 onChange={handleChange}
                 required
-                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-[#cccccc] bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-[#F15939]"
+                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-border-light bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-brand-orange"
               />
 
               <Input
@@ -154,7 +154,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
                 onChange={handleChange}
                 required
                 min={1}
-                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-[#cccccc] bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-[#F15939]"
+                className="w-full !max-w-full h-[45px] px-[10px] py-0 border border-border-light bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-brand-orange"
               />
 
               <Textarea
@@ -163,7 +163,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
                 value={formData.comments}
                 onChange={handleChange}
                 rows={2}
-                className="w-full !min-h-0 h-[50px] px-[10px] py-[6px] border border-[#cccccc] bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-[#F15939] resize-none"
+                className="w-full !min-h-0 h-[50px] px-[10px] py-[6px] border border-border-light bg-white rounded-[2px] !text-[17px] focus:outline-none focus:ring-2 focus:ring-brand-orange resize-none"
               />
 
               {/* ✅ ReCAPTCHA */}
@@ -175,7 +175,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
               <Button
                 type="submit"
-                className="w-full h-[39px] bg-[#FF482E] !text-[14px] font-light text-white rounded-[4px] hover:bg-[#d94d30] transition-colors duration-200 !mt-[30px]"
+                className="w-full h-[39px] bg-confirmation !text-[14px] font-light text-white rounded-[4px] hover:bg-brand-orange-darker transition-colors duration-200 !mt-[30px]"
               >
                 Submit Form
               </Button>

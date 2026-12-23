@@ -42,9 +42,9 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
   const handleClick = isLoggedIn ? handleSignOut : onEdit;
   const title = isLoggedIn ? "Sign Out" : "Edit";
   const classNames = cn(
-    "text-[#333333] hover:text-[#FF482E] shrink-0",
+    "text-text-secondary hover:text-confirmation shrink-0",
     isLoggedIn
-      ? "text-[12px] h-12 w-[80px] border border-[#D9D9D9]"
+      ? "text-[12px] h-12 w-[80px] border border-border-muted"
       : "text-[13px]",
   );
   useEffect(() => {
@@ -57,7 +57,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
       {isCompleted && !isActive ? (
         // Show completed state with email and edit button
         <div className="flex items-center justify-between  w-full">
-          <span className="text-[13px] leading-[19.5px] text-[#333333]">
+          <span className="text-[13px] leading-[19.5px] text-text-secondary">
             {emailValue}
           </span>
           <div></div>
@@ -73,7 +73,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
               <div className="flex flex-col">
                 <label
                   htmlFor="email"
-                  className="text-[13px] font-medium mb-2 text-[#333333]"
+                  className="text-[13px] font-medium mb-2 text-text-secondary"
                 >
                   Email Address
                 </label>
@@ -81,7 +81,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                   <Input
                     id="email"
                     type="email"
-                    className={`flex-1 h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-[#ebebeb] ${
+                    className={`flex-1 h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                       errors.email ? "border-red-500" : ""
                     }`}
                     {...register("email", {
@@ -95,7 +95,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                   <button
                     type="button"
                     onClick={onContinue}
-                    className="h-[45px] w-1/3 bg-[#FD5430] text-[13px] text-white rounded-sm px-[6.5px]"
+                    className="h-[45px] w-1/3 bg-brand-primary text-[13px] text-white rounded-sm px-[6.5px]"
                   >
                     CONTINUE
                   </button>
@@ -112,18 +112,18 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                   type="checkbox"
                   id="newsletter"
                   {...register("newsletter")}
-                  className="w-4 h-4 accent-[#FF482E]"
+                  className="w-4 h-4 accent-confirmation"
                 />
                 <label
                   htmlFor="newsletter"
-                  className="text-[13px] text-[#333333]"
+                  className="text-[13px] text-text-secondary"
                 >
                   Subscribe to our newsletter.
                 </label>
               </div>
 
               {!isLoggedIn && (
-                <div className="text-[13px] text-[#333333]">
+                <div className="text-[13px] text-text-secondary">
                   Already have an account?{" "}
                   <button
                     type="button"

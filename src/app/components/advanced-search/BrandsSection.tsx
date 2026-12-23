@@ -10,7 +10,7 @@ const BrandsSection = ({ brands }: { brands: any[] }) => {
           <React.Fragment key={brand?.id}>
             <Link
               href={pathHref("/brand/", brand?.slug)}
-              className="text-[#333] underline  whitespace-nowrap"
+              className="text-text-secondary underline  whitespace-nowrap"
             >
               {brand?.name}
             </Link>

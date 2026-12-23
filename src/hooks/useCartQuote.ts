@@ -1,4 +1,5 @@
 import { getSavedShippingRate } from "@/app/components/CheckoutComponent/Shippingstep";
+import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useMoney } from "@/hooks/useFormatPrice";
 import { useOrderCalculate } from "@/hooks/useOrderCalculate";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -23,6 +24,10 @@ export function CartQuoteSync() {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  // A draft's custom products: priced by the backend with the cart, so a
+  // draft with only custom products still has a total
+  const draftCustomItems = useDraftCustomItems();
+  const hasItems = cart.length > 0 || draftCustomItems.length > 0;
   const { appliedCoupon, manualDiscount } = useAppSelector(
     (state: RootState) => state.coupon,
   );
@@ -30,24 +35,25 @@ export function CartQuoteSync() {
     (state: any) => state.shippingZone,
   );
   const { display } = useMoney();
-  // Single-address checkout prices the order itself (with the shipping being
-  // chosen, not just the one saved on the cart) and publishes that quote to
-  // the store; pricing here too would be a second order-calculate for the
-  // same order. Multi-address checkout doesn't use order-calculate.
-  const isMultiAddress = useAppSelector(
-    (state: any) => state.multiAddress?.isMultiAddress,
-  );
-  const checkoutPrices = pathname === "/checkout" && !isMultiAddress;
+  // Checkout prices the order itself (single address with the shipping being
+  // chosen, multi-address with isMultiAddress + destinations[]) and
+  // publishes that quote to the store; pricing here too would be a second
+  // order-calculate for the same order.
+  const checkoutPrices = pathname === "/checkout";
 
   // Load the saved rate and coupon for a changed cart (the backend drops the
-  // saved rate whenever the cart's items change)
-  const cartKey = cart.map((i) => `${i.id}x${i.quantity}`).join(",");
+  // saved rate whenever the cart's items change, a draft's custom products
+  // included)
+  const cartKey = [
+    ...cart.map((i) => `${i.id}x${i.quantity}`),
+    ...draftCustomItems.map((i) => `custom-${i.orderItemId}x${i.quantity}`),
+  ].join(",");
   const loadsOwnPricing = PAGES_THAT_LOAD_CART_PRICING.includes(pathname);
   const requestedFor = useRef<string | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   useEffect(() => {
     if (loadsOwnPricing) return;
-    if (!cart.length || requestedFor.current === cartKey) return;
+    if (!hasItems || requestedFor.current === cartKey) return;
     requestedFor.current = cartKey;
     Promise.allSettled([
       dispatch(fetchShippingRate()),
@@ -58,7 +64,7 @@ export function CartQuoteSync() {
   // Don't price the cart before its saved rate and coupon are in, or the
   // total shows without them first
   const awaitingPricing =
-    !loadsOwnPricing && cart.length > 0 && loadedFor !== cartKey;
+    !loadsOwnPricing && hasItems && loadedFor !== cartKey;
 
   // The rate saved on the cart (fixed and free shipping come from the
   // shipping API like any other rate)
@@ -126,6 +132,7 @@ export function CartQuoteSync() {
       },
       coupon: appliedCoupon,
       manualDiscountUsd: Number(manualDiscount) || 0,
+      draftCustomItems,
     },
     !awaitingMethodId && !awaitingPricing && !checkoutPrices,
   );
@@ -136,7 +143,7 @@ export function CartQuoteSync() {
     loading ||
     awaitingMethodId ||
     awaitingPricing ||
-    (cart.length > 0 && !quote && !error);
+    (hasItems && !quote && !error);
   // Display-only currency: the backend prices in the store default and sends
   // the same order in the currency shown (displayTotals). Without those,
   // cart views keep their own conversion.
@@ -151,13 +158,13 @@ export function CartQuoteSync() {
     if (checkoutPrices) return; // checkout publishes its own quote
     dispatch(
       setCartQuote({
-        totals: cart.length ? shownTotals : null,
-        chargeTotal: cart.length && shownTotals ? (quote?.totals.total ?? null) : null,
-        coupon: cart.length ? (quote?.raw.coupon ?? null) : null,
+        totals: hasItems ? shownTotals : null,
+        chargeTotal: hasItems && shownTotals ? (quote?.totals.total ?? null) : null,
+        coupon: hasItems ? (quote?.raw.coupon ?? null) : null,
         loading: updating,
       }),
     );
-  }, [dispatch, shownTotals, quote, updating, cart.length, checkoutPrices]);
+  }, [dispatch, shownTotals, quote, updating, hasItems, checkoutPrices]);
 
   return null;
 }

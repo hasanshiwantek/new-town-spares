@@ -6,7 +6,7 @@ const IMAGE_ENVIRONMENT = "/about/about-social-img1.png";
 const IMAGE_COMMUNITY = "/about/about-social-img2.png";
 const IMAGE_ETHICS = "/about/about-social-img3.png";
 
-const highlightColor = "text-[#F15939]"; // Highlight color
+const highlightColor = "text-brand-orange"; // Highlight color
 
 const cards = [
   {

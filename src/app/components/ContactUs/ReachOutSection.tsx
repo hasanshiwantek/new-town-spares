@@ -10,8 +10,8 @@ export default function ReachOutSection() {
     <div className="w-full py-16 md:px-[7%] lg:px-[5.2%] xl:px-[5.2%] 2xl:px-[5.2%] px-[7%]">
       {/* Header */}
       <div className="mb-8">
-        <p className="h3-regular text-[#666666] mb-2">Let's connect</p>
-        <h1 className="h1-lg text-[#4A4A4A]">Reach Out to Us</h1>
+        <p className="h3-regular text-text-muted-dark mb-2">Let's connect</p>
+        <h1 className="h1-lg text-text-body">Reach Out to Us</h1>
       </div>
 
       {/* Main Content Grid - 3 Columns: Contact Info | Social Icons | Map */}
@@ -25,10 +25,10 @@ export default function ReachOutSection() {
                 <Phone className="w-6 h-6 md:w-8 md:h-8 text-gray-600" />
               </div>
               <div>
-                <p className="h6-medium !text-[#AEAEAE] mb-1">Email:</p>
+                <p className="h6-medium !text-text-faint mb-1">Email:</p>
                 <Link
                   href="mailto:orders@newtownspares.com"
-                  className="h4-medium !text-[#2A2A2A] hover:text-[#F15939] transition-colors break-words"
+                  className="h4-medium !text-text-dark-alt hover:text-brand-orange transition-colors break-words"
                 >
                   orders@newtownspares.com
                 </Link>
@@ -41,10 +41,10 @@ export default function ReachOutSection() {
                 <Mail className="w-6 h-6 md:w-8 md:h-8 text-gray-600" />
               </div>
               <div>
-                <p className="h6-medium !text-[#AEAEAE] mb-1">Call us:</p>
+                <p className="h6-medium !text-text-faint mb-1">Call us:</p>
                 <a
                   href={CONTACT_INFO.phone.href}
-                  className="h4-medium !text-[#2A2A2A] hover:text-[#F15939] transition-colors"
+                  className="h4-medium !text-text-dark-alt hover:text-brand-orange transition-colors"
                 >
                   {CONTACT_INFO.phone.display}
                 </a>
@@ -58,20 +58,20 @@ export default function ReachOutSection() {
               </div>
               <div className="space-y-4">
                 <div>
-                  <p className="h6-medium !text-[#AEAEAE] mb-1">
+                  <p className="h6-medium !text-text-faint mb-1">
                     Corporate Mailing Address:
                   </p>
-                  <p className="h4-medium !text-[#2A2A2A]">
+                  <p className="h4-medium !text-text-dark-alt">
                     1032 E Brandon Blvd, Suite 1124,
                     <br />
                     Brandon, FL 33511
                   </p>
                 </div>
                 <div>
-                  <p className="h6-medium !text-[#AEAEAE] mb-1">
+                  <p className="h6-medium !text-text-faint mb-1">
                     California Address:
                   </p>
-                  <p className="h4-medium !text-[#2A2A2A]">
+                  <p className="h4-medium !text-text-dark-alt">
                     440 N Barranca Ave Covina,
                     <br />
                     CA 91723

@@ -101,7 +101,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
         {/* First + Last Name Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="w-full">
-            <label className="block text-[14px] text-[#545454] mb-2">
+            <label className="block text-[14px] text-text-primary mb-2">
               First Name
             </label>
 
@@ -120,7 +120,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
           </div>
 
           <div className="w-full">
-            <label className="block text-[14px] text-[#545454] mb-2">
+            <label className="block text-[14px] text-text-primary mb-2">
               Last Name
             </label>
 
@@ -139,7 +139,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
         {/* Email Full Width */}
         <div className="w-full block">
-          <label className="block text-[14px] text-[#545454] mb-2">
+          <label className="block text-[14px] text-text-primary mb-2">
             Email Address
           </label>
 
@@ -158,7 +158,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
         {/* Password Full Width */}
         <div className="!w-full block">
-          <label className="block text-[14px] text-[#545454] mb-2">
+          <label className="block text-[14px] text-text-primary mb-2">
             Password
           </label>
 

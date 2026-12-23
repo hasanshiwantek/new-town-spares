@@ -68,14 +68,14 @@ const ProductReview = () => {
             </div>
             <p className="flex items-center justify-center text-2xl font-semibold">
               {stats?.rating || "4.5"}
-              <span className="flex ml-4 text-[#FFA439]">
+              <span className="flex ml-4 text-warning">
                 {[...Array(5)].map((_, i) => {
                   const rating = parseFloat(stats?.rating || "4.5");
                   return (
                     <Star
                       key={i}
                       className={`w-6 h-6 ${
-                        i < Math.floor(rating) ? "fill-[#FFA439]" : "fill-muted"
+                        i < Math.floor(rating) ? "fill-warning" : "fill-muted"
                       }`}
                     />
                   );
@@ -91,7 +91,7 @@ const ProductReview = () => {
               <li key={star} className="flex items-center text-sm">
                 <span className="flex items-center gap-1 font-medium ">
                   {star}.0
-                  <Star className="w-6 h-6 fill-[#FFA439] text-[#FFA439]" />
+                  <Star className="w-6 h-6 fill-warning text-warning" />
                 </span>
 
                 <div className="flex-1 mx-2 h-2 bg-gray-200 rounded-full">
@@ -183,11 +183,11 @@ const ProductReview = () => {
                         unoptimized
                       />
                     ) : (
-                      <div className="flex space-x-1 text-[#FFA439]">
+                      <div className="flex space-x-1 text-warning">
                         {[...Array(5)].map((_, starIdx) => (
                           <Star
                             key={starIdx}
-                            className="w-6 h-6 fill-[#FFA439]"
+                            className="w-6 h-6 fill-warning"
                           />
                         ))}
                       </div>

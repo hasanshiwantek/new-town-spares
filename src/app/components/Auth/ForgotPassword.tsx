@@ -71,19 +71,19 @@ const ForgotPasswordPage = () => {
       <div className="hidden min-[551px]:block mb-0 text-sm">
         <Link
           href="/"
-          className="hover:text-[#F15939] transition-colors text-[#333333] text-[13px] underline"
+          className="hover:text-brand-orange transition-colors text-text-secondary text-[13px] underline"
         >
           Home
         </Link>
         <span className="mx-3 text-lg">/</span>
-        <span className="text-[#333333] text-[13px] ml-1">Forgot Password</span>
+        <span className="text-text-secondary text-[13px] ml-1">Forgot Password</span>
       </div>
 
-      <h1 className="text-[25px] leading-[30px] tracking-[0.25px] font-normal text-[#333333] mt-[26.25px] mb-[26.25px]">
+      <h1 className="text-[25px] leading-[30px] tracking-[0.25px] font-normal text-text-secondary mt-[26.25px] mb-[26.25px]">
         Reset Password
       </h1>
 
-      <p className="text-[#333333] text-[14px] leading-[21px] mb-[21px]">
+      <p className="text-text-secondary text-[14px] leading-[21px] mb-[21px]">
         Fill in your email below to request a new password. An email will be
         sent to the address below containing a link to verify your email
         address.
@@ -92,7 +92,7 @@ const ForgotPasswordPage = () => {
       <form onSubmit={handleSubmit(onSubmit)}>
         <Label
           htmlFor="email"
-          className="text-[#333333] text-[14px] font-light block mb-[7px]"
+          className="text-text-secondary text-[14px] font-light block mb-[7px]"
         >
           Email Address
         </Label>
@@ -102,7 +102,7 @@ const ForgotPasswordPage = () => {
             id="email"
             type="email"
             placeholder=""
-            className="flex-1 max-w-none text-[14px]! h-[42px] bg-white border border-[#ebebeb] rounded-[4px] min-[801px]:rounded-r-none px-[14px] focus:ring-2 focus:ring-[#FF482E] focus:border-[#FF482E] ring-offset-0!"
+            className="flex-1 max-w-none text-[14px]! h-[42px] bg-white border border-line rounded-[4px] min-[801px]:rounded-r-none px-[14px] focus:ring-2 focus:ring-confirmation focus:border-confirmation ring-offset-0!"
             {...register("email", {
               required: "Email is required",
               pattern: {
@@ -113,14 +113,14 @@ const ForgotPasswordPage = () => {
             })}
           />
           {loading ? (
-            <div className="flex items-center justify-center w-full min-[801px]:w-[176px] h-[42px] bg-[#FF482E] rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] shrink-0">
+            <div className="flex items-center justify-center w-full min-[801px]:w-[176px] h-[42px] bg-confirmation rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] shrink-0">
               <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin" />
             </div>
           ) : (
             <Button
               type="submit"
               disabled={loading}
-              className="w-full mt-8 min-[801px]:mt-0 min-[801px]:w-[176px] bg-[#FF482E] hover:bg-[#e04a2a] text-white font-light h-[42px] rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] text-[14px] shrink-0"
+              className="w-full mt-8 min-[801px]:mt-0 min-[801px]:w-[176px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[42px] rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] text-[14px] shrink-0"
             >
               {loading ? "Loading..." : "Reset Password"}
             </Button>
@@ -128,7 +128,7 @@ const ForgotPasswordPage = () => {
         </div>
 
         {errors.email && (
-          <p className="text-[13px] text-[#FD5430] mt-2 flex items-center gap-1">
+          <p className="text-[13px] text-brand-primary mt-2 flex items-center gap-1">
             <span>✕</span> {errors.email.message}
           </p>
         )}

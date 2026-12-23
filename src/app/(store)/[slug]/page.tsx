@@ -219,10 +219,10 @@ export default async function ProductPage({
               {/* Breadcrumb */}
               <nav
                 aria-label="breadcrumb"
-                className="hidden min-[551px]:block mb-[42px] leading-[24px] text-[13px] text-[#333333]"
+                className="hidden min-[551px]:block mb-[42px] leading-[24px] text-[13px] text-text-secondary"
               >
                 <Link href={"/"} className="underline">
-                  <span className="text-[#333333] text-[13px]">Home</span>
+                  <span className="text-text-secondary text-[13px]">Home</span>
                 </Link>
                 {product?.categoryHierarchy?.map((cat: any) => (
                   <span key={cat.id} className="whitespace-nowrap">
@@ -234,7 +234,7 @@ export default async function ProductPage({
                     </span>
                     <Link
                       href={pathHref("/", cat?.slug)}
-                      className="text-[13px] text-[#333333] underline"
+                      className="text-[13px] text-text-secondary underline"
                       itemProp="name"
                     >
                       {cat.name}
@@ -249,7 +249,7 @@ export default async function ProductPage({
                     >
                       /
                     </span>
-                    <span className="text-[13px] text-[#333333]">
+                    <span className="text-[13px] text-text-secondary">
                       {product?.name}
                     </span>
                   </span>

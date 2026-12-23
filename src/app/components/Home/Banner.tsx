@@ -79,13 +79,13 @@ const Banner = () => {
         {!isLoggedIn && (
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="w-full min-[801px]:w-[34.1%] min-[1025px]:w-[23.7%] h-auto py-[30px] min-[801px]:py-0 min-[801px]:h-[417px] min-[1640px]:h-[400px] bg-[#EBEBEB] flex flex-col justify-center px-[21px]"
+            className="w-full min-[801px]:w-[34.1%] min-[1025px]:w-[23.7%] h-auto py-[30px] min-[801px]:py-0 min-[801px]:h-[417px] min-[1640px]:h-[400px] bg-line flex flex-col justify-center px-[21px]"
           >
-            <h2 className="text-[20px] leading-[24px] text-[#333333] mb-[11px] text-center">
+            <h2 className="text-[20px] leading-[24px] text-text-secondary mb-[11px] text-center">
               Sign in
             </h2>
 
-            <label className="text-[14px] font-light leading-[21px] text-[#333333] mb-[7px]">
+            <label className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
               Email Address:
             </label>
             <input
@@ -94,7 +94,7 @@ const Banner = () => {
               {...register("email", { required: "Email is required" })}
             />
 
-            <label className="text-[14px] font-light leading-[21px] text-[#333333] mb-[7px]">
+            <label className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
               Password:
             </label>
             <input
@@ -107,7 +107,7 @@ const Banner = () => {
               <button
                 disabled={loginloading}
                 type="submit"
-                className="bg-[#FF482E] text-white text-[14px] font-light h-[39px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
+                className="bg-confirmation text-white text-[14px] font-light h-[39px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
               >
                 {loginloading ? "Loading..." : "Sign in"}
               </button>
@@ -115,13 +115,13 @@ const Banner = () => {
               <div className="flex flex-row gap-5 min-[801px]:flex-col min-[801px]:items-center min-[801px]:gap-0 min-[801px]:justify-center">
                 <Link
                   href="/auth/forgot-password"
-                  className="cursor-pointer text-[14px] leading-[21px] text-[#333333] underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
                 >
                   Forgot your password?
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="cursor-pointer text-[14px] leading-[21px] text-[#333333] underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
                 >
                   Create Account
                 </Link>

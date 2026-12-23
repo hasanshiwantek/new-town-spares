@@ -9,20 +9,20 @@ interface StatusMessageProps {
 
 const variantStyles = {
   success: {
-    background: "bg-[#d5ffd8]",
-    color: "text-[#008a06]",
+    background: "bg-success-tint",
+    color: "text-success-text",
     defaultTitle: "Success!",
     defaultMessage: "Your request was completed successfully.",
   },
   error: {
-    background: "bg-[#ffe0e0]",
-    color: "text-[#d32f2f]",
+    background: "bg-danger-tint",
+    color: "text-danger-dark",
     defaultTitle: "Something went wrong!",
     defaultMessage: "Please try again later.",
   },
   info: {
-    background: "bg-[#e0f2ff]",
-    color: "text-[#0077b6]",
+    background: "bg-info-tint",
+    color: "text-link-blue",
     defaultTitle: "Information",
     defaultMessage: "Your request has been received.",
   },
@@ -40,7 +40,7 @@ export const StatusMessage = ({
         <div className="w-full flex  items-center">
           <div
             role={variant === "error" ? "alert" : "status"}
-            className={`border-none items-center p-3 flex gap-3 mt-5 text-[#545454] w-full ${styles.background}`}
+            className={`border-none items-center p-3 flex gap-3 mt-5 text-text-primary w-full ${styles.background}`}
           >
             <svg
               className={`${styles.color} fill-current flex-shrink-0`}

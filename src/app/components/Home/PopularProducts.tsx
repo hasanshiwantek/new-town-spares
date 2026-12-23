@@ -82,7 +82,7 @@ const PopularProductCard = ({
         <Link href={brandUrl || "#"}>
           <h3 className="h7-16-px-regular line-clamp-1">
             {brandName} |{" "}
-            <span className="!text-[#219653]">{stockStatusText}</span>
+            <span className="!text-success-emerald">{stockStatusText}</span>
           </h3>
         </Link>
         <p className="h6-18-px-medium group-hover:invisible">
@@ -116,7 +116,7 @@ const PopularProductCard = ({
           className="xl:!text-2xl 2xl:!text-[22px] 2xl:!font-medium 
                                  w-full sm:w-[48%] md:w-[45%] lg:w-[50%] xl:w-[45%]
                                  2xl:w-[173.875px] 2xl:h-[50px] mr-2
-                                 text-[#4A4A4A] bg-white border border-[#4A4A4A] 
+                                 text-text-body bg-white border border-text-body 
                                  rounded-md px-4 py-2 transition-all my-1 duration-200 cursor-pointer whitespace-nowrap"
           onClick={onGetQuote}
         >
@@ -226,7 +226,7 @@ const PopularProducts = () => {
                     transition={{ duration: 0.3 }}
                     className="group relative flex flex-col justify-evenly items-start 
                              w-full xl:w-[101.5%] xl:h-[335.55px] 2xl:w-[100.4%] 2xl:h-[449px] 
-                             border border-[#D6D6D6] rounded-md bg-white p-4 lg:p-6 overflow-hidden"
+                             border border-border-input rounded-md bg-white p-4 lg:p-6 overflow-hidden"
                   >
                     <PopularProductCard
                       product={product}
@@ -246,7 +246,7 @@ const PopularProducts = () => {
         {/* Explore More Button */}
         <div className="mt-16 text-center">
           <Link href={"/products"}>
-            <button className="bg-white border-2 border-[#2A2A2A]  !text-[#2A2A2A] h4-regular font-semibold py-3 px-8 rounded-full hover:border-gray-400 hover:shadow-sm transition-colors duration-150  2xl:px-[30px] 2xl:py-[20.5px]">
+            <button className="bg-white border-2 border-text-dark-alt  !text-text-dark-alt h4-regular font-semibold py-3 px-8 rounded-full hover:border-gray-400 hover:shadow-sm transition-colors duration-150  2xl:px-[30px] 2xl:py-[20.5px]">
               Explore more products
             </button>
           </Link>

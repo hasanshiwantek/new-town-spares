@@ -9,7 +9,7 @@ const Stars = ({ rating }: { rating: number }) => {
   return (
     <span className="text-[15px] tracking-[1px] text-orange-500">
       {"★".repeat(value)}
-      <span className="text-[#cfcfcf]">{"★".repeat(5 - value)}</span>
+      <span className="text-text-faintest">{"★".repeat(5 - value)}</span>
     </span>
   );
 };
@@ -21,7 +21,7 @@ const ProductReviews = () => {
   }
   return (
     <React.Fragment>
-      <div className="flex  items-center   text-[#545454] justify-between mb-5">
+      <div className="flex  items-center   text-text-primary justify-between mb-5">
         <h3 className="text-[20px] font-medium ">{reviewCount || 0} Reviews</h3>
       </div>
 
@@ -29,7 +29,7 @@ const ProductReviews = () => {
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
           {reviews?.map((review: any, index: number) => (
             <li key={review?.id || index} className="min-w-0">
-              <p className="mt-0.5 text-[13px] text-[#888]">
+              <p className="mt-0.5 text-[13px] text-text-gray-light">
                 Posted by{" "}
                 {review?.name ||
                   review?.author ||
@@ -39,11 +39,11 @@ const ProductReviews = () => {
               </p>
               <Stars rating={review?.rating} />
 
-              <p className="mt-1 text-[15px] font-semibold text-[#222]">
+              <p className="mt-1 text-[15px] font-semibold text-text-darker">
                 {review?.subject || "Review"}
               </p>
 
-              <p className="mt-2 text-[14px] leading-6 text-[#444] break-words">
+              <p className="mt-2 text-[14px] leading-6 text-border-dark break-words">
                 {review?.comment || ""}
               </p>
             </li>

@@ -85,9 +85,9 @@ const Messages = () => {
   }, []);
 
   return (
-    <section className="w-full text-[#333333]">
+    <section className="w-full text-text-secondary">
       {/* Title */}
-      <h2 className="text-[25px] leading-[30px] font-light text-[#333333] mb-[11px]">
+      <h2 className="text-[25px] leading-[30px] font-light text-text-secondary mb-[11px]">
         Send a Message
       </h2>
 
@@ -97,8 +97,8 @@ const Messages = () => {
           {/* Order Dropdown */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-[#333333]">Order:</label>
-              <span className="text-[10px] uppercase tracking-wider text-[#333333]">
+              <label className="text-[14px] text-text-secondary">Order:</label>
+              <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
             </div>
@@ -106,8 +106,8 @@ const Messages = () => {
             <div className="relative">
               <select
                 {...register("order_id", { required: true })}
-                className={`h-[42px] w-full appearance-none rounded-[4px] border bg-white py-[10.5px] pl-[14px] pr-[42px] !text-[14px] text-[#333333] outline-none transition-colors ${
-                  errors.order_id ? "border-red-500" : "border-[#ebebeb]"
+                className={`h-[42px] w-full appearance-none rounded-[4px] border bg-white py-[10.5px] pl-[14px] pr-[42px] !text-[14px] text-text-secondary outline-none transition-colors ${
+                  errors.order_id ? "border-red-500" : "border-line"
                 }`}
               >
                 {orders.map((order) => (
@@ -118,7 +118,7 @@ const Messages = () => {
               </select>
 
               <svg
-                className="pointer-events-none absolute right-4 top-1/2 h-3 w-3 -translate-y-1/2 text-[#666]"
+                className="pointer-events-none absolute right-4 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted-dark"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -136,8 +136,8 @@ const Messages = () => {
           {/* Subject */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-[#333333]">Subject</label>
-              <span className="text-[10px] uppercase tracking-wider text-[#333333]">
+              <label className="text-[14px] text-text-secondary">Subject</label>
+              <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
             </div>
@@ -145,12 +145,12 @@ const Messages = () => {
             <div className="relative">
               <input
                 {...register("subject", { required: "You must enter a subject" })}
-                className={`h-[42px] w-full rounded-[4px] border px-[14px] pr-10 !text-[14px] text-[#333333] outline-none ${
+                className={`h-[42px] w-full rounded-[4px] border px-[14px] pr-10 !text-[14px] text-text-secondary outline-none ${
                   errors.subject
                     ? "border-red-500"
                     : touchedFields.subject
                     ? "border-green-500"
-                    : "border-[#ebebeb]"
+                    : "border-line"
                 }`}
               />
               {touchedFields.subject && !errors.subject && (
@@ -161,7 +161,7 @@ const Messages = () => {
               )}
             </div>
             {errors.subject && (
-              <p className="mt-2 text-[10px] text-[#ff4a32]">
+              <p className="mt-2 text-[10px] text-confirmation-light">
                 ✕ {errors.subject.message}
               </p>
             )}
@@ -170,8 +170,8 @@ const Messages = () => {
           {/* Message */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-[#333333]">Message</label>
-              <span className="text-[10px] uppercase tracking-wider text-[#333333]">
+              <label className="text-[14px] text-text-secondary">Message</label>
+              <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
             </div>
@@ -179,16 +179,16 @@ const Messages = () => {
             <textarea
               rows={6}
               {...register("message", { required: "You must enter a message" })}
-              className={`w-full rounded-[4px] border px-[14px] py-[10.5px] !text-[14px] text-[#333333] resize-none outline-none transition-colors ${
+              className={`w-full rounded-[4px] border px-[14px] py-[10.5px] !text-[14px] text-text-secondary resize-none outline-none transition-colors ${
                 errors.message
                   ? "border-red-500"
                   : touchedFields.message
                   ? "border-green-700"
-                  : "border-[#ebebeb]"
+                  : "border-line"
               }`}
             />
             {errors.message && (
-              <p className="mt-2 text-[10px] text-[#ff4a32]">
+              <p className="mt-2 text-[10px] text-confirmation-light">
                 ✕ {errors.message.message}
               </p>
             )}
@@ -200,7 +200,7 @@ const Messages = () => {
             <Button
               type="submit"
               disabled={sendLoading}
-              className="h-[39px] w-full min-[551px]:w-auto rounded-[4px] bg-[#ff482e] px-[32px] text-[14px] font-light text-white hover:bg-[#ef3b24]"
+              className="h-[39px] w-full min-[551px]:w-auto rounded-[4px] bg-confirmation px-[32px] text-[14px] font-light text-white hover:bg-confirmation-strong"
             >
               {sendLoading ? "Loading..." : "Send Message"}
             </Button>
@@ -209,7 +209,7 @@ const Messages = () => {
               type="button"
               onClick={handleClear}
               variant="outline"
-              className="h-[39px] w-full min-[551px]:w-auto rounded-[4px] border border-[#ebebeb] bg-white px-[32px] text-[14px] font-light text-[#333333] hover:bg-[#fafafa]"
+              className="h-[39px] w-full min-[551px]:w-auto rounded-[4px] border border-line bg-white px-[32px] text-[14px] font-light text-text-secondary hover:bg-surface-soft"
             >
               Clear
             </Button>

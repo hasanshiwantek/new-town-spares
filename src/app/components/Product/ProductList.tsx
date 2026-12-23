@@ -101,7 +101,7 @@ export default function ProductList({
     >
       {/* Headings */}
       <div className="mb-4">
-        <h1 className="flex flex-wrap items-baseline text-[28px] leading-[33.6px] font-normal text-[#333333]">
+        <h1 className="flex flex-wrap items-baseline text-[28px] leading-[33.6px] font-normal text-text-secondary">
           {initialCategorydescription?.name ||
             filterMeta?.categoryName ||
             filterMeta?.brandName ||

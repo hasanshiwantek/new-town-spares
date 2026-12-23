@@ -13,7 +13,7 @@ const PaymentSkeleton = ({
     {Array.from({ length: rows }, (_, i) => (
       <div
         key={i}
-        className="flex items-center gap-[18px] rounded-[10px] border border-[#d9d9d9] bg-white px-[22px] py-5"
+        className="flex items-center gap-[18px] rounded-[10px] border border-border-muted bg-white px-[22px] py-5"
       >
         <div className="h-[26px] w-[26px] shrink-0 rounded-full bg-gray-200" />
         <div className="h-4 w-6 shrink-0 rounded bg-gray-200" />

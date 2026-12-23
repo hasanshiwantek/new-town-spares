@@ -1,5 +1,9 @@
 "use client";
 import { useCouponLabel } from "@/hooks/useCouponLabel";
+import {
+  useDraftCustomItems,
+  useFormatDraftAmount,
+} from "@/hooks/useDraftCustomItems";
 import type { OrderTotals } from "@/hooks/useFormatPrice";
 import { Exact, formatShown, Money } from "@/lib/money";
 import Image from "next/image";
@@ -55,6 +59,11 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
 }) => {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
+  // A draft order's custom products, listed after the cart's products
+  const draftCustomItems = useDraftCustomItems();
+  const formatDraftAmount = useFormatDraftAmount();
+  // Counted the way the cart's lines are (one per line)
+  const itemCount = cart.length + draftCustomItems.length;
   // Shows a line from `totals` so every line and the total add up exactly;
   // falls back to converting the USD amount while rates are loading.
   const amount = (pick: (t: OrderTotals) => Money | Exact, usd: number) =>
@@ -90,28 +99,28 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
     <span
       role="status"
       aria-label="Updating shipping"
-      className="inline-block h-4 w-4 align-middle rounded-full border-2 border-gray-300 border-t-[#FF482E] animate-spin"
+      className="inline-block h-4 w-4 align-middle rounded-full border-2 border-gray-300 border-t-confirmation animate-spin"
     />
   );
 
   return (
-    <div className="bg-white border border-[#ebebeb] rounded-[4px] h-fit sticky top-9">
-      <div className="flex items-center justify-between p-[19.5px] border-b border-[#ebebeb]">
-        <h2 className="text-[15px] text-[#333333]">Order Summary</h2>
+    <div className="bg-white border border-line rounded-[4px] h-fit sticky top-9">
+      <div className="flex items-center justify-between p-[19.5px] border-b border-line">
+        <h2 className="text-[15px] text-text-secondary">Order Summary</h2>
         <Link
           href="/cart"
-          className="text-[13px] text-[#333333] hover:underline"
+          className="text-[13px] text-text-secondary hover:underline"
         >
           Edit Cart
         </Link>
       </div>
 
-      <div className="text-[13px] text-[#333333] px-[19.5px] pt-[19.5px]">
-        {cart.length} Item{cart.length !== 1 ? "s" : ""}
+      <div className="text-[13px] text-text-secondary px-[19.5px] pt-[19.5px]">
+        {itemCount} Item{itemCount !== 1 ? "s" : ""}
       </div>
 
       {/* Cart Items */}
-      <div className="space-y-4 max-h-[400px] overflow-y-auto p-[19.5px] border-b border-[#ebebeb]">
+      <div className="space-y-4 max-h-[400px] overflow-y-auto p-[19.5px] border-b border-line">
         {cart.map((item, index) => (
           <div key={item.id} className="flex items-start gap-4">
             <div className="relative w-[60px] shrink-0">
@@ -124,10 +133,10 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               />
             </div>
             <div className="flex-1 flex min-w-0 gap-4">
-              <p className="flex-1 text-[13px] leading-[19.5px] text-[#333333]">
+              <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
                 {item.quantity} x {item.name}
               </p>
-              <p className="text-[13px] text-[#333333] whitespace-nowrap">
+              <p className="text-[13px] text-text-secondary whitespace-nowrap">
                 {amount(
                   (t) => t.exact.lines[index],
                   Number(item.price) * (item.quantity || 1),
@@ -136,10 +145,37 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             </div>
           </div>
         ))}
+        {/* A draft's custom products (no image); their lines follow the
+            cart's in the quote */}
+        {draftCustomItems.map((item, index) => {
+          const line = totals?.exact.lines[cart.length + index];
+          return (
+            <div
+              key={`custom-${item.orderItemId}`}
+              className="flex items-start gap-4"
+            >
+              <div className="w-[60px] shrink-0" />
+              <div className="flex-1 flex min-w-0 gap-4">
+                <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
+                  {item.quantity} x {item.name}
+                </p>
+                <p className="text-[13px] text-text-secondary whitespace-nowrap">
+                  {line
+                    ? formatShown(line)
+                    : formatDraftAmount(
+                        item.price,
+                        item.quantity,
+                        item.currencyCode,
+                      )}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Coupon */}
-      <div className="border-b border-[#ebebeb] px-[19.5px] py-[19.5px]">
+      <div className="border-b border-line px-[19.5px] py-[19.5px]">
         <button
           type="button"
           className="text-[13px] w-full text-left"
@@ -190,14 +226,14 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
 
       {/* Totals */}
       <div className="space-y-3 text-[13px] pt-[19.5px] px-[19.5px]">
-        <div className="flex justify-between text-[#333333]">
+        <div className="flex justify-between text-text-secondary">
           <span>Subtotal</span>
           <span> {amount((t) => t.exact.subtotal, subtotal)}</span>
         </div>
         {showCoupon || manualDiscount > 0 ? (
           <div className="mt-2 overflow-hidden transition-all duration-300 ease-in-out">
             <div
-              className="flex text-[13px] justify-between items-center text-gray-700 cursor-pointer select-none transition-colors duration-200 hover:text-[#2b2b2b]"
+              className="flex text-[13px] justify-between items-center text-gray-700 cursor-pointer select-none transition-colors duration-200 hover:text-text-hover"
               onClick={() => setDiscountOpen((prev) => !prev)}
             >
               <span className="flex items-center gap-1 font-medium">
@@ -262,7 +298,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             </div>
           </div>
         ) : null}
-        <div className="flex justify-between text-[#333333]">
+        <div className="flex justify-between text-text-secondary">
           <span>Shipping</span>
           <span>
             {shippingUpdating
@@ -275,22 +311,22 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           </span>
         </div>
         {handling && !shippingUpdating && (
-          <div className="flex justify-between text-[#333333]">
+          <div className="flex justify-between text-text-secondary">
             <span>Handling Fee</span>
             <span>{formatShown(handling)}</span>
           </div>
         )}
-        <div className="flex justify-between text-[#333333]">
+        <div className="flex justify-between text-text-secondary">
           <span>Tax</span>
           <span>{amount((t) => t.exact.tax, tax)}</span>
         </div>
       </div>
 
       {/* Total */}
-      <div className="flex flex-col py-[19.5px] px-[19.5px] mt-[19.5px] border-t border-[#ebebeb] text-[#333333]">
+      <div className="flex flex-col py-[19.5px] px-[19.5px] mt-[19.5px] border-t border-line text-text-secondary">
         <div className="flex justify-between items-center">
           <span className="text-[15px]">Total</span>
-          <span className="text-[30px] font-bold leading-none text-[#FF482E]">
+          <span className="text-[30px] font-bold leading-none text-confirmation">
             {" "}
             {shippingUpdating
               ? spinner

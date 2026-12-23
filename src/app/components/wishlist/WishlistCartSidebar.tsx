@@ -118,13 +118,13 @@ export default function WishlistCartSidebar() {
 
   return (
     <div className="hidden min-[1260px]:block min-[1260px]:w-[300px] shrink-0 self-start bg-white shadow-[0_0_1px_0_rgba(0,0,0,0.5)] p-[14px] mb-[21px] sticky top-4">
-      <h2 className="text-[#333333] text-[22px] font-light leading-[33px] text-center pb-[14px] border-b border-[#ebebeb]">
+      <h2 className="text-text-secondary text-[22px] font-light leading-[33px] text-center pb-[14px] border-b border-line">
         Your Cart
       </h2>
 
       {cart.length === 0 ? (
         <div>
-          <p className="text-[#959595] text-[14px] text-center py-[18px]">
+          <p className="text-text-placeholder text-[14px] text-center py-[18px]">
             Your Cart Is Empty.
           </p>
         </div>
@@ -152,11 +152,11 @@ export default function WishlistCartSidebar() {
 
                 <div className="flex-1 min-w-0">
                   <Link href={productUrl}>
-                    <p className="text-[#333333] text-[14px] leading-[16.8px] line-clamp-2 hover:text-[#ff482e]">
+                    <p className="text-text-secondary text-[14px] leading-[16.8px] line-clamp-2 hover:text-confirmation">
                       {productName}
                     </p>
                   </Link>
-                  <p className="text-[#333333] text-[14px] leading-[21px] mt-[4px]">
+                  <p className="text-text-secondary text-[14px] leading-[21px] mt-[4px]">
                     {sku}
                   </p>
 
@@ -176,20 +176,20 @@ export default function WishlistCartSidebar() {
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-[35px] h-[24px] border-[0.667px] border-[#ebebeb] rounded-[2px] bg-white text-center outline-none !text-[15px] text-[#333333] shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[35px] h-[24px] border-[0.667px] border-line rounded-[2px] bg-white text-center outline-none !text-[15px] text-text-secondary shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       aria-label="Quantity"
                     />
-                    <span className="text-[#333333] text-[14px] leading-[21px]">
+                    <span className="text-text-secondary text-[14px] leading-[21px]">
                       ×
                     </span>
-                    <span className="text-[#ff482e] text-[14px] leading-[21px]">
+                    <span className="text-confirmation text-[14px] leading-[21px]">
                       {formatPrice(price)}
                     </span>
                     <div className="flex-1" />
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      className="shrink-0 w-[18px] h-[18px] rounded-full bg-[#ff482e] text-white flex items-center justify-center"
+                      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation text-white flex items-center justify-center"
                       aria-label="Remove item"
                     >
                       <X size={11} strokeWidth={3} />
@@ -203,16 +203,16 @@ export default function WishlistCartSidebar() {
         </div>
       )}
 
-      <div className="py-[14px] border-b border-[#ebebeb]">
-        <div className="flex gap-0 border-[0.667px] border-[#ebebeb] rounded-[4px] overflow-hidden h-[42px]">
+      <div className="py-[14px] border-b border-line">
+        <div className="flex gap-0 border-[0.667px] border-line rounded-[4px] overflow-hidden h-[42px]">
           <input
             type="text"
             value={skuInput}
             onChange={(e) => setSkuInput(e.target.value)}
             placeholder="Add SKU to Cart"
-            className="flex-1 min-w-0 h-full pl-[11px] border-0 border-r-[0.667px] border-[#ebebeb] text-[#333333] !text-[14px] outline-none focus:ring-2 focus:ring-[#ff482e] focus:ring-inset"
+            className="flex-1 min-w-0 h-full pl-[11px] border-0 border-r-[0.667px] border-line text-text-secondary !text-[14px] outline-none focus:ring-2 focus:ring-confirmation focus:ring-inset"
           />
-          <div className="flex items-center justify-center text-center w-[52px] h-full border-0 border-r-[0.667px] border-[#ebebeb] bg-white">
+          <div className="flex items-center justify-center text-center w-[52px] h-full border-0 border-r-[0.667px] border-line bg-white">
             <input
               type="number"
               min={1}
@@ -221,21 +221,21 @@ export default function WishlistCartSidebar() {
               onChange={(e) =>
                 setQty(Math.max(1, parseInt(e.target.value, 10) || 1))
               }
-              className="w-full h-full text-[#333333] !text-[14px] bg-transparent text-center outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-full h-full text-text-secondary !text-[14px] bg-transparent text-center outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <button
             type="button"
             onClick={handleSkuCart}
             disabled={loading}
-            className="h-full bg-[#ff482e] hover:bg-[#e63e26] text-white text-[14px] font-light shrink-0 px-[16px] disabled:opacity-70"
+            className="h-full bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light shrink-0 px-[16px] disabled:opacity-70"
           >
             {loading ? "loading" : "Add"}
           </button>
         </div>
       </div>
 
-      <div className="py-[7px] text-[14px] leading-[21px] text-[#333333]">
+      <div className="py-[7px] text-[14px] leading-[21px] text-text-secondary">
         <div className="flex justify-between py-[7px]">
           <span>Total Items:</span>
           <span>{totalItems}</span>
@@ -265,7 +265,7 @@ export default function WishlistCartSidebar() {
       <div className="flex gap-[9px]">
         <Link
           href="/cart"
-          className="flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-[#ebebeb] bg-white text-[#333333] text-[14px] font-light hover:bg-gray-50"
+          className="flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-line bg-white text-text-secondary text-[14px] font-light hover:bg-gray-50"
         >
           View Cart
         </Link>
@@ -279,7 +279,7 @@ export default function WishlistCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37px] rounded-[4px] bg-[#ff482e] hover:bg-[#e63e26] text-white text-[14px] font-light"
+          className="flex-1 h-[37px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light"
         >
           Check out
         </button>

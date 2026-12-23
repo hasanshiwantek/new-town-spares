@@ -31,7 +31,7 @@ const CategoriesSidebar = () => {
           placeholder="Search..."
           className="!max-w-full h-full flex-1 border border-gray-300"
         />
-        <button className="bg-[#F15939] text-white hover:bg-[#d94d30] transition flex items-center justify-center w-[60px] sm:w-[70px] md:w-[80px] h-full">
+        <button className="bg-brand-orange text-white hover:bg-brand-orange-darker transition flex items-center justify-center w-[60px] sm:w-[70px] md:w-[80px] h-full">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="w-6 h-6 md:w-7 md:h-7"
@@ -51,7 +51,7 @@ const CategoriesSidebar = () => {
 
       <div className="w-full border rounded-[8px] flex flex-col gap-5">
         {/* Categories Box */}
-        <div className="bg-[#F5F6FA] p-4">
+        <div className="bg-page-bg-cool p-4">
           <h3 className="h2-medium">Categories</h3>
         </div>
         <div className="bg-white rounded-[8px] flex flex-col gap-[22px] px-[22px] py-4">
@@ -60,7 +60,7 @@ const CategoriesSidebar = () => {
               {Array.from({ length: 5 }).map((_, index) => (
                 <li
                   key={index}
-                  className="flex justify-between items-center py-[12px] border-b border-[#E6E6E6] last:border-none"
+                  className="flex justify-between items-center py-[12px] border-b border-surface-gray last:border-none"
                 >
                   <div className="flex justify-between items-center w-full animate-pulse">
                     <div className="h-5 bg-gray-300 rounded w-3/4"></div>
@@ -74,18 +74,18 @@ const CategoriesSidebar = () => {
               {categories.map((item) => (
                 <li
                   key={item?.id || item?.slug}
-                  className="flex justify-between items-center py-[12px] border-b border-[#E6E6E6] last:border-none cursor-pointer group"
+                  className="flex justify-between items-center py-[12px] border-b border-surface-gray last:border-none cursor-pointer group"
                 >
                   <Link
                     href={pathHref("/", item?.slug)}
                     className="flex justify-between items-center w-full"
                   >
-                    <span className="h4-regular group-hover:text-[#F15939] transition">
+                    <span className="h4-regular group-hover:text-brand-orange transition">
                       {item?.name}
                     </span>
                     <ChevronRight
                       size={18}
-                      className="text-[#666666] group-hover:text-[#F15939] transition"
+                      className="text-text-muted-dark group-hover:text-brand-orange transition"
                     />
                   </Link>
                 </li>

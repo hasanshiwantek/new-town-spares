@@ -89,7 +89,7 @@ export default function SortingBar({
   return (
     <div className="flex flex-col md:flex-row md:justify-end items-start md:items-center gap-3 py-4 w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-        <span className="text-[13px] font-light text-[#333333]">Sort By:</span>
+        <span className="text-[13px] font-light text-text-secondary">Sort By:</span>
 
         {/* Sort Dropdown */}
         <SortDropdown filters={filters} setFilters={setFilters} />
@@ -98,7 +98,7 @@ export default function SortingBar({
             Only sizes the catalog exceeds are shown. */}
         {pageSizeOptions.length > 0 && (
           <div className="hidden sm:flex items-center">
-            <span className="text-[13px] font-bold text-[#333333] mr-[11px]">
+            <span className="text-[13px] font-bold text-text-secondary mr-[11px]">
               Show
             </span>
             {pageSizeOptions.map((n) => (
@@ -108,7 +108,7 @@ export default function SortingBar({
                 onClick={() =>
                   setFilters((prev: any) => ({ ...prev, pageSize: n, page: 1 }))
                 }
-                className={`text-[13px] text-[#333333] mr-[11px] hover:text-[#FF482E] ${
+                className={`text-[13px] text-text-secondary mr-[11px] hover:text-confirmation ${
                   filters.pageSize === n ? "" : "underline"
                 }`}
               >
@@ -126,7 +126,7 @@ export default function SortingBar({
             className={`transition-colors ${
               view === "grid"
                 ? "text-[var(--primary-color)]"
-                : "text-[#333333] hover:bg-gray-100"
+                : "text-text-secondary hover:bg-gray-100"
             }`}
           >
             <LayoutGrid />
@@ -137,7 +137,7 @@ export default function SortingBar({
             className={`transition-colors ${
               view === "list"
                 ? "text-[var(--primary-color)]"
-                : "text-[#333333] hover:bg-gray-100"
+                : "text-text-secondary hover:bg-gray-100"
             }`}
           >
             <List />

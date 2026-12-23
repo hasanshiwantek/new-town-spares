@@ -92,11 +92,11 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
       <div className="flex flex-col justify-center gap-1 text-left w-full min-w-0 sm:mt-6">
         <div className="flex flex-wrap items-baseline gap-1">
           {hasBrand && (
-            <span className="font-bold text-[#333333] text-[14px]">
+            <span className="font-bold text-text-secondary text-[14px]">
               {brandName}
             </span>
           )}
-          <span className="text-[#333333] text-[13px]">
+          <span className="text-text-secondary text-[13px]">
             SKU: {sku || "—"}
           </span>
         </div>
@@ -104,7 +104,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
           href={productUrl}
           className="cursor-pointer group mt-1"
         >
-          <p className="text-[#333333] text-[15px] leading-snug line-clamp-3 group-hover:text-[#FD5430] transition-colors">
+          <p className="text-text-secondary text-[15px] leading-snug line-clamp-3 group-hover:text-brand-primary transition-colors">
             {productName}
           </p>
         </Link>
@@ -116,20 +116,20 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
           {availableForSale ? (
             <>
               {hasMsrp && (
-                <p className="text-[#333333] text-[14px] inline">
+                <p className="text-text-secondary text-[14px] inline">
                   Price:{" "}
                   <ProductPrice
                     price={msrp}
                     inline
-                    className="text-[#333333] !text-[14px]"
+                    className="text-text-secondary !text-[14px]"
                   />
                 </p>
               )}
-              <p className="text-[#FD5430]">
+              <p className="text-brand-primary">
                 <ProductPrice
                   price={price}
                   inline
-                  className="text-[#FD5430] !font-normal !text-[20px]"
+                  className="text-brand-primary !font-normal !text-[20px]"
                 />
               </p>
             </>
@@ -137,13 +137,13 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             // Call-for-price products: no prices, the CTA takes their place.
             <Link
               href={callForPricingTel}
-              className=" py-[6px] px-[20px] bg-[#F15939] hover:bg-[#e04d2e] text-white font-light text-[18px] tracking-wide transition-colors"
+              className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
             >
               CALL FOR PRICE
             </Link>
           )}
           <div className="w-full border-t border-gray-200 my-2" />
-          <p className="text-[#333333] text-[14px] w-full text-left mb-2">
+          <p className="text-text-secondary text-[14px] w-full text-left mb-2">
             {stockStatusText}
           </p>
           {availableForSale && canPurchase && (
@@ -153,7 +153,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                 value={quantity}
                 min={minQty}
                 onChange={handleQuantityChange}
-                className="w-12 h-[42px] border border-[#ebebeb] bg-white text-center text-[14px] text-[#333333] focus:outline-none focus:border-[#ff482e] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-12 h-[42px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <button
                 onClick={() => {
@@ -200,7 +200,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-[#ff482e] text-white text-[14px] font-light transition-colors hover:bg-[#D42020] disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-[#ff482e]"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 Add to Cart
               </button>

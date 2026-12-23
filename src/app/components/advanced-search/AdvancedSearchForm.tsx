@@ -93,13 +93,13 @@ export default function AdvancedSearchForm({
   }, []);
   return (
     <div className="py-6">
-      <h3 className="text-[15px] text-[#545454] mb-4">Advanced Search</h3>
+      <h3 className="text-[15px] text-text-primary mb-4">Advanced Search</h3>
 
       {/* Search Keyword + Categories Row */}
       <div className="flex flex-col md:flex-row gap-6">
         {/* Left: Search Keyword + Brands */}
         <div className="flex-1">
-          <div className="text-[#545454] flex justify-between mb-2">
+          <div className="text-text-primary flex justify-between mb-2">
             <label className="block text-[1rem] leading-[1.2]  ">
               Search Keyword
             </label>
@@ -115,7 +115,7 @@ export default function AdvancedSearchForm({
           />
 
           <div className="mt-6">
-            <label className="block text-[1rem] leading-[1.2] text-[#545454] mb-2">
+            <label className="block text-[1rem] leading-[1.2] text-text-primary mb-2">
               Brands
             </label>
             <select
@@ -135,7 +135,7 @@ export default function AdvancedSearchForm({
 
         {/* Right: Categories Tree */}
         <div className="flex-1">
-          <label className="block text-[1rem] text-[#545454] mb-1">
+          <label className="block text-[1rem] text-text-primary mb-1">
             Categories
           </label>
           <CategoryTree
@@ -144,7 +144,7 @@ export default function AdvancedSearchForm({
             setSelectedCategories={setSelectedCategories}
           />
 
-          <label className="flex items-center gap-2 mt-2 text-[1rem] text-[#545454]">
+          <label className="flex items-center gap-2 mt-2 text-[1rem] text-text-primary">
             <input
               type="checkbox"
               checked={autoSearchSub}
@@ -158,22 +158,22 @@ export default function AdvancedSearchForm({
 
       {/* Price Range */}
       <div className="mt-6 border-t border-gray-300 pt-6">
-        <h3 className="text-[15px] text-[#545454] mb-4">Search By Price</h3>
+        <h3 className="text-[15px] text-text-primary mb-4">Search By Price</h3>
 
         <div>
-          <span className="text-[1rem] text-[#545454] leading-[1.2] ">
+          <span className="text-[1rem] text-text-primary leading-[1.2] ">
             Price Range
           </span>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[1rem] text-[#545454] ml-2">From</span>
+            <span className="text-[1rem] text-text-primary ml-2">From</span>
             <input
               type="number"
               value={priceFrom}
               onChange={(e) => setPriceFrom(e.target.value)}
               className="border border-gray-300 rounded px-2 py-1 w-24 text-[1rem] focus:outline-none bg-white h-[3rem]"
             />
-            <span className="text-[1rem] text-[#545454]">to</span>
+            <span className="text-[1rem] text-text-primary">to</span>
             <input
               type="number"
               value={priceTo}
@@ -186,7 +186,7 @@ export default function AdvancedSearchForm({
 
       {/* Search By Setting */}
       <div className="mt-6 border-t border-gray-300 pt-6">
-        <h4 className="text-[15px] text-[#545454] mb-4">Search By Setting</h4>
+        <h4 className="text-[15px] text-text-primary mb-4">Search By Setting</h4>
         <div className="flex flex-col md:flex-row gap-4 ">
           <div className="flex-1">
             <label className="block  text-[1rem] leading-[1.2] mb-2">

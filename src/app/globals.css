@@ -80,6 +80,119 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --color-confirmation-tint: var(--confirmation-tint);
   --color-skeleton: var(--skeleton);
   --color-overlay: var(--overlay);
+  --color-store-bg: var(--store-bg);
+  --color-icon-muted: var(--icon-muted);
+  --color-primary-color: var(--primary-color);
+  --color-confirmation-soft: var(--confirmation-soft);
+  --color-confirmation-hover-dark: var(--confirmation-hover-dark);
+  --color-confirmation-bright: var(--confirmation-bright);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-line-radio: var(--line-radio);
+  --color-line-soft: var(--line-soft);
+  --color-text-faint: var(--text-faint);
+  --color-text-label: var(--text-label);
+  --color-text-hover: var(--text-hover);
+  --color-danger-soft: var(--danger-soft);
+
+  /* Extended palette — replaces hardcoded text-[#hex] / bg-[#hex] / border-[#hex] (values in :root) */
+  /* Brand / orange */
+  --color-brand-primary: var(--primary-color);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-alt: var(--brand-orange-alt);
+  --color-brand-orange-dark: var(--brand-orange-dark);
+  --color-brand-orange-deep: var(--brand-orange-deep);
+  --color-brand-orange-muted: var(--brand-orange-muted);
+  --color-brand-orange-darker: var(--brand-orange-darker);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-brown: var(--brand-brown);
+  --color-confirmation-light: var(--confirmation-light);
+  --color-confirmation-bright: var(--confirmation-bright);
+  --color-confirmation-strong: var(--confirmation-strong);
+  --color-confirmation-pressed: var(--confirmation-pressed);
+  --color-warning: var(--warning);
+  /* Danger / error */
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-muted: var(--danger-muted);
+  --color-danger-dark: var(--danger-dark);
+  --color-danger-deep: var(--danger-deep);
+  --color-danger-tint: var(--danger-tint);
+  /* Success */
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-success-dark: var(--success-dark);
+  --color-success-alt: var(--success-alt);
+  --color-success-emerald: var(--success-emerald);
+  --color-success-bright: var(--success-bright);
+  --color-success-tint: var(--success-tint);
+  --color-success-tint-alt: var(--success-tint-alt);
+  --color-success-tint-soft: var(--success-tint-soft);
+  /* Blue / info */
+  --color-header-bg: var(--header-bg);
+  --color-navy-dark: var(--navy-dark);
+  --color-link: var(--link);
+  --color-link-blue: var(--link-blue);
+  --color-indigo: var(--indigo);
+  --color-indigo-tint: var(--indigo-tint);
+  --color-info-tint: var(--info-tint);
+  --color-info-border: var(--info-border);
+  --color-slate: var(--slate);
+  --color-slate-line: var(--slate-line);
+  --color-text-muted-cool: var(--text-muted-cool);
+  --color-page-bg-cool: var(--page-bg-cool);
+  /* Dark neutrals (text) */
+  --color-text-darkest: var(--text-darkest);
+  --color-text-darker: var(--text-darker);
+  --color-text-dark-cool: var(--text-dark-cool);
+  --color-text-dark: var(--text-dark);
+  --color-text-dark-alt: var(--text-dark-alt);
+  --color-text-dark-soft: var(--text-dark-soft);
+  --color-text-charcoal: var(--text-charcoal);
+  --color-text-charcoal-alt: var(--text-charcoal-alt);
+  --color-text-charcoal-soft: var(--text-charcoal-soft);
+  --color-text-body: var(--text-body);
+  --color-text-warm: var(--text-warm);
+  --color-text-muted-dark: var(--text-muted-dark);
+  --color-text-gray: var(--text-gray);
+  --color-text-gray-light: var(--text-gray-light);
+  --color-text-gray-soft: var(--text-gray-soft);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-text-faint: var(--text-faint);
+  --color-text-faintest: var(--text-faintest);
+  --color-text-pale: var(--text-pale);
+  --color-icon-gray: var(--icon-gray);
+  /* Dark surfaces */
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-charcoal: var(--surface-charcoal);
+  --color-surface-charcoal-alt: var(--surface-charcoal-alt);
+  --color-surface-graphite: var(--surface-graphite);
+  /* Borders */
+  --color-border-dark: var(--border-dark);
+  --color-border-cool: var(--border-cool);
+  --color-border-strong: var(--border-strong);
+  --color-border-soft: var(--border-soft);
+  --color-border-light: var(--border-light);
+  --color-border-mid: var(--border-mid);
+  --color-border-cool-light: var(--border-cool-light);
+  --color-border-mid-light: var(--border-mid-light);
+  --color-border-input: var(--border-input);
+  --color-border-muted: var(--border-muted);
+  --color-border-pale: var(--border-pale);
+  /* Light surfaces */
+  --color-surface-pale: var(--surface-pale);
+  --color-surface-gray: var(--surface-gray);
+  --color-surface-gray-light: var(--surface-gray-light);
+  --color-surface-subtle: var(--border-color);
+  --color-surface-light: var(--surface-light);
+  --color-surface-lighter: var(--surface-lighter);
+  --color-surface-lightest: var(--surface-lightest);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-softest: var(--surface-softest);
+  --color-overlay-faint: var(--overlay-faint);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-surface-neutral: var(--surface-neutral);
+  --color-link-default: var(--link-default);
 
   /* ✅ Add your Figma-based breakpoints here */
   --breakpoint-xs: 375px;
@@ -161,6 +274,115 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --confirmation-tint: #fff4f2; /* error box background */
   --skeleton: #d1d5db; /* loading placeholders */
   --overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
+  --icon-muted: #b5b5b5; /* no-image placeholder icon */
+  --confirmation-soft: #f15939; /* link and button hover */
+  --confirmation-hover-dark: #e04f33; /* checkout button hover */
+  --confirmation-bright: #ff4f2f; /* empty cart button */
+  --line-strong: #8b8b8b; /* checkout step dividers */
+  --line-field: #cac9c9; /* saved address dropdown */
+  --line-radio: #d9d9d9; /* radio border */
+  --line-soft: #d6d6d6; /* empty cart box */
+  --text-faint: #959595; /* brand / small print */
+  --text-label: #393939; /* shipping method name */
+  --text-hover: #2b2b2b; /* dark text on hover */
+  --danger-soft: #cc4749; /* delete warning icon */
+
+  /* Extended palette (see @theme inline) */
+  /* Brand / orange */
+  --brand-orange: #f15939;
+  --brand-orange-alt: #f15b3a;
+  --brand-orange-dark: #e04a2a;
+  --brand-orange-deep: #e04d2e;
+  --brand-orange-muted: #e04f33;
+  --brand-orange-darker: #d94d30;
+  --brand-tint: #fef7f5;
+  --brand-brown: #4d2017;
+  --confirmation-light: #ff4a32;
+  --confirmation-bright: #ff4f2f;
+  --confirmation-strong: #ef3b24;
+  --confirmation-pressed: #e03d25;
+  --warning: #ffa439;
+  /* Danger / error */
+  --danger: #d42020;
+  --danger-soft: #e84949;
+  --danger-muted: #cc4749;
+  --danger-dark: #d32f2f;
+  --danger-deep: #cc0000;
+  --danger-tint: #ffe0e0;
+  /* Success */
+  --success: #16a34a;
+  --success-text: #008a06;
+  --success-dark: #004d0d;
+  --success-alt: #1e7b34;
+  --success-emerald: #219653;
+  --success-bright: #2aab3f;
+  --success-tint: #d5ffd8;
+  --success-tint-alt: #d4f5dd;
+  --success-tint-soft: #d3f5d9;
+  /* Blue / info */
+  --navy-dark: #121e4d;
+  --link: #0000ff;
+  --link-blue: #0077b6;
+  --indigo: #4242cf;
+  --indigo-tint: #e2e2ff;
+  --info-tint: #e0f2ff;
+  --info-border: #ddebf5;
+  --slate: #556273;
+  --slate-line: #e1e6eb;
+  --text-muted-cool: #5f6368;
+  --page-bg-cool: #f5f6fa;
+  /* Dark neutrals (text) */
+  --text-darkest: #191919;
+  --text-darker: #222222;
+  --text-dark-cool: #212529;
+  --text-dark: #292929;
+  --text-dark-alt: #2a2a2a;
+  --text-dark-soft: #2b2b2b;
+  --text-charcoal: #393939;
+  --text-charcoal-alt: #3a3a3a;
+  --text-charcoal-soft: #3f3f3f;
+  --text-body: #4a4a4a;
+  --text-warm: #544545;
+  --text-muted-dark: #666666;
+  --text-gray: #808080;
+  --text-gray-light: #888888;
+  --text-gray-soft: #8a8a8a;
+  --text-placeholder: #959595;
+  --text-faint: #aeaeae;
+  --text-faintest: #cfcfcf;
+  --text-pale: #dcdcdc;
+  --icon-gray: #5f5f5f;
+  /* Dark surfaces */
+  --surface-dark: #212121;
+  --surface-charcoal: #2c2d2c;
+  --surface-charcoal-alt: #2f2f2f;
+  --surface-graphite: #484848;
+  /* Borders */
+  --border-dark: #444444;
+  --border-cool: #86848c;
+  --border-strong: #8b8b8b;
+  --border-soft: #cac9c9;
+  --border-light: #cccccc;
+  --border-mid: #d0d0d0;
+  --border-cool-light: #d1d0d4;
+  --border-mid-light: #d2d2d2;
+  --border-input: #d6d6d6;
+  --border-muted: #d9d9d9;
+  --border-pale: #e3e3e3;
+  /* Light surfaces */
+  --surface-pale: #dfdfdf;
+  --surface-gray: #e6e6e6;
+  --surface-gray-light: #eaeaea;
+  --surface-light: #f4f4f4;
+  --surface-lighter: #f7f7f7;
+  --surface-lightest: #f9f9f9;
+  --surface-soft: #fafafa;
+  --surface-softest: #fbfbfb;
+  --overlay-faint: #00000005;
+  --scrollbar-thumb: #4a5568;
+  --surface-neutral: #f1f1f1;
+  --link-default: #0000ee;
+
 }
 
 body {
@@ -200,22 +422,22 @@ body {
 /* Tailwind Typography System */
 
 .h1-primary {
-  @apply text-3xl font-semibold text-[#333333];
+  @apply text-3xl font-semibold text-text-secondary;
   /* 2.5rem */
 }
 
 .h2-primary {
-  @apply text-2xl font-bold text-[#333333];
+  @apply text-2xl font-bold text-text-secondary;
   /* 1.5rem */
 }
 
 .h3-primary {
-  @apply text-xl font-medium text-[#333333];
+  @apply text-xl font-medium text-text-secondary;
   /* 1.2rem */
 }
 
 .h4-primary {
-  @apply text-lg font-semibold text-[#333333];
+  @apply text-lg font-semibold text-text-secondary;
   /* 1.2rem */
 }
 
@@ -226,7 +448,7 @@ body {
 }
 
 .span-primary {
-  @apply text-base font-medium leading-relaxed tracking-wide text-[#333333];
+  @apply text-base font-medium leading-relaxed tracking-wide text-text-secondary;
 }
 
 .p-primary {
@@ -246,21 +468,21 @@ button {
 }
 
 .btn-outline-primary {
-  @apply text-[#333333] border border-[#333333] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
+  @apply text-text-secondary border border-text-secondary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
   background-color: transparent;
 }
 
 .btn-outline-primary:hover {
-  @apply bg-[white] text-[#fd5430] border-[#fd5430];
+  @apply bg-[white] text-brand-primary border-brand-primary;
 }
 
 .btn-primary {
-  @apply text-white border border-[#fd5430] font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
-  background-color: #fd5430;
+  @apply text-white border border-brand-primary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
+  background-color: var(--primary-color);
 }
 
 .btn-primary:hover {
-  @apply border-[#fd5430] bg-white text-[#fd5430];
+  @apply border-brand-primary bg-white text-brand-primary;
 }
 
 /* Input & Text */
@@ -347,7 +569,7 @@ img {
 }
 
 .custom-scroll:hover {
-  scrollbar-color: #4a5568 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .custom-scroll::-webkit-scrollbar {
@@ -359,7 +581,7 @@ img {
 }
 
 .custom-scroll:hover::-webkit-scrollbar-thumb {
-  background-color: #4a5568;
+  background-color: var(--scrollbar-thumb);
 }
 
 /* Beautiful slim scrollbar for review content */
@@ -409,15 +631,15 @@ img {
 }
 
 .h1-secondary {
-  color: #d9d9d9;
+  color: var(--border-muted);
 }
 
 .h1-secondary-medium {
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h1-lg {
-  color: #2a2a2a;
+  color: var(--text-dark-alt);
 }
 
 @media (min-width: 640px) {
@@ -482,22 +704,22 @@ img {
 
 .h2-secondary {
   font-weight: 600;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h2-bold {
   font-weight: 700;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h2-medium {
   font-weight: 500;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h2-32px-medium {
   font-weight: 500;
-  color: #2a2a2a;
+  color: var(--text-dark-alt);
 }
 
 @media (min-width: 640px) {
@@ -533,14 +755,14 @@ img {
   padding-left: 0;
   margin-top: 0;
   margin-bottom: 12px;
-  color: #333;
+  color: var(--color-text-secondary);
   font-weight: 300;
 }
 
 .faqs-section .accordion h3 label {
   display: block;
   padding: 12px;
-  background: #f1f1f1;
+  background: var(--surface-neutral);
   color: #000;
   cursor: pointer;
   margin-bottom: 2px;
@@ -551,12 +773,12 @@ img {
 }
 
 .faqs-section .accordion h3 label:hover {
-  background: #ff482e;
+  background: var(--confirmation-color);
   color: #fff;
 }
 
 .faqs-section .accordion input:checked + h3 label {
-  background: #ff482e;
+  background: var(--confirmation-color);
   color: #fff;
 }
 
@@ -610,22 +832,22 @@ img {
 
 .h3-secondary {
   font-weight: 500;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h3-regular {
   font-weight: 400;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h3-24px-regular {
   font-weight: 400;
-  color: #666666;
+  color: var(--text-muted-dark);
 }
 
 .h3-24px-medium {
   font-weight: 500;
-  color: #2a2a2a;
+  color: var(--text-dark-alt);
 }
 
 @media (min-width: 640px) {
@@ -682,7 +904,7 @@ img {
 .h4-medium,
 .h4-regular {
   font-size: 14px;
-  color: #666666;
+  color: var(--text-muted-dark);
 }
 
 .h4-bold {
@@ -752,32 +974,32 @@ img {
 
 .h5-bold {
   font-weight: 600;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h5-medium {
   font-weight: 500;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h5-medium-20px-medium {
   font-weight: 500;
-  color: #333333;
+  color: var(--color-text-secondary);
 }
 
 .h5-regular {
   font-weight: 400;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h5-20px-regular {
   font-weight: 400;
-  color: #666666;
+  color: var(--text-muted-dark);
 }
 
 .h5-20px-reg {
   font-weight: 400;
-  color: #2a2a2a;
+  color: var(--text-dark-alt);
 }
 
 @media (min-width: 640px) {
@@ -838,34 +1060,34 @@ img {
 
 .h6-bold {
   font-weight: 700;
-  color: #fd5430;
+  color: var(--primary-color);
 }
 
 .h6-medium {
   font-weight: 500;
-  color: #fd5430;
+  color: var(--primary-color);
 }
 
 .h6-medium-color {
   font-weight: 500;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h6-regular {
   font-weight: 400;
-  color: #fd5430;
+  color: var(--primary-color);
 }
 
 .h6-18-px-medium {
   font-weight: 500;
-  color: #333333;
+  color: var(--color-text-secondary);
 }
 
 .h6-18-px-regular {
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.14px;
-  color: #545454;
+  color: var(--color-text-primary);
 }
 
 @media (min-width: 640px) {
@@ -920,11 +1142,11 @@ img {
 }
 
 .h7-regular {
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 .h7-16-px-regular {
-  color: #666666;
+  color: var(--text-muted-dark);
 }
 
 @media (min-width: 640px) {
@@ -1027,7 +1249,7 @@ img {
 overview description */
 
 .description-content {
-  color: #4a4a4a;
+  color: var(--text-body);
   /* text color */
   font-weight: 400;
   /* normal weight for paragraphs */
@@ -1051,7 +1273,7 @@ overview description */
   margin-top: 1.5em;
   margin-bottom: 0.75em;
   font-weight: 500;
-  color: #2a2a2a;
+  color: var(--text-dark-alt);
 }
 
 /* Paragraphs */
@@ -1060,7 +1282,7 @@ overview description */
   line-height: 20px;
   margin-bottom: 0.75em;
   font-weight: 400;
-  color: #4a4a4a;
+  color: var(--text-body);
 }
 
 /* sm breakpoint (640px) */
@@ -1178,7 +1400,7 @@ overview description */
     margin: 1em 0;
   }
   .banner-html a {
-    color: #0000ee;
+    color: var(--link-default);
     text-decoration: underline;
   }
   .banner-html strong,
@@ -1203,7 +1425,7 @@ overview description */
     margin: 1em 40px;
   }
   .banner-html hr {
-    border-top: 1px solid #ccc;
+    border-top: 1px solid var(--border-light);
     margin: 0.5em 0;
   }
   .banner-html > :first-child {
@@ -1227,7 +1449,7 @@ overview description */
   }
   .banner-html table[border] td,
   .banner-html table[border] th {
-    border: 1px solid #ccc;
+    border: 1px solid var(--border-light);
   }
   .banner-html td,
   .banner-html th {
@@ -1240,7 +1462,7 @@ overview description */
 
 /* Category description (ProductList) */
 .custom-description {
-  color: #333333;
+  color: var(--color-text-secondary);
   font-family: poppins, sans-serif;
 }
 .custom-description h1,
@@ -1249,7 +1471,7 @@ overview description */
 .custom-description h4,
 .custom-description h5,
 .custom-description h6 {
-  color: #333333;
+  color: var(--color-text-secondary);
   margin: 16px 0 10px;
   line-height: 1.4;
 }
@@ -1263,13 +1485,13 @@ overview description */
   font-size: 14px;
   line-height: 1.7;
   margin: 8px 0;
-  color: #333333;
+  color: var(--color-text-secondary);
 }
 .custom-description strong {
   font-weight: 700;
 }
 .custom-description a {
-  color: #333333;
+  color: var(--color-text-secondary);
   text-decoration: underline;
 }
 .custom-description ul,
@@ -1290,5 +1512,5 @@ overview description */
 }
 .custom-scrollbar::-webkit-scrollbar-thumb,
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: var(--color-text-secondary);
 }
