@@ -758,6 +758,13 @@ const CheckoutForm = () => {
   // (more ordered than in stock, backorders off) stops payment; the rest are
   // only shown.
   const stockWarnings = serverQuote?.stockWarnings ?? [];
+  // The cart's message until there is a quote
+  const cartShippingExpectation = useAppSelector(
+    (state: RootState) => state.carts.shippingExpectationMessage,
+  );
+  const shippingExpectationMessage = serverQuote
+    ? serverQuote.shippingExpectationMessage
+    : cartShippingExpectation;
   const addressWarnings = serverQuote?.addressWarnings ?? [];
   const stockBlockMessage =
     stockWarnings
@@ -2656,6 +2663,7 @@ const CheckoutForm = () => {
                   shippingInfo={shippingInfoMemo}
                   watchedShippingMethod={watchedShippingMethod}
                   shippingError={error}
+                  shippingExpectationMessage={shippingExpectationMessage}
                 />
               </div>
 
@@ -2775,6 +2783,10 @@ const CheckoutForm = () => {
               shippingUpdating={shippingUpdating || quoteLoading}
               selectedShippingRates={selectedShippingRates}
               cart={cart}
+              // Multi-address: the cart's own figures cover all addresses
+              stockPositions={
+                isMultiAddress ? undefined : serverQuote?.stockPositions
+              }
               subtotal={subtotal}
               shipping={shipping}
               tax={tax}

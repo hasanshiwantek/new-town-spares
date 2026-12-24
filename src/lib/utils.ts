@@ -18,9 +18,18 @@ export function getMinQty(product: any): number {
   return Math.max(1, Number(product?.minPurchaseQuantity) || 1);
 }
 
+// The most that can be bought: the purchase limit (0/null = none) or what is
+// available to sell (null/not sent = no limit), whichever is smaller
+export function getMaxQty(product: any): number {
+  const limit = Number(product?.maxPurchaseQuantity) || Infinity;
+  const available = product?.availableToSell;
+  if (available == null) return limit;
+  return Math.min(limit, Math.max(0, Number(available) || 0));
+}
+
 export function clampQty(value: unknown, product: any): number {
   const min = getMinQty(product);
-  const max = Number(product?.maxPurchaseQuantity) || Infinity;
+  const max = getMaxQty(product);
   const parsed = parseInt(String(value), 10);
   const qty = isNaN(parsed) ? min : Math.max(parsed, min);
   return Math.max(min, Math.min(qty, max));
@@ -29,14 +38,43 @@ export function clampQty(value: unknown, product: any): number {
 export function getQtyError(value: unknown, product: any): string | null {
   const parsed = parseInt(String(value), 10);
   const min = getMinQty(product);
-  const max = Number(product?.maxPurchaseQuantity) || Infinity;
+  const max = getMaxQty(product);
+  if (max <= 0) return "This product is out of stock.";
+  if (min > max) {
+    return `The minimum purchase quantity for this product is ${min}, but only ${max} can be purchased.`;
+  }
   if (isNaN(parsed) || parsed < min) {
     return `Minimum purchase quantity for this product is ${min}.`;
   }
   if (parsed > max) {
+    // Limited by the stock, not by the product's purchase limit
+    if (max < (Number(product?.maxPurchaseQuantity) || Infinity)) {
+      return `The maximum purchasable quantity is ${max}.`;
+    }
     return `Maximum purchase quantity for this product is ${max}.`;
   }
   return null;
+}
+
+// The quantity to save for a cart line after the shopper typed `entered`.
+// Too many (or none allowed) keeps the old quantity; too few goes up to the
+// minimum.
+export function resolveCartQty(
+  entered: unknown,
+  item: any,
+): { quantity: number; error: string | null } {
+  const current = Number(item?.quantity);
+  const parsed = parseInt(String(entered), 10);
+  const min = getMinQty(item);
+  const max = getMaxQty(item);
+  // Nothing changed (the line itself says when it's more than is available)
+  if (parsed === current && parsed >= min) {
+    return { quantity: current, error: null };
+  }
+  return {
+    quantity: min > max || parsed > max ? current : clampQty(entered, item),
+    error: getQtyError(entered, item),
+  };
 }
 
 export function isAvailableForSale(status: string, price: string | number) {

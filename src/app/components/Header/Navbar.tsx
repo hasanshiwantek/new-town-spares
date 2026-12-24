@@ -7,7 +7,7 @@ import { useOrderTotals } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchCategories } from "@/lib/api/category";
 import { formatExact } from "@/lib/money";
-import { clampQty, getQtyError } from "@/lib/utils";
+import { resolveCartQty } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
 import {
   addBySku,
@@ -17,6 +17,7 @@ import {
 } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
 import { removeFromStorage } from "@/utils/storage";
@@ -33,6 +34,7 @@ import {
 } from "react-icons/fa";
 import usaFlag from "../../../../public/usa-logo.png";
 import CartLoadingOverlay from "../Cart/CartLoadingOverlay";
+import StockPositionLines from "../Cart/StockPositionLines";
 import ConfirmationModal from "../modal/confirmationModal";
 import ProductPrice from "../productprice/ProductPrice";
 import GlobalSearchBar from "./GlobalSearchBar";
@@ -131,9 +133,11 @@ const Navbar: React.FC = () => {
 
   const handleQtyCommit = (item: any) => {
     const id = item.cartItemId;
-    const qtyError = getQtyError(quantities[id], item);
-    if (qtyError) errorMessage(qtyError);
-    const newQty = clampQty(quantities[id], item);
+    const { quantity: newQty, error } = resolveCartQty(
+      quantities[id] ?? item.quantity,
+      item,
+    );
+    if (error) errorMessage(error);
 
     if (newQty === Number(item.quantity)) {
       setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
@@ -155,7 +159,8 @@ const Navbar: React.FC = () => {
         removeLocalShipping();
         return dispatch(fetchCartList());
       })
-      .catch(() => {
+      .catch((err) => {
+        showCartError(err, "Failed to update cart");
         setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
       })
       .finally(() => {
@@ -493,6 +498,10 @@ const Navbar: React.FC = () => {
                                 <p className="text-text-secondary text-[14px] mt-1 truncate">
                                   {sku}
                                 </p>
+                                <StockPositionLines
+                                  stockPosition={item.stockPosition}
+                                  quantity={item.quantity}
+                                />
 
                                 <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
                                   <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">

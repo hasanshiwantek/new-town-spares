@@ -96,6 +96,8 @@ interface ShippingStepProps {
   };
   watchedShippingMethod?: string;
   shippingError?: string | null;
+  // When backordered items ship; null when nothing is backordered
+  shippingExpectationMessage?: string | null;
   onAddressSelect?: (address: any) => void;
 }
 
@@ -182,6 +184,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   watchedShippingMethod,
   onAddressSelect,
   shippingError,
+  shippingExpectationMessage,
 }) => {
   const { shippingRates, ratesLoader } = useAppSelector(
     (state) => state.shippingZone,
@@ -744,6 +747,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
         {isMultiAddress ? (
           <MultiAddressShipping
             cart={cart}
+            shippingExpectationMessage={shippingExpectationMessage}
             shippingRates={shippingRates || []}
             onContinue={onContinue}
             // ✅ MultiAddressShipping
@@ -1088,6 +1092,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             >
               Shipping Method
             </h3>
+            {shippingExpectationMessage && (
+              <p className="mb-3 text-[13px] leading-[19.5px] text-text-subtle">
+                {shippingExpectationMessage}
+              </p>
+            )}
 
             {!isShippingComplete && (
               <p className="text-sm text-amber-600 mb-3 bg-amber-50 p-3 rounded border border-amber-200">

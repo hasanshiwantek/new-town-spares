@@ -6,14 +6,17 @@ import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { REGEX } from "@/regex/regex";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
+import type { ProductStock } from "@/utils/stock";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
 import ProductPrice from "../productprice/ProductPrice";
-interface Product {
+import ListingStockText from "./ListingStockText";
+interface Product extends ProductStock {
   id: number;
   name: string;
   slug: string;
@@ -26,13 +29,11 @@ interface Product {
   brand?: { id: number; name: string };
   categories?: { id: number; name: string }[];
   image?: { path?: string }[];
-  availabilityText?: string;
   description?: string;
   customFields?: Record<string, string>;
   purchasabilityStatus: string;
   minPurchaseQuantity?: number;
   maxPurchaseQuantity?: number;
-  currentStock?: number;
   callForPricingPhone?: string;
   allowPurchase?: boolean;
 }
@@ -56,7 +57,6 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
     callForPricingTel,
     availableForSale,
     disabledAddToCart,
-    stockStatusText,
     minQty,
     maxQty,
   } = getProductInfo(product);
@@ -143,9 +143,10 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             </Link>
           )}
           <div className="w-full border-t border-gray-200 my-2" />
-          <p className="text-text-secondary text-[14px] w-full text-left mb-2">
-            {stockStatusText}
-          </p>
+          <ListingStockText
+            product={product}
+            className="text-text-secondary text-[14px] w-full text-left mb-2"
+          />
           {availableForSale && canPurchase && (
             <div className="w-full flex items-center">
               <input
@@ -168,7 +169,8 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                       (item: any) => item.id === id,
                     );
                     const currentQty = cartItem?.quantity || 0;
-                    const remaining = maxQty ? maxQty - currentQty : Infinity;
+                    const remaining =
+                      maxQty !== undefined ? maxQty - currentQty : Infinity;
                     if (remaining <= 0) {
                       errorMessage(
                         `You have already reached the maximum limit (${maxQty}) for this product.`,
@@ -196,7 +198,10 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                         successMessage(`${productName} added to cart!`);
                         dispatch(fetchCartList());
                         // router.push("/cart");
-                      });
+                      })
+                      .catch((err) =>
+                        showCartError(err, "Failed to add to cart"),
+                      );
                   }
                 }}
                 disabled={disabledAddToCart}

@@ -4,6 +4,7 @@ import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
 import React, { useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
+import OrderStockLines from "./OrderStockLines";
 import { Button } from "@/components/ui/button";
 
 interface OrderSummaryProps {
@@ -27,6 +28,8 @@ interface OrderSummaryProps {
     showHandlingFee: boolean;
     value: number;
   };
+  // When the order's backordered items ship, as it was when it was placed
+  backorderShippingMessage?: string | null;
 }
 
 const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
@@ -45,6 +48,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   currency,
   symbol,
   handlingFee,
+  backorderShippingMessage,
 }) => {
   const currencyProps = { currency, symbol };
 
@@ -99,6 +103,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] font-normal line-clamp-2 mb-1 text-text-primary roboto-font">
                   {item.quantity} x {item.name}
                 </p>
+                <OrderStockLines product={item} />
 
                 <p className="text-base font-semibold text-gray-900">
                   {/* ${Number(item.price).toFixed(2)} */}
@@ -266,6 +271,12 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             </span>{" "}
             in total!
           </div>
+        )}
+
+        {backorderShippingMessage && (
+          <p className="mt-3 text-[13px] leading-[19.5px] text-text-subtle">
+            {backorderShippingMessage}
+          </p>
         )}
 
       </div>

@@ -1,3 +1,11 @@
+/** `stockLevelDisplay` of web/inventory/settings (the API sends the label) */
+export enum StockLevelDisplay {
+  SHOW = "Show stock levels",
+  SHOW_WHEN_LOW = "Only show stock levels when stock is low",
+  // Curly apostrophe (U+2019), as the API sends it
+  DONT_SHOW = "Don’t show stock levels",
+}
+
 export enum DateTimeFormat {
   /** Example: 1st Jan 2024 @ 2:30 PM */
   ORDINAL_DATE_TIME = "Do MMM YYYY [@] h:mm A",

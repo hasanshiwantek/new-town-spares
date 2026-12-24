@@ -102,6 +102,10 @@ const OrderSummary = () => {
     (state) => state.shippingZone,
   );
   const cartItems = useAppSelector((state: RootState) => state?.carts?.items);
+  // When backordered items ship (cart/list); null when nothing is backordered
+  const shippingExpectationMessage = useAppSelector(
+    (state: RootState) => state.carts.shippingExpectationMessage,
+  );
   const [shippingData, setShippingData] = useState({
     country: "",
     state: "",
@@ -446,6 +450,11 @@ const OrderSummary = () => {
             </button>
           )}
         </div>
+        {shippingExpectationMessage && (
+          <p className="pb-[14px] text-[13px] leading-[19.5px] text-text-subtle">
+            {shippingExpectationMessage}
+          </p>
+        )}
         {showShipping && (
           <form
             onSubmit={handleShippingSubmit}

@@ -338,6 +338,9 @@ const CheckoutForm = () => {
                     customerOrderDetail?.showHandlingFeeSeparately,
                   value: Number(customerOrderDetail?.handlingFee),
                 }}
+                backorderShippingMessage={
+                  customerOrderDetail?.backorderShippingExpectationMessage
+                }
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
                 promoCode={promoCode}

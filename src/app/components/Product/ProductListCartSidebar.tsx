@@ -3,7 +3,7 @@
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
-import { clampQty, getQtyError } from "@/lib/utils";
+import { resolveCartQty } from "@/lib/utils";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import {
   fetchCartList,
   updateCart,
 } from "@/redux/slices/cartsSlice";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
 import { removeFromStorage } from "@/utils/storage";
@@ -20,6 +21,7 @@ import { X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import CartLoadingOverlay from "../Cart/CartLoadingOverlay";
+import StockPositionLines from "../Cart/StockPositionLines";
 import ProductPrice from "../productprice/ProductPrice";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useCartQuote } from "@/hooks/useCartQuote";
@@ -80,9 +82,11 @@ export default function ProductListCartSidebar() {
   // Commits the edited qty on blur (Enter just blurs the input).
   const handleQtyCommit = (item: any) => {
     const id = item.cartItemId;
-    const qtyError = getQtyError(quantities[id], item);
-    if (qtyError) errorMessage(qtyError);
-    const newQty = clampQty(quantities[id], item);
+    const { quantity: newQty, error } = resolveCartQty(
+      quantities[id] ?? item.quantity,
+      item,
+    );
+    if (error) errorMessage(error);
 
     if (newQty === Number(item.quantity)) {
       setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
@@ -105,7 +109,8 @@ export default function ProductListCartSidebar() {
         // Keep the overlay up until the refreshed prices land.
         return dispatch(fetchCartList());
       })
-      .catch(() => {
+      .catch((err) => {
+        showCartError(err, "Failed to update cart");
         setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
       })
       .finally(() => {
@@ -215,6 +220,10 @@ export default function ProductListCartSidebar() {
                     <p className="text-text-secondary text-[14px] mt-1 truncate">
                       {sku}
                     </p>
+                    <StockPositionLines
+                      stockPosition={item.stockPosition}
+                      quantity={item.quantity}
+                    />
 
                     <div className="mt-2 flex items-center gap-2">
                       <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">

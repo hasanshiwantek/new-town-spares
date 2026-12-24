@@ -5,12 +5,16 @@ import {
   PURCHASING_DISABLED_MESSAGE,
   useAllowPurchasing,
 } from "@/hooks/useAllowPurchasing";
+import { useInventorySettings } from "@/hooks/useInventorySettings";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { REGEX } from "@/regex/regex";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage } from "@/utils/message";
 import { getProductInfo, ProductInfoSource } from "@/utils/product";
+import { backorderedQuantity, productPageStock } from "@/utils/stock";
+import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import AddToCartModal from "../modal/AddToCartModal";
@@ -53,11 +57,29 @@ const ProductRight = ({
     price,
     callForPricingTel,
     availableForSale,
+    isOutOfStock,
     disabledAddToCart,
-    stockStatusText,
     minQty,
     maxQty,
   } = getProductInfo(product);
+  const settings = useInventorySettings();
+  const stock = productPageStock(product, settings);
+  // As the quantity changes: what would be backordered, or why it can't be bought
+  const backordered = backorderedQuantity(product, quantity);
+  const backorderedText =
+    backordered > 0 && settings?.showQuantityOnBackorder
+      ? `${backordered} will be backordered`
+      : null;
+  const backorderMessage =
+    backordered > 0 && settings?.showBackorderMessage
+      ? product?.backorderMessage?.trim() || null
+      : null;
+  const quantityError =
+    !isOutOfStock &&
+    maxQty !== undefined &&
+    (minQty > maxQty || Number(quantity) > maxQty)
+      ? getQtyError(quantity, product)
+      : null;
 
   return (
     <>
@@ -75,9 +97,38 @@ const ProductRight = ({
                 />
               )}
             </div>
-            <p className="text-text-secondary text-[14px] mt-[8px] font-light">
-              {stockStatusText}
-            </p>
+            {(stock.status || stock.level !== null || stock.prompt) && (
+              <div className="text-text-secondary text-[14px] mt-[8px] font-light">
+                {stock.status && <p>{stock.status}</p>}
+                {(stock.level !== null || stock.prompt) && (
+                  <p>
+                    {stock.level !== null && (
+                      <span className="font-semibold">
+                        {stock.level} in stock
+                      </span>
+                    )}
+                    {stock.level !== null && stock.prompt && " | "}
+                    {stock.prompt}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Follows the quantity typed below */}
+            <div
+              aria-live="polite"
+              className="text-text-secondary text-[14px] font-light"
+            >
+              {(backorderedText || backorderMessage) && (
+                <p>
+                  {backorderedText && (
+                    <span className="font-semibold">{backorderedText}</span>
+                  )}
+                  {backorderedText && backorderMessage && " | "}
+                  {backorderMessage}
+                </p>
+              )}
+            </div>
 
             {!canPurchase && (
               <p className="mt-4 text-text-secondary text-[14px] font-light">
@@ -105,6 +156,18 @@ const ProductRight = ({
                 inputMode="numeric"
                 pattern="[0-9]*"
               />
+              <div aria-live="polite" className="w-full">
+                {quantityError && (
+                  <p className="mt-2 flex items-center gap-3 rounded-[4px] bg-danger-tint px-4 py-3 text-[13px] leading-[19.5px] text-text-secondary">
+                    <CircleAlert
+                      size={20}
+                      aria-hidden="true"
+                      className="shrink-0 fill-danger-muted text-text-on-brand"
+                    />
+                    {quantityError}
+                  </p>
+                )}
+              </div>
             </div>
             )}
             {availableForSale && canPurchase && (
@@ -120,9 +183,8 @@ const ProductRight = ({
                   const existingItem = cart.find((item: any) => item.id === id);
                   const currentQty = existingItem ? existingItem.quantity : 0;
                   const desiredQty = clampQty(quantity, product);
-                  const remainingQty = maxQty
-                    ? maxQty - currentQty
-                    : desiredQty;
+                  const remainingQty =
+                    maxQty !== undefined ? maxQty - currentQty : desiredQty;
 
                   if (remainingQty <= 0) {
                     errorMessage(
@@ -152,11 +214,11 @@ const ProductRight = ({
                     .then(() => dispatch(fetchCartList()))
                     .catch((err) => {
                       setIsCartModalOpen(false);
-                      errorMessage(err || "Failed to add to cart");
+                      showCartError(err, "Failed to add to cart");
                     })
                     .finally(() => setIsAdding(false));
                 }}
-                disabled={disabledAddToCart || isAdding}
+                disabled={disabledAddToCart || isAdding || !!quantityError}
                 className="w-full mt-8 py-3 bg-brand-orange hover:bg-brand-brown text-white text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-brand-orange"
               >
                 ADD TO CART

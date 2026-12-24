@@ -111,6 +111,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --color-confirmation-strong: var(--confirmation-strong);
   --color-confirmation-pressed: var(--confirmation-pressed);
   --color-warning: var(--warning);
+  --color-backorder: var(--backorder);
   /* Danger / error */
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -302,6 +303,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --confirmation-strong: #ef3b24;
   --confirmation-pressed: #e03d25;
   --warning: #ffa439;
+  --backorder: #b35309; /* backordered items in checkout's summary */
   /* Danger / error */
   --danger: #d42020;
   --danger-soft: #e84949;

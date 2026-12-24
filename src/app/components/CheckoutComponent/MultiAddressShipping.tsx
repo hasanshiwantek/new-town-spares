@@ -37,12 +37,15 @@ import { CheckCircle2, ChevronDown, ChevronUp, Info, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HiPencil } from "react-icons/hi2";
 import { destinationProducts } from "@/hooks/useDestinationRates";
+import { useInventorySettings } from "@/hooks/useInventorySettings";
+import { destinationBackordered, type StockPosition } from "@/utils/stock";
 
 interface CartItem {
   id: string | number;
   name: string;
   quantity: number;
   price: number;
+  stockPosition?: StockPosition | null;
   image?: { url?: string; path?: string }[];
 }
 interface ShippingRate {
@@ -75,6 +78,8 @@ interface Destination {
 }
 interface MultiAddressShippingProps {
   cart: CartItem[];
+  // When backordered items ship; null when nothing is backordered
+  shippingExpectationMessage?: string | null;
   shippingRates: ShippingRate[];
   onComplete: (destinations: Destination[]) => void;
   onSingleAddress: () => void;
@@ -566,6 +571,7 @@ const AllocateModal: React.FC<{
 // ─── Main Component ───────────────────────────────────────────────────────────
 const MultiAddressShipping = ({
   cart,
+  shippingExpectationMessage,
   shippingRates,
   onComplete,
   globalShippingRates,
@@ -598,6 +604,8 @@ const MultiAddressShipping = ({
   const reduxDestShippingRates = useAppSelector(
     (state) => state.multiAddress.destShippingRates,
   );
+
+  const inventorySettings = useInventorySettings();
 
   const unallocatedCount = useMemo(() => {
     const allocatedPerItem: Record<string, Set<string>> = {};
@@ -821,6 +829,11 @@ const MultiAddressShipping = ({
 
   return (
     <div className="space-y-[13px]">
+      {shippingExpectationMessage && (
+        <p className="text-[13px] leading-[19.5px] text-text-subtle">
+          {shippingExpectationMessage}
+        </p>
+      )}
       {/* Allocation status */}
       {unallocatedCount > 0 ? (
         <div className="flex items-center gap-[10px] bg-surface-muted rounded-[4px] px-[19.5px] py-[13px] text-[13px] leading-[19.5px] text-text-secondary">
@@ -951,12 +964,34 @@ const MultiAddressShipping = ({
                             const item = cart.find(
                               (c: any) => String(c.id) === itemId,
                             );
+                            const before = destinations
+                              .slice(0, index)
+                              .reduce(
+                                (sum, d) =>
+                                  sum +
+                                  (getGrouped(d.allocatedItems)[itemId] || 0),
+                                0,
+                              );
+                            const backordered =
+                              inventorySettings?.showQuantityOnBackorder
+                                ? destinationBackordered(
+                                    item?.stockPosition,
+                                    count,
+                                    before,
+                                  )
+                                : 0;
                             return item ? (
                               <p
                                 key={itemId}
                                 className="text-[13px] leading-[19.5px] text-text-secondary"
                               >
                                 {count} x {item.name}
+                                {backordered > 0 && (
+                                  <span className="text-text-subtle">
+                                    {" "}
+                                    ({backordered} will be backordered)
+                                  </span>
+                                )}
                               </p>
                             ) : null;
                           })}

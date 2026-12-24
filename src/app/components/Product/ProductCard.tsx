@@ -5,6 +5,7 @@ import { addToCart } from "@/redux/slices/cartsSlice";
 import { addRecentView } from "@/redux/slices/recentSlice";
 import { successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
+import type { ProductStock } from "@/utils/stock";
 import { useEffect, useState } from "react";
 import ProductLeft from "./ProductLeft";
 import ProductMiddle from "./ProductMiddle";
@@ -16,7 +17,7 @@ interface Brand {
   slug?: string;
   logo?: string;
 }
-interface Product {
+interface Product extends ProductStock {
   id: number;
   brand: Brand;
   sku: string;
@@ -26,11 +27,9 @@ interface Product {
   image?: { path?: string; isPrimary?: number }[];
   slug: string;
   productUrl?: string;
-  availabilityText?: string;
   minPurchaseQuantity: number;
   maxPurchaseQuantity: number;
   purchasabilityStatus: string;
-  currentStock?: number;
   callForPricingPhone?: string;
   allowPurchase?: boolean;
 }

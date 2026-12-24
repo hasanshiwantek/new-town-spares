@@ -2,12 +2,16 @@
 import { CHECKOUT_STORAGE_KEY } from "@/app/components/CheckoutComponent/CheckoutComponent";
 import axiosInstance from "@/lib/axiosInstance";
 import { rejectedMessage } from "@/redux/rejectedMessage";
+import { cartErrorOf, hasFieldErrors } from "@/utils/cartError";
 import { errorMessage } from "@/utils/message";
 import { getFromStorage, setInStorage } from "@/utils/storage";
+import type { StockPosition } from "@/utils/stock";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface CartItem {
   productId: any;
   quantity: number;
+  // How the line is filled from stock (cart/list)
+  stockPosition?: StockPosition | null;
   // baki jo bhi props product ke andar aate hain unhe dynamically allow karenge
   [key: string]: any;
 }
@@ -52,6 +56,8 @@ interface CartState {
   draftCustomItems: DraftCustomItem[];
   // Set only for a draft with only custom products (see Cart.tsx)
   draftAddress: DraftAddress | null;
+  // When backordered items ship; null when nothing is backordered
+  shippingExpectationMessage: string | null;
   loading: boolean;
   cartLoading: boolean;
   // The cart list has come back (or failed) once since the page loaded
@@ -68,9 +74,8 @@ export const addCart = createAsyncThunk(
 
       return res.data;
     } catch (err: any) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to add cart",
+        cartErrorOf(err, "Failed to add to cart"),
       );
     }
   },
@@ -144,7 +149,7 @@ export const updateCart = createAsyncThunk(
       const response = await axiosInstance.put(`web/cart/update/${id}`, data);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message);
+      return rejectWithValue(cartErrorOf(error, "Failed to update cart"));
     }
   },
 );
@@ -163,7 +168,7 @@ export const updateCustomItem = createAsyncThunk(
       );
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message);
+      return rejectWithValue(cartErrorOf(error, "Failed to update cart"));
     }
   },
 );
@@ -222,6 +227,7 @@ const initialState: CartState = {
   items: [],
   draftCustomItems: [],
   draftAddress: null,
+  shippingExpectationMessage: null,
   loading: false,
   cartLoading: false,
   loaded: false,
@@ -283,6 +289,7 @@ const cartsSlice = createSlice({
       state.items = [];
       state.draftCustomItems = [];
       state.draftAddress = null;
+      state.shippingExpectationMessage = null;
     },
     setDraftAddress: (state, action: PayloadAction<DraftAddress | null>) => {
       state.draftAddress = action.payload;
@@ -355,7 +362,10 @@ const cartsSlice = createSlice({
             ...item.product,
             cartItemId: item.id,
             quantity: item.quantity,
+            stockPosition: item.stockPosition ?? null,
           })) ?? [];
+        state.shippingExpectationMessage =
+          action.payload?.shippingExpectationMessage || null;
       })
       .addCase(fetchCartList.rejected, (state, action) => {
         state.cartLoading = false;
@@ -379,6 +389,7 @@ const cartsSlice = createSlice({
 
       .addCase(clearAllCart.fulfilled, (state) => {
         state.items = [];
+        state.shippingExpectationMessage = null;
       })
 
       .addCase(addBySku.pending, (state) => {
@@ -391,7 +402,8 @@ const cartsSlice = createSlice({
         state.loading = false;
         state.error = rejectedMessage(action, "Failed to add SKU to cart");
 
-        errorMessage(rejectedMessage(action, "Failed to add SKU to cart"));
+        // (field errors already have their own toasts)
+        if (!hasFieldErrors(action.payload)) errorMessage(state.error);
       });
   },
   // ✅ NEW: Restore cart from localStorage

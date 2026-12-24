@@ -10,7 +10,7 @@ const CartListSkeleton = ({ length = 3 }) => {
         <div
           key={index}
           className={cn(
-            "py-4 min-[801px]:grid min-[801px]:grid-cols-[1fr_12%_15%_15%_15%] min-[801px]:items-center min-[801px]:pt-[11px] min-[801px]:pb-[21px]",
+            "py-4 min-[801px]:grid min-[801px]:grid-cols-[1fr_12%_13%_20%_16%] min-[801px]:items-center min-[801px]:pt-[11px] min-[801px]:pb-[21px]",
             index !== length - 1 && "border-b border-line",
           )}
         >

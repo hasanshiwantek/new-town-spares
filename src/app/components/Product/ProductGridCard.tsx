@@ -1,14 +1,16 @@
 // components/Product/ProductGridCard.tsx
 import { successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
+import type { ProductStock } from "@/utils/stock";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
 import ProductPrice from "../productprice/ProductPrice";
+import ListingStockText from "./ListingStockText";
 
-interface Product {
+interface Product extends ProductStock {
   id: number;
   name: string;
   sku: string;
@@ -18,7 +20,6 @@ interface Product {
   image?: { path?: string }[];
   rating?: number;
   reviews?: number;
-  currentStock?: number;
   allowPurchase?: boolean;
 }
 
@@ -78,6 +79,10 @@ export default function ProductGridCard({ product }: { product: Product }) {
             className="h6-18-px-medium !text-text-darkest"
           />
         </div>
+        <ListingStockText
+          product={product}
+          className="text-[14px] text-text-secondary group-hover:invisible"
+        />
       </div>
 
       {/* ✅ Hover Buttons (no click) */}

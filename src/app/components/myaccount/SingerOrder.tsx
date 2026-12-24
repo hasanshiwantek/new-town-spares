@@ -13,6 +13,7 @@ import axiosInstance from "@/lib/axiosInstance";
 import { cn, formatDateTime } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { orderDetailById } from "@/redux/slices/OrderMessage";
+import type { CartError } from "@/utils/cartError";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import { formatAmount } from "@/lib/money";
 import OrderConsignments from "../CheckoutComponent/OrderConsignments";
+import OrderStockLines from "../CheckoutComponent/OrderStockLines";
 import {
   Invoice,
   addressLine,
@@ -58,6 +60,8 @@ interface OrderData {
   // Store credit used on the order (the total is already less this)
   storeCredit?: number | string | null;
   couponCode?: string;
+  // When backordered items ship, as it was when the order was placed
+  backorderShippingExpectationMessage?: string | null;
   createdAt?: string | null;
   createdAtIso?: string | null;
   // web/orders/order-detail's method; `method` is its name (orderFromDetail)
@@ -251,8 +255,8 @@ const SingleOrder = () => {
         ).unwrap();
         added += 1;
       } catch (err) {
-        const reason = typeof err === "string" ? err : "Failed to add to cart";
-        errorMessage(`${item.name}: ${reason}`);
+        const reason = (err as Partial<CartError>)?.message;
+        errorMessage(`${item.name}: ${reason || "Failed to add to cart"}`);
       }
     }
     if (added > 0) {
@@ -617,6 +621,7 @@ const SingleOrder = () => {
                           ({refunded} refunded)
                         </p>
                       )}
+                      <OrderStockLines product={item} className="mt-[7px]" />
                       <ProductPrice
                         price={price}
                         inline={true}
@@ -725,6 +730,11 @@ const SingleOrder = () => {
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </span>
           </div>
+          {order.backorderShippingExpectationMessage && (
+            <p className="py-[5px] text-[13px] leading-[19.5px] text-text-subtle">
+              {order.backorderShippingExpectationMessage}
+            </p>
+          )}
 
           <button
             className="mt-[5px] w-full bg-card-bg text-text-secondary border border-line rounded-[4px] h-[39px] text-[14px] hover:border-text-disabled"
