@@ -1,20 +1,22 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/lib/axiosInstance";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 export const getBlogs = createAsyncThunk(
   "storeFront/getBlogs",
   async ({ page, perPage }: any, thunkAPI) => {
     try {
-      const res = await axiosInstance.get(`web/blogs/blog-posts?page=${page}&perPage=${perPage}`);
+      const res = await axiosInstance.get(
+        `web/blogs/blog-posts?page=${page}&perPage=${perPage}`,
+      );
 
       return res.data;
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch blogs"
+        err.response?.data?.message || "Failed to fetch blogs",
       );
     }
-  }
+  },
 );
 
 export const getWebsiteSeo = createAsyncThunk(
@@ -26,10 +28,10 @@ export const getWebsiteSeo = createAsyncThunk(
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch web pages"
+        err.response?.data?.message || "Failed to fetch web pages",
       );
     }
-  }
+  },
 );
 export const visitorSession = createAsyncThunk(
   "visitor-session",
@@ -40,24 +42,26 @@ export const visitorSession = createAsyncThunk(
       return res.data;
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Login failed"
+        err.response?.data?.message || "Login failed",
       );
     }
-  }
+  },
 );
 // Store settings (Settings > Miscellaneous > allowPurchasing etc.)
 export const getStoreSetting = createAsyncThunk(
   "storeFront/getStoreSetting",
   async (_, thunkAPI) => {
     try {
-      const res = await axiosInstance.get("web/store-setting/get-store-setting");
+      const res = await axiosInstance.get(
+        "web/store-setting/get-store-setting",
+      );
       return res.data;
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch store settings"
+        err.response?.data?.message || "Failed to fetch store settings",
       );
     }
-  }
+  },
 );
 // GET STORE PROFILE
 export const getStoreProfile = createAsyncThunk(
@@ -69,10 +73,10 @@ export const getStoreProfile = createAsyncThunk(
       return res.data;
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch store profile"
+        err.response?.data?.message || "Failed to fetch store profile",
       );
     }
-  }
+  },
 );
 
 export const getBlogById = createAsyncThunk(
@@ -84,24 +88,26 @@ export const getBlogById = createAsyncThunk(
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch blogs by id"
+        err.response?.data?.message || "Failed to fetch blogs by id",
       );
     }
-  }
+  },
 );
 export const getWebPages = createAsyncThunk(
   "storeFront/getWebPages",
   async ({ page, perPage }: any, thunkAPI) => {
     try {
-      const res = await axiosInstance.get(`web/webpages/web-pages?page=${page}&perPage=${perPage}`);
+      const res = await axiosInstance.get(
+        `web/webpages/web-pages?page=${page}&perPage=${perPage}`,
+      );
       return res.data;
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch web pages"
+        err.response?.data?.message || "Failed to fetch web pages",
       );
     }
-  }
+  },
 );
 
 export const getWebPageById = createAsyncThunk(
@@ -109,32 +115,30 @@ export const getWebPageById = createAsyncThunk(
   async ({ id }: { id: any }, thunkAPI) => {
     try {
       const res = await axiosInstance.get(`web/webpages/web-pages/${id}`);
-      console.log("Web Pages data by id: ", res.data);
-
       return res.data;
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch web pages by id"
+        err.response?.data?.message || "Failed to fetch web pages by id",
       );
     }
-  }
+  },
 );
 export const fetchProductReviews = createAsyncThunk(
   "reviews/fetchProductReviews",
   async (productId: number | string, thunkAPI) => {
     try {
       const res = await axiosInstance.post(
-        `web/reviews/web-reviews?productId=${productId}`
+        `web/reviews/web-reviews?productId=${productId}`,
       );
 
       return res.data;
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch reviews"
+        err.response?.data?.message || "Failed to fetch reviews",
       );
     }
-  }
+  },
 );
 // 2. Initial State
 const initialState = {
@@ -184,9 +188,9 @@ const storeFrontSlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       })
-      // 
+      //
       // get all web pages
-      // 
+      //
       .addCase(getWebPages.pending, (state, action) => {
         state.loading = true;
         state.error = null;
@@ -194,14 +198,13 @@ const storeFrontSlice = createSlice({
       .addCase(getWebPages.fulfilled, (state, action) => {
         state.webPages = action?.payload;
         state.loading = false;
-
       })
       .addCase(getWebPages.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
-      // get Website Seo 
-      // 
+      // get Website Seo
+      //
       .addCase(getWebsiteSeo.pending, (state, action) => {
         state.loading = true;
         state.error = null;
@@ -209,14 +212,13 @@ const storeFrontSlice = createSlice({
       .addCase(getWebsiteSeo.fulfilled, (state, action) => {
         state.websiteSeo = action?.payload;
         state.loading = false;
-
       })
       .addCase(getWebsiteSeo.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
 
-      // get web page by id   
+      // get web page by id
       .addCase(getWebPageById.pending, (state, action) => {
         state.loading = true;
         state.error = null;
@@ -224,13 +226,11 @@ const storeFrontSlice = createSlice({
       .addCase(getWebPageById.fulfilled, (state, action) => {
         state.singleWebPage = action?.payload?.data;
         state.loading = false;
-      }
-      )
+      })
       .addCase(getWebPageById.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
-
 
       // fetchProductReviews
       .addCase(fetchProductReviews.pending, (state) => {
@@ -255,17 +255,17 @@ const storeFrontSlice = createSlice({
         state.allowPurchasing = true;
       })
       // GET STORE PROFILE
-.addCase(getStoreProfile.pending, (state) => {
-  state.storeProfileLoading = true;
-})
-.addCase(getStoreProfile.fulfilled, (state, action) => {
-  state.storeProfileLoading = false;
-  state.storeProfile = action.payload?.data ?? action.payload;
-})
-.addCase(getStoreProfile.rejected, (state, action) => {
-  state.storeProfileLoading = false;
-  state.error = action.payload as string;
-});
+      .addCase(getStoreProfile.pending, (state) => {
+        state.storeProfileLoading = true;
+      })
+      .addCase(getStoreProfile.fulfilled, (state, action) => {
+        state.storeProfileLoading = false;
+        state.storeProfile = action.payload?.data ?? action.payload;
+      })
+      .addCase(getStoreProfile.rejected, (state, action) => {
+        state.storeProfileLoading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 

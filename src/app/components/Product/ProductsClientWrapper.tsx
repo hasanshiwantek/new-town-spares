@@ -119,8 +119,6 @@ export default function ProductsClientWrapper({
         Number(filters.categoryIds?.[0] ?? initialCategoryId),
       );
 
-      console.log({ categoryPath });
-
       if (categoryPath?.length) {
         categoryPath.forEach((cat, index) => {
           items.push({
@@ -153,20 +151,6 @@ export default function ProductsClientWrapper({
     filterMeta.brandName,
     params?.slug,
   ]);
-
-  console.log({
-    breadcrumbItems,
-    categories,
-    initialCategoryId,
-    initialCategoryName,
-    initialBrandId,
-    initialBrandName,
-    initialCategorydescription,
-    categorySlug,
-    pathname,
-    isBrandPage,
-    isCategoryPage,
-  });
 
   return (
     <>

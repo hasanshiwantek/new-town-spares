@@ -8,8 +8,6 @@ export const fetchShippingRates = createAsyncThunk(
     // products: multi-address only, the items going to this address
     // ({ productId, quantity }); its rates are quoted for those alone
     const { destination, products } = data;
-    console.log("products", products);
-
     const state = thunkAPI.getState() as any;
     const currency =
       state?.currency?.selectedCurrency || state?.currency?.baseCurrency;
@@ -151,7 +149,6 @@ export const removeShippingRate = createAsyncThunk(
   },
 );
 
-
 export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
   const rates: any[] = data?.rates?.rates ?? [];
   if (data?.isDraftShipping !== true || data.draftMethodId == null)
@@ -159,7 +156,7 @@ export const offeredRatesOf = (data: any, savedServiceType?: string): any[] => {
   const draftRates = rates.filter(
     (rate) => String(rate.method_id) === String(data.draftMethodId),
   );
- 
+
   if (!draftRates.length) return rates;
   // A carrier has several services under one method: keep the saved one
   const saved = draftRates.find(
@@ -173,11 +170,11 @@ const initialState = {
   shippingDetail: null,
   saveDetail: null as any,
   ratesLoader: false,
- 
+
   ratesQuoted: false,
   loading: false,
   error: null as string | null,
- 
+
   ratesRequestId: null as string | null,
 };
 

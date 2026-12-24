@@ -7,10 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import StateSelect from "./StateSelect";
 import { countriesWithoutPostalCode } from "@/const/country-level";
-import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
+import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -22,9 +21,9 @@ import {
   addShippingCost,
   fetchShippingRate,
   fetchShippingRates,
+  isSameAddress,
   resetShippingRates,
   savedDetailOf,
-  isSameAddress,
   setRatesLoading,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
@@ -39,6 +38,7 @@ import {
 } from "react-hook-form";
 import MultiAddressShipping from "./MultiAddressShipping";
 import ShipToSingleAddressModal from "./ShipToSingleAddressModal";
+import StateSelect from "./StateSelect";
 
 // "US" → "United States"; anything not a country code is shown as given
 const countryNameOf = (code?: string) => {
@@ -246,7 +246,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     const rate = rates.find(
       (r: any) => r.service_type === dest.selectedShippingMethod,
     );
-    // console.log("rates", rates, rate);
 
     return rate || null;
   };

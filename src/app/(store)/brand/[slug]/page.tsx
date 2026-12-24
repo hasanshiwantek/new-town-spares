@@ -67,10 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BrandPage({ params }: Props) {
   const { slug } = await params; // 👈 matching slug
-  console.log("Category Slug:", slug);
-
   const brands = await fetchBrands();
-
   const brand = findBrandBySlug(brands, slug);
 
   if (!brand) {
