@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { countriesWithoutPostalCode } from "@/const/country-level";
 import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -73,6 +72,10 @@ interface ShippingStepProps {
   onContinue: () => void;
   countryList: Array<{ name: string; code: string }>;
   stateList: Array<{ name: string; code: string }>;
+  // What this country needs (web/shipping/states); a guess until rulesReady
+  requiresState: boolean;
+  hasPostalCodes: boolean;
+  rulesReady: boolean;
   cityList: Array<{ name: string }>;
   isActive: boolean;
   isCompleted: boolean;
@@ -167,6 +170,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   onContinue,
   countryList,
   stateList,
+  requiresState,
+  hasPostalCodes,
+  rulesReady,
   cityList,
   isActive,
   isCompleted,
@@ -236,7 +242,24 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   const country = useWatch({ control, name: "country" });
   const zip = useWatch({ control, name: "zip" });
   const state = useWatch({ control, name: "state" });
-  const hasPostalCode = !countriesWithoutPostalCode.includes(country);
+  // validate, not required: "required" also reads the DOM input registered
+  // before, i.e. the empty free-text field shown while the states load
+  const stateRules = {
+    validate: (value: any) =>
+      !requiresState || !!value?.trim() || "State/Province is required",
+  };
+  // The state and ZIP this country needs are filled in
+  const hasRequiredRegion =
+    !!country?.trim() &&
+    (!requiresState || !!state?.trim()) &&
+    (!hasPostalCodes || !!zip?.trim());
+
+  // A saved address without a state or ZIP its country needs: open the form
+  // so the shopper can fill it in
+  useEffect(() => {
+    if (addressMode === "selected" && rulesReady && !hasRequiredRegion)
+      setAddressMode("new");
+  }, [addressMode, rulesReady, hasRequiredRegion]);
 
   const getDestRate = (dest: any) => {
     if (!dest.selectedShippingMethod) return null;
@@ -256,15 +279,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       lastName?.trim() &&
       address1?.trim() &&
       city?.trim() &&
-      country?.trim() &&
-      zip?.trim()
+      hasRequiredRegion
     );
-  }, [firstName, lastName, address1, city, country, zip]);
+  }, [firstName, lastName, address1, city, hasRequiredRegion]);
   // A draft with only custom products needs shipping rates too
   const hasCart = (cart?.length ?? 0) > 0 || draftCustomItems.length > 0;
   useEffect(() => {
-    if (!city?.trim() && !country?.trim() && !zip?.trim()) return;
-    if (country?.trim() && hasCart && (!hasPostalCode || zip?.trim())) {
+    // Only once the country's rules are known and its required fields filled
+    if (rulesReady && hasRequiredRegion && hasCart) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -304,7 +326,16 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     // hasCart: on load the address is often filled before the cart arrives;
     // the quote has to go out once the cart loads, or the restored shipping
     // method matches no rate and shipping shows 0.
-  }, [city, country, zip, state, selectedCurrency, hasCart]);
+  }, [
+    city,
+    country,
+    zip,
+    state,
+    selectedCurrency,
+    hasCart,
+    rulesReady,
+    hasRequiredRegion,
+  ]);
 
   // Decide once, after checkout has filled the form (saved form, else the
   // oldest saved address): if that address is one of the shopper's saved
@@ -386,7 +417,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
       shippingRates.some(
         (r: any) => String(r.service_type) === String(watchedShippingMethod),
       );
-    if (chosenOffered) return;
+    if (chosenOffered) {
+      clearErrors("shippingMethod");
+      return;
+    }
     const first = shippingRates[0];
     const serviceType = String(first.service_type);
     setValue("shippingMethod", serviceType, { shouldDirty: true });
@@ -656,11 +690,13 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           !item?.state?.trim()
                         )
                           return;
+                        // Same country: its rules are known. Another country
+                        // is quoted by the effect above once they load.
                         if (
-                          item?.city?.trim() &&
-                          item?.country?.trim() &&
-                          item?.zip?.trim() &&
-                          item?.state?.trim() &&
+                          rulesReady &&
+                          item?.country === country &&
+                          (!requiresState || item?.state?.trim()) &&
+                          (!hasPostalCodes || item?.zip?.trim()) &&
                           hasCart
                         ) {
                           const pkg = calculatePackage(cart);
@@ -669,10 +705,14 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                               data: {
                                 destination: {
                                   country_code: item?.country?.trim(),
-                                  state: item?.state?.trim(),
-                                  postal_code: item?.zip?.trim(),
-                                  ...(city?.trim() && {
-                                    city: item?.city.trim(),
+                                  ...(item?.state?.trim() && {
+                                    state: item.state.trim(),
+                                  }),
+                                  ...(item?.zip?.trim() && {
+                                    postal_code: item.zip.trim(),
+                                  }),
+                                  ...(item?.city?.trim() && {
+                                    city: item.city.trim(),
                                   }),
                                 },
                                 package: pkg,
@@ -876,10 +916,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                           // would wipe the restored country and state
                           if (!val) return;
                           field.onChange(val);
-                          setValue("state", ""); //  state reset
-                          if (countriesWithoutPostalCode.includes(val)) {
-                            clearErrors("zip");
-                          }
+                          // The old country's state, ZIP and rates don't apply
+                          setValue("state", "");
+                          setValue("zip", "");
+                          clearErrors(["state", "zip"]);
+                          dispatch(resetShippingRates());
                         }}
                         // onValueChange={field.onChange}
                         value={field.value}
@@ -915,10 +956,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                       className="text-[13px] font-medium mb-2 text-text-secondary flex items-baseline"
                     >
                       <span className="">State/Province</span>
-                      {stateList.length > 0 ? (
+                      {requiresState ? (
                         <span className="text-red-500 ml-1">*</span>
                       ) : (
-                        <span className="shrink-0">(Optional)</span>
+                        <span className="shrink-0 ml-1">(Optional)</span>
                       )}
                     </label>
                     {stateList.length > 0 ? (
@@ -926,14 +967,16 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         name="state"
                         disabled={!country?.trim()}
                         control={control}
-                        rules={{ required: "State/Province is required" }}
+                        rules={stateRules}
                         render={({ field }) => (
                           <Select
                             // field.onChange sets the value; register's onChange
                             // wants a DOM event, not the picked code
                             // ("" is the dropdown's own, as for country)
                             onValueChange={(val) => {
-                              if (val) field.onChange(val);
+                              if (!val) return;
+                              field.onChange(val);
+                              clearErrors("state");
                             }}
                             value={field.value}
                           >
@@ -961,7 +1004,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${
                           errors.state ? "border-red-500" : ""
                         }`}
-                        {...register("state")}
+                        {...register("state", {
+                          ...stateRules,
+                          onChange: () => clearErrors("state"),
+                        })}
                       />
                     )}
                     {errors.state && (
@@ -978,15 +1024,12 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                     >
                       <span>
                         Postal Code{" "}
-                        {hasPostalCode && (
+                        {hasPostalCodes ? (
                           <span className="text-red-500">*</span>
+                        ) : (
+                          <span>(Optional)</span>
                         )}
                       </span>
-                      {!hasPostalCode && (
-                        <span className="shrink-0 text-gray-400">
-                          (Optional)
-                        </span>
-                      )}
                     </label>
                     <Input
                       id="zip"
@@ -995,12 +1038,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         errors.zip ? "border-red-500" : ""
                       }`}
                       {...register("zip", {
-                        validate: (value) => {
-                          if (hasPostalCode && !value) {
-                            return "Postal code is required";
-                          }
-                          return true;
-                        },
+                        validate: (value) =>
+                          !hasPostalCodes ||
+                          !!value?.trim() ||
+                          "Postal code is required",
+                        onChange: () => clearErrors("zip"),
                       })}
                     />
                     {errors.zip && (
