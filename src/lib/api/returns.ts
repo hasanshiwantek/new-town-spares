@@ -96,6 +96,7 @@ export interface ReturnRequestItem {
   name: string;
   sku: string | null;
   image: string | null;
+  imageUrl: string | null;
   // Product page path; not in the documented response, used when sent
   productUrl?: string | null;
   unitPrice: number;

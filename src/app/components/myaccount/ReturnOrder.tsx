@@ -175,7 +175,7 @@ const ReturnOrder = () => {
                 <div className="h-[75px] w-[75px] shrink-0 p-[5px]">
                   <div className="relative h-full w-full">
                     <Image
-                      src={returnImageSrc(item.image)}
+                      src={returnImageSrc(item.imageUrl)}
                       alt={item.name || "Product"}
                       fill
                       sizes="65px"
