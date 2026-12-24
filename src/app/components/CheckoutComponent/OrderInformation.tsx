@@ -281,7 +281,7 @@ const CheckoutForm = () => {
                   </div>
                 )}
 
-                {consignments.length > 0 && (
+                {consignments?.length > 0 && (
                   <div className="mb-8">
                     <h3 className="text-lg font-semibold text-text-secondary mb-4">
                       Shipping to {consignments.length} addresses

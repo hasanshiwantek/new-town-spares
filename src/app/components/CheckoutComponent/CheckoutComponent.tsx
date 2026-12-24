@@ -19,9 +19,11 @@ import {
 import {
   buildCalculateRequest,
   buildSingleCalculateRequest,
+  toCalculateDestinations,
   useOrderCalculate,
   type CalculateInput,
 } from "@/hooks/useOrderCalculate";
+import { useDestinationRates } from "@/hooks/useDestinationRates";
 import {
   draftCustomItemsBaseTotal,
   useDraftCustomItems,
@@ -47,6 +49,7 @@ import {
 import { destinationsFromSavedForm } from "@/lib/savedQuoteDestinations";
 import {
   resetMultiAddress,
+  setCompletedDestinations,
   setDestinations,
   setIsMultiAddress,
 } from "@/redux/slices/multiAddressSlice";
@@ -613,30 +616,7 @@ const CheckoutForm = () => {
   // and destination, as order-calculate prices them
   const multiDestinations = useMemo(() => {
     if (!isMultiAddress) return undefined;
-    return destinations.map((dest) => {
-      const qty: Record<string, number> = {};
-      dest.allocatedItems?.forEach((slot) => {
-        const id = slot.split("-")[0];
-        qty[id] = (qty[id] || 0) + 1;
-      });
-      const rate =
-        (destShippingRates[dest.id] || []).find(
-          (r: any) => r.service_type === dest.selectedShippingMethod,
-        ) ?? null;
-      return {
-        products: Object.entries(qty).map(([id, quantity]) => ({
-          id,
-          quantity,
-        })),
-        shippingRate: dest.selectedShippingMethod ? rate : null,
-        destination: {
-          country_code: dest.address?.country || undefined,
-          state: dest.address?.state || undefined,
-          city: dest.address?.city?.trim() || undefined,
-          postal_code: dest.address?.zip?.trim() || undefined,
-        },
-      };
-    });
+    return toCalculateDestinations(destinations, destShippingRates);
   }, [isMultiAddress, destinations, destShippingRates]);
 
   // Multi-address: not priced until every item is allocated and every
@@ -975,6 +955,10 @@ const CheckoutForm = () => {
   const buildOrderPayload = useCallback(
     (data: CheckoutFormValues) => {
       // ✅ Multi address mode
+      const priced = buildSingleCalculateRequest(calcInput, {
+        id: orderCurrency?.id,
+        exchangeRate: orderCurrency?.exchangeRate,
+      });
       if (isMultiAddress && destinations.length > 0) {
         return {
           userType: token ? null : "guest",
@@ -989,7 +973,7 @@ const CheckoutForm = () => {
           paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
           discountAmount: chargeCouponDiscount,
           manualDiscount: chargeManualDiscount,
-          couponCode: appliedCoupon?.couponCode,
+          coupon: priced.coupon,
           shippingCost: chargeShipping,
           comments: data.orderComment || "",
           // Minor units of `currency` — the amount Stripe charged
@@ -1054,10 +1038,6 @@ const CheckoutForm = () => {
 
       // ✅ Single address: the same pricing fields order-calculate got, so
       // the backend can re-price the order and check it against `amount`
-      const priced = buildSingleCalculateRequest(calcInput, {
-        id: orderCurrency?.id,
-        exchangeRate: orderCurrency?.exchangeRate,
-      });
       return {
         paymentMethodId: data.paymentMethodId ?? "",
         ...(data.checkoutSessionId
@@ -2182,17 +2162,47 @@ const CheckoutForm = () => {
             hasRestoredRef.current = true;
 
             const customerComplete = !!shipping.email;
-            // Multi-address: the shopper reviews the addresses again (their
-            // rates are re-quoted), so it reopens on the shipping step
-            const shippingComplete =
-              !restoredMultiRef.current &&
-              !!shipping.firstName &&
-              !!shipping.lastName &&
-              !!shipping.address1 &&
-              !!shipping.city &&
-              !!shipping.country &&
-              !!shipping.zip &&
-              !!savedMethod;
+            // Multi-address: done when every cart unit is on an address and
+            // every address is complete with a method. Its rates are quoted
+            // again in the background (useDestinationRates); a method no
+            // longer offered sends the shopper back to Shipping.
+            const cartUnits = (cart || []).reduce(
+              (sum: number, item: any) => sum + (Number(item.quantity) || 0),
+              0,
+            );
+            const multiShippingComplete =
+              !!savedDestinations &&
+              savedDestinations.reduce(
+                (sum, d) => sum + d.allocatedItems.length,
+                0,
+              ) === cartUnits &&
+              savedDestinations.every(
+                (d) =>
+                  !!d.selectedShippingMethod &&
+                  !!d.address.firstName &&
+                  !!d.address.address1 &&
+                  !!d.address.city &&
+                  !!d.address.country &&
+                  (!!d.address.zip ||
+                    countriesWithoutPostalCode.includes(d.address.country)),
+              );
+            const shippingComplete = restoredMultiRef.current
+              ? multiShippingComplete
+              : !!shipping.firstName &&
+                !!shipping.lastName &&
+                !!shipping.address1 &&
+                !!shipping.city &&
+                !!shipping.country &&
+                !!shipping.zip &&
+                !!savedMethod;
+            // The done Shipping step lists these (set by its Continue
+            // button otherwise)
+            if (
+              restoredMultiRef.current &&
+              shippingComplete &&
+              savedDestinations
+            )
+              dispatch(setCompletedDestinations(savedDestinations));
 
             const billingComplete =
               !!billing?.billingFirstName &&
@@ -2208,8 +2218,10 @@ const CheckoutForm = () => {
             //   billingComplete;
 
             // (multi-address: billing is never "same as shipping")
+            // (restoredMultiRef, not isMultiAddress: the store was only just
+            // switched, this render still sees the old value)
             const billingDone =
-              (Boolean(shipping?.billingSame) && !isMultiAddress) ||
+              (Boolean(shipping?.billingSame) && !restoredMultiRef.current) ||
               billingComplete;
 
             setCompletedSteps([
@@ -2299,6 +2311,28 @@ const CheckoutForm = () => {
   // Multi-address Shipping step, done and collapsed: shown as address cards
   const multiShippingDone =
     isMultiAddress && currentStep >= 3 && completedSteps.includes(2);
+
+  // Shipping done but its form closed (e.g. a restored multi-address form
+  // that opened on Billing): the form isn't there to quote each address's
+  // rates, which pricing needs, so quote them here
+  useDestinationRates(isCheckoutReady && multiShippingDone);
+
+  // An address whose saved method its new quote doesn't offer (the method is
+  // cleared then): back to Shipping to pick again
+  const multiMethodMissing =
+    multiShippingDone &&
+    destinations.some(
+      (d) =>
+        !!d.address &&
+        !destRatesLoading?.[d.id] &&
+        !!destShippingRates[d.id] &&
+        !d.selectedShippingMethod,
+    );
+  useEffect(() => {
+    if (!multiMethodMissing) return;
+    setCompletedSteps((prev) => prev.filter((s) => s !== 2 && s !== 3));
+    setCurrentStep(2);
+  }, [multiMethodMissing]);
 
   // Multi-address: billing is never "same as shipping" (there are several
   // shipping addresses), so it must be filled in. Its checkbox is only on

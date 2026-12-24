@@ -57,6 +57,53 @@ export type CalculateMultiDestination = {
   destination: CalculateDestination;
 };
 
+// Multi-address store destinations → order-calculate destinations: each
+// address's items (from its allocated `${productId}-${n}` slots), the rate
+// picked for it (from that address's own quote) and where it ships. Used by
+// the cart and checkout so both send the same destinations[].
+export const toCalculateDestinations = (
+  destinations: Array<{
+    id: string;
+    address: {
+      country?: string;
+      state?: string;
+      city?: string;
+      zip?: string;
+    } | null;
+    allocatedItems?: string[];
+    selectedShippingMethod?: string;
+  }>,
+  destShippingRates: Record<string, any[]>,
+): {
+  products: { id: string; quantity: number }[];
+  shippingRate: any | null;
+  destination: CalculateDestination;
+}[] =>
+  destinations.map((dest) => {
+    const qty: Record<string, number> = {};
+    dest.allocatedItems?.forEach((slot) => {
+      const id = slot.split("-")[0];
+      qty[id] = (qty[id] || 0) + 1;
+    });
+    const rate =
+      (destShippingRates[dest.id] || []).find(
+        (r: any) => r.service_type === dest.selectedShippingMethod,
+      ) ?? null;
+    return {
+      products: Object.entries(qty).map(([id, quantity]) => ({
+        id,
+        quantity,
+      })),
+      shippingRate: dest.selectedShippingMethod ? rate : null,
+      destination: {
+        country_code: dest.address?.country || undefined,
+        state: dest.address?.state || undefined,
+        city: dest.address?.city?.trim() || undefined,
+        postal_code: dest.address?.zip?.trim() || undefined,
+      },
+    };
+  });
+
 export type CalculateInput = {
   // The currency the shopper selected (sent as selectedCurrency.id). For a
   // display-only one the backend prices and charges the store default.
@@ -338,12 +385,14 @@ const toQuote = (
   // with the dashboard's decimal places). The charged total is its `amount`;
   // the total shown is its unrounded `amountDecimal`.
   const exactTotal = Number(data.amountDecimal);
-  const cartLines = cart.map((item) => {
-    const line = data.items?.find(
-      (i) => !i.isCustom && String(i.productId) === String(item.id),
-    );
-    return Number(line?.lineTotal) || 0;
-  });
+  // Multi-address: a product sent to several addresses comes back as one
+  // line per address, so all of its lines are added up (taking only the
+  // first counted 1 of 2 units)
+  const cartLines = cart.map((item) =>
+    (data.items ?? [])
+      .filter((i) => !i.isCustom && String(i.productId) === String(item.id))
+      .reduce((sum, i) => sum + (Number(i.lineTotal) || 0), 0),
+  );
   // A draft's custom products come after the cart's lines, in the order
   // cart/list lists them, so the subtotal includes them. Matched by order
   // line, else by position; without a backend line, their own total

@@ -375,6 +375,8 @@ export interface OrderConsignment {
     trackingCarrier?: string | null;
     trackingNumber?: string | null;
   }>;
+  showHandlingFeeSeparately?: boolean;
+  shippingCharge?: number;
 }
 
 const numOrNull = (v: unknown) =>
@@ -416,6 +418,7 @@ export const orderConsignments = (order: any): OrderConsignment[] => {
         product,
       };
     });
+
     return {
       id: c?.id ?? index,
       sequence: Number(c?.sequence) || index + 1,
@@ -423,8 +426,10 @@ export const orderConsignments = (order: any): OrderConsignment[] => {
       isShipped: !!c?.isShipped,
       address: c?.shippingAddress ?? c?.address ?? {},
       shippingMethod: c?.shippingMethod ?? "",
-      shippingCost: Number(c?.shippingCost) || 0,
+      shippingCharge: Number(c?.shippingCharge),
+      shippingCost: Number(c?.shippingCost),
       displayShippingCost: numOrNull(c?.displayShippingCost),
+      showHandlingFeeSeparately: c?.showHandlingFeeSeparately,
       subtotal:
         numOrNull(c?.subtotal) ??
         items.reduce((sum, item) => sum + item.total, 0),
