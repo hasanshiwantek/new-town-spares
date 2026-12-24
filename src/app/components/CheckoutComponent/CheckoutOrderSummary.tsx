@@ -102,7 +102,6 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
       className="inline-block h-4 w-4 align-middle rounded-full border-2 border-gray-300 border-t-confirmation animate-spin"
     />
   );
-  console.log("subtotal", subtotal);
   return (
     <div className="bg-white border border-line rounded-[4px] h-fit sticky top-9">
       <div className="flex items-center justify-between p-[19.5px] border-b border-line">

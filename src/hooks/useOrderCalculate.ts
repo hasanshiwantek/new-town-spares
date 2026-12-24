@@ -367,12 +367,14 @@ const toQuote = (
   // with the dashboard's decimal places). The charged total is its `amount`;
   // the total shown is its unrounded `amountDecimal`.
   const exactTotal = Number(data.amountDecimal);
-  const cartLines = cart.map((item) => {
-    const line = data.items?.find(
-      (i) => !i.isCustom && String(i.productId) === String(item.id),
-    );
-    return Number(line?.lineTotal) || 0;
-  });
+  // Multi-address: a product sent to several addresses comes back as one
+  // line per address, so all of its lines are added up (taking only the
+  // first counted 1 of 2 units)
+  const cartLines = cart.map((item) =>
+    (data.items ?? [])
+      .filter((i) => !i.isCustom && String(i.productId) === String(item.id))
+      .reduce((sum, i) => sum + (Number(i.lineTotal) || 0), 0),
+  );
   // A draft's custom products come after the cart's lines, in the order
   // cart/list lists them, so the subtotal includes them. Matched by order
   // line, else by position; without a backend line, their own total
