@@ -79,9 +79,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 // Import step components
-import { countriesWithoutPostalCode } from "@/const/country-level";
 import {
   useShippingCountries,
+  hasRequiredRegion,
   useShippingStates,
 } from "@/hooks/useShippingLocations";
 import useStorefrontPaymentMethods from "@/hooks/useStorefrontPaymentMethods";
@@ -451,7 +451,12 @@ const CheckoutForm = () => {
   );
   // Countries/states come from the shipping API: only where the store ships
   const { countries: countryList } = useShippingCountries();
-  const { states: stateList } = useShippingStates(watchedCountry);
+  const {
+    states: stateList,
+    requiresState,
+    hasPostalCodes,
+    rulesReady,
+  } = useShippingStates(watchedCountry);
   // ✅ State change hone pe cities
   const cityList = useMemo(() => {
     if (!watchedCountry || !watchedState) return [];
@@ -481,7 +486,12 @@ const CheckoutForm = () => {
   const watchedAddress2 = watch("address2");
   const watchedCity = watch("city");
   const watchedZip = watch("zip");
-  const { states: billingStateList } = useShippingStates(watchedBillingCountry);
+  const {
+    states: billingStateList,
+    requiresState: billingRequiresState,
+    hasPostalCodes: billingHasPostalCodes,
+    rulesReady: billingRulesReady,
+  } = useShippingStates(watchedBillingCountry);
 
   const billingCityList = useMemo(() => {
     if (!watchedBillingCountry || !watchedBillingState) return [];
@@ -681,15 +691,18 @@ const CheckoutForm = () => {
 
   const addressQuotable =
     !!watchedCountry?.trim() &&
-    !!watchedState?.trim() &&
-    (countriesWithoutPostalCode.includes(watchedCountry) ||
-      !!watchedZip?.trim());
+    (!requiresState || !!watchedState?.trim()) &&
+    (!hasPostalCodes || !!watchedZip?.trim());
   const shippingRatePending = isMultiAddress
     ? !isCheckoutReady || shippingUpdating || multiAddressIncomplete
     : !isCheckoutReady ||
       shippingUpdating ||
       (addressQuotable && !ratesQuoted) ||
-      (!!watchedShippingMethod && selectedShippingRates.length === 0);
+      // Not while the address is still being filled in (e.g. the country was
+      // just changed): there is no rate to wait for yet
+      (!!watchedShippingMethod &&
+        selectedShippingRates.length === 0 &&
+        (addressQuotable || currentStep > 2));
   const {
     quote,
     loading: quoteLoading,
@@ -1276,6 +1289,17 @@ const CheckoutForm = () => {
       setCurrentStep(3);
       return;
     }
+    // Address first, so a missing field shows its own error
+    const isValid = await trigger([
+      "firstName",
+      "lastName",
+      "address1",
+      "city",
+      "country",
+      "state",
+      "zip",
+      "shippingMethod",
+    ]);
     if (!shippingRates || shippingRates?.length === 0) {
       setError("shippingMethod", {
         type: "manual",
@@ -1284,15 +1308,6 @@ const CheckoutForm = () => {
 
       return;
     }
-    const isValid = await trigger([
-      "firstName",
-      "lastName",
-      "address1",
-      "city",
-      "country",
-      "zip",
-      "shippingMethod",
-    ]);
     if (isValid) {
       setCompletedSteps((prev) => [...new Set([...prev, 2])]);
       if (watchedBillingSame && !isMultiAddress) {
@@ -1311,6 +1326,7 @@ const CheckoutForm = () => {
         "billingAddress1",
         "billingCity",
         "billingCountry",
+        "billingState",
         "billingZip",
       ]);
       if (isValid) {
@@ -1335,14 +1351,14 @@ const CheckoutForm = () => {
     const currentState = getValues("state");
     const currentZip = getValues("zip");
 
-    if (currentCountry && currentState && currentZip && hasOrderItems) {
+    if (addressQuotable && hasOrderItems) {
       dispatch(
         fetchShippingRates({
           data: {
             destination: {
               country_code: currentCountry,
-              state: currentState,
-              postal_code: currentZip,
+              ...(currentState?.trim() && { state: currentState.trim() }),
+              ...(currentZip?.trim() && { postal_code: currentZip.trim() }),
               ...(currentCity?.trim() && { city: currentCity.trim() }),
             },
             package: calculatePackage(cart),
@@ -2089,6 +2105,28 @@ const CheckoutForm = () => {
             ? String(cartRate.service_type)
             : "";
 
+          // Saved as multi-address: its addresses, items and rates
+          const savedDestinations = destinationsFromSavedForm(shipping, cart);
+          // Which saved addresses have the state/ZIP their country needs.
+          // Asked before the fields are filled: filling them and marking the
+          // form restored must happen together.
+          const [shippingRegionOk, billingRegionOk, destinationsRegionOk] =
+            hasRestoredRef.current
+              ? [false, false, false]
+              : await Promise.all([
+                  hasRequiredRegion(shipping),
+                  hasRequiredRegion({
+                    country: billing?.billingCountry,
+                    state: billing?.billingState,
+                    zip: billing?.billingZip,
+                  }),
+                  Promise.all(
+                    (savedDestinations ?? []).map((d) =>
+                      hasRequiredRegion(d.address),
+                    ),
+                  ).then((all) => all.every(Boolean)),
+                ]);
+
           // No carrier quote here: restoring country/state/zip/city below
           // triggers ShippingStep's debounced quote, which would otherwise
           // send a second identical get-shipping-rates request.
@@ -2121,13 +2159,6 @@ const CheckoutForm = () => {
           // Saved as multi-address: back to "Ship to multiple addresses"
           // with the saved addresses, items and rates (each address's
           // rates are quoted again when the shipping step opens)
-          const savedDestinations = destinationsFromSavedForm(
-            shipping,
-            (cart || []).map((item: any) => ({
-              id: item.id,
-              quantity: Number(item.quantity) || 0,
-            })),
-          );
           restoredMultiRef.current = !!savedDestinations;
           if (savedDestinations) {
             dispatch(setDestinations(savedDestinations));
@@ -2176,15 +2207,14 @@ const CheckoutForm = () => {
                 (sum, d) => sum + d.allocatedItems.length,
                 0,
               ) === cartUnits &&
+              destinationsRegionOk &&
               savedDestinations.every(
                 (d) =>
                   !!d.selectedShippingMethod &&
                   !!d.address.firstName &&
                   !!d.address.address1 &&
                   !!d.address.city &&
-                  !!d.address.country &&
-                  (!!d.address.zip ||
-                    countriesWithoutPostalCode.includes(d.address.country)),
+                  !!d.address.country,
               );
             const shippingComplete = restoredMultiRef.current
               ? multiShippingComplete
@@ -2192,8 +2222,7 @@ const CheckoutForm = () => {
                 !!shipping.lastName &&
                 !!shipping.address1 &&
                 !!shipping.city &&
-                !!shipping.country &&
-                !!shipping.zip &&
+                shippingRegionOk &&
                 !!savedMethod;
             // The done Shipping step lists these (set by its Continue
             // button otherwise)
@@ -2209,8 +2238,7 @@ const CheckoutForm = () => {
               !!billing?.billingLastName &&
               !!billing?.billingAddress1 &&
               !!billing?.billingCity &&
-              !!billing?.billingCountry &&
-              !!billing?.billingZip;
+              billingRegionOk;
 
             // const billingDone =
             //   shipping.billingSame === true ||
@@ -2617,6 +2645,9 @@ const CheckoutForm = () => {
                   clearErrors={clearErrors}
                   countryList={countryList}
                   stateList={stateList}
+                  requiresState={requiresState}
+                  hasPostalCodes={hasPostalCodes}
+                  rulesReady={rulesReady}
                   cityList={cityList}
                   isActive={currentStep === 2}
                   isCompleted={completedSteps.includes(2)}
@@ -2657,6 +2688,9 @@ const CheckoutForm = () => {
                   onContinue={handleContinueToPayment}
                   countryList={countryList}
                   stateList={billingStateList}
+                  requiresState={billingRequiresState}
+                  hasPostalCodes={billingHasPostalCodes}
+                  rulesReady={billingRulesReady}
                   cityList={billingCityList}
                   clearErrors={clearErrors}
                   isActive={currentStep === 3}
