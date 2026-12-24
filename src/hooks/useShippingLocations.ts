@@ -1,3 +1,4 @@
+import { countriesWithoutPostalCode } from "@/const/country-level";
 import axiosInstance from "@/lib/axiosInstance";
 import { useEffect, useState } from "react";
 
@@ -51,11 +52,55 @@ export const useShippingCountries = () => {
   return { countries, loading, error };
 };
 
+// Which address fields a country needs at checkout (GET web/shipping/states)
+export interface AddressRules {
+  requiresState: boolean;
+  hasPostalCodes: boolean;
+}
+
+// Used until the API has answered, or when it fails
+const fallbackRules = (country?: string | null): AddressRules => ({
+  requiresState: ["US", "CA", "AU", "BR", "JP", "MX"].includes(country ?? ""),
+  hasPostalCodes: !countriesWithoutPostalCode.includes(country ?? ""),
+});
+
+const toRules = (country: string, body: any): AddressRules => {
+  const fallback = fallbackRules(country);
+  return {
+    requiresState: body?.requiresState ?? fallback.requiresState,
+    hasPostalCodes: body?.hasPostalCodes ?? fallback.hasPostalCodes,
+  };
+};
+
+// Whether an address has the country, state and ZIP its country needs. Asks
+// the API only when the state or ZIP is empty; never rejects.
+export const hasRequiredRegion = async (address: {
+  country?: string | null;
+  state?: string | null;
+  zip?: string | null;
+}): Promise<boolean> => {
+  const { country, state, zip } = address;
+  if (!country) return false;
+  if (state && zip) return true;
+  const rules = await axiosInstance
+    .get("web/shipping/states", {
+      params: { country },
+      headers: { Accept: "application/json" },
+    })
+    .then((res) => toRules(country, res.data))
+    .catch(() => fallbackRules(country));
+  return (!rules.requiresState || !!state) && (!rules.hasPostalCodes || !!zip);
+};
+
 // The states of `country` the store ships to (GET web/shipping/states).
 // Empty when no country is chosen or the country has no states; a stale
 // response (country changed meanwhile) is dropped.
 export const useShippingStates = (country: string | null | undefined) => {
   const [states, setStates] = useState<ShippingLocationOption[]>([]);
+  // Kept with their country, so one country's rules never apply to the next
+  const [loaded, setLoaded] = useState<
+    (AddressRules & { country: string }) | null
+  >(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,10 +116,13 @@ export const useShippingStates = (country: string | null | undefined) => {
         headers: { Accept: "application/json" },
       })
       .then((res) => {
-        if (!cancelled) setStates(toOptions(res.data?.data));
+        if (cancelled) return;
+        setStates(toOptions(res.data?.data));
+        setLoaded({ country, ...toRules(country, res.data) });
       })
       .catch((err) => {
         if (cancelled) return;
+        setLoaded({ country, ...fallbackRules(country) });
         setError(
           err?.response?.data?.message || "Could not load shipping states.",
         );
@@ -87,5 +135,9 @@ export const useShippingStates = (country: string | null | undefined) => {
     };
   }, [country]);
 
-  return { states, loading, error };
+  const rulesReady = !!country && loaded?.country === country;
+  const { requiresState, hasPostalCodes } =
+    rulesReady && loaded ? loaded : fallbackRules(country);
+
+  return { states, loading, error, requiresState, hasPostalCodes, rulesReady };
 };

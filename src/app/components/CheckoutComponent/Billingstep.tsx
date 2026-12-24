@@ -21,7 +21,6 @@ import {
 import { useAppSelector, useAppDispatch } from "@/hooks/useReduxHooks";
 import { RootState } from "@/redux/store";
 import { checkoutFormSave } from "@/redux/slices/shippingSlice";
-import { countriesWithoutPostalCode } from "@/const/country-level";
 interface BillingStepProps {
   register: UseFormRegister<any>;
   errors: FieldErrors;
@@ -31,6 +30,10 @@ interface BillingStepProps {
   onContinue: () => void;
   countryList: Array<{ name: string; code: string }>;
   stateList: Array<{ name: string; code: string }>;
+  // What this country needs (web/shipping/states); a guess until rulesReady
+  requiresState: boolean;
+  hasPostalCodes: boolean;
+  rulesReady: boolean;
   cityList: Array<{ name: string }>;
   isActive: boolean;
   isCompleted: boolean;
@@ -58,6 +61,9 @@ const BillingStep: React.FC<BillingStepProps> = ({
   onContinue,
   countryList,
   stateList,
+  requiresState,
+  hasPostalCodes,
+  rulesReady,
   cityList,
   isActive,
   isCompleted,
@@ -107,7 +113,25 @@ const BillingStep: React.FC<BillingStepProps> = ({
     name: "billingCountry",
   });
 
-  const hasPostalCode = !countriesWithoutPostalCode.includes(billingCountry);
+  const billingState = useWatch({ control, name: "billingState" });
+  const billingZip = useWatch({ control, name: "billingZip" });
+  // validate, not required: "required" also reads the DOM input registered
+  // before, i.e. the empty free-text field shown while the states load
+  const stateRules = {
+    validate: (value: any) =>
+      !requiresState || !!value?.trim() || "State/Province is required",
+  };
+
+  // A saved address without a state or ZIP its country needs: open the form
+  // so the shopper can fill it in
+  const missingRegion =
+    !!billingCountry &&
+    ((requiresState && !billingState?.trim()) ||
+      (hasPostalCodes && !billingZip?.trim()));
+  useEffect(() => {
+    if (addressMode === "selected" && rulesReady && missingRegion)
+      setAddressMode("new");
+  }, [addressMode, rulesReady, missingRegion]);
 
   useEffect(() => {
     // Guest user ya jiska koi saved address nahi — direct form dikhao
@@ -121,9 +145,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
     !isActive &&
     billingInfo?.firstName &&
     billingInfo?.country &&
-    (!countriesWithoutPostalCode.includes(billingInfo.country)
-      ? billingInfo?.zip
-      : true)
+    (!hasPostalCodes || billingInfo?.zip)
   ) {
     // Show completed state with billing info and edit button
     return (
@@ -429,11 +451,10 @@ const BillingStep: React.FC<BillingStepProps> = ({
                     // before its options load, never from the shopper
                     if (!val) return;
                     field.onChange(val);
+                    // The old country's state and ZIP don't apply
                     setValue("billingState", "");
-                    if (countriesWithoutPostalCode.includes(val)) {
-                      clearErrors("billingZip");
-                      setValue("billingZip", "");
-                    }
+                    setValue("billingZip", "");
+                    clearErrors(["billingState", "billingZip"]);
                   }}
                   value={field.value}
                 >
@@ -468,7 +489,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                 className="text-[13px] font-medium mb-2 text-text-secondary"
               >
                 State/Province{" "}
-                {stateList.length > 0 ? (
+                {requiresState ? (
                   <span className="text-red-500">*</span>
                 ) : (
                   <span className="text-gray-400">(Optional)</span>
@@ -478,7 +499,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                 <Controller
                   name="billingState"
                   control={control}
-                  rules={{ required: "State/Province is required" }}
+                  rules={stateRules}
                   render={({ field }) => (
                     <Select
                       onValueChange={(val) => {
@@ -486,6 +507,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                         field.onChange(val);
                         setValue("billingCity", "");
                         setValue("billingZip", "");
+                        clearErrors("billingState");
                       }}
                       value={field.value}
                     >
@@ -511,7 +533,10 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   id="billingState"
                   type="text"
                   className="w-full !max-w-full h-[40px]"
-                  {...register("billingState")}
+                  {...register("billingState", {
+                    ...stateRules,
+                    onChange: () => clearErrors("billingState"),
+                  })}
                 />
               )}
               {errors.billingState && (
@@ -529,10 +554,14 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   errors.billingZip ? "text-red-500" : "text-gray-700",
                 )}
               >
-                <span>Postal Code</span>
-                {!hasPostalCode && (
-                  <span className="shrink-0 text-gray-400">(Optional)</span>
-                )}
+                <span>
+                  Postal Code{" "}
+                  {hasPostalCodes ? (
+                    <span className="text-red-500">*</span>
+                  ) : (
+                    <span className="text-gray-400">(Optional)</span>
+                  )}
+                </span>
               </label>
               <Input
                 id="billingZip"
@@ -541,13 +570,11 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   errors.billingZip ? "border-red-500" : ""
                 }`}
                 {...register("billingZip", {
-                  validate: (value) => {
-                    if (hasPostalCode && !value?.trim()) {
-                      return "Postal code is required";
-                    }
-
-                    return true;
-                  },
+                  validate: (value) =>
+                    !hasPostalCodes ||
+                    !!value?.trim() ||
+                    "Postal code is required",
+                  onChange: () => clearErrors("billingZip"),
                 })}
               />
               {errors.billingZip && (
