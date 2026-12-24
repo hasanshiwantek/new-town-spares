@@ -36,7 +36,7 @@ import {
 import { CheckCircle2, ChevronDown, ChevronUp, Info, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HiPencil } from "react-icons/hi2";
-import { calculatePackage } from "./Shippingstep";
+import { destinationProducts } from "@/hooks/useDestinationRates";
 
 interface CartItem {
   id: string | number;
@@ -601,31 +601,23 @@ const MultiAddressShipping = ({
       return sum + Math.max(item.quantity - allocated, 0);
     }, 0);
   }, [destinations, cart]);
-  // Destination allocated slots → cart items with quantity
-  const getDestCartItems = (dest?: { allocatedItems: string[] }) =>
-    dest?.allocatedItems.reduce((acc: any[], slot) => {
-      const itemId = slot.split("-")[0];
-      const cartItem = cart.find((c: any) => String(c.id) === itemId);
-      if (cartItem) {
-        const existing = acc.find((i) => i.id === cartItem.id);
-        if (existing) existing.quantity += 1;
-        else acc.push({ ...cartItem, quantity: 1 });
-      }
-      return acc;
-    }, []) || [];
-
-  const fetchRatesForDest = async (destId: string, address: AddressData) => {
+  // allocatedItems: pass it when it was just changed (the store's copy in
+  // this render is still the old one)
+  const fetchRatesForDest = async (
+    destId: string,
+    address: AddressData,
+    allocatedItems?: string[],
+  ) => {
     if (!address.country || !address.city) return;
 
     dispatch(setDestRatesLoading({ destId, loading: true }));
 
     try {
-      // ✅ Calculate package for this destination's allocated items only
+      // Quoted for this address's own items (each address is priced on its
+      // own, so its rates depend on what goes there)
       const dest = destinations.find((d) => d.id === destId);
-      const allocatedCartItems = getDestCartItems(dest);
-
-      const pkg = calculatePackage(
-        allocatedCartItems.length > 0 ? allocatedCartItems : cart,
+      const products = destinationProducts(
+        allocatedItems ?? dest?.allocatedItems,
       );
 
       const res = await dispatch(
@@ -637,7 +629,7 @@ const MultiAddressShipping = ({
               state: address.state || "",
               postal_code: address.zip || "",
             },
-            package: pkg,
+            products,
           },
         }),
       ).unwrap();
@@ -749,6 +741,10 @@ const MultiAddressShipping = ({
       return d;
     });
     dispatch(setDestinations(updatedDestinations));
+    // Its rates depend on its items: quote them again for the new ones
+    const edited = updatedDestinations.find((d) => d.id === editingDestId);
+    if (edited?.address)
+      fetchRatesForDest(edited.id, edited.address, edited.allocatedItems);
   };
 
   const getGrouped = (slots: string[]) => {

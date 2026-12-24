@@ -44,10 +44,9 @@ const OrderConsignments = ({
   return (
     <div className="flex flex-col gap-4">
       {consignments.map((c) => {
-        const shipping =
-          useDisplayAmounts && c.displayShippingCost != null
-            ? c.displayShippingCost
-            : c.shippingCost;
+        const shipping: any = c?.showHandlingFeeSeparately
+          ? c.shippingCharge
+          : c.shippingCost;
         const priceOf = (item: ConsignmentItem) =>
           linePrice ? linePrice(item) : item.price;
         const subtotal =
