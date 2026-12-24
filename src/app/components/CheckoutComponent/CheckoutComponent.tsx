@@ -2092,13 +2092,7 @@ const CheckoutForm = () => {
             : "";
 
           // Saved as multi-address: its addresses, items and rates
-          const savedDestinations = destinationsFromSavedForm(
-            shipping,
-            (cart || []).map((item: any) => ({
-              id: item.id,
-              quantity: Number(item.quantity) || 0,
-            })),
-          );
+          const savedDestinations = destinationsFromSavedForm(shipping, cart);
           // Which saved addresses have the state/ZIP their country needs.
           // Asked before the fields are filled: filling them and marking the
           // form restored must happen together.

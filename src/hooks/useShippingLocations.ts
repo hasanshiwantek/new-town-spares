@@ -1,4 +1,7 @@
-import { countriesWithoutPostalCode } from "@/const/country-level";
+import {
+  countriesRequiringState,
+  countriesWithoutPostalCode,
+} from "@/const/country-level";
 import axiosInstance from "@/lib/axiosInstance";
 import { useEffect, useState } from "react";
 
@@ -60,7 +63,7 @@ export interface AddressRules {
 
 // Used until the API has answered, or when it fails
 const fallbackRules = (country?: string | null): AddressRules => ({
-  requiresState: ["US", "CA", "AU", "BR", "JP", "MX"].includes(country ?? ""),
+  requiresState: countriesRequiringState.includes(country ?? ""),
   hasPostalCodes: !countriesWithoutPostalCode.includes(country ?? ""),
 });
 
