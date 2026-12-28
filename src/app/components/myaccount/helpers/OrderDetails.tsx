@@ -302,6 +302,11 @@ export interface OrderConsignment {
   }>;
   showHandlingFeeSeparately?: boolean;
   shippingCharge?: number;
+  shippingRate?: {
+    showHandlingFeeSeparately?: boolean;
+    shippingCharge?: number;
+    shippingCost?: number;
+  };
 }
 
 const numOrNull = (v: unknown) =>
@@ -351,7 +356,7 @@ export const orderConsignments = (order: any): OrderConsignment[] => {
       isShipped: !!c?.isShipped,
       address: c?.shippingAddress ?? c?.address ?? {},
       shippingMethod: c?.shippingMethod ?? "",
-      shippingCharge: Number(c?.shippingCharge),
+      shippingCharge: Number(c?.shippingRate?.shippingCharge),
       shippingCost: Number(c?.shippingCost),
       displayShippingCost: numOrNull(c?.displayShippingCost),
       showHandlingFeeSeparately: c?.showHandlingFeeSeparately,
