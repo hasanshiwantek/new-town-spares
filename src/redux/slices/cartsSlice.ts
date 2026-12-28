@@ -175,10 +175,11 @@ export const fetchOrderDetails = createAsyncThunk(
       });
       return res.data;
     } catch (err: any) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return thunkAPI.rejectWithValue(
-        err.response?.data?.message || "Failed to fetch order details",
-      );
+      // status: so the page can tell "no such order" (404) from a failure
+      return thunkAPI.rejectWithValue({
+        message: err.response?.data?.message || "Failed to fetch order details",
+        status: err.response?.status ?? null,
+      });
     }
   },
 );

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { fetchOrderDetails } from "@/redux/slices/cartsSlice";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import { formatAmount } from "@/lib/money";
@@ -111,6 +111,7 @@ const SingleOrder = () => {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [orderNotFound, setOrderNotFound] = useState(false);
   const invoiceRef = useRef<HTMLDivElement>(null);
   // Offline methods: how to pay (bank details, check or delivery notes)
   const [paymentInstructions, setPaymentInstructions] = useState<string | null>(
@@ -218,7 +219,12 @@ const SingleOrder = () => {
         } else {
           setError("Order not found");
         }
-      } catch (err) {
+      } catch (err: any) {
+        // No such order (or not this customer's): the 404 page
+        if (err?.status === 404) {
+          setOrderNotFound(true);
+          return;
+        }
         setError("Failed to load order details");
         console.error(err);
       } finally {
@@ -228,6 +234,10 @@ const SingleOrder = () => {
 
     loadOrderDetails();
   }, [orderNumber]);
+
+  // notFound() renders the store's 404 page; it has to be called while
+  // rendering, not in the effect that loaded the order
+  if (orderNotFound) notFound();
 
   if (loading) {
     return (
