@@ -1,4 +1,5 @@
 import axiosInstance from "@/lib/axiosInstance";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 // Finishing a paid Stripe Checkout Session (NEXT_PUBLIC_STRIPE_CHECKOUT_SESSIONS):
 // place-order with `checkoutSessionId` makes the order from what the backend
@@ -46,8 +47,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const stillConfirming = (err: any) => {
   const status = err?.response?.status;
   return (
-    status === 503 ||
-    (status === 409 && err?.response?.data?.reason === "awaiting_payment")
+    status === HttpStatusEnum.SERVICE_UNAVAILABLE ||
+    (status === HttpStatusEnum.CONFLICT &&
+      err?.response?.data?.reason === "awaiting_payment")
   );
 };
 
@@ -114,7 +116,8 @@ export async function completeCheckoutSession(
       status = res.data?.data;
     } catch (err: any) {
       // 503: Stripe couldn't be read this time; keep waiting
-      if (err?.response?.status === 503) continue;
+      if (err?.response?.status === HttpStatusEnum.SERVICE_UNAVAILABLE)
+        continue;
       throw err;
     }
     if (status?.orderCreated && status.orderNumber) {

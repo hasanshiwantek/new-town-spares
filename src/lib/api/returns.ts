@@ -3,6 +3,7 @@
 // Contract: "Refunds and returns: frontend integration", sections 6 and 10.11–10.14.
 import axiosInstance from "@/lib/axiosInstance";
 import { formatAmount } from "@/lib/money";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 /** One line of GET web/returns/order/{orderNumber} */
 export interface ReturnableItem {
@@ -188,7 +189,11 @@ export const fetchOrderRefunds = async (
 export const apiErrorMessage = (err: any, fallback: string): string => {
   const data = err?.response?.data;
   const status = err?.response?.status;
-  if (status && status < 500 && typeof data?.message === "string") {
+  if (
+    status &&
+    status < HttpStatusEnum.INTERNAL_SERVER_ERROR &&
+    typeof data?.message === "string"
+  ) {
     return data.message;
   }
   return fallback;
@@ -224,7 +229,9 @@ export const formatOrderAmount = (
  * that isn't a URL shows the placeholder instead of a broken image.
  */
 export const returnImageSrc = (image: string | null | undefined) =>
-  image && /^(https?:)?\/\//i.test(image) ? image : "/default-product-image.svg";
+  image && /^(https?:)?\/\//i.test(image)
+    ? image
+    : "/default-product-image.svg";
 
 /** "Dec 18, 2026" from createdAtIso, else createdAt */
 export const formatReturnDate = (
