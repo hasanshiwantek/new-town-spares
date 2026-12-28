@@ -1337,6 +1337,7 @@ const CheckoutForm = () => {
         "billingZip",
       ]);
       if (isValid) {
+        if (isMultiAddress) multiBillingEnteredRef.current = true;
         setCompletedSteps((prev) => [...new Set([...prev, 3])]);
         setCurrentStep(4);
       }
@@ -1864,6 +1865,11 @@ const CheckoutForm = () => {
   const isRestored = useRef(false); // ✅ NEW
   // The saved form was a multi-address one (restored as destinations)
   const restoredMultiRef = useRef(false);
+  // "Billing same as shipping" as it was before "Ship to multiple addresses"
+  const singleBillingSameRef = useRef(true);
+  const wasMultiRef = useRef(false);
+  // The shopper finished the Billing step while on multiple addresses
+  const multiBillingEnteredRef = useRef(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Last checkout-form payload sent, so unrelated re-renders don't resave it
   const lastSavedFormRef = useRef<string | null>(null);
@@ -2171,6 +2177,8 @@ const CheckoutForm = () => {
             dispatch(setDestinations(savedDestinations));
             dispatch(setIsMultiAddress(true));
             setValue("billingSame", false);
+            multiBillingEnteredRef.current =
+              !!billing?.billingAddress1?.trim?.();
           }
 
           // ✅ Billing fields restore
@@ -2371,10 +2379,28 @@ const CheckoutForm = () => {
 
   // Multi-address: billing is never "same as shipping" (there are several
   // shipping addresses), so it must be filled in. Its checkbox is only on
-  // the single-address form, so switch it off here.
+  // the single-address form, so switch it off here. Back on one address it
+  // is as the shopper left it (like BigCommerce), unless they entered a
+  // billing address meanwhile: that one is kept.
   useEffect(() => {
-    if (isMultiAddress && watchedBillingSame) setValue("billingSame", false);
-  }, [isMultiAddress, watchedBillingSame, setValue]);
+    if (isMultiAddress) {
+      wasMultiRef.current = true;
+      if (watchedBillingSame) setValue("billingSame", false);
+      return;
+    }
+    if (wasMultiRef.current) {
+      wasMultiRef.current = false;
+      const restore =
+        singleBillingSameRef.current && !multiBillingEnteredRef.current;
+      multiBillingEnteredRef.current = false;
+      if (restore) {
+        setValue("billingSame", true);
+        return;
+      }
+    }
+    // Not while the saved form is being restored
+    if (isCheckoutReady) singleBillingSameRef.current = !!watchedBillingSame;
+  }, [isMultiAddress, watchedBillingSame, isCheckoutReady, setValue]);
 
   // Multi-address: never on Payment without a billing address (e.g. a
   // restored "same as shipping"): back to the Billing form

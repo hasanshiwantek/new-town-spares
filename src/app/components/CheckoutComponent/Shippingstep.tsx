@@ -288,8 +288,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   // A draft with only custom products needs shipping rates too
   const hasCart = (cart?.length ?? 0) > 0 || draftCustomItems.length > 0;
   useEffect(() => {
-    // Only once the country's rules are known and its required fields filled
-    if (rulesReady && hasRequiredRegion && hasCart) {
+    // Only once the country's rules are known and its required fields filled.
+    // Multi-address: each address is quoted on its own
+    if (!isMultiAddress && rulesReady && hasRequiredRegion && hasCart) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -329,7 +330,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     // hasCart: on load the address is often filled before the cart arrives;
     // the quote has to go out once the cart loads, or the restored shipping
     // method matches no rate and shipping shows 0.
+    // isMultiAddress: going back to one address clears the rates, so the
+    // address still in the form has to be quoted again.
   }, [
+    isMultiAddress,
     city,
     country,
     zip,
