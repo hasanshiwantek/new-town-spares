@@ -18,6 +18,7 @@ import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import { formatAmount } from "@/lib/money";
@@ -40,6 +41,8 @@ import {
   shipmentMethodLabel,
 } from "./helpers/OrderDetails";
 import ReturnItemsModal from "./ReturnItemsModal";
+import Link from "next/link";
+import { HttpStatusEnum } from "@/const/httpStatus";
 interface OrderData {
   id: number;
   orderNumber: string;
@@ -147,6 +150,7 @@ const SingleOrder = () => {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [orderNotFound, setOrderNotFound] = useState(false);
   const invoiceRef = useRef<HTMLDivElement>(null);
   // Offline methods: how to pay (bank details, check or delivery notes)
   const [paymentInstructions, setPaymentInstructions] = useState<string | null>(
@@ -290,7 +294,12 @@ const SingleOrder = () => {
         } else {
           setError("Order not found");
         }
-      } catch (err) {
+      } catch (err: any) {
+        // No such order (or not this customer's): the 404 page
+        if (err?.status === HttpStatusEnum.NOT_FOUND) {
+          setOrderNotFound(true);
+          return;
+        }
         setError("Failed to load order details");
         console.error(err);
       } finally {
@@ -300,6 +309,10 @@ const SingleOrder = () => {
 
     loadOrderDetails();
   }, [orderNumber]);
+
+  // notFound() renders the store's 404 page; it has to be called while
+  // rendering, not in the effect that loaded the order
+  if (orderNotFound) notFound();
 
   if (loading) {
     return (
@@ -597,12 +610,16 @@ const SingleOrder = () => {
                         className="size-[16px] rounded-[3px] border-line bg-card-bg shadow-none data-[state=checked]:border-confirmation data-[state=checked]:bg-confirmation [&_svg]:size-[12px]"
                       />
                     </div>
-                    <div className={cn("flex items-center py-[21px]", rowBorder)}>
+                    <div
+                      className={cn("flex items-center py-[21px]", rowBorder)}
+                    >
                       <div className="relative w-[90px] h-[50px]">
                         <Image
                           fill
                           className="object-contain"
-                          src={primaryImage?.path || "/default-product-image.svg"}
+                          src={
+                            primaryImage?.path || "/default-product-image.svg"
+                          }
                           alt={primaryImage?.altText || item.name}
                         />
                       </div>
@@ -724,7 +741,7 @@ const SingleOrder = () => {
               </span>
             </div>
           )}
-          <div className={summaryRow}>
+          <div className={cn(summaryRow, "font-semibold border-t border-line")}>
             <span>Grand total:</span>
             <span className="float-right">
               <ProductPrice price={total} inline={true} {...currencyProps} />

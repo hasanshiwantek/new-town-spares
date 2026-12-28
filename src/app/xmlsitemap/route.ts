@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { apiFetch } from '@/lib/apiFetch';
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
             });
         } catch (error) {
             console.error('Main sitemap error:', error);
-            return new Response('Error loading sitemap index', { status: 500 });
+            return new Response('Error loading sitemap index', { status: HttpStatusEnum.INTERNAL_SERVER_ERROR });
         }
     }
 
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
     else if (type === 'products') backendUrl = `sitemap/products/${page}`;
     else if (type === 'categories') backendUrl = `sitemap/categories/${page}`;
     else if (type === 'brands') backendUrl = `sitemap/brands/${page}`;
-    else return new Response('Invalid type', { status: 400 });
+    else return new Response('Invalid type', { status: HttpStatusEnum.BAD_REQUEST });
 
     try {
         const res = await apiFetch(backendUrl, {
@@ -70,6 +71,6 @@ export async function GET(request: NextRequest) {
         });
     } catch (error) {
         console.error(`Error fetching ${type} sitemap:`, error);
-        return new Response(`Failed to load ${type} sitemap`, { status: 500 });
+        return new Response(`Failed to load ${type} sitemap`, { status: HttpStatusEnum.INTERNAL_SERVER_ERROR });
     }
 }

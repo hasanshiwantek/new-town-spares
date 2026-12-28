@@ -3,18 +3,23 @@
 // next.config.ts) and logs a one-line summary, so the report-only policy can be
 // tuned from the Vercel logs before it's enforced.
 import { NextRequest, NextResponse } from "next/server";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 const MAX_BODY_BYTES = 10_000;
 
 // Report values are attacker-controllable: keep them short and single-line
 const clean = (value: unknown) =>
-  String(value ?? "").replace(/[\r\n]+/g, " ").slice(0, 300);
+  String(value ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .slice(0, 300);
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
     if (body.length > MAX_BODY_BYTES) {
-      return new NextResponse(null, { status: 413 });
+      return new NextResponse(null, {
+        status: HttpStatusEnum.PAYLOAD_TOO_LARGE,
+      });
     }
     const report = JSON.parse(body)?.["csp-report"];
     if (report) {
@@ -28,5 +33,5 @@ export async function POST(req: NextRequest) {
   } catch {
     // Malformed report: ignore
   }
-  return new NextResponse(null, { status: 204 });
+  return new NextResponse(null, { status: HttpStatusEnum.NO_CONTENT });
 }

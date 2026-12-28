@@ -8,6 +8,7 @@ import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
 import type { StockPosition } from "@/utils/stock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 const DEBOUNCE_MS = 300;
 
@@ -21,7 +22,11 @@ const DEBOUNCE_MS = 300;
 const isCouponRejection = (err: any) => {
   const res = err?.response;
   if (!res) return /coupon/i.test(String(err?.message ?? ""));
-  if (res.status < 400 || res.status >= 500) return false;
+  if (
+    res.status < HttpStatusEnum.BAD_REQUEST ||
+    res.status >= HttpStatusEnum.INTERNAL_SERVER_ERROR
+  )
+    return false;
   const data = res.data ?? {};
   return (
     /coupon/i.test(String(data.message ?? "")) ||
