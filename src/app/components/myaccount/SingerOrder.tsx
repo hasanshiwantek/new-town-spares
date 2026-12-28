@@ -34,6 +34,7 @@ import {
 import RefundList from "./RefundList";
 import ReturnItemsModal from "./ReturnItemsModal";
 import Link from "next/link";
+import { HttpStatusEnum } from "@/const/httpStatus";
 interface OrderData {
   id: number;
   orderNumber: string;
@@ -221,7 +222,7 @@ const SingleOrder = () => {
         }
       } catch (err: any) {
         // No such order (or not this customer's): the 404 page
-        if (err?.status === 404) {
+        if (err?.status === HttpStatusEnum.NOT_FOUND) {
           setOrderNotFound(true);
           return;
         }
@@ -574,12 +575,7 @@ const SingleOrder = () => {
           ) : (
             <></>
           )}
-          <div
-            className={cn(
-              summaryRow,
-              "font-semibold border-t border-line",
-            )}
-          >
+          <div className={cn(summaryRow, "font-semibold border-t border-line")}>
             <span>Grand total:</span>
             <span className="float-right">
               <ProductPrice price={total} inline={true} {...currencyProps} />

@@ -10,6 +10,7 @@ import {
   removeFromStorage,
 } from "@/utils/storage";
 import axios from "axios";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 // Several requests can 401 at once; log out only once.
 let isLoggingOut = false;
@@ -76,7 +77,7 @@ axiosInstance.interceptors.response.use(
     // Token expired/invalid: only when we actually sent one, so a failed
     // login (no token yet) doesn't trigger a logout.
     if (
-      error.response?.status === 401 &&
+      error.response?.status === HttpStatusEnum.UNAUTHORIZED &&
       error.config?.headers?.Authorization
     ) {
       handleUnauthenticated();
