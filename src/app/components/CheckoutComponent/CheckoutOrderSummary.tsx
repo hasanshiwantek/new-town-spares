@@ -13,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import StockPositionLines from "../Cart/StockPositionLines";
+import BackorderDetailsSwitch from "./BackorderDetailsSwitch";
 import ChargeCurrencyNote from "../productprice/ChargeCurrencyNote";
 import ProductPrice from "../productprice/ProductPrice";
 
@@ -137,29 +138,10 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
       </div>
 
       {hasBackorderDetails && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={backorderDetails}
-          onClick={() => setBackorderDetails((prev) => !prev)}
-          className="ml-auto mt-3 flex items-center gap-2 px-[19.5px] text-[13px] text-text-secondary"
-        >
-          Backorder details
-          <span
-            aria-hidden="true"
-            className={cn(
-              "flex h-5 w-9 items-center rounded-full bg-icon-muted p-0.5 transition-colors",
-              backorderDetails && "bg-surface-charcoal",
-            )}
-          >
-            <span
-              className={cn(
-                "size-4 rounded-full bg-card-bg transition-transform",
-                backorderDetails && "translate-x-4",
-              )}
-            />
-          </span>
-        </button>
+        <BackorderDetailsSwitch
+          checked={backorderDetails}
+          onChange={setBackorderDetails}
+        />
       )}
 
       {/* Cart Items */}

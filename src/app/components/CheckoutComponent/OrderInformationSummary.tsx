@@ -4,6 +4,7 @@ import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
 import React, { useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
+import BackorderDetailsSwitch from "./BackorderDetailsSwitch";
 import OrderStockLines from "./OrderStockLines";
 import { Button } from "@/components/ui/button";
 
@@ -55,6 +56,12 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   // See More / See Less
   const [showAllCartItems, setShowAllCartItems] = useState(false);
 
+  // On at first, as on BigCommerce's confirmation page
+  const [backorderDetails, setBackorderDetails] = useState(true);
+  const hasBackorders = cart.some(
+    (item) => Number(item?.quantityBackordered) > 0,
+  );
+
   const visibleCartItems = showAllCartItems
     ? cart
     : cart.slice(0, 3);
@@ -76,6 +83,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
       <div className="mb-4 text-[13px] text-text-warm px-6 roboto-font">
         {cartItemCount} Item{cartItemCount !== 1 ? "s" : ""}
       </div>
+
+      {hasBackorders && (
+        <BackorderDetailsSwitch
+          checked={backorderDetails}
+          onChange={setBackorderDetails}
+          className="mt-0 mb-4 px-6"
+        />
+      )}
 
       {/* Cart Items */}
       <div className="px-6 border-b-[1px] border-border-strong">
@@ -103,7 +118,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] font-normal line-clamp-2 mb-1 text-text-primary roboto-font">
                   {item.quantity} x {item.name}
                 </p>
-                <OrderStockLines product={item} />
+                {backorderDetails && <OrderStockLines product={item} colored />}
 
                 <p className="text-base font-semibold text-gray-900">
                   {/* ${Number(item.price).toFixed(2)} */}
