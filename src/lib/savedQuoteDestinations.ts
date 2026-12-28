@@ -136,12 +136,16 @@ export const destinationsFromQuote = (
 // part-way (one address so far) comes back as it was.
 export const destinationsFromSavedForm = (
   shippingFormData: any,
-  cartItems: CartUnits,
+  cart: any[] | null | undefined,
 ): QuoteDestination[] | null => {
   const saved: any[] = Array.isArray(shippingFormData?.shippingDestinations)
     ? shippingFormData.shippingDestinations
     : [];
   if (!shippingFormData?.isMultiAddress || !saved.length) return null;
+  const cartItems: CartUnits = (cart || []).map((item) => ({
+    id: item.id,
+    quantity: Number(item.quantity) || 0,
+  }));
   const ordered = [...saved].sort(
     (a, b) => (Number(a?.sequence) || 0) - (Number(b?.sequence) || 0),
   );

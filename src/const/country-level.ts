@@ -152,6 +152,17 @@ export const countriesWithoutState = [
   "GB", // United Kingdom
 ];
 
+// Countries where the state/province is required at checkout. Only a fallback:
+// the shipping states API decides (requiresState).
+export const countriesRequiringState = [
+  "US", // United States
+  "CA", // Canada
+  "AU", // Australia
+  "BR", // Brazil
+  "JP", // Japan
+  "MX", // Mexico
+];
+
 export const countriesWithoutPostalCode = [
   "AG", // Antigua and Barbuda
   "AO", // Angola

@@ -108,9 +108,12 @@ const AddressModal: React.FC<{
   // GET web/shipping/states?country=
   const { countries: countryList, loading: countriesLoading } =
     useShippingCountries();
-  const { states: stateList, loading: statesLoading } = useShippingStates(
-    value.country,
-  );
+  const {
+    states: stateList,
+    loading: statesLoading,
+    requiresState,
+    hasPostalCodes,
+  } = useShippingStates(value.country);
 
   // ✅ add
   const handleSave = () => {
@@ -120,10 +123,9 @@ const AddressModal: React.FC<{
     if (!value.address1.trim()) e.address1 = "Address is required";
     if (!value.country.trim()) e.country = "Country is required";
     if (!value.city.trim()) e.city = "City is required";
-    // Required only for a country the API lists states for
-    if (stateList.length > 0 && !value.state.trim())
-      e.state = "State is required";
-    if (!value.zip.trim()) e.zip = "Zip code is required";
+    // State and ZIP: only where the country needs them
+    if (requiresState && !value.state.trim()) e.state = "State is required";
+    if (hasPostalCodes && !value.zip.trim()) e.zip = "Zip code is required";
     if (Object.keys(e).length > 0) {
       setErrors(e);
       return;
@@ -260,7 +262,7 @@ const AddressModal: React.FC<{
                   city: "",
                   zip: "",
                 });
-                setErrors((p) => ({ ...p, country: "", state: "" }));
+                setErrors((p) => ({ ...p, country: "", state: "", zip: "" }));
               }}
               disabled={countriesLoading}
             >
@@ -286,7 +288,12 @@ const AddressModal: React.FC<{
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-[13px] text-gray-700 mb-1 block">
-                State/Province {!stateList.length && <span>(Optional)</span>}
+                State/Province{" "}
+                {requiresState ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span>(Optional)</span>
+                )}
               </label>
               {/* <label className="text-[13px] text-gray-700 mb-1 flex justify-between"><span>State/Province</span></label> */}
               {statesLoading ? (
@@ -330,7 +337,12 @@ const AddressModal: React.FC<{
             </div>
             <div>
               <label className="text-[13px] text-gray-700 mb-1 block">
-                Postal Code <span className="text-red-500">*</span>
+                Postal Code{" "}
+                {hasPostalCodes ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span>(Optional)</span>
+                )}
               </label>
               <Input
                 value={value.zip}
