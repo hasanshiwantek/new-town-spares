@@ -4,6 +4,8 @@ import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
 import React, { useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
+import BackorderDetailsSwitch from "./BackorderDetailsSwitch";
+import OrderStockLines from "./OrderStockLines";
 import { Button } from "@/components/ui/button";
 
 interface OrderSummaryProps {
@@ -16,6 +18,8 @@ interface OrderSummaryProps {
   discountAmount: number;
   manualDiscount: number;
   discountTotal: number;
+  // Store credit used on the order
+  storeCredit?: number;
   appliedCoupon: string | null;
   // The coupon's discount type (DiscountTypes), for its label
   couponType?: string | null;
@@ -27,6 +31,8 @@ interface OrderSummaryProps {
     showHandlingFee: boolean;
     value: number;
   };
+  // When the order's backordered items ship, as it was when it was placed
+  backorderShippingMessage?: string | null;
 }
 
 const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
@@ -42,14 +48,22 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   setPromoCode,
   manualDiscount,
   discountTotal,
+  storeCredit = 0,
   currency,
   symbol,
   handlingFee,
+  backorderShippingMessage,
 }) => {
   const currencyProps = { currency, symbol };
 
   // See More / See Less
   const [showAllCartItems, setShowAllCartItems] = useState(false);
+
+  // On at first, as on BigCommerce's confirmation page
+  const [backorderDetails, setBackorderDetails] = useState(true);
+  const hasBackorders = cart.some(
+    (item) => Number(item?.quantityBackordered) > 0,
+  );
 
   const visibleCartItems = showAllCartItems
     ? cart
@@ -72,6 +86,14 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
       <div className="mb-4 text-[13px] text-text-warm px-6 roboto-font">
         {cartItemCount} Item{cartItemCount !== 1 ? "s" : ""}
       </div>
+
+      {hasBackorders && (
+        <BackorderDetailsSwitch
+          checked={backorderDetails}
+          onChange={setBackorderDetails}
+          className="mt-0 mb-4 px-6"
+        />
+      )}
 
       {/* Cart Items */}
       <div className="px-6 border-b-[1px] border-border-strong">
@@ -99,6 +121,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] font-normal line-clamp-2 mb-1 text-text-primary roboto-font">
                   {item.quantity} x {item.name}
                 </p>
+                {backorderDetails && <OrderStockLines product={item} colored />}
 
                 <p className="text-base font-semibold text-gray-900">
                   {/* ${Number(item.price).toFixed(2)} */}
@@ -233,6 +256,19 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             />
           </span>
         </div>
+        {storeCredit > 0 && (
+          <div className="flex justify-between pb-[10px] text-[13px] text-text-primary roboto-font">
+            <span>Store Credit</span>
+            <span className="font-medium">
+              -
+              <ProductPrice
+                price={storeCredit}
+                inline={true}
+                {...currencyProps}
+              />
+            </span>
+          </div>
+        )}
 
       </div>
 
@@ -266,6 +302,12 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             </span>{" "}
             in total!
           </div>
+        )}
+
+        {backorderShippingMessage && (
+          <p className="mt-3 text-[13px] leading-[19.5px] text-text-subtle">
+            {backorderShippingMessage}
+          </p>
         )}
 
       </div>

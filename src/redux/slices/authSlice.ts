@@ -6,6 +6,7 @@ import {
   setInStorage,
 } from "@/utils/storage";
 import { removeManualDiscount } from "./couponSlice";
+import { HttpStatusEnum } from "@/const/httpStatus";
 
 export interface RegisterPayload {
   firstName: string;
@@ -94,7 +95,7 @@ export const customerLogout = createAsyncThunk(
       return res.data;
     } catch (err: any) {
       lastError = err;
-      if (err.response?.status !== 404) {
+      if (err.response?.status !== HttpStatusEnum.NOT_FOUND) {
         return thunkAPI.rejectWithValue(
           err.response?.data?.message || "Logout failed",
         );

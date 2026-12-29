@@ -13,6 +13,7 @@ import {
   fetchCurrencies,
 } from "@/redux/slices/currencySlice";
 import { fetchLogos } from "@/redux/slices/homeSlice";
+import { fetchInventorySettings } from "@/redux/slices/inventorySlice";
 import {
   getStoreProfile,
   getStoreSetting,
@@ -71,6 +72,7 @@ const SiteStartup = () => {
     dispatch(fetchCartList());
     dispatch(getStoreProfile());
     dispatch(getStoreSetting());
+    dispatch(fetchInventorySettings());
     dispatch(fetchLogos());
   }, []);
 

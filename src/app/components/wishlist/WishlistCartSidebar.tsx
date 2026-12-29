@@ -14,8 +14,9 @@ import {
   updateCart,
   updateQty,
 } from "@/redux/slices/cartsSlice";
-import { clampQty, getQtyError } from "@/lib/utils";
+import { resolveCartQty } from "@/lib/utils";
 import { RootState } from "@/redux/store";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
 import { X } from "lucide-react";
@@ -24,6 +25,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import CartLoadingOverlay from "../Cart/CartLoadingOverlay";
+import StockPositionLines from "../Cart/StockPositionLines";
 
 export default function WishlistCartSidebar() {
   const cart = useAppSelector((state: RootState) => state.carts.items);
@@ -62,7 +64,10 @@ export default function WishlistCartSidebar() {
       addBySku({ sku: skuInput, quantity: Number(qty) }),
     );
     if (addBySku.fulfilled.match(result)) {
-      successMessage(result.payload.message);
+      successMessage(
+        result.payload?.message ||
+          `Added ${Number(qty)} × ${skuInput.trim()} to your cart.`,
+      );
       setSkuInput("");
       setQty(1);
       dispatch(fetchCartList());
@@ -94,9 +99,8 @@ export default function WishlistCartSidebar() {
         return rest;
       });
 
-    const qtyError = getQtyError(draft, item);
-    if (qtyError) errorMessage(qtyError);
-    const newQty = clampQty(draft, item);
+    const { quantity: newQty, error } = resolveCartQty(draft, item);
+    if (error) errorMessage(error);
 
     if (newQty === Number(item.quantity)) {
       clearDraft();
@@ -108,7 +112,8 @@ export default function WishlistCartSidebar() {
     dispatch(updateCart({ id, data: { quantity: newQty } }))
       .unwrap()
       .then(() => dispatch(fetchCartList()))
-      .catch(() => {
+      .catch((err) => {
+        showCartError(err, "Failed to update cart");
         dispatch(updateQty({ id: item.id, quantity: item.quantity }));
       });
   };
@@ -156,6 +161,10 @@ export default function WishlistCartSidebar() {
                   <p className="text-text-secondary text-[14px] leading-[21px] mt-[4px]">
                     {sku}
                   </p>
+                  <StockPositionLines
+                    stockPosition={item.stockPosition}
+                    quantity={item.quantity}
+                  />
 
                   <div className="mt-[7px] flex items-center gap-[7px]">
                     <input

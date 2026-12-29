@@ -5,10 +5,15 @@ import {
   useFormatDraftAmount,
 } from "@/hooks/useDraftCustomItems";
 import type { OrderTotals } from "@/hooks/useFormatPrice";
+import { useInventorySettings } from "@/hooks/useInventorySettings";
+import type { QuoteStockPosition } from "@/hooks/useOrderCalculate";
 import { Exact, formatShown, Money } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
+import StockPositionLines from "../Cart/StockPositionLines";
+import BackorderDetailsSwitch from "./BackorderDetailsSwitch";
 import ChargeCurrencyNote from "../productprice/ChargeCurrencyNote";
 import ProductPrice from "../productprice/ProductPrice";
 
@@ -20,6 +25,8 @@ interface OrderSummaryProps {
   // The rate(s) chosen for the order; empty until a method is picked
   selectedShippingRates?: any[];
   cart: any[];
+  // The quote's stock positions, used over the cart's once it's in
+  stockPositions?: QuoteStockPosition[];
   subtotal: number;
   shipping: number;
   tax: number;
@@ -42,6 +49,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   shippingUpdating = false,
   selectedShippingRates = [],
   cart,
+  stockPositions = [],
   subtotal,
   shipping,
   tax,
@@ -59,6 +67,17 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
 }) => {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
+  // Off until the shopper asks for it, like BigCommerce
+  const [backorderDetails, setBackorderDetails] = useState(false);
+  const inventorySettings = useInventorySettings();
+  const positionOf = (item: any) =>
+    stockPositions.find((p) => String(p.productId) === String(item.id)) ??
+    item.stockPosition;
+  const hasBackorderDetails =
+    !!(
+      inventorySettings?.showQuantityOnBackorder ||
+      inventorySettings?.showBackorderMessage
+    ) && cart.some((item) => Number(positionOf(item)?.quantityBackordered) > 0);
   // A draft order's custom products, listed after the cart's products
   const draftCustomItems = useDraftCustomItems();
   const formatDraftAmount = useFormatDraftAmount();
@@ -118,6 +137,13 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
         {itemCount} Item{itemCount !== 1 ? "s" : ""}
       </div>
 
+      {hasBackorderDetails && (
+        <BackorderDetailsSwitch
+          checked={backorderDetails}
+          onChange={setBackorderDetails}
+        />
+      )}
+
       {/* Cart Items */}
       <div className="space-y-4 max-h-[400px] overflow-y-auto p-[19.5px] border-b border-line">
         {cart.map((item, index) => (
@@ -127,14 +153,22 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                 src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
                 alt={item.name}
                 width={60}
-                height={45}
-                className="w-[60px] h-auto object-contain"
+                height={60}
+                className="size-[60px] object-contain"
               />
             </div>
             <div className="flex-1 flex min-w-0 gap-4">
-              <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
-                {item.quantity} x {item.name}
-              </p>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] leading-[19.5px] text-text-secondary">
+                  {item.quantity} x {item.name}
+                </p>
+                <StockPositionLines
+                  stockPosition={positionOf(item)}
+                  quantity={item.quantity}
+                  showDetails={backorderDetails}
+                  colored
+                />
+              </div>
               <p className="text-[13px] text-text-secondary whitespace-nowrap">
                 {amount(
                   (t) => t.exact.lines[index],
@@ -203,19 +237,22 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               </button>
             </div>
 
-            {/* Show applied coupon */}
-            {appliedCoupon && (
-              <div className="flex gap-3 items-center px-4 py-2 rounded">
-                <span>{appliedCoupon.couponCode}</span>
-                <button
-                  onClick={onRemoveCoupon}
-                  className="font-bold hover:text-red-700"
-                  type="button"
-                >
-                  X
-                </button>
-              </div>
-            )}
+          </div>
+        )}
+
+        {/* Applied coupon: shown even while the promo box is closed (a
+            coupon applied on the cart page was hidden until it was opened) */}
+        {appliedCoupon && (
+          <div className="mt-2 flex gap-3 items-center text-[13px]">
+            <span>{appliedCoupon.couponCode}</span>
+            <button
+              onClick={onRemoveCoupon}
+              className="font-bold hover:text-confirmation"
+              type="button"
+              aria-label={`Remove coupon ${appliedCoupon.couponCode}`}
+            >
+              X
+            </button>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
+import { useInventorySettings } from "@/hooks/useInventorySettings";
 import { addToCart } from "@/redux/slices/cartsSlice";
 import { fetchPopularProducts } from "@/redux/slices/homeSlice";
 import dynamic from "next/dynamic";
@@ -11,6 +12,7 @@ import PopularProductSkeleton from "../loader/PopularProductSkeleton";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
 import ProductPrice from "../productprice/ProductPrice";
 import { getProductInfo, ProductInfoSource } from "@/utils/product";
+import { listingStockLines } from "@/utils/stock";
 
 // Dynamically import motion.div and AnimatePresence (client only)
 const MotionDiv = dynamic(
@@ -39,9 +41,11 @@ const PopularProductCard = ({
     brandUrl,
     imageSrc,
     price,
-    stockStatusText,
     disabledAddToCart,
   } = getProductInfo(product);
+  const stockText = listingStockLines(product, useInventorySettings()).join(
+    " · ",
+  );
 
   return (
     <>
@@ -81,8 +85,13 @@ const PopularProductCard = ({
       <div className="flex flex-col justify-between min-h-[4.5rem] mt-2">
         <Link href={brandUrl || "#"}>
           <h3 className="h7-16-px-regular line-clamp-1">
-            {brandName} |{" "}
-            <span className="!text-success-emerald">{stockStatusText}</span>
+            {brandName}
+            {stockText && (
+              <>
+                {" "}
+                | <span className="!text-success-emerald">{stockText}</span>
+              </>
+            )}
           </h3>
         </Link>
         <p className="h6-18-px-medium group-hover:invisible">

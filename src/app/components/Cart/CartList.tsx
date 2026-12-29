@@ -7,11 +7,10 @@ import {
 import { useFormatLine } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
-  clampQty,
   cn,
   getMinQty,
-  getQtyError,
   replaceNullWithPlaceholder,
+  resolveCartQty,
 } from "@/lib/utils";
 import {
   clearAllCart,
@@ -21,6 +20,7 @@ import {
   updateCustomItem,
 } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage } from "@/utils/message";
 import { Image as ImageIcon, X } from "lucide-react";
 import Image from "next/image";
@@ -29,6 +29,7 @@ import React, { useEffect, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import CartListSkeleton from "./CartListSkeleton";
 import CartLoadingOverlay from "./CartLoadingOverlay";
+import StockPositionLines from "./StockPositionLines";
 
 import {
   removeShippingRate,
@@ -50,7 +51,7 @@ const CartList = () => {
   const [quantities, setQuantities] = useState<{
     [key: string]: number | string;
   }>({});
-  const { loading, cartLoading } = useAppSelector(
+  const { loading, cartLoading, loaded } = useAppSelector(
     (state: RootState) => state.carts,
   );
   const [updatingQty, setUpdatingQty] = useState<string | null>(null);
@@ -98,9 +99,8 @@ const CartList = () => {
     const id = getQtyKey(item);
     // Nothing typed yet: the quantity it has
     const entered = quantities[id] ?? item.quantity;
-    const qtyError = getQtyError(entered, item);
-    if (qtyError) errorMessage(qtyError);
-    const newQty = clampQty(entered, item);
+    const { quantity: newQty, error } = resolveCartQty(entered, item);
+    if (error) errorMessage(error);
 
     if (newQty === Number(item.quantity)) {
       setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
@@ -126,7 +126,8 @@ const CartList = () => {
         removeLocalShipping();
         return dispatch(fetchCartList());
       })
-      .catch(() => {
+      .catch((err) => {
+        showCartError(err, "Failed to update cart");
         setQuantities((prev) => ({ ...prev, [id]: item.quantity }));
       })
       .finally(() => {
@@ -142,9 +143,10 @@ const CartList = () => {
   };
 
   const hasCartItems = cart?.length > 0;
+  const isInitialLoading = !loaded || loading || cartLoading;
   // A draft with only custom products isn't empty
-  const isEmpty = !hasCartItems && !draftCustomItems.length;
-  const isInitialLoading = loading || cartLoading;
+  const isEmpty =
+    !hasCartItems && !draftCustomItems.length && !isInitialLoading;
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
@@ -199,7 +201,7 @@ const CartList = () => {
       }
     >
       {!isEmpty && (
-        <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] pb-[14px] text-[14px] font-bold text-text-secondary">
+        <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_13%_20%_16%] pb-[14px] text-[14px] font-bold text-text-secondary">
           <span>Item</span>
           <span>SKU</span>
           <span className="text-right pr-[11px]">Price</span>
@@ -222,11 +224,11 @@ const CartList = () => {
                 {/* Mobile Layout */}
                 <div className="min-[801px]:hidden py-4">
                   <Image
-                    width={98}
-                    height={105}
+                    width={167}
+                    height={167}
                     src={item.image?.[0]?.path || "/default-product-image.svg"}
                     alt={item.name}
-                    className="float-left w-[112px] min-[551px]:w-[167px] h-auto object-contain mr-5"
+                    className="float-left size-[112px] min-[551px]:size-[167px] object-contain mr-5"
                   />
 
                   <p className="text-[14px] text-text-faint">
@@ -249,8 +251,8 @@ const CartList = () => {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 min-[551px]:grid-cols-3 gap-y-1">
-                      <div className="flex items-center gap-3 py-1">
+                    <div className="grid grid-cols-1 min-[551px]:grid-cols-3 min-[551px]:items-start gap-y-1">
+                      <div className="flex items-center gap-3 py-1 min-[551px]:min-h-[48px]">
                         <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                           Price
                         </span>
@@ -259,14 +261,20 @@ const CartList = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 py-1">
-                        <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
+                      <div className="flex items-start gap-3 py-1">
+                        <span className="shrink-0 min-w-[90px] min-[551px]:min-w-0 text-[14px] leading-[40px] font-bold text-text-secondary">
                           Quantity
                         </span>
-                        {qtyInput(item)}
+                        <div className="min-w-0">
+                          {qtyInput(item)}
+                          <StockPositionLines
+                            stockPosition={item.stockPosition}
+                            quantity={item.quantity}
+                          />
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-3 py-1">
+                      <div className="flex items-center gap-3 py-1 min-[551px]:min-h-[48px]">
                         <span className="min-w-[90px] min-[551px]:min-w-0 text-[14px] font-bold text-text-secondary">
                           Total
                         </span>
@@ -282,16 +290,16 @@ const CartList = () => {
                 </div>
 
                 {/* Desktop Layout */}
-                <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] items-center pt-[11px] pb-[21px]">
+                <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_13%_20%_16%] items-center pt-[11px] pb-[21px]">
                   <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
                     <Image
-                      width={98}
-                      height={105}
+                      width={84}
+                      height={84}
                       src={
                         item.image?.[0]?.path || "/default-product-image.svg"
                       }
                       alt={item.name}
-                      className="w-[21%] h-auto shrink-0 object-contain"
+                      className="size-[84px] shrink-0 object-contain"
                     />
 
                     <div className="min-w-0">
@@ -315,7 +323,14 @@ const CartList = () => {
                     <ProductPrice price={Number(item.price)} inline={true} />
                   </p>
 
-                  <div className="flex justify-center">{qtyInput(item)}</div>
+                  <div className="flex min-w-0 flex-col items-center px-1">
+                    {qtyInput(item)}
+                    <StockPositionLines
+                      stockPosition={item.stockPosition}
+                      quantity={item.quantity}
+                      className="max-w-full text-center"
+                    />
+                  </div>
 
                   <div className="flex items-center justify-end gap-[14px]">
                     <strong className="text-[14px] font-bold text-text-secondary">
@@ -390,9 +405,9 @@ const CartList = () => {
               </div>
 
               {/* Desktop Layout */}
-              <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_15%_15%_15%] items-center pt-[11px] pb-[21px]">
+              <div className="hidden min-[801px]:grid grid-cols-[1fr_12%_13%_20%_16%] items-center pt-[11px] pb-[21px]">
                 <div className="flex items-center gap-[21px] pr-[21px] min-w-0">
-                  {imagePlaceholder("w-[21%] shrink-0")}
+                  {imagePlaceholder("size-[84px] shrink-0")}
 
                   <p className="text-[15px] leading-[18px] text-text-secondary break-words min-w-0">
                     {replaceNullWithPlaceholder(item.name, "N/A")}
@@ -439,11 +454,12 @@ const CartList = () => {
       )}
 
       {/* Clears the cart's products; a draft's custom products can't be removed */}
-      {hasCartItems && (
+      {(hasCartItems || isInitialLoading) && (
         <div className="flex justify-end items-center">
           <button
             onClick={() => dispatch(clearAllCart())}
-            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-gray-100 transition"
+            disabled={!hasCartItems}
+            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
           >
             Empty Cart
           </button>
