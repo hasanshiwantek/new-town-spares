@@ -69,9 +69,12 @@ export const orderDetailById = createAsyncThunk(
 
             return response.data; // This will be a Blob
         } catch (err: any) {
-            return thunkAPI.rejectWithValue(
-                err.response?.data?.message || "Failed to fetch order detail",
-            );
+            // The status lets the order page tell "no such order" from a failure
+            return thunkAPI.rejectWithValue({
+                status: err.response?.status as number | undefined,
+                message: (err.response?.data?.message ||
+                    "Failed to fetch order detail") as string,
+            });
         }
     }
 )
@@ -170,7 +173,9 @@ const customerMessageSlice = createSlice({
             .addCase(orderDetailById.rejected, (state, action) => {
                 state.loading = false;
                 state.orderDetail = null;
-                state.error = action.payload as string;
+                state.error =
+                    (action.payload as { message?: string } | undefined)
+                        ?.message ?? "Failed to fetch order detail";
             })
     },
 });

@@ -6,6 +6,7 @@ import type { DraftCustomItem } from "@/redux/slices/cartsSlice";
 import { removeCoupon } from "@/redux/slices/couponSlice";
 import { RootState } from "@/redux/store";
 import { errorMessage } from "@/utils/message";
+import type { StockPosition } from "@/utils/stock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HttpStatusEnum } from "@/const/httpStatus";
 
@@ -162,6 +163,32 @@ type CalculateResponse = {
     isCustom?: boolean;
     orderItemId?: number;
   }[];
+  stockWarnings?: StockWarning[];
+  addressWarnings?: string[];
+  stockPositions?: QuoteStockPosition[];
+  // When backordered items ship; null when nothing is backordered
+  shippingExpectationMessage?: string | null;
+};
+
+// How a priced line is filled from stock
+export type QuoteStockPosition = StockPosition & {
+  productId: number;
+  quantity: number;
+};
+
+// More ordered than in stock. isBlocking: the order can't go through as is
+// (backorders not allowed); otherwise the shopper is only told.
+export type StockWarning = {
+  productId: number;
+  sku?: string;
+  name?: string;
+  requestedQuantity?: number;
+  availableQuantity?: number;
+  // null = unlimited
+  availableQuantityForBackorder?: number | null;
+  backorderQuantity?: number;
+  isBlocking: boolean;
+  message: string;
 };
 
 export type OrderQuote = {
@@ -174,6 +201,11 @@ export type OrderQuote = {
   displayCurrency: string;
   isDisplayOnly: boolean;
   matchedRate: any | null;
+  // Stock and address checks of this quote (empty when all is fine)
+  stockWarnings: StockWarning[];
+  addressWarnings: string[];
+  stockPositions: QuoteStockPosition[];
+  shippingExpectationMessage: string | null;
   raw: CalculateResponse;
 };
 
@@ -426,6 +458,18 @@ const toQuote = (
     displayCurrency: (data.displayCurrency?.code ?? currency).toUpperCase(),
     isDisplayOnly: data.isDisplayOnlyCurrency === true,
     matchedRate: data.matchedRate ?? null,
+    stockWarnings: Array.isArray(data.stockWarnings)
+      ? data.stockWarnings.filter((w) => w && w.message)
+      : [],
+    addressWarnings: Array.isArray(data.addressWarnings)
+      ? data.addressWarnings.filter(
+          (w): w is string => typeof w === "string" && !!w.trim(),
+        )
+      : [],
+    stockPositions: Array.isArray(data.stockPositions)
+      ? data.stockPositions
+      : [],
+    shippingExpectationMessage: data.shippingExpectationMessage || null,
     raw: data,
   };
 };

@@ -6,11 +6,14 @@ import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
 import { RootState } from "@/redux/store";
 import { REGEX } from "@/regex/regex";
+import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
 import { getProductInfo } from "@/utils/product";
+import type { ProductStock } from "@/utils/stock";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
+import ListingStockText from "../Product/ListingStockText";
 import ProductPrice from "../productprice/ProductPrice";
 
 interface Brand {
@@ -20,7 +23,7 @@ interface Brand {
   logo?: string;
 }
 
-interface Product {
+interface Product extends ProductStock {
   id: number;
   brand: Brand;
   sku: string;
@@ -30,11 +33,9 @@ interface Product {
   image?: { path?: string; isPrimary?: number }[];
   slug: string;
   productUrl?: string;
-  availabilityText?: string;
   minPurchaseQuantity: number;
   maxPurchaseQuantity: number;
   purchasabilityStatus: string;
-  currentStock?: number;
   callForPricingPhone?: string;
   allowPurchase?: boolean;
 }
@@ -61,7 +62,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     callForPricingTel,
     availableForSale,
     disabledAddToCart,
-    stockStatusText,
     minQty,
     maxQty,
   } = getProductInfo(product);
@@ -156,9 +156,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <hr className="border-t border-line" />
 
           {/* In Stock */}
-          <p className="text-[14px] text-text-secondary pt-[11px] mb-[10px]">
-            {stockStatusText}
-          </p>
+          <ListingStockText
+            product={product}
+            className="text-[14px] text-text-secondary pt-[11px] mb-[10px]"
+          />
 
           {/* Quantity + Add to Cart Row */}
           {availableForSale && canPurchase && (
@@ -185,7 +186,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                       (item: any) => item.id === id,
                     );
                     const currentQty = cartItem?.quantity || 0;
-                    const remaining = maxQty ? maxQty - currentQty : Infinity;
+                    const remaining =
+                      maxQty !== undefined ? maxQty - currentQty : Infinity;
                     if (remaining <= 0) {
                       errorMessage(
                         `You have already reached the maximum limit (${maxQty}) for this product.`,
@@ -211,7 +213,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                       .then(() => {
                         successMessage(`${productName} added to cart!`);
                         dispatch(fetchCartList());
-                      });
+                      })
+                      .catch((err) =>
+                        showCartError(err, "Failed to add to cart"),
+                      );
                   }
                 }}
                 disabled={disabledAddToCart}

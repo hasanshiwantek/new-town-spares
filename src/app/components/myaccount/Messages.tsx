@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useEffect } from "react";
 import { RootState } from "@/redux/store";
 import { Check } from "lucide-react";
+import { errorMessage, successMessage } from "@/utils/message";
 
 interface SendMessageValues {
   order_id: number;
@@ -62,8 +63,16 @@ const Messages = () => {
     const result = await dispatch(sendCustomerMessage(data));
 
     if (sendCustomerMessage.fulfilled.match(result)) {
+      successMessage("Your message has been sent.");
       reset();
       reCallAPis();
+    } else {
+      const reason = result.payload;
+      errorMessage(
+        typeof reason === "string" && reason
+          ? reason
+          : "Your message could not be sent. Please try again.",
+      );
     }
   };
 

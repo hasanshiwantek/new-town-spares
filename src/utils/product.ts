@@ -1,10 +1,11 @@
 import { CONTACT_INFO } from "@/const/contact";
-import { getMinQty, isAvailableForSale } from "@/lib/utils";
+import { getMaxQty, getMinQty, isAvailableForSale } from "@/lib/utils";
 import { pathHref } from "@/utils/href";
+import { isSellable, type ProductStock } from "@/utils/stock";
 
 type ProductImage = { path?: string | null; isPrimary?: number | null };
 
-export type ProductInfoSource = {
+export type ProductInfoSource = ProductStock & {
   id?: number | string | null;
   name?: string | null;
   sku?: string | null;
@@ -20,11 +21,9 @@ export type ProductInfoSource = {
   msrp?: number | string | null;
   retailPrice?: number | string | null;
   costPrice?: number | string | null;
-  availabilityText?: string | null;
   callForPricingLabel?: string | null;
   callForPricingPhone?: string | null;
   purchasabilityStatus?: string | null;
-  currentStock?: number | string | null;
   allowPurchase?: boolean | number | null;
   minPurchaseQuantity?: number | string | null;
   maxPurchaseQuantity?: number | string | null;
@@ -87,16 +86,14 @@ export function getProductInfo(product?: ProductInfoSource | null) {
     product?.purchasabilityStatus ?? "",
     price,
   );
-  const isOutOfStock = Number(product?.currentStock) === 0;
+  const isOutOfStock = !isSellable(product);
   const isPurchaseBlocked = !product?.allowPurchase;
   const disabledAddToCart = isOutOfStock || isPurchaseBlocked;
-  const stockStatusText = isOutOfStock
-    ? "Out of Stock"
-    : availabilityText || "In Stock";
 
   // purchase limits
   const minQty = getMinQty(product);
-  const maxQty = Number(product?.maxPurchaseQuantity) || undefined;
+  const max = getMaxQty(product);
+  const maxQty = Number.isFinite(max) ? max : undefined;
 
   return {
     id,
@@ -125,7 +122,6 @@ export function getProductInfo(product?: ProductInfoSource | null) {
     isOutOfStock,
     isPurchaseBlocked,
     disabledAddToCart,
-    stockStatusText,
     minQty,
     maxQty,
   };

@@ -51,8 +51,6 @@ export const fetchPopularProducts = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const res = await axiosInstance.get(`web/products/popular-products`);
-      console.log("Popular products: ", res.data);
-
       return res.data;
     } catch (err: any) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -146,7 +144,6 @@ export const contactUs = createAsyncThunk(
       );
 
       if (res?.data?.status && res?.data?.data) {
-        console.log("Contact us response:", res?.data);
         return res.data;
       }
 

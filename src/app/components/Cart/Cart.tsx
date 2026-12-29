@@ -24,6 +24,7 @@ import {
   fetchShippingRate,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
+import { errorMessage } from "@/utils/message";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,11 +44,17 @@ const Cart = () => {
   const cart = useAppSelector((state: RootState) => state.carts.items);
   // A draft order's custom products, shown after the cart's products
   const draftCustomItems = useDraftCustomItems();
-  const { loading: cartUpdating, cartLoading } = useAppSelector(
-    (state: RootState) => state.carts,
-  );
+  const {
+    loading: cartUpdating,
+    cartLoading,
+    loaded: cartLoaded,
+  } = useAppSelector((state: RootState) => state.carts);
+  const cartBusy = !cartLoaded || cartUpdating || cartLoading;
   const isLoggedIn = Boolean(auth?.isAuthenticated);
   const hasItems = cart?.length > 0 || draftCustomItems.length > 0;
+  // The summary keeps its column while the cart loads, so a reload and a cart
+  // change show the same layout. Only a cart known to be empty goes without it.
+  const showSummary = hasItems || cartBusy;
   const totalItems =
     (cart?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0) +
     draftCustomItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
@@ -107,6 +114,17 @@ const Cart = () => {
         if (response?.isCustomOnly === true) router.push("/checkout");
       })
       .catch((error) => {
+        // A deleted (or already ordered) draft: say so and stay here. Only
+        // "sign in first" (401/403) goes to login; that used to happen for
+        // every failure, then sign-in loaded the dead link again.
+        const status = error?.status;
+        if (status !== 401 && status !== 403) {
+          errorMessage(
+            "This quote is no longer available. Please contact us for a new one.",
+          );
+          window.history.replaceState(null, "", "/cart");
+          return;
+        }
         if (error) {
           dispatch(removeCoupon());
           dispatch(removeManualDiscount());
@@ -138,12 +156,17 @@ const Cart = () => {
           </div>
 
           <p className="text-text-secondary text-[28px] leading-[33.6px] font-normal my-[26.25px]">
-            Your Cart ({totalItems} {totalItems === 1 ? "item" : "items"})
+            {/* Not "0 items" before the cart is known */}
+            {!cartLoaded && !hasItems
+              ? "Your Cart"
+              : `Your Cart (${totalItems} ${totalItems === 1 ? "item" : "items"})`}
           </p>
         </div>
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
-          <div className={cn("w-full", hasItems && "min-[1261px]:w-[68.3%]")}>
+          <div
+            className={cn("w-full", showSummary && "min-[1261px]:w-[68.3%]")}
+          >
             <CartList />
             {isLoggedIn ? (
               <>{cart?.length > 0 && false ? <SaveCartToList /> : null}</>
@@ -159,12 +182,10 @@ const Cart = () => {
             )}
           </div>
 
-          {hasItems && (
+          {showSummary && (
             <div className="relative w-full min-[801px]:w-[49.9%] min-[1261px]:w-[30%]">
               <OrderSummary />
-              {(cartUpdating || cartLoading || quoteLoading) && (
-                <CartLoadingOverlay />
-              )}
+              {(cartBusy || quoteLoading) && <CartLoadingOverlay />}
             </div>
           )}
         </div>
