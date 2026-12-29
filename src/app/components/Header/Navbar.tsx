@@ -39,6 +39,7 @@ import ConfirmationModal from "../modal/confirmationModal";
 import ProductPrice from "../productprice/ProductPrice";
 import GlobalSearchBar from "./GlobalSearchBar";
 import MobileSearchBar from "./MobileSearchBar";
+import StoreCreditBalance from "./StoreCreditBalance";
 import StoreLogo from "./StoreLogo";
 const Navbar: React.FC = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
@@ -679,6 +680,8 @@ const Navbar: React.FC = () => {
         </div>
 
         <div className="lg:hidden px-[21px] pt-[11px] pb-[21px]">
+          {/* Below lg the link bar (which shows it on desktop) is hidden */}
+          <StoreCreditBalance className="block pb-[11px] text-right text-[13px]" />
           <GlobalSearchBar onHideMenu={() => setBurgerMenuOpen(false)} />
         </div>
         {/* Mobile Burger Dropdown Menu (Only below lg) */}

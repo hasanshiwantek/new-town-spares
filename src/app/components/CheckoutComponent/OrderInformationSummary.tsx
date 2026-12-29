@@ -1,4 +1,3 @@
-
 "use client";
 import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
@@ -18,8 +17,7 @@ interface OrderSummaryProps {
   discountAmount: number;
   manualDiscount: number;
   discountTotal: number;
-  // Store credit used on the order
-  storeCredit?: number;
+  storeCredit?: number; // what store credit paid (already off finalTotal)
   appliedCoupon: string | null;
   // The coupon's discount type (DiscountTypes), for its label
   couponType?: string | null;
@@ -65,9 +63,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
     (item) => Number(item?.quantityBackordered) > 0,
   );
 
-  const visibleCartItems = showAllCartItems
-    ? cart
-    : cart.slice(0, 3);
+  const visibleCartItems = showAllCartItems ? cart : cart.slice(0, 3);
 
   const cartItemCount = cart?.reduce(
     (sum, item: any) => sum + (item?.quantity ?? 1),
@@ -76,7 +72,6 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
 
   return (
     <div className="bg-white border-[1px] border-border-strong rounded-sm shadow-sm py-6 h-fit sticky top-9">
-
       <div className="flex items-center justify-between mb-6 px-6 border-b-[1px] border-border-strong">
         <h2 className="text-xl font-normal text-text-warm p-4">
           Order Summary
@@ -97,14 +92,13 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
 
       {/* Cart Items */}
       <div className="px-6 border-b-[1px] border-border-strong">
-
         <div className="space-y-4">
           {visibleCartItems.map((item) => (
             <div
-  key={item.orderItemId ?? item.id}
-  className="flex items-start gap-4 pb-4 border-b last:border-b-0
+              key={item.orderItemId ?? item.id}
+              className="flex items-start gap-4 pb-4 border-b last:border-b-0
   animate-in fade-in slide-in-from-top-1 duration-300"
->
+            >
               {/* Fixed box: tall photos are fitted inside it, not cropped */}
               <div className="w-20 h-20 shrink-0">
                 <Image
@@ -142,41 +136,34 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
         {/* See More / See Less */}
         {cart.length > 3 && (
           <div className="flex justify-center py-4">
-        <Button
-  type="button"
-  onClick={() => setShowAllCartItems((prev) => !prev)}
-  variant="outline"
-  color="primary"
-  className="px-5 py-2 rounded-full text-sm font-normal
+            <Button
+              type="button"
+              onClick={() => setShowAllCartItems((prev) => !prev)}
+              variant="outline"
+              color="primary"
+              className="px-5 py-2 rounded-full text-sm font-normal
   border border-gray-300 hover:bg-gray-50
   transition-all duration-300 ease-in-out
   active:scale-95"
->
-  {showAllCartItems ? "See Less ↑" : "See More ↓"}
-</Button>
+            >
+              {showAllCartItems ? "See Less ↑" : "See More ↓"}
+            </Button>
           </div>
         )}
-
       </div>
 
       {/* Totals */}
       <div className="space-y-3 pt-4 px-6">
-
         <div className="flex justify-between text-[13px] text-text-primary roboto-font">
           <span>Subtotal</span>
           <span className="font-medium">
-            <ProductPrice
-              price={subtotal}
-              inline={true}
-              {...currencyProps}
-            />
+            <ProductPrice price={subtotal} inline={true} {...currencyProps} />
           </span>
         </div>
 
         {/* Discounts */}
         {Number(discountTotal) > 0 && (
           <div className="mt-2">
-
             <div className="flex text-[13px] justify-between items-center text-gray-700 select-none">
               <span className="flex items-center gap-1 font-medium">
                 Discounts
@@ -220,7 +207,6 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 </span>
               </div>
             )}
-
           </div>
         )}
 
@@ -258,7 +244,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
         </div>
         {storeCredit > 0 && (
           <div className="flex justify-between pb-[10px] text-[13px] text-text-primary roboto-font">
-            <span>Store Credit</span>
+            <span>Store credit</span>
             <span className="font-medium">
               -
               <ProductPrice
@@ -269,12 +255,10 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             </span>
           </div>
         )}
-
       </div>
 
       {/* Total */}
       <div className="flex flex-col mt-4 pt-4 pb-2 px-6 border-t-[1px] border-border-strong text-gray-700">
-
         <div className="flex justify-between items-center text-[15px] text-text-primary roboto-font">
           <span>
             Total <br />
@@ -309,9 +293,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             {backorderShippingMessage}
           </p>
         )}
-
       </div>
-
     </div>
   );
 };

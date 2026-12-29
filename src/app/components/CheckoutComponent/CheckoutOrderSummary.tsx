@@ -353,6 +353,16 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           <span>Tax</span>
           <span>{amount((t) => t.exact.tax, tax)}</span>
         </div>
+        {totals?.exact.storeCredit && (
+          <div className="flex justify-between text-text-secondary">
+            <span>Store credit</span>
+            <span>
+              {shippingUpdating
+                ? spinner
+                : `-${formatShown(totals.exact.storeCredit)}`}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Total */}

@@ -133,6 +133,28 @@ export const orderCurrency = (order: any) => ({
   symbol: order?.currencySymbol || undefined,
 });
 
+// What store credit paid of an order, in the order's currency (0: none).
+// Older responses send it as `storeCredit`.
+export const orderStoreCredit = (order: any) =>
+  Math.max(Number(order?.storeCreditAmount ?? order?.storeCredit) || 0, 0);
+
+// The balance the customer has left, ready to show ("£35.42"), for an order
+// that used store credit; null otherwise. It is in the store's default
+// currency, which may not be the order's.
+export const orderRemainingStoreCredit = (order: any): string | null => {
+  const balance = Number(order?.storeCreditBalance);
+  if (
+    !(orderStoreCredit(order) > 0) ||
+    order?.storeCreditBalance == null ||
+    !Number.isFinite(balance)
+  )
+    return null;
+  const symbol = order?.storeCreditCurrencySymbol || "";
+  return order?.storeCreditCurrencyCode
+    ? formatAmount(balance, order.storeCreditCurrencyCode, symbol)
+    : `${symbol}${balance.toFixed(2)}`;
+};
+
 // A display-only order (shopper saw one currency, was charged in another):
 // its amounts in the currency the shopper saw, as order-detail sends them
 // (displayTotalAmount, displayShippingCost, products[].displayPrice, at the
@@ -142,13 +164,13 @@ export const orderCurrency = (order: any) => ({
 export const orderDisplayAmounts = (order: any) => {
   const currency = String(order?.displayCurrencyCode || "").toUpperCase();
   const charged = String(order?.currencyCode || "").toUpperCase();
-  const total = Number(order?.displayTotalAmount);
+  const displayTotal = Number(order?.displayTotalAmount);
   if (
     !order?.isDisplayOnlyCurrency ||
     !currency ||
     currency === charged ||
     order?.displayTotalAmount == null ||
-    !Number.isFinite(total)
+    !Number.isFinite(displayTotal)
   )
     return null;
 
@@ -165,8 +187,12 @@ export const orderDisplayAmounts = (order: any) => {
       : shown(order?.shippingCost);
   const discountAmount = shown(order?.discountAmount);
   const manualDiscount = shown(order?.manualDiscount);
-  const storeCredit = shown(order?.storeCredit);
-
+  const storeCredit =
+    orderStoreCredit(order) > 0 && order?.displayStoreCreditAmount != null
+      ? Number(order.displayStoreCreditAmount) || 0
+      : shown(orderStoreCredit(order));
+  // With store credit, from `totalAmount`, which has the credit taken off
+  const total = storeCredit > 0 ? shown(orderTotal(order)) : displayTotal;
   return {
     currency,
     symbol: order?.displayCurrencySymbol || undefined,
@@ -176,7 +202,8 @@ export const orderDisplayAmounts = (order: any) => {
     manualDiscount,
     storeCredit,
     // Worked back from the total, the same way orderSubtotal() does
-    subtotal: total - shipping + discountAmount + manualDiscount + storeCredit,
+    subtotal:
+      total + storeCredit - shipping + discountAmount + manualDiscount,
     // A product's unit price as shown
     linePrice: (product: any) =>
       product?.displayPrice != null
@@ -196,8 +223,11 @@ export const orderDisplayCurrencyNote = (order: any): string | null => {
 };
 
 // An order's total as shown: the unrounded `amountDecimal` when the backend
-// sends it (`totalAmount` is the charged total, rounded to the penny)
+// sends it (`totalAmount` is the charged total, rounded to the penny). An
+// order paid with store credit shows `totalAmount`: what was left to pay.
 export const orderTotal = (order: any) => {
+  if (orderStoreCredit(order) > 0 && order?.totalAmount != null)
+    return Number(order.totalAmount) || 0;
   const exact = Number(order?.amountDecimal);
   return order?.amountDecimal != null && Number.isFinite(exact)
     ? exact
@@ -206,18 +236,18 @@ export const orderTotal = (order: any) => {
 
 // An order's subtotal as shown. The stored line prices are rounded to the
 // penny, so with `amountDecimal` it's worked back from the exact total:
-// total − shipping − tax + discounts + store credit used. Older orders add up the lines.
+// total − shipping − tax + discounts. Older orders add up the lines.
 export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   const exact = Number(order?.amountDecimal);
   if (order?.amountDecimal == null || !Number.isFinite(exact))
     return linesTotal;
   return (
-    exact -
+    orderTotal(order) +
+    orderStoreCredit(order) -
     (Number(order?.shippingCost) || 0) -
     tax +
     (Number(order?.discountAmount) || 0) +
-    (Number(order?.manualDiscount) || 0) +
-    (Number(order?.storeCredit) || 0)
+    (Number(order?.manualDiscount) || 0)
   );
 };
 
@@ -518,7 +548,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
 
     const shipping = parseFloat(order.shippingCost);
     const tax = 0;
-    const storeCredit = Number(order?.storeCredit) || 0;
+    const storeCredit = orderStoreCredit(order);
     const manualDiscount = Number(order?.manualDiscount) || 0;
     const couponDiscount = Number(order?.discountAmount) || 0;
     const grand = orderTotal(order);
@@ -713,7 +743,8 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                         Payment Method:
                       </td>
                       <td>
-                        {paymentLabel(bill.paymentMethod)} ({fmt(grand)})
+                        {order.paymentMethodDisplay ||
+                          `${paymentLabel(bill.paymentMethod)} (${fmt(grand)})`}
                       </td>
                     </tr>
                   </tbody>
@@ -926,7 +957,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
               { label: "Shipping", value: shipping },
               { label: "Tax", value: tax },
               ...(storeCredit > 0
-                ? [{ label: "Store Credit", value: -storeCredit }]
+                ? [{ label: "Store credit", value: -storeCredit }]
                 : []),
             ].map(({ label, value }) => (
               <tr key={label}>
