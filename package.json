@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:https": "next dev --experimental-https",
+    "dev:host": "next dev --hostname 10.10.11.33",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

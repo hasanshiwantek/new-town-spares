@@ -23,6 +23,16 @@ import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
 import OrderConsignments from "./OrderConsignments";
 import OrderInformationSummary from "./OrderInformationSummary";
 // Inner component that uses Stripe hooks
+// Payment method codes paid outside checkout (nothing charged on order)
+const OFFLINE_PAYMENT_CODES = new Set([
+  "cash_on_delivery",
+  "bank_deposit",
+  "check",
+  "cheque",
+  "money_order",
+  "manual_payment",
+]);
+
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -43,6 +53,18 @@ const CheckoutForm = () => {
   );
   const orderCustomer = customerOrderDetail?.customer
     ? customerOrderDetail
+    : null;
+  // The order checkout just placed (place-order's response, kept through the
+  // page load), so it's confirmed before its details have loaded
+  const lastOrder = useAppSelector((state: RootState) => state.order.lastOrder);
+  const lastPlaced = (
+    Array.isArray(lastOrder) ? lastOrder : [lastOrder]
+  ).find((o: any) => o && String(o.orderNumber ?? "") === String(orderId));
+  const placedOrder = lastPlaced
+    ? {
+        orderNumber: lastPlaced.orderNumber,
+        name: lastPlaced.billingAddress?.name,
+      }
     : null;
   const discountTotal =
     (Number(orderCustomer?.discountAmount) || 0) +
@@ -151,8 +173,18 @@ const CheckoutForm = () => {
         storeCredit,
         ...charged,
       };
+  // Offline methods (cash on delivery, bank deposit, check…) charge nothing
+  // at checkout: the note must not say the shopper was charged
+  const paidOffline =
+    !!paymentInstructions ||
+    OFFLINE_PAYMENT_CODES.has(
+      String(customerOrderDetail?.paymentMethod?.code ?? "").toLowerCase(),
+    );
+  const chargedAmount = `${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency})`;
   const chargedNote = shownOrder
-    ? `*You were charged and invoiced ${formatAmount(finalTotal, charged.currency, charged.symbol)} (${charged.currency}) for this order.`
+    ? paidOffline
+      ? `*You will be invoiced ${chargedAmount} for this order.`
+      : `*You were charged and invoiced ${chargedAmount} for this order.`
     : null;
 
   // Multi-address order: one order, one block per shipping address
@@ -185,7 +217,7 @@ const CheckoutForm = () => {
     <div className="min-h-screen py-10 md:px-[6%] xl:px-0 2xl:px-0 w-full max-w-[1170px] mx-auto px-4 lg:px-0">
       {!orderCustomer ? (
         // Loading, or on the way to the home page
-        <OrderConfirmationSkeleton />
+        <OrderConfirmationSkeleton placedOrder={placedOrder} />
       ) : (
         <form>
           {/* <div className="flex justify-center mb-8">
@@ -320,6 +352,9 @@ const CheckoutForm = () => {
                     customerOrderDetail?.showHandlingFeeSeparately,
                   value: Number(customerOrderDetail?.handlingFee),
                 }}
+                backorderShippingMessage={
+                  customerOrderDetail?.backorderShippingExpectationMessage
+                }
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
                 storeCredit={summary.storeCredit}

@@ -11,6 +11,7 @@ import contactReducer from "./slices/contactSlice";
 import couponReducer from "./slices/couponSlice";
 import currencyReducer from "./slices/currencySlice";
 import homeReducer from "./slices/homeSlice";
+import inventoryReducer from "./slices/inventorySlice";
 import multiAddressReducer from "./slices/multiAddressSlice";
 import myaccountReducer from "./slices/myaccountSlice";
 import orderMessageReducer from "./slices/OrderMessage";
@@ -77,6 +78,7 @@ const rootReducer = combineReducers({
   coupon: couponReducer,
   storeCredit: storeCreditReducer,
   storeFront: storeFrontReducer,
+  inventory: inventoryReducer,
   myaccount: myaccountReducer,
   shippingZone: shippingZoneReducer,
   multiAddress: multiAddressReducer,

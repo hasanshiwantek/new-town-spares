@@ -1,8 +1,11 @@
 "use client";
 
 import navlogo from "@/assets/navlogoreal.webp";
+import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import type { Refund } from "@/lib/api/returns";
 import { formatAmount } from "@/lib/money";
+import { formatDateTime } from "@/lib/utils";
 import { fetchLogos } from "@/redux/slices/homeSlice";
 import Image from "next/image";
 import React, { useEffect } from "react";
@@ -169,7 +172,6 @@ export const orderDisplayAmounts = (order: any) => {
   const storeCredit = shown(orderStoreCredit(order));
   // With store credit, from `totalAmount`, which has the credit taken off
   const total = storeCredit > 0 ? shown(orderTotal(order)) : displayTotal;
-
   return {
     currency,
     symbol: order?.displayCurrencySymbol || undefined,
@@ -179,7 +181,7 @@ export const orderDisplayAmounts = (order: any) => {
     manualDiscount,
     storeCredit,
     // Worked back from the total, the same way orderSubtotal() does
-    subtotal: total + storeCredit - shipping + discountAmount + manualDiscount,
+    subtotal: total - shipping + discountAmount + manualDiscount,
     // A product's unit price as shown
     linePrice: (product: any) =>
       product?.displayPrice != null
@@ -212,7 +214,7 @@ export const orderTotal = (order: any) => {
 
 // An order's subtotal as shown. The stored line prices are rounded to the
 // penny, so with `amountDecimal` it's worked back from the exact total:
-// total + store credit − shipping − tax + discounts. Older orders add up the lines.
+// total − shipping − tax + discounts. Older orders add up the lines.
 export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
   const exact = Number(order?.amountDecimal);
   if (order?.amountDecimal == null || !Number.isFinite(exact))
@@ -223,8 +225,50 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
     (Number(order?.shippingCost) || 0) -
     tax +
     (Number(order?.discountAmount) || 0) +
-    (Number(order?.manualDiscount) || 0)
+    (Number(order?.manualDiscount) || 0) +
+    (Number(order?.storeCredit) || 0)
   );
+};
+
+// web/orders/order-detail's order in the shape the order page and invoice use.
+// It has one address (`billingAddress`: a full `name`, no company on card
+// orders) and no shipping address; the backend's older order-details endpoint
+// filled the shipping address from the billing one too.
+export const orderFromDetail = (data: any): any => {
+  const billing = data?.billingAddress ?? {};
+  const address = {
+    ...billing,
+    firstName: billing.firstName || billing.name || "",
+    lastName: billing.firstName ? billing.lastName || "" : "",
+    companyName:
+      billing.companyName === undefined
+        ? data?.customer?.companyName
+        : billing.companyName,
+  };
+  const products = data?.products ?? [];
+  return {
+    ...data,
+    products,
+    billingInformation: {
+      ...address,
+      paymentMethod: data?.paymentMethod?.name ?? "",
+    },
+    paymentMethod: {
+      ...data?.paymentMethod,
+      method: data?.paymentMethod?.name ?? null,
+    },
+    shippingMethod: data?.shippingMethod ?? { method: null },
+    shippingDestinations: data?.shippingDestinations ?? [
+      {
+        address,
+        products: products.map((p: any) => ({
+          productId: p.id,
+          quantity: p.quantity,
+          price: p.price,
+        })),
+      },
+    ],
+  };
 };
 
 // A product's quantity and unit price as ordered. When the order has
@@ -261,6 +305,36 @@ export const orderLine = (order: any, product: any) => {
     1;
   const price = Number(lines[0]?.price ?? product?.price) || 0;
   return { quantity, price };
+};
+
+// How many of an order's product were refunded, over all its refunds (matched
+// by order line when the product carries its line id, else by product)
+export const refundedQuantity = (
+  refunds: Refund[] | null | undefined,
+  product: any,
+) =>
+  (refunds ?? [])
+    .flatMap((refund) => refund.items ?? [])
+    .filter(
+      (item) =>
+        item.itemType === "PRODUCT" &&
+        (product?.orderItemId != null
+          ? item.itemId === product.orderItemId
+          : item.productId === (product?.productId ?? product?.id)),
+    )
+    .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+
+// "FedEx (Free Shipping)": a shipment's carrier and method, or the one it has
+export const shipmentMethodLabel = (shipment: {
+  trackingCarrier?: string | null;
+  shippingMethodName?: string | null;
+}) => {
+  const carrier = shipment.trackingCarrier?.trim();
+  const method = shipment.shippingMethodName?.trim();
+  if (!carrier || !method) return carrier || method || "-";
+  return method.toLowerCase().includes(carrier.toLowerCase())
+    ? method
+    : `${carrier} (${method})`;
 };
 
 // ── Multi-address orders ─────────────────────────────────────────────────────
@@ -398,19 +472,9 @@ export const addressLine = (a: ConsignmentAddress | null | undefined) =>
     .filter(Boolean)
     .join(", ");
 
-const formatDate = (iso?: string) => {
-  if (!iso)
-    return new Date().toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+// The invoice date: the order's, else today's
+const formatDate = (iso?: string) =>
+  formatDateTime(iso || Date.now(), DateTimeFormat.MEDIUM_DATE);
 
 export const paymentLabel = (method: string) => {
   const map: Record<string, string> = {
@@ -463,7 +527,10 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
 
     const shipping = parseFloat(order.shippingCost);
     const tax = 0;
-    const grand = subtotal + shipping + tax;
+    const storeCredit = Number(order?.storeCredit) || 0;
+    const manualDiscount = Number(order?.manualDiscount) || 0;
+    const couponDiscount = Number(order?.discountAmount) || 0;
+    const grand = orderTotal(order);
     const { logoUrl, logoType } = useAppSelector((state: any) => state?.home);
     const dispatch = useAppDispatch();
     useEffect(() => {
@@ -853,11 +920,21 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
           <tfoot>
             {[
               { label: "Subtotal", value: subtotal },
+              ...(manualDiscount > 0
+                ? [{ label: "Discount", value: -manualDiscount }]
+                : []),
+              ...(couponDiscount > 0
+                ? [
+                    {
+                      label: order?.couponCode
+                        ? `Coupon (${order.couponCode})`
+                        : "Coupon",
+                      value: -couponDiscount,
+                    },
+                  ]
+                : []),
               { label: "Shipping", value: shipping },
               { label: "Tax", value: tax },
-              ...(orderStoreCredit(order) > 0
-                ? [{ label: "Store Credit", value: -orderStoreCredit(order) }]
-                : []),
             ].map(({ label, value }) => (
               <tr key={label}>
                 <td colSpan={3} />
@@ -871,7 +948,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   {label}
                 </td>
                 <td style={{ padding: "6px 8px", textAlign: "right" }}>
-                  {fmt(value)}
+                  {value < 0 ? `-${fmt(-value)}` : fmt(value)}
                 </td>
               </tr>
             ))}
@@ -895,7 +972,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   fontSize: "14px",
                 }}
               >
-                {fmt(orderTotal(order))}
+                {fmt(grand)}
               </td>
             </tr>
           </tfoot>

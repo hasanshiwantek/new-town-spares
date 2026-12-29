@@ -789,9 +789,30 @@ const CheckoutForm = () => {
       ? (serverQuote?.totals ?? null)
       : (serverDisplayTotals ?? orderTotals.display);
 
+  // Stock and address checks from order-calculate. A blocking stock warning
+  // (more ordered than in stock, backorders off) stops payment; the rest are
+  // only shown.
+  const stockWarnings = serverQuote?.stockWarnings ?? [];
+  // The cart's message until there is a quote
+  const cartShippingExpectation = useAppSelector(
+    (state: RootState) => state.carts.shippingExpectationMessage,
+  );
+  const shippingExpectationMessage = serverQuote
+    ? serverQuote.shippingExpectationMessage
+    : cartShippingExpectation;
+  const addressWarnings = serverQuote?.addressWarnings ?? [];
+  const stockBlockMessage =
+    stockWarnings
+      .filter((w) => w.isBlocking)
+      .map((w) => w.message)
+      .join(" ") || null;
+
   // Why payment is blocked (rates missing, or the backend total isn't in yet)
   const chargeNotReadyMessage =
     ratesNotReadyMessage ??
+    (stockBlockMessage
+      ? `${stockBlockMessage} Please change the quantity in your cart.`
+      : null) ??
     (quoteCurrencyMismatch
       ? "This currency's payment settings have changed. Please refresh the page to pay."
       : serverPricing
@@ -1366,6 +1387,7 @@ const CheckoutForm = () => {
         "billingZip",
       ]);
       if (isValid) {
+        if (isMultiAddress) multiBillingEnteredRef.current = true;
         setCompletedSteps((prev) => [...new Set([...prev, 3])]);
         setCurrentStep(4);
       }
@@ -1902,6 +1924,11 @@ const CheckoutForm = () => {
   const isRestored = useRef(false); // ✅ NEW
   // The saved form was a multi-address one (restored as destinations)
   const restoredMultiRef = useRef(false);
+  // "Billing same as shipping" as it was before "Ship to multiple addresses"
+  const singleBillingSameRef = useRef(true);
+  const wasMultiRef = useRef(false);
+  // The shopper finished the Billing step while on multiple addresses
+  const multiBillingEnteredRef = useRef(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Last checkout-form payload sent, so unrelated re-renders don't resave it
   const lastSavedFormRef = useRef<string | null>(null);
@@ -2209,6 +2236,8 @@ const CheckoutForm = () => {
             dispatch(setDestinations(savedDestinations));
             dispatch(setIsMultiAddress(true));
             setValue("billingSame", false);
+            multiBillingEnteredRef.current =
+              !!billing?.billingAddress1?.trim?.();
           }
 
           // ✅ Billing fields restore
@@ -2349,6 +2378,13 @@ const CheckoutForm = () => {
         } else if (!hasSavedDetails && auth?.isAuthenticated) {
           await fillFromAccount();
         }
+
+        // Signed in: the Customer step is the account's email, so it's done
+        // (with "Sign out"), like BigCommerce; no CONTINUE click needed
+        if (auth?.isAuthenticated && String(getValues("email") ?? "").trim()) {
+          setCompletedSteps((prev) => [...new Set([...prev, 1])]);
+          setCurrentStep((prev) => (prev === 1 ? 2 : prev));
+        }
       } catch (e) {
       } finally {
         // What was just restored is what the server already has: record it
@@ -2402,10 +2438,28 @@ const CheckoutForm = () => {
 
   // Multi-address: billing is never "same as shipping" (there are several
   // shipping addresses), so it must be filled in. Its checkbox is only on
-  // the single-address form, so switch it off here.
+  // the single-address form, so switch it off here. Back on one address it
+  // is as the shopper left it (like BigCommerce), unless they entered a
+  // billing address meanwhile: that one is kept.
   useEffect(() => {
-    if (isMultiAddress && watchedBillingSame) setValue("billingSame", false);
-  }, [isMultiAddress, watchedBillingSame, setValue]);
+    if (isMultiAddress) {
+      wasMultiRef.current = true;
+      if (watchedBillingSame) setValue("billingSame", false);
+      return;
+    }
+    if (wasMultiRef.current) {
+      wasMultiRef.current = false;
+      const restore =
+        singleBillingSameRef.current && !multiBillingEnteredRef.current;
+      multiBillingEnteredRef.current = false;
+      if (restore) {
+        setValue("billingSame", true);
+        return;
+      }
+    }
+    // Not while the saved form is being restored
+    if (isCheckoutReady) singleBillingSameRef.current = !!watchedBillingSame;
+  }, [isMultiAddress, watchedBillingSame, isCheckoutReady, setValue]);
 
   // Multi-address: never on Payment without a billing address (e.g. a
   // restored "same as shipping"): back to the Billing form
@@ -2588,6 +2642,28 @@ const CheckoutForm = () => {
               )}
               {(pendingLinkOrder || isProcessing) && <PlacingOrderOverlay />}
 
+              {/* order-calculate's stock and address checks */}
+              {(stockWarnings.length > 0 || addressWarnings.length > 0) && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-[4px] border border-confirmation bg-card-bg p-4 text-[13px] leading-[19.5px] text-text-secondary"
+                >
+                  <ul className="list-none m-0 p-0 space-y-1">
+                    {stockWarnings.map((w) => (
+                      <li
+                        key={`stock-${w.productId}`}
+                        className={cn(w.isBlocking && "font-semibold")}
+                      >
+                        {w.message}
+                      </li>
+                    ))}
+                    {addressWarnings.map((w) => (
+                      <li key={`address-${w}`}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* STEP 1: Customer */}
               <div
                 ref={(el) => {
@@ -2672,6 +2748,7 @@ const CheckoutForm = () => {
                   shippingInfo={shippingInfoMemo}
                   watchedShippingMethod={watchedShippingMethod}
                   shippingError={error}
+                  shippingExpectationMessage={shippingExpectationMessage}
                 />
               </div>
 
@@ -2806,6 +2883,10 @@ const CheckoutForm = () => {
               shippingUpdating={shippingUpdating || quoteLoading}
               selectedShippingRates={selectedShippingRates}
               cart={cart}
+              // Multi-address: the cart's own figures cover all addresses
+              stockPositions={
+                isMultiAddress ? undefined : serverQuote?.stockPositions
+              }
               subtotal={subtotal}
               shipping={shipping}
               tax={tax}

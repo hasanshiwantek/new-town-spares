@@ -134,7 +134,7 @@ const ReturnDetail = () => {
           >
             <div className="relative w-[75px] h-[63px] shrink-0">
               <Image
-                src={returnImageSrc(item.image)}
+                src={returnImageSrc(item.imageUrl)}
                 alt={item.name}
                 fill
                 sizes="75px"

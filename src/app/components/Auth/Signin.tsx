@@ -58,7 +58,8 @@ const SigninPage = () => {
                 } else {
                   router.push("/my-account/orders");
                 }
-              });
+              })
+              .catch(() => router.push("/my-account/orders"));
           }
         };
         fetchCartListInner();

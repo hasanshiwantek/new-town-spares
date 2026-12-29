@@ -11,4 +11,6 @@ export const ENV_CONFIG = {
   stripeCheckoutSessions:
     process.env.NEXT_PUBLIC_STRIPE_CHECKOUT_SESSIONS === "true",
   geonamesUsername: process.env.GEONAMES_USERNAME || "",
+  // "true" on test/staging sites: robots.txt blocks every crawler
+  disallowIndexing: process.env.DISALLOW_INDEXING === "true",
 } as const;

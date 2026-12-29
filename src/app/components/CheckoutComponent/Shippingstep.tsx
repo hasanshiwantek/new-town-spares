@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useDraftCustomItems } from "@/hooks/useDraftCustomItems";
+import { useCartRate, useFormatRate } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { getBaseCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -20,9 +20,9 @@ import {
   addShippingCost,
   fetchShippingRate,
   fetchShippingRates,
+  isSameAddress,
   resetShippingRates,
   savedDetailOf,
-  isSameAddress,
   setRatesLoading,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
@@ -37,6 +37,7 @@ import {
 } from "react-hook-form";
 import MultiAddressShipping from "./MultiAddressShipping";
 import ShipToSingleAddressModal from "./ShipToSingleAddressModal";
+import StateSelect from "./StateSelect";
 
 // "US" → "United States"; anything not a country code is shown as given
 const countryNameOf = (code?: string) => {
@@ -95,6 +96,8 @@ interface ShippingStepProps {
   };
   watchedShippingMethod?: string;
   shippingError?: string | null;
+  // When backordered items ship; null when nothing is backordered
+  shippingExpectationMessage?: string | null;
   onAddressSelect?: (address: any) => void;
 }
 
@@ -181,6 +184,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   watchedShippingMethod,
   onAddressSelect,
   shippingError,
+  shippingExpectationMessage,
 }) => {
   const { shippingRates, ratesLoader } = useAppSelector(
     (state) => state.shippingZone,
@@ -268,7 +272,6 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     const rate = rates.find(
       (r: any) => r.service_type === dest.selectedShippingMethod,
     );
-    // console.log("rates", rates, rate);
 
     return rate || null;
   };
@@ -285,8 +288,9 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   // A draft with only custom products needs shipping rates too
   const hasCart = (cart?.length ?? 0) > 0 || draftCustomItems.length > 0;
   useEffect(() => {
-    // Only once the country's rules are known and its required fields filled
-    if (rulesReady && hasRequiredRegion && hasCart) {
+    // Only once the country's rules are known and its required fields filled.
+    // Multi-address: each address is quoted on its own
+    if (!isMultiAddress && rulesReady && hasRequiredRegion && hasCart) {
       const pkg = calculatePackage(cart);
       // Loader on now, not after the debounce — otherwise nothing seems to
       // happen until the new rates suddenly appear
@@ -326,7 +330,10 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
     // hasCart: on load the address is often filled before the cart arrives;
     // the quote has to go out once the cart loads, or the restored shipping
     // method matches no rate and shipping shows 0.
+    // isMultiAddress: going back to one address clears the rates, so the
+    // address still in the form has to be quoted again.
   }, [
+    isMultiAddress,
     city,
     country,
     zip,
@@ -744,6 +751,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
         {isMultiAddress ? (
           <MultiAddressShipping
             cart={cart}
+            shippingExpectationMessage={shippingExpectationMessage}
             shippingRates={shippingRates || []}
             onContinue={onContinue}
             // ✅ MultiAddressShipping
@@ -969,32 +977,20 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         control={control}
                         rules={stateRules}
                         render={({ field }) => (
-                          <Select
-                            // field.onChange sets the value; register's onChange
-                            // wants a DOM event, not the picked code
-                            // ("" is the dropdown's own, as for country)
-                            onValueChange={(val) => {
-                              if (!val) return;
+                          <StateSelect
+                            ref={field.ref}
+                            id="state"
+                            name={field.name}
+                            value={field.value}
+                            onChange={(val) => {
                               field.onChange(val);
                               clearErrors("state");
                             }}
-                            value={field.value}
-                          >
-                            <SelectTrigger
-                              className={`w-full h-[45px] max-w-full! text-[13px]! bg-white rounded-[4px] border-line ${
-                                errors.state ? "border-red-500" : ""
-                              }`}
-                            >
-                              <SelectValue placeholder="Select state/province" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {stateList.map((state) => (
-                                <SelectItem key={state.code} value={state.code}>
-                                  {state.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            onBlur={field.onBlur}
+                            disabled={field.disabled}
+                            states={stateList}
+                            hasError={!!errors.state}
+                          />
                         )}
                       />
                     ) : (
@@ -1100,6 +1096,11 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             >
               Shipping Method
             </h3>
+            {shippingExpectationMessage && (
+              <p className="mb-3 text-[13px] leading-[19.5px] text-text-subtle">
+                {shippingExpectationMessage}
+              </p>
+            )}
 
             {!isShippingComplete && (
               <p className="text-sm text-amber-600 mb-3 bg-amber-50 p-3 rounded border border-amber-200">

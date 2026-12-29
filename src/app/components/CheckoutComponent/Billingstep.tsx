@@ -9,6 +9,7 @@ import {
   SelectItem,
   SelectContent,
 } from "@/components/ui/select";
+import StateSelect from "./StateSelect";
 import {
   UseFormRegister,
   FieldErrors,
@@ -133,13 +134,16 @@ const BillingStep: React.FC<BillingStepProps> = ({
       setAddressMode("new");
   }, [addressMode, rulesReady, missingRegion]);
 
+  // The count, not `userAddresses`: that array is new on every render, so the
+  // effect would run (and set state) after each one
+  const savedAddressCount = userAddresses?.length ?? 0;
   useEffect(() => {
     // Guest user ya jiska koi saved address nahi — direct form dikhao
     // if (!auth?.isAuthenticated) {
-    if (!auth?.isAuthenticated || !userAddresses?.length) {
+    if (!auth?.isAuthenticated || !savedAddressCount) {
       setAddressMode("new");
     }
-  }, [auth?.isAuthenticated, userAddresses]);
+  }, [auth?.isAuthenticated, savedAddressCount]);
   if (
     isCompleted &&
     !isActive &&
@@ -501,31 +505,22 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   control={control}
                   rules={stateRules}
                   render={({ field }) => (
-                    <Select
-                      onValueChange={(val) => {
-                        if (!val) return; // as for country
+                    <StateSelect
+                      ref={field.ref}
+                      id="billingState"
+                      name={field.name}
+                      value={field.value}
+                      onChange={(val) => {
                         field.onChange(val);
                         setValue("billingCity", "");
                         setValue("billingZip", "");
                         clearErrors("billingState");
                       }}
-                      value={field.value}
-                    >
-                      <SelectTrigger
-                        className={`w-full !max-w-full h-[40px] ${
-                          errors.billingState ? "border-red-500" : ""
-                        }`}
-                      >
-                        <SelectValue placeholder="Select state/province" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {stateList.map((state) => (
-                          <SelectItem key={state.code} value={state.code}>
-                            {state.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onBlur={field.onBlur}
+                      states={stateList}
+                      hasError={!!errors.billingState}
+                      className="h-[40px]"
+                    />
                   )}
                 />
               ) : (
