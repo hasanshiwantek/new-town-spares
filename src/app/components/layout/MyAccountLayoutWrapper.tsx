@@ -5,12 +5,14 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useStoreCredit } from "@/hooks/useStoreCredit";
 import { fetchCustomerMessages } from "@/redux/slices/OrderMessage";
 import { RootState } from "@/redux/store";
 
 const MyAccountTabs = () => {
   const pathname = usePathname();
   const dispatch = useAppDispatch();
+  const storeCredit = useStoreCredit();
 
   // Live shows the message count on the Messages tab (e.g. "Messages (2)").
   const { messages, pagination } = useAppSelector(
@@ -65,6 +67,12 @@ const MyAccountTabs = () => {
       <h1 className="text-[28px] leading-[33.6px] font-normal text-text-secondary text-center my-[26.25px]">
         {pageHeading}
       </h1>
+
+      {storeCredit && (
+        <p className="max-w-[800px] mx-auto mb-[26.25px] border border-line bg-card-bg px-[21px] py-[11px] text-center text-[14px] leading-[21px] text-text-secondary">
+          You have <strong>{storeCredit.amount}</strong> in store credit
+        </p>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-x-[21px] gap-y-[8px] mb-[42px] justify-center">

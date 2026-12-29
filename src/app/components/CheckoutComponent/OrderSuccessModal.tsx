@@ -30,7 +30,10 @@ export default function OrderSuccessPage() {
   const orderData = {
     date: new Date(localOrder.createdAt).toLocaleDateString(),
     orderNumber: localOrder.orderNumber,
-    paymentMethod: localOrder.billingInformation?.paymentMethod || "N/A",
+    paymentMethod:
+      localOrder.paymentMethodDisplay ||
+      localOrder.billingInformation?.paymentMethod ||
+      "N/A",
     items:
       localOrder.products?.map((item: any) => ({
         id: item.id,
@@ -58,6 +61,7 @@ export default function OrderSuccessPage() {
     shipping: Number(localOrder.shippingCost || 0),
     tax: 0,
     total: Number(localOrder.totalAmount || 0),
+    storeCredit: Number(localOrder.storeCreditAmount || 0),
     discountAmount: Number(localOrder.discountAmount || 0),
   };
   
@@ -154,6 +158,9 @@ export default function OrderSuccessPage() {
             <div className="flex justify-between text-gray-600"><span>Sub Total</span><span>{formatPrice(orderData.subTotal)}</span></div>
             <div className="flex justify-between text-gray-600"><span>Shipping</span><span>{formatPrice(orderData.shipping)}</span></div>
             <div className="flex justify-between text-gray-600"><span>Tax</span><span>{formatPrice(orderData.tax)}</span></div>
+            {orderData.storeCredit > 0 && (
+              <div className="flex justify-between text-gray-600"><span>Store credit</span><span>-{formatPrice(orderData.storeCredit)}</span></div>
+            )}
           </div>
 
           <div className="flex justify-between text-xl font-bold text-gray-900 border-t-2 border-gray-300 pt-4">

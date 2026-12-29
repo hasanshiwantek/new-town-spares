@@ -33,6 +33,8 @@ import {
   orderDisplayCurrencyNote,
   orderFromDetail,
   orderLine,
+  orderRemainingStoreCredit,
+  orderStoreCredit,
   orderSubtotal,
   orderTotal,
   paymentInstructionsOf,
@@ -61,6 +63,10 @@ interface OrderData {
   // Store credit used on the order (the total is already less this)
   storeCredit?: number | string | null;
   couponCode?: string;
+  // What store credit paid, and the payment method with it, e.g.
+  // "Cash on delivery / Store Credit ($20.00)" (null: no store credit)
+  storeCreditAmount?: number;
+  paymentMethodDisplay?: string | null;
   // When backordered items ship, as it was when the order was placed
   backorderShippingExpectationMessage?: string | null;
   createdAt?: string | null;
@@ -348,11 +354,12 @@ const SingleOrder = () => {
       ? parseFloat(order.handlingFee)
       : 0;
   const manualDiscount = Number(order?.manualDiscount) || 0;
-  const storeCredit = Number(order?.storeCredit) || 0;
   const coupon = {
     couponCode: order?.couponCode,
     discountAmount: Number(order?.discountAmount),
   };
+  const storeCredit = orderStoreCredit(order);
+  const remainingStoreCredit = orderRemainingStoreCredit(order);
   const total = orderTotal(order);
   // Amounts are shown in the order's own currency, not converted
   const currencyProps = orderCurrency(order);
@@ -415,9 +422,10 @@ const SingleOrder = () => {
             <DetailRow label="Order total">
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </DetailRow>
-            {paymentMethodName && (
+            {(order.paymentMethodDisplay || paymentMethodName) && (
               <DetailRow label="Payment method">
-                {paymentLabel(paymentMethodName)}
+                {order.paymentMethodDisplay ||
+                  paymentLabel(paymentMethodName ?? "")}
               </DetailRow>
             )}
             {displayCurrencyNote && (
@@ -728,7 +736,7 @@ const SingleOrder = () => {
           )}
           {storeCredit > 0 && (
             <div className={summaryRow}>
-              <span>Store Credit:</span>
+              <span>Store credit:</span>
               <span className="float-right">
                 -
                 <ProductPrice
@@ -745,6 +753,11 @@ const SingleOrder = () => {
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </span>
           </div>
+          {remainingStoreCredit && (
+            <p className="py-[5px] text-[13px] leading-[19.5px] text-text-subtle">
+              Remaining store credit: {remainingStoreCredit}
+            </p>
+          )}
           {order.backorderShippingExpectationMessage && (
             <p className="py-[5px] text-[13px] leading-[19.5px] text-text-subtle">
               {order.backorderShippingExpectationMessage}

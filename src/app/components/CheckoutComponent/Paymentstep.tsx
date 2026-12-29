@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { CheckoutPaymentOption } from "@/hooks/useStorefrontPaymentMethods";
 import type { StripeCheckoutSession } from "@/hooks/useStripeCheckoutSession";
 import { PaymentElement, useElements } from "@stripe/react-stripe-js";
@@ -79,6 +80,13 @@ interface PaymentStepProps {
   checkoutSession: CheckoutSessionState | null;
   // What the Google Pay / Apple Pay rows pay with; null when they can't show
   wallets: (PaymentWalletProps & { stripeKey: string }) | null;
+  storeCredit: {
+    available: string;
+    applied: boolean;
+    onChange: (applied: boolean) => void;
+  } | null;
+  storeCreditNotice: string | null;
+  coveredByStoreCredit: boolean;
 }
 
 const PaymentStep: React.FC<PaymentStepProps> = ({
@@ -99,6 +107,9 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   paymentMethodsError,
   checkoutSession,
   wallets,
+  storeCredit,
+  storeCreditNotice,
+  coveredByStoreCredit,
 }) => {
   const elements = useElements();
   // The mounted Payment Element, to collapse it when an offline method is
@@ -114,6 +125,12 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   useEffect(() => {
     setStripeFormReady(false);
   }, [sessionSecret]);
+  useEffect(() => {
+    if (!coveredByStoreCredit) return;
+    paymentElementRef.current = null;
+    setStripeFormReady(false);
+    setPayingInLocalCurrency(false);
+  }, [coveredByStoreCredit]);
   const selected = paymentOptions.find((o) => o.value === watchedPaymentMethod);
   const stripeOption = paymentOptions.find((o) => o.kind === "stripe");
   const offlineOptions = payingInLocalCurrency
@@ -146,9 +163,8 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   const disabled =
     isProcessing ||
     !!notReadyMessage ||
-    paymentMethodsLoading ||
-    !selected ||
-    (needsStripe && !stripeReady);
+    (!coveredByStoreCredit &&
+      (paymentMethodsLoading || !selected || (needsStripe && !stripeReady)));
 
   const handleStripeChange = (event: StripePaymentElementChangeEvent) => {
     // Collapsed only because an offline method was picked, which
@@ -327,27 +343,64 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
 
   return (
     <div className="space-y-3">
-      {paymentMethodsLoading && paymentOptions.length === 0 && (
-        <PaymentSkeleton />
+      {storeCredit && (
+        <div className="flex items-center gap-3 pb-2">
+          <Checkbox
+            id="useStoreCredit"
+            checked={storeCredit.applied}
+            disabled={isProcessing}
+            onCheckedChange={(checked) =>
+              storeCredit.onChange(checked === true)
+            }
+          />
+          <label
+            htmlFor="useStoreCredit"
+            className="cursor-pointer text-[15px] text-text-secondary"
+          >
+            Apply {storeCredit.available} store credit to order
+          </label>
+        </div>
       )}
 
-      {!paymentMethodsLoading && paymentOptions.length === 0 && (
-        <p className="text-sm text-red-500">
-          {paymentMethodsError ||
-            "No payment methods are available for your currency and country."}
+      {!storeCredit && storeCreditNotice && (
+        <p className="text-sm text-text-subtle">{storeCreditNotice}</p>
+      )}
+
+      {coveredByStoreCredit ? (
+        <p className="text-sm text-text-subtle">
+          Your store credit covers this order. No other payment is needed.
         </p>
+      ) : (
+        <>
+          {paymentMethodsLoading && paymentOptions.length === 0 && (
+            <PaymentSkeleton />
+          )}
+
+          {!paymentMethodsLoading && paymentOptions.length === 0 && (
+            <p className="text-sm text-red-500">
+              {paymentMethodsError ||
+                "No payment methods are available for your currency and country."}
+            </p>
+          )}
+
+          {/* Card, Link... as the store turned them on */}
+          {renderStripe()}
+
+          {/* Google Pay / Apple Pay, where the browser supports them */}
+          {shownWallets.map((wallet) =>
+            renderRow(
+              wallet,
+              WALLET_LABELS[wallet],
+              <WalletMark wallet={wallet} />,
+            ),
+          )}
+
+          {/* Offline methods (bank deposit, cash on delivery, ...) */}
+          {offlineOptions.map((option) =>
+            renderRow(option.value, option.label),
+          )}
+        </>
       )}
-
-      {/* Card, Link... as the store turned them on */}
-      {renderStripe()}
-
-      {/* Google Pay / Apple Pay, where the browser supports them */}
-      {shownWallets.map((wallet) =>
-        renderRow(wallet, WALLET_LABELS[wallet], <WalletMark wallet={wallet} />),
-      )}
-
-      {/* Offline methods (bank deposit, cash on delivery, ...) */}
-      {offlineOptions.map((option) => renderRow(option.value, option.label))}
 
       {errors.paymentMethod && (
         <p className="text-sm text-red-500 mt-2">

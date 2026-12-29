@@ -206,6 +206,7 @@ export type OrderTotals = {
     shipping: Exact;
     handling: Exact | null;
     tax: Exact;
+    storeCredit: Exact | null; // what store credit pays; null when none is used
     total: Exact; // not rounded to the minor unit, for display
   };
 };
@@ -220,6 +221,7 @@ export const totalsFromExact = (
     shipping: number;
     handling?: number | null; // display only, not part of the total
     tax: number;
+    storeCredit?: number; // already off the backend's totals below
   },
   // The charged total when the backend already worked it out
   totalMinor?: number,
@@ -229,7 +231,11 @@ export const totalsFromExact = (
   const exact = (amount: number): Exact => ({ amount, currency });
   const subtotal = a.lines.reduce((s, l) => s + l, 0);
   const discount = a.manualDiscount + a.couponDiscount;
-  const total = Math.max(subtotal - discount + a.shipping + a.tax, 0);
+  const storeCredit = a.storeCredit ?? 0;
+  const total = Math.max(
+    subtotal - discount + a.shipping + a.tax - storeCredit,
+    0,
+  );
 
   return {
     currency,
@@ -253,6 +259,7 @@ export const totalsFromExact = (
       shipping: exact(a.shipping),
       handling: a.handling == null ? null : exact(a.handling),
       tax: exact(a.tax),
+      storeCredit: storeCredit > 0 ? exact(storeCredit) : null,
       total:
         totalExact !== undefined
           ? exact(totalExact)
