@@ -18,6 +18,7 @@ import orderReducer from "./slices/orderslice";
 import recentReducer from "./slices/recentSlice";
 import scriptReducer from "./slices/scriptSlice";
 import shippingZoneReducer from "./slices/shippingSlice";
+import storeCreditReducer from "./slices/storeCreditSlice";
 import storeFrontReducer from "./slices/storeFrontSlice";
 import uiReducer from "./slices/uiSlice";
 
@@ -74,6 +75,7 @@ const rootReducer = combineReducers({
   recent: persistReducer(recentPersistConfig, recentReducer),
   order: persistReducer(orderPersistConfig, orderReducer),
   coupon: couponReducer,
+  storeCredit: storeCreditReducer,
   storeFront: storeFrontReducer,
   myaccount: myaccountReducer,
   shippingZone: shippingZoneReducer,

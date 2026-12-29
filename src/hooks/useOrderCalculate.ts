@@ -123,6 +123,9 @@ export type CalculateInput = {
   // every address.
   destinations?: CalculateMultiDestination[];
   draftCustomItems?: DraftCustomItem[];
+  // Pay with the customer's store credit (checkout's payment step only). Left
+  // out of the request when undefined: guests, the cart, earlier steps.
+  useStoreCredit?: boolean;
 };
 
 type QuoteCurrency = {
@@ -154,6 +157,10 @@ type CalculateResponse = {
   shippingCost?: number;
   convertedTax?: number;
   matchedRate?: any;
+  // The customer's whole balance, and what it pays of this order (already
+  // taken off `amount` / `amountDecimal`), in `currency`
+  storeCreditAvailable?: number | string;
+  storeCreditAmount?: number | string;
   items?: {
     productId: number | null;
     quantity: number;
@@ -173,6 +180,9 @@ export type OrderQuote = {
   chargeCurrency: string;
   displayCurrency: string;
   isDisplayOnly: boolean;
+  // In chargeCurrency; 0 for guests / when no credit is used
+  storeCreditAvailable: number;
+  storeCreditAmount: number;
   matchedRate: any | null;
   raw: CalculateResponse;
 };
@@ -187,6 +197,11 @@ export const buildCalculateRequest = (
     ? buildMultiCalculateRequest(input, currencyPayload)
     : buildSingleCalculateRequest(input, currencyPayload);
 
+const storeCreditField = (input: CalculateInput) =>
+  input.useStoreCredit === undefined
+    ? {}
+    : { useStoreCredit: input.useStoreCredit };
+
 // Multi-address: isMultiAddress + destinations[] (guide §3.1). Each address
 // carries its products, its rate and its destination, in the same fields
 // the single-address request uses (and the place-order destination's
@@ -196,6 +211,7 @@ const buildMultiCalculateRequest = (
   currencyPayload: { id?: number; exchangeRate?: string } | null,
 ) => ({
   isMultiAddress: true,
+  ...storeCreditField(input),
   selectedCurrency: {
     id: currencyPayload?.id,
     exchangeRate: currencyPayload?.exchangeRate,
@@ -229,6 +245,7 @@ export const buildSingleCalculateRequest = (
   currencyPayload: { id?: number; exchangeRate?: string } | null,
 ) => ({
   isMultiAddress: false,
+  ...storeCreditField(input),
   selectedCurrency: {
     id: currencyPayload?.id,
     exchangeRate: currencyPayload?.exchangeRate,
@@ -259,20 +276,27 @@ const toDisplayTotals = (
     shipping: number;
     handling: number | null;
     tax: number;
+    storeCredit: number;
   },
 ): OrderTotals | null => {
-  const total = Number(data.displayAmountDecimal);
+  const displayAmount = Number(data.displayAmountDecimal);
   if (
     !data.isDisplayOnlyCurrency ||
     !data.displayCurrency?.code ||
     data.displayAmountDecimal == null ||
-    !Number.isFinite(total)
+    !Number.isFinite(displayAmount)
   )
     return null;
   const chargedRate = Number(data.currency.exchangeRate) || 0;
   const shownRate = Number(data.displayCurrency.exchangeRate) || 0;
   if (!chargedRate || !shownRate) return null;
   const factor = shownRate / chargedRate;
+  // With store credit, from the charged total: only `amountDecimal` is known
+  // to have the credit taken off
+  const total =
+    charged.storeCredit > 0 && data.amountDecimal != null
+      ? (Number(data.amountDecimal) || 0) * factor
+      : displayAmount;
   const code = data.displayCurrency.code.toUpperCase();
   const shipping =
     data.displayShippingCost != null
@@ -288,6 +312,7 @@ const toDisplayTotals = (
       shipping,
       handling: charged.handling == null ? null : charged.handling * factor,
       tax: charged.tax * factor,
+      storeCredit: charged.storeCredit * factor,
     },
     money(total, code).minor,
     total,
@@ -410,6 +435,7 @@ const toQuote = (
     shipping: split ? split.shipping : Number(data.shippingCost) || 0,
     handling: split ? split.handling : null,
     tax: Number(data.convertedTax) || 0,
+    storeCredit: Number(data.storeCreditAmount) || 0,
   };
 
   return {
@@ -425,6 +451,8 @@ const toQuote = (
     chargeCurrency: currency,
     displayCurrency: (data.displayCurrency?.code ?? currency).toUpperCase(),
     isDisplayOnly: data.isDisplayOnlyCurrency === true,
+    storeCreditAvailable: Number(data.storeCreditAvailable) || 0,
+    storeCreditAmount: amounts.storeCredit,
     matchedRate: data.matchedRate ?? null,
     raw: data,
   };
@@ -445,6 +473,9 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
   const [quote, setQuote] = useState<OrderQuote | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Prices the same order again, e.g. after place-order refused its total
+  const [attempt, setAttempt] = useState(0);
+  const recalculate = useCallback(() => setAttempt((n) => n + 1), []);
 
   const calculate = useCallback(
     async (next: CalculateInput, signal?: AbortSignal) => {
@@ -527,7 +558,7 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [key, enabled, calculate]);
+  }, [key, enabled, calculate, attempt]);
 
   // Why payment is blocked, for the shopper; null when the quote is ready
   const notReadyMessage = !enabled
@@ -540,5 +571,5 @@ export function useOrderCalculate(input: CalculateInput, enabled = true) {
           ? "Calculating your order total…"
           : null;
 
-  return { quote, loading, error, notReadyMessage, calculate };
+  return { quote, loading, error, notReadyMessage, calculate, recalculate };
 }

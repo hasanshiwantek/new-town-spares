@@ -14,6 +14,10 @@ import {
 } from "@/redux/slices/currencySlice";
 import { fetchLogos } from "@/redux/slices/homeSlice";
 import {
+  clearStoreCredit,
+  fetchStoreCredit,
+} from "@/redux/slices/storeCreditSlice";
+import {
   getStoreProfile,
   getStoreSetting,
   visitorSession,
@@ -73,6 +77,15 @@ const SiteStartup = () => {
     dispatch(getStoreSetting());
     dispatch(fetchLogos());
   }, []);
+
+  // The store credit shown in the header and My Account: loaded on every page
+  // load (placing an order ends in one, so the new balance shows) and sign-in
+  const isAuthenticated = !!auth?.isAuthenticated;
+  const authToken = auth?.token;
+  useEffect(() => {
+    if (isAuthenticated && authToken) dispatch(fetchStoreCredit(authToken));
+    else dispatch(clearStoreCredit());
+  }, [isAuthenticated, authToken, dispatch]);
 
   useEffect(() => {
     if (currencyStatus === "idle") {

@@ -13,6 +13,7 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
+import StoreCreditBalance from "./StoreCreditBalance";
 interface Category {
   id: number;
   name: string;
@@ -240,6 +241,7 @@ const LinkHeader = () => {
           className="relative hidden lg:flex items-center gap-1 sm:gap-6"
           ref={currencyRef}
         >
+          <StoreCreditBalance className="text-lg xl:text-xl" />
           <div className="flex flex-col leading-tight relative">
             {currencies?.length > 1 && (
               <button

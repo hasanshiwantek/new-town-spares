@@ -29,10 +29,14 @@ import {
   useDraftCustomItems,
 } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { useStoreCreditUsable } from "@/hooks/useStoreCredit";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
-import { money, rateCurrency, toMajor } from "@/lib/money";
-import { placeOrderErrorMessage } from "@/lib/placeOrderError";
+import { formatExact, money, rateCurrency, toMajor } from "@/lib/money";
+import {
+  needsRecalculation,
+  placeOrderErrorMessage,
+} from "@/lib/placeOrderError";
 import { cn, isEmpty } from "@/lib/utils";
 import {
   clearCart,
@@ -117,6 +121,8 @@ import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 
 export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
+// The payment method code of an order paid entirely with store credit
+const STORE_CREDIT_METHOD = "store_credit";
 function splitName(fullName: string) {
   const parts = fullName.trim().split(/\s+/);
 
@@ -321,6 +327,8 @@ const CheckoutForm = () => {
   const [itemToDelete, setItemToDelete] = useState<any | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  // The "Apply store credit" checkbox (ticked by default)
+  const [applyStoreCredit, setApplyStoreCredit] = useState(true);
   const [ipAddress, setIpAddress] = useState("");
   const [orderPlaceCountry, setOrderPlaceCountry] = useState("");
   // The method open in Stripe's Payment Element ("card", "google_pay", ...)
@@ -434,6 +442,7 @@ const CheckoutForm = () => {
     display: displayCurrency,
     baseCurrency,
     toBase: moneyToUsd,
+    toDisplayExact,
     ofRate,
   } = useMoney();
   const {
@@ -652,6 +661,14 @@ const CheckoutForm = () => {
     );
   }, [isMultiAddress, multiDestinations, cart]);
 
+  // Store credit is used on the payment step only, by signed-in customers, and
+  // only while the selected currency is the customer's own
+  const storeCreditUsable = useStoreCreditUsable();
+  const useStoreCredit =
+    auth?.isAuthenticated && currentStep === 4
+      ? storeCreditUsable && applyStoreCredit
+      : undefined;
+
   // What the order is priced on; place-order sends the same fields. The
   // selected currency is sent even when it is display-only: the backend
   // then prices in the default currency and records what the shopper saw.
@@ -672,8 +689,10 @@ const CheckoutForm = () => {
       manualDiscountUsd: Number(manualDiscount) || 0,
       destinations: multiDestinations,
       draftCustomItems,
+      useStoreCredit,
     }),
     [
+      useStoreCredit,
       selectedCurrency,
       cart,
       isMultiAddress,
@@ -707,6 +726,7 @@ const CheckoutForm = () => {
     quote,
     loading: quoteLoading,
     notReadyMessage: quoteNotReadyMessage,
+    recalculate,
   } = useOrderCalculate(calcInput, serverPricing && !shippingRatePending);
 
   const quoteCurrencyMismatch =
@@ -739,6 +759,21 @@ const CheckoutForm = () => {
     quoteLoading,
     shippingRatePending,
   ]);
+
+  // The balance last quoted: kept if a quote fails, so the checkbox stays
+  const [storeCreditBalance, setStoreCreditBalance] = useState<{
+    amount: number;
+    currency: string;
+  } | null>(null);
+  useEffect(() => {
+    if (!quote) return;
+    setStoreCreditBalance({
+      amount: quote.storeCreditAvailable,
+      currency: quote.chargeCurrency,
+    });
+  }, [quote]);
+  const showStoreCredit =
+    storeCreditUsable && (storeCreditBalance?.amount ?? 0) > 0;
 
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
@@ -779,6 +814,14 @@ const CheckoutForm = () => {
 
   const chargeTotalMinor =
     chargeTotals?.total.minor ?? toChargeMinor(money(finalTotal, baseCurrency));
+
+  // Nothing left to pay: the payment methods are hidden and the order is
+  // placed with the store credit alone
+  const coveredByStoreCredit =
+    currentStep === 4 &&
+    !!serverQuote &&
+    serverQuote.storeCreditAmount > 0 &&
+    chargeTotalMinor === 0;
 
   const chargeAmount = (
     key: "shipping" | "couponDiscount" | "manualDiscount",
@@ -907,6 +950,7 @@ const CheckoutForm = () => {
   // The payment method name the order is saved with
   const paymentMethodName = useCallback(
     (value: string) => {
+      if (value === STORE_CREDIT_METHOD) return "Store Credit";
       // Stripe: the method picked in the Payment Element
       const stripeType = value === "stripe" ? stripeMethodType : value;
       if (stripeType === "card" || stripeType === "credit_card")
@@ -977,6 +1021,9 @@ const CheckoutForm = () => {
           comments: data.orderComment || "",
           // Minor units of `currency` — the amount Stripe charged
           amount: chargeTotalMinor,
+          ...(calcInput.useStoreCredit === undefined
+            ? {}
+            : { useStoreCredit: calcInput.useStoreCredit }),
           currency: chargeCurrency,
           selectedCurrency: orderCurrency,
           newsletter: data.newsletter || false,
@@ -1064,6 +1111,9 @@ const CheckoutForm = () => {
         paymentMethodCode: paymentMethodCodeOf(data.paymentMethod),
         // Minor units of the selected currency — the amount Stripe charged
         amount: chargeTotalMinor,
+        ...(calcInput.useStoreCredit === undefined
+          ? {}
+          : { useStoreCredit: calcInput.useStoreCredit }),
         selectedCurrency: priced.selectedCurrency,
         isMultiAddress: false,
         method_id: priced.method_id,
@@ -1576,6 +1626,7 @@ const CheckoutForm = () => {
         finishOrder(orderData, data);
       })
       .catch((err: any) => {
+        if (needsRecalculation(err)) recalculate();
         fallBackFromLink(
           placeOrderErrorMessage(
             err,
@@ -1650,17 +1701,24 @@ const CheckoutForm = () => {
       }
       finishOrder(orderData, data);
     } catch (err) {
+      if (needsRecalculation(err)) recalculate();
       setIsProcessing(false);
       throw err;
     }
   };
 
-  const onSubmit = async (data: CheckoutFormValues) => {
+  const onSubmit = async (formData: CheckoutFormValues) => {
+    const data = coveredByStoreCredit
+      ? { ...formData, paymentMethod: STORE_CREDIT_METHOD }
+      : formData;
     const selectedPaymentMethod = data.paymentMethod || "";
     const paysWithStripe = selectedPaymentMethod === "stripe";
 
     // Only methods the store currently offers for this currency/country
-    if (!paymentOptions.some((o) => o.value === selectedPaymentMethod)) {
+    if (
+      !coveredByStoreCredit &&
+      !paymentOptions.some((o) => o.value === selectedPaymentMethod)
+    ) {
       errorMessage("Please select an available payment method.");
       return;
     }
@@ -1792,6 +1850,7 @@ const CheckoutForm = () => {
         );
       } else {
         errorMessage(message);
+        if (needsRecalculation(err)) recalculate();
       }
       setIsProcessing(false);
     }
@@ -2715,6 +2774,21 @@ const CheckoutForm = () => {
                             }
                           : null
                       }
+                      storeCredit={
+                        showStoreCredit && storeCreditBalance
+                          ? {
+                              available: formatExact(
+                                toDisplayExact(
+                                  storeCreditBalance.amount,
+                                  storeCreditBalance.currency,
+                                ) ?? storeCreditBalance,
+                              ),
+                              applied: applyStoreCredit,
+                              onChange: setApplyStoreCredit,
+                            }
+                          : null
+                      }
+                      coveredByStoreCredit={coveredByStoreCredit}
                       paymentMethodLabel={
                         selectedPaymentOption
                           ? paymentMethodName(watchedPaymentMethod)

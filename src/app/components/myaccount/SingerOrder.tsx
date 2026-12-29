@@ -19,6 +19,7 @@ import {
   orderCurrency,
   orderDisplayCurrencyNote,
   orderLine,
+  orderStoreCredit,
   orderSubtotal,
   orderTotal,
   paymentInstructionsOf,
@@ -53,6 +54,10 @@ interface OrderData {
   manualDiscount?: number;
   discountAmount?: number;
   couponCode?: string;
+  // What store credit paid, and the payment method with it, e.g.
+  // "Cash on delivery / Store Credit ($20.00)" (null: no store credit)
+  storeCreditAmount?: number;
+  paymentMethodDisplay?: string | null;
   createdAtIso?: string | null;
   // Name only ("Bank deposit", "Google Pay"); the offline instructions come
   // from web/orders/order-detail
@@ -280,6 +285,7 @@ const SingleOrder = () => {
     couponCode: order?.couponCode,
     discountAmount: Number(order?.discountAmount),
   };
+  const storeCredit = orderStoreCredit(order);
   const total = orderTotal(order);
   // Amounts are shown in the order's own currency, not converted
   const currencyProps = orderCurrency(order);
@@ -350,10 +356,13 @@ const SingleOrder = () => {
                 <ProductPrice price={total} inline={true} {...currencyProps} />
               </dd>
             </div>
-            {paymentMethodName && (
+            {(order.paymentMethodDisplay || paymentMethodName) && (
               <div className="clear-both">
                 <dt className="float-left mr-[5px]">Payment method:</dt>
-                <dd className="m-0">{paymentLabel(paymentMethodName)}</dd>
+                <dd className="m-0">
+                  {order.paymentMethodDisplay ||
+                    paymentLabel(paymentMethodName ?? "")}
+                </dd>
               </div>
             )}
             {displayCurrencyNote && (
@@ -574,6 +583,19 @@ const SingleOrder = () => {
             </div>
           ) : (
             <></>
+          )}
+          {storeCredit > 0 && (
+            <div className={summaryRow}>
+              <span>Store credit:</span>
+              <span className="float-right">
+                -
+                <ProductPrice
+                  price={storeCredit}
+                  inline={true}
+                  {...currencyProps}
+                />
+              </span>
+            </div>
           )}
           <div className={cn(summaryRow, "font-semibold border-t border-line")}>
             <span>Grand total:</span>

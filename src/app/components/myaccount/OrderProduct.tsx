@@ -10,6 +10,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import ProductPrice from "../productprice/ProductPrice";
 import AccountEmptyState from "./AccountEmptyState";
+import { orderTotal } from "./helpers/OrderDetails";
 import ReturnItemsModal from "./ReturnItemsModal"; // Import modal
 
 const OrderProduct = () => {
@@ -153,7 +154,7 @@ const OrderProduct = () => {
                     <span className={labelClass}>Total</span>
                     <span className={valueClass}>
                       <ProductPrice
-                        price={item?.amountDecimal || 0}
+                        price={orderTotal(item)}
                         inline={true}
                         currency={item?.currencyCode || "USD"}
                         symbol={item?.currencySymbol}

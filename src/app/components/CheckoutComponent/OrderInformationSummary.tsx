@@ -16,6 +16,7 @@ interface OrderSummaryProps {
   discountAmount: number;
   manualDiscount: number;
   discountTotal: number;
+  storeCredit?: number; // what store credit paid (already off finalTotal)
   appliedCoupon: string | null;
   // The coupon's discount type (DiscountTypes), for its label
   couponType?: string | null;
@@ -42,6 +43,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
   setPromoCode,
   manualDiscount,
   discountTotal,
+  storeCredit = 0,
   currency,
   symbol,
   handlingFee,
@@ -233,6 +235,19 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
             />
           </span>
         </div>
+        {storeCredit > 0 && (
+          <div className="flex justify-between pb-[10px] text-[13px] text-text-primary roboto-font">
+            <span>Store credit</span>
+            <span className="font-medium">
+              -
+              <ProductPrice
+                price={storeCredit}
+                inline={true}
+                {...currencyProps}
+              />
+            </span>
+          </div>
+        )}
 
       </div>
 

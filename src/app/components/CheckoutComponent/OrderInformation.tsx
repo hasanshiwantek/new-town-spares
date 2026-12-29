@@ -14,7 +14,9 @@ import {
   orderCurrency,
   orderDisplayAmounts,
   orderLine,
+  orderStoreCredit,
   orderSubtotal,
+  orderTotal,
   paymentInstructionsOf,
 } from "../myaccount/helpers/OrderDetails";
 import OrderConfirmationSkeleton from "./OrderConfirmationSkeleton";
@@ -97,15 +99,19 @@ const CheckoutForm = () => {
   // `amountDecimal` (`totalAmount` is the charged total, rounded); older
   // orders without it add up the stored amounts
   const amountDecimal = Number(orderCustomer?.amountDecimal);
+  const storeCredit = orderStoreCredit(orderCustomer);
   const finalTotal = useMemo(
     () =>
-      orderCustomer?.amountDecimal != null && Number.isFinite(amountDecimal)
-        ? amountDecimal
-        : Math.max(totalBeforeDiscount - discountTotal, 0),
+      storeCredit > 0
+        ? orderTotal(orderCustomer)
+        : orderCustomer?.amountDecimal != null && Number.isFinite(amountDecimal)
+          ? amountDecimal
+          : Math.max(totalBeforeDiscount - discountTotal, 0),
     [
       totalBeforeDiscount,
       discountTotal,
-      orderCustomer?.amountDecimal,
+      storeCredit,
+      orderCustomer,
       amountDecimal,
     ],
   );
@@ -129,6 +135,7 @@ const CheckoutForm = () => {
         discountAmount: shownOrder.discountAmount,
         manualDiscount: shownOrder.manualDiscount,
         discountTotal: shownOrder.discountAmount + shownOrder.manualDiscount,
+        storeCredit: shownOrder.storeCredit,
         currency: shownOrder.currency,
         symbol: shownOrder.symbol,
       }
@@ -141,6 +148,7 @@ const CheckoutForm = () => {
         discountAmount: Number(orderCustomer?.discountAmount),
         manualDiscount: Number(orderCustomer?.manualDiscount),
         discountTotal,
+        storeCredit,
         ...charged,
       };
   const chargedNote = shownOrder
@@ -228,6 +236,12 @@ const CheckoutForm = () => {
                   </p>
                 )}
 
+                {customerOrderDetail?.paymentMethodDisplay && (
+                  <p className="text-text-primary leading-7 mb-8">
+                    Payment method: {customerOrderDetail.paymentMethodDisplay}
+                  </p>
+                )}
+
                 {paymentInstructions && (
                   <div className="mb-8 rounded-[10px] border border-border-muted bg-surface-lightest p-5">
                     <h3 className="text-lg font-semibold text-text-secondary mb-1">
@@ -308,6 +322,7 @@ const CheckoutForm = () => {
                 }}
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
+                storeCredit={summary.storeCredit}
                 promoCode={promoCode}
                 setPromoCode={setPromoCode}
                 currency={summary.currency}
