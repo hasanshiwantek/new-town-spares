@@ -32,7 +32,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useStoreCreditUsable } from "@/hooks/useStoreCredit";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
 import axiosInstance from "@/lib/axiosInstance";
-import { formatExact, money, rateCurrency, toMajor } from "@/lib/money";
+import { formatAmount, money, rateCurrency, toMajor } from "@/lib/money";
 import {
   needsRecalculation,
   placeOrderErrorMessage,
@@ -442,7 +442,6 @@ const CheckoutForm = () => {
     display: displayCurrency,
     baseCurrency,
     toBase: moneyToUsd,
-    toDisplayExact,
     ofRate,
   } = useMoney();
   const {
@@ -662,7 +661,7 @@ const CheckoutForm = () => {
   }, [isMultiAddress, multiDestinations, cart]);
 
   // Store credit is used on the payment step only, by signed-in customers, and
-  // only while the selected currency is the customer's own
+  // only when the order is charged in the store's default currency
   const storeCreditUsable = useStoreCreditUsable();
   const useStoreCredit =
     auth?.isAuthenticated && currentStep === 4
@@ -774,6 +773,16 @@ const CheckoutForm = () => {
   }, [quote]);
   const showStoreCredit =
     storeCreditUsable && (storeCreditBalance?.amount ?? 0) > 0;
+
+  // Has credit, but it doesn't work in the selected currency: say which one
+  const storeCreditNotice =
+    auth?.isAuthenticated &&
+    !storeCreditUsable &&
+    quote?.storeCreditAvailable === 0 &&
+    quote.storeCreditBalance > 0 &&
+    quote.storeCreditCurrency
+      ? `Store credit can be used only in ${quote.storeCreditCurrency}`
+      : null;
 
   const chargeTotals = serverPricing
     ? (serverQuote?.totals ?? null)
@@ -2854,17 +2863,18 @@ const CheckoutForm = () => {
                       storeCredit={
                         showStoreCredit && storeCreditBalance
                           ? {
-                              available: formatExact(
-                                toDisplayExact(
-                                  storeCreditBalance.amount,
-                                  storeCreditBalance.currency,
-                                ) ?? storeCreditBalance,
+                              // In the store's default currency, as in the
+                              // header; never converted
+                              available: formatAmount(
+                                storeCreditBalance.amount,
+                                storeCreditBalance.currency,
                               ),
                               applied: applyStoreCredit,
                               onChange: setApplyStoreCredit,
                             }
                           : null
                       }
+                      storeCreditNotice={storeCreditNotice}
                       coveredByStoreCredit={coveredByStoreCredit}
                       paymentMethodLabel={
                         selectedPaymentOption

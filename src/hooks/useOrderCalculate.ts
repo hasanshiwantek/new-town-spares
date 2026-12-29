@@ -158,10 +158,17 @@ type CalculateResponse = {
   shippingCost?: number;
   convertedTax?: number;
   matchedRate?: any;
-  // The customer's whole balance, and what it pays of this order (already
-  // taken off `amount` / `amountDecimal`), in `currency`
+  // What store credit can pay of this order (0 for guests, and in a currency
+  // it doesn't work in), and what it does pay (already taken off `amount` /
+  // `amountDecimal`), in `currency`
   storeCreditAvailable?: number | string;
   storeCreditAmount?: number | string;
+  // Display-only: storeCreditAmount in displayCurrency
+  displayStoreCreditAmount?: number | string | null;
+  // The customer's whole balance, in storeCreditCurrencyCode (the store
+  // default), whatever currency the order is in
+  storeCreditBalance?: number | string | null;
+  storeCreditCurrencyCode?: string | null;
   items?: {
     productId: number | null;
     quantity: number;
@@ -210,6 +217,9 @@ export type OrderQuote = {
   // In chargeCurrency; 0 for guests / when no credit is used
   storeCreditAvailable: number;
   storeCreditAmount: number;
+  // The customer's whole balance and its currency
+  storeCreditBalance: number;
+  storeCreditCurrency: string | null;
   matchedRate: any | null;
   // Stock and address checks of this quote (empty when all is fine)
   stockWarnings: StockWarning[];
@@ -344,7 +354,10 @@ const toDisplayTotals = (
       shipping,
       handling: charged.handling == null ? null : charged.handling * factor,
       tax: charged.tax * factor,
-      storeCredit: charged.storeCredit * factor,
+      storeCredit:
+        charged.storeCredit > 0 && data.displayStoreCreditAmount != null
+          ? Number(data.displayStoreCreditAmount) || 0
+          : charged.storeCredit * factor,
     },
     money(total, code).minor,
     total,
@@ -485,6 +498,8 @@ const toQuote = (
     isDisplayOnly: data.isDisplayOnlyCurrency === true,
     storeCreditAvailable: Number(data.storeCreditAvailable) || 0,
     storeCreditAmount: amounts.storeCredit,
+    storeCreditBalance: Number(data.storeCreditBalance) || 0,
+    storeCreditCurrency: data.storeCreditCurrencyCode?.toUpperCase() || null,
     matchedRate: data.matchedRate ?? null,
     stockWarnings: Array.isArray(data.stockWarnings)
       ? data.stockWarnings.filter((w) => w && w.message)

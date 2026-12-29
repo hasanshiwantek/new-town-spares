@@ -14,6 +14,7 @@ import {
   orderCurrency,
   orderDisplayAmounts,
   orderLine,
+  orderRemainingStoreCredit,
   orderStoreCredit,
   orderSubtotal,
   orderTotal,
@@ -143,6 +144,7 @@ const CheckoutForm = () => {
   // Otherwise the order's own (charged) amounts.
   const charged = orderCurrency(customerOrderDetail);
   const shownOrder = orderDisplayAmounts(orderCustomer);
+  const remainingStoreCredit = orderRemainingStoreCredit(orderCustomer);
 
   const summary = shownOrder
     ? {
@@ -363,6 +365,11 @@ const CheckoutForm = () => {
                 currency={summary.currency}
                 symbol={summary.symbol}
               />
+              {remainingStoreCredit && (
+                <p className="mt-2 text-[12px] text-text-subtle text-right">
+                  Remaining store credit: {remainingStoreCredit}
+                </p>
+              )}
               {chargedNote && (
                 <p className="mt-2 text-[12px] text-text-subtle text-right">
                   {chargedNote}

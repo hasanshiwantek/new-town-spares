@@ -33,6 +33,7 @@ import {
   orderDisplayCurrencyNote,
   orderFromDetail,
   orderLine,
+  orderRemainingStoreCredit,
   orderStoreCredit,
   orderSubtotal,
   orderTotal,
@@ -358,6 +359,7 @@ const SingleOrder = () => {
     discountAmount: Number(order?.discountAmount),
   };
   const storeCredit = orderStoreCredit(order);
+  const remainingStoreCredit = orderRemainingStoreCredit(order);
   const total = orderTotal(order);
   // Amounts are shown in the order's own currency, not converted
   const currencyProps = orderCurrency(order);
@@ -420,9 +422,10 @@ const SingleOrder = () => {
             <DetailRow label="Order total">
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </DetailRow>
-            {paymentMethodName && (
+            {(order.paymentMethodDisplay || paymentMethodName) && (
               <DetailRow label="Payment method">
-                {paymentLabel(paymentMethodName)}
+                {order.paymentMethodDisplay ||
+                  paymentLabel(paymentMethodName ?? "")}
               </DetailRow>
             )}
             {displayCurrencyNote && (
@@ -733,19 +736,6 @@ const SingleOrder = () => {
           )}
           {storeCredit > 0 && (
             <div className={summaryRow}>
-              <span>Store Credit:</span>
-              <span className="float-right">
-                -
-                <ProductPrice
-                  price={storeCredit}
-                  inline={true}
-                  {...currencyProps}
-                />
-              </span>
-            </div>
-          )}
-          {storeCredit > 0 && (
-            <div className={summaryRow}>
               <span>Store credit:</span>
               <span className="float-right">
                 -
@@ -763,6 +753,11 @@ const SingleOrder = () => {
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </span>
           </div>
+          {remainingStoreCredit && (
+            <p className="py-[5px] text-[13px] leading-[19.5px] text-text-subtle">
+              Remaining store credit: {remainingStoreCredit}
+            </p>
+          )}
           {order.backorderShippingExpectationMessage && (
             <p className="py-[5px] text-[13px] leading-[19.5px] text-text-subtle">
               {order.backorderShippingExpectationMessage}

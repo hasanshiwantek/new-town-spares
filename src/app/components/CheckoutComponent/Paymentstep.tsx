@@ -86,6 +86,8 @@ interface PaymentStepProps {
     applied: boolean;
     onChange: (applied: boolean) => void;
   } | null;
+  // Why the customer's credit can't be used here; null when it can
+  storeCreditNotice: string | null;
   // Store credit pays the whole order: no payment method is needed
   coveredByStoreCredit: boolean;
 }
@@ -109,6 +111,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   checkoutSession,
   wallets,
   storeCredit,
+  storeCreditNotice,
   coveredByStoreCredit,
 }) => {
   const elements = useElements();
@@ -362,6 +365,10 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
             Apply {storeCredit.available} store credit to order
           </label>
         </div>
+      )}
+
+      {!storeCredit && storeCreditNotice && (
+        <p className="text-sm text-text-subtle">{storeCreditNotice}</p>
       )}
 
       {coveredByStoreCredit ? (

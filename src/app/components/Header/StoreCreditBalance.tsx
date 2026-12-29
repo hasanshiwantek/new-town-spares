@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 // "$20.00 USD STORE CREDIT" in the header; nothing for guests, at 0,
-// or while a currency other than the customer's is selected
+// or while a currency store credit doesn't work in is selected
 const StoreCreditBalance = ({ className }: { className?: string }) => {
   const credit = useStoreCredit();
   if (!credit) return null;
