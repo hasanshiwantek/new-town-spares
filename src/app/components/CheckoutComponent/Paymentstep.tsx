@@ -80,15 +80,12 @@ interface PaymentStepProps {
   checkoutSession: CheckoutSessionState | null;
   // What the Google Pay / Apple Pay rows pay with; null when they can't show
   wallets: (PaymentWalletProps & { stripeKey: string }) | null;
-  // The customer's store credit; null for guests and without a balance
   storeCredit: {
-    available: string; // formatted, e.g. "$20.00"
+    available: string;
     applied: boolean;
     onChange: (applied: boolean) => void;
   } | null;
-  // Why the customer's credit can't be used here; null when it can
   storeCreditNotice: string | null;
-  // Store credit pays the whole order: no payment method is needed
   coveredByStoreCredit: boolean;
 }
 
@@ -128,8 +125,6 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   useEffect(() => {
     setStripeFormReady(false);
   }, [sessionSecret]);
-  // Stripe's form is taken off the page while store credit pays everything,
-  // and loads again when it comes back
   useEffect(() => {
     if (!coveredByStoreCredit) return;
     paymentElementRef.current = null;
