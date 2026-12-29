@@ -67,6 +67,7 @@ const CheckoutForm = () => {
   const discountTotal =
     (Number(orderCustomer?.discountAmount) || 0) +
     (Number(orderCustomer?.manualDiscount) || 0);
+  const storeCredit = Number(orderCustomer?.storeCredit) || 0;
   // Each line at the price it was ordered at: the destination's price when
   // the order has `shippingDestinations`, else `products[].price`
   const cart: any = customerOrderDetail?.products
@@ -123,10 +124,11 @@ const CheckoutForm = () => {
     () =>
       orderCustomer?.amountDecimal != null && Number.isFinite(amountDecimal)
         ? amountDecimal
-        : Math.max(totalBeforeDiscount - discountTotal, 0),
+        : Math.max(totalBeforeDiscount - discountTotal - storeCredit, 0),
     [
       totalBeforeDiscount,
       discountTotal,
+      storeCredit,
       orderCustomer?.amountDecimal,
       amountDecimal,
     ],
@@ -151,6 +153,7 @@ const CheckoutForm = () => {
         discountAmount: shownOrder.discountAmount,
         manualDiscount: shownOrder.manualDiscount,
         discountTotal: shownOrder.discountAmount + shownOrder.manualDiscount,
+        storeCredit: shownOrder.storeCredit,
         currency: shownOrder.currency,
         symbol: shownOrder.symbol,
       }
@@ -163,6 +166,7 @@ const CheckoutForm = () => {
         discountAmount: Number(orderCustomer?.discountAmount),
         manualDiscount: Number(orderCustomer?.manualDiscount),
         discountTotal,
+        storeCredit,
         ...charged,
       };
   // Offline methods (cash on delivery, bank deposit, check…) charge nothing
@@ -343,6 +347,7 @@ const CheckoutForm = () => {
                 }
                 manualDiscount={summary.manualDiscount}
                 discountTotal={summary.discountTotal}
+                storeCredit={summary.storeCredit}
                 promoCode={promoCode}
                 setPromoCode={setPromoCode}
                 currency={summary.currency}

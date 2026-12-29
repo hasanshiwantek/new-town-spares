@@ -165,6 +165,7 @@ export const orderDisplayAmounts = (order: any) => {
       : shown(order?.shippingCost);
   const discountAmount = shown(order?.discountAmount);
   const manualDiscount = shown(order?.manualDiscount);
+  const storeCredit = shown(order?.storeCredit);
 
   return {
     currency,
@@ -173,8 +174,9 @@ export const orderDisplayAmounts = (order: any) => {
     shipping,
     discountAmount,
     manualDiscount,
+    storeCredit,
     // Worked back from the total, the same way orderSubtotal() does
-    subtotal: total - shipping + discountAmount + manualDiscount,
+    subtotal: total - shipping + discountAmount + manualDiscount + storeCredit,
     // A product's unit price as shown
     linePrice: (product: any) =>
       product?.displayPrice != null
@@ -516,7 +518,10 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
 
     const shipping = parseFloat(order.shippingCost);
     const tax = 0;
-    const grand = subtotal + shipping + tax;
+    const storeCredit = Number(order?.storeCredit) || 0;
+    const manualDiscount = Number(order?.manualDiscount) || 0;
+    const couponDiscount = Number(order?.discountAmount) || 0;
+    const grand = orderTotal(order);
     const { logoUrl, logoType } = useAppSelector((state: any) => state?.home);
     const dispatch = useAppDispatch();
     useEffect(() => {
@@ -905,8 +910,24 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
           <tfoot>
             {[
               { label: "Subtotal", value: subtotal },
+              ...(manualDiscount > 0
+                ? [{ label: "Discount", value: -manualDiscount }]
+                : []),
+              ...(couponDiscount > 0
+                ? [
+                    {
+                      label: order?.couponCode
+                        ? `Coupon (${order.couponCode})`
+                        : "Coupon",
+                      value: -couponDiscount,
+                    },
+                  ]
+                : []),
               { label: "Shipping", value: shipping },
               { label: "Tax", value: tax },
+              ...(storeCredit > 0
+                ? [{ label: "Store Credit", value: -storeCredit }]
+                : []),
             ].map(({ label, value }) => (
               <tr key={label}>
                 <td colSpan={3} />
@@ -920,7 +941,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   {label}
                 </td>
                 <td style={{ padding: "6px 8px", textAlign: "right" }}>
-                  {fmt(value)}
+                  {value < 0 ? `-${fmt(-value)}` : fmt(value)}
                 </td>
               </tr>
             ))}
@@ -944,7 +965,7 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                   fontSize: "14px",
                 }}
               >
-                {fmt(orderTotal(order))}
+                {fmt(grand)}
               </td>
             </tr>
           </tfoot>
