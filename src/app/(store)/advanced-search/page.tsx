@@ -83,7 +83,8 @@ export default function ProductPage() {
             </div>
             <div>
               <h1 className="text-[28px] text-text-secondary">
-                {productCount || 0} results{query && ` for ${query}`}
+                {productCount || 0} {Number(productCount) === 1 ? "result" : "results"}
+                {query && ` for ${query}`}
               </h1>
             </div>
             <div>

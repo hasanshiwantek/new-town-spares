@@ -189,7 +189,7 @@ const ProductRight = ({
 
                   if (remainingQty <= 0) {
                     errorMessage(
-                      `Cannot add more than ${maxQty} units of ${productName} to cart.`,
+                      `Cannot add more than ${maxQty} ${maxQty === 1 ? "unit" : "units"} of ${productName} to cart.`,
                     );
                     return;
                   }
