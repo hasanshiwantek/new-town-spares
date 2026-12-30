@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import ContactUs from '@/app/components/ContactUs/ContactUs'
 
 export const metadata: Metadata = {
-  title: 'Contact Us | New Town Spares',
+  title: 'Contact Us',
   description:
     'Get in touch with New Town Spares for product inquiries, customer support, sales questions, and technical assistance. Contact us via phone, email, or visit our website.',
   keywords: [

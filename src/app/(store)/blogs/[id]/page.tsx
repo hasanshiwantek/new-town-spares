@@ -21,7 +21,7 @@ export async function generateMetadata({
 
   if (!blog) {
     return {
-      title: `Blog Post Not Found | ${SITE_NAME}`,
+      title: "Blog Post Not Found",
       description: "This blog post could not be found.",
       robots: {
         index: false,
