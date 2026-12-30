@@ -2,7 +2,7 @@
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { advancedSearch } from "@/redux/slices/advanceSearchSlice";
 import { ProductFilterPayload } from "@/types/types";
-import { readSearchFilters } from "@/lib/searchUrl";
+import { readSearchFilters, type SearchFilters } from "@/lib/searchUrl";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ProductList from "./ProductList";
@@ -187,6 +187,9 @@ export default function ProductsClientWrapper({
   //     fetchData();
   // }, [filters, searchParams]);
   // Generate breadcrumb items based on page type
+  // Text, so the grid/list choice in the URL doesn't load the results again
+  const searchKey = JSON.stringify(readSearchFilters(searchParams));
+
   useEffect(() => {
     // An answer that comes back after a newer search must not replace it
     let cancelled = false;
@@ -195,7 +198,7 @@ export default function ProductsClientWrapper({
         setIsLoading(true);
         setError(null);
 
-        const search = readSearchFilters(searchParams);
+        const search: SearchFilters = JSON.parse(searchKey);
 
         const res: any = await dispatch(
           advancedSearch({
@@ -240,7 +243,7 @@ export default function ProductsClientWrapper({
     return () => {
       cancelled = true;
     };
-  }, [filters, searchParams, dispatch]);
+  }, [filters, searchKey, dispatch]);
 
   if (!isLoading && !products?.length) return <></>;
 

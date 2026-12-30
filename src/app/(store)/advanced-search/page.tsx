@@ -2,7 +2,7 @@
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchBrands } from "@/lib/api/brand";
 import { fetchCategories } from "@/lib/api/category";
-import { readSearchFilters } from "@/lib/searchUrl";
+import { readSearchFilters, searchUrl } from "@/lib/searchUrl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,7 +20,8 @@ export default function ProductPage() {
     useAppSelector((state: any) => state?.advanceSearch);
 
   const searchParams = useSearchParams();
-  const query = readSearchFilters(searchParams).q;
+  const search = readSearchFilters(searchParams);
+  const query = search.q;
   const [category, setCategory] = useState([]);
   const [brand, setBrand] = useState([]);
 
@@ -167,8 +168,9 @@ export default function ProductPage() {
                 </div>
               )}
               <div>
-                {/* A new search starts again from page 1 */}
-                <ProductsClientWrapper key={searchParams.toString()} />
+                {/* A new search starts again from page 1. The grid/list choice is
+                    in the URL too, but is not a new search. */}
+                <ProductsClientWrapper key={searchUrl(search)} />
               </div>
             </div>
           </article>

@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import ListingStockText from "../Product/ListingStockText";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ProductPrice from "../productprice/ProductPrice";
 
 interface Brand {
@@ -157,6 +158,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <ListingStockText
             product={product}
             className="text-[14px] text-text-secondary pt-[11px] mb-[10px]"
+          />
+          <CompareCheckbox
+            productId={id}
+            productName={productName}
+            className="mb-[10px]"
           />
 
           {/* Quantity + Add to Cart Row */}

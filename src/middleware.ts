@@ -47,6 +47,7 @@ const APP_ROUTES = new Set([
   "brands",
   "cart",
   "checkout",
+  "compare",
   "contact-us",
   "my-account",
   "order-success",

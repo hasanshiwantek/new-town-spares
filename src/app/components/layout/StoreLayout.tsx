@@ -1,4 +1,5 @@
 import React from "react";
+import CompareBar from "../compare/CompareBar";
 import Footer from "./Footer";
 import Header from "./Header";
 import PageTransition from "./PageTransition";
@@ -21,6 +22,7 @@ const StoreLayout = ({
     <PageTransition>{children}</PageTransition>
     {bottomBanner}
     <Footer />
+    <CompareBar />
   </>
 );
 

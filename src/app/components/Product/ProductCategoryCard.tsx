@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ProductPrice from "../productprice/ProductPrice";
 import ListingStockText from "./ListingStockText";
 interface Product extends ProductStock {
@@ -108,6 +109,11 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             {productName}
           </p>
         </Link>
+        <CompareCheckbox
+          productId={id}
+          productName={productName}
+          className="mt-2"
+        />
       </div>
 
       {/* Pricing & CTA (Right) */}
