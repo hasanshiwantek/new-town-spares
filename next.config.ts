@@ -125,11 +125,14 @@ const nextConfig: NextConfig = {
   compress: true,
   skipTrailingSlashRedirect: true,
   images: {
-    unoptimized: true,
-    formats: ["image/avif", "image/webp"],
+    unoptimized: false,
+    // WebP only: AVIF was no smaller for our product photos and slower to make
+    formats: ["image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60,
+    // How long a resized image is kept. An image replaced under the same URL
+    // can show the old one for this long.
+    minimumCacheTTL: 14400, // 4 hours
     dangerouslyAllowSVG: true,
     contentDispositionType: "inline",
 
