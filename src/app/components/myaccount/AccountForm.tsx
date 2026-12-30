@@ -174,7 +174,7 @@ const AccountForm = () => {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
+              className="absolute tap-area right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
@@ -197,7 +197,7 @@ const AccountForm = () => {
             <button
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
+              className="absolute tap-area right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
             >
               {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
@@ -225,7 +225,7 @@ const AccountForm = () => {
             <button
               type="button"
               onClick={() => setShowCurrentPassword((prev) => !prev)}
-              className="absolute right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
+              className="absolute tap-area right-3 top-[calc(28px+21px)] -translate-y-1/2 text-gray-500"
             >
               {showCurrentPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>

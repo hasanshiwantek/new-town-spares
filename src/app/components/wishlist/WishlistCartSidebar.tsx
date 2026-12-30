@@ -182,7 +182,7 @@ export default function WishlistCartSidebar() {
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-[35px] h-[24px] border-[0.667px] border-line rounded-[2px] bg-white text-center outline-none !text-[15px] text-text-secondary shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[44px] h-[44px] border-[0.667px] border-line rounded-[2px] bg-white text-center outline-none !text-[15px] text-text-secondary shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       aria-label="Quantity"
                     />
                     <span className="text-text-secondary text-[14px] leading-[21px]">
@@ -195,7 +195,7 @@ export default function WishlistCartSidebar() {
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation text-white flex items-center justify-center"
+                      className="relative tap-area shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation text-white flex items-center justify-center"
                       aria-label="Remove item"
                     >
                       <X size={11} strokeWidth={3} />

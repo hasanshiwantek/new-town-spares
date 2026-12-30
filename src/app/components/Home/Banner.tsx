@@ -107,7 +107,7 @@ const Banner = () => {
               <button
                 disabled={loginloading}
                 type="submit"
-                className="bg-confirmation text-white text-[14px] font-light h-[39px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
+                className="bg-confirmation text-white text-[14px] font-light h-[44px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
               >
                 {loginloading ? "Loading..." : "Sign in"}
               </button>
@@ -115,13 +115,13 @@ const Banner = () => {
               <div className="flex flex-row gap-5 min-[801px]:flex-col min-[801px]:items-center min-[801px]:gap-0 min-[801px]:justify-center">
                 <Link
                   href="/auth/forgot-password"
-                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline pointer-coarse:flex pointer-coarse:min-h-[44px] pointer-coarse:items-center"
                 >
                   Forgot your password?
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline pointer-coarse:flex pointer-coarse:min-h-[44px] pointer-coarse:items-center"
                 >
                   Create Account
                 </Link>

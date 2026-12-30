@@ -38,8 +38,8 @@ const ProductListCardSkeleton = () => (
         <div className="w-full border-t border-gray-200 my-2" />
         <Line lineClass="h-[21px] mb-2" barClass="h-[14px] w-16" />
         <div className="w-full flex items-center">
-          <Bar className="w-12 h-[42px] rounded-none" />
-          <Bar className="flex-1 h-[42px] rounded-none ml-px" />
+          <Bar className="w-[44px] h-[44px] rounded-none" />
+          <Bar className="flex-1 h-[44px] rounded-none ml-px" />
         </div>
       </div>
     </div>

@@ -237,7 +237,7 @@ export default function CompareProducts() {
                           type="button"
                           onClick={() => remove(product.id)}
                           aria-label={`Remove ${productName} from comparison`}
-                          className="ml-auto flex p-1"
+                          className="relative tap-area ml-auto flex p-1"
                         >
                           <X className="h-5 w-5" />
                         </button>

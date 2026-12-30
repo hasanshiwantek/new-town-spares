@@ -1518,3 +1518,35 @@ overview description */
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
 }
+
+/* Touch targets: 44px is the smallest size a finger hits reliably.
+   The root font size is 12px, so w-10 is 30px: give sizes in px. */
+
+/* Grows the clickable area of a small control to 44px without changing its
+   look. The element must be positioned (relative or absolute), with no other
+   control inside that area. */
+@utility tap-area {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* A list of links: 44px rows on touch screens, unchanged with a mouse */
+@utility tap-list {
+  @media (pointer: coarse) {
+    & > li {
+      margin-block: 0;
+    }
+    & > li > * {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+}

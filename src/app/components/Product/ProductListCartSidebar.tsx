@@ -126,7 +126,7 @@ export default function ProductListCartSidebar() {
   };
 
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
+    <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -226,7 +226,7 @@ export default function ProductListCartSidebar() {
                     />
 
                     <div className="mt-2 flex items-center gap-2">
-                      <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+                      <div className="w-[44px] h-[44px] border border-gray-300 overflow-hidden bg-white shrink-0">
                         {qtyInput(item)}
                       </div>
                       <span className="text-text-secondary">×</span>
@@ -237,7 +237,7 @@ export default function ProductListCartSidebar() {
                       <button
                         type="button"
                         onClick={() => confirmDelete(item)}
-                        className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
+                        className="relative tap-area shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
                         aria-label="Remove item"
                       >
                         <X size={14} strokeWidth={3} />
