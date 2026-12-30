@@ -128,7 +128,7 @@ const FooterBottom = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email address"
-                  className=" w-[240px] md:h-[44px] lg:w-full px-4 py-3 border border-white font-normal! text-text-secondary bg-white focus:outline-none text-sm md:text-base"
+                  className=" w-[240px] h-[44px] lg:w-full px-4 py-3 border border-white font-normal! text-text-secondary bg-white focus:outline-none text-sm md:text-base"
                 />
                 <button
                   type="submit"
@@ -169,7 +169,7 @@ const FooterBottom = () => {
                 {contactInfo.phone.display && (
                   <p className="mt-4">
                     Call us:{" "}
-                    <a href={contactInfo.phone.href}>
+                    <a href={contactInfo.phone.href} className="relative tap-area">
                       {contactInfo.phone.display}
                     </a>
                   </p>
@@ -181,7 +181,7 @@ const FooterBottom = () => {
                 <h4 className="text-[18px] font-noraml text-footer-text mb-4">
                   Pages
                 </h4>
-                <ul className="space-y-3 text-footer-text text-[14px]!">
+                <ul className="tap-list space-y-3 text-footer-text text-[14px]!">
                   {visiblePages?.map((page: any) => (
                     <li key={page.id}>
                       {page?.pageType == "2" ? (
@@ -212,7 +212,7 @@ const FooterBottom = () => {
                     Categories
                   </h4>
 
-                  <ul className="space-y-3 text-footer-text text-[14px]!">
+                  <ul className="tap-list space-y-3 text-footer-text text-[14px]!">
                     {categories.slice(0, 8).map((category) => (
                       <li key={category.id}>
                         <Link href={pathHref("/", category?.slug)}>
@@ -231,7 +231,7 @@ const FooterBottom = () => {
                     Brands
                   </h4>
 
-                  <ul className="space-y-3 text-footer-text text-[14px]!">
+                  <ul className="tap-list space-y-3 text-footer-text text-[14px]!">
                     {getBrand.data.slice(0, 7).map((item: any) => (
                       <li key={item?.brand?.id}>
                         <Link href={pathHref("/brand/", item?.brand?.slug)}>
@@ -258,7 +258,7 @@ const FooterBottom = () => {
                   Account
                 </h4>
 
-                <ul className="space-y-3 text-footer-text text-[14px]!">
+                <ul className="tap-list space-y-3 text-footer-text text-[14px]!">
                   {!auth?.isAuthenticated ? (
                     <>
                       <li>
@@ -295,7 +295,7 @@ const FooterBottom = () => {
                     href="https://www.facebook.com/NTSNewtownspares"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 bg-white rounded flex items-center justify-center"
+                    className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"
                   >
                     <svg viewBox="0 0 512 512" className="w-8 h-8">
                       <path
@@ -310,7 +310,7 @@ const FooterBottom = () => {
                     href="https://www.linkedin.com/company/newtownspares/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 bg-white rounded flex items-center justify-center"
+                    className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"
                   >
                     <svg viewBox="0 0 512 512" className="w-8 h-8">
                       <path
@@ -325,7 +325,7 @@ const FooterBottom = () => {
                     href="https://www.pinterest.com/newtownspares/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 bg-white rounded flex items-center justify-center"
+                    className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"
                   >
                     <svg viewBox="0 0 512 512" className="w-8 h-8">
                       <path

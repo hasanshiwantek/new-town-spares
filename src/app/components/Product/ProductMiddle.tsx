@@ -67,7 +67,7 @@ const ProductMiddle = ({ product }: any) => {
               <button
                 type="button"
                 onClick={() => setIsReviewModalOpen(true)}
-                className="underline font-semibold"
+                className="relative tap-area underline font-semibold"
               >
                 Write a Review
               </button>

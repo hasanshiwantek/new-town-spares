@@ -1518,3 +1518,30 @@ overview description */
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
 }
+
+
+@utility tap-area {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@utility tap-list {
+  @media (pointer: coarse) {
+    & > li {
+      margin-block: 0;
+    }
+    & > li > * {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: top;
+      min-height: 44px;
+    }
+  }
+}

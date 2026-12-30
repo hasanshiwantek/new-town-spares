@@ -37,7 +37,7 @@ export default function ProductTabs({ tabs = [], activeTab: controlledActive, on
           )}
           <button
             onClick={() => handleClick(index)}
-            className={`uppercase tracking-wide transition-colors ${activeIndex === index
+            className={`relative tap-area uppercase tracking-wide transition-colors ${activeIndex === index
               ? "text-text-secondary border-b-1 border-text-secondary "
               : "text-gray-500 hover:text-gray-700"
               }`}

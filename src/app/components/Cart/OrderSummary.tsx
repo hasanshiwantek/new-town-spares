@@ -454,7 +454,7 @@ const OrderSummary = () => {
               className={
                 showShipping
                   ? " text-[14px]  border-b hover:border-orange-500 border-gray-500 inline-block cursor-pointer italic hover:text-orange-500"
-                  : "hover:border-orange-500 hover:text-orange-500 text-[14px] border-b border-gray-500 inline-block cursor-pointer"
+                  : "hover:border-orange-500 hover:text-orange-500 relative tap-area text-[14px] border-b border-gray-500 inline-block cursor-pointer"
               }
               onClick={() => setShowShipping(!showShipping)}
             >
@@ -749,7 +749,7 @@ const OrderSummary = () => {
               type="button"
               aria-expanded={showCoupon}
               aria-controls="cartCouponForm"
-              className="text-[14px] border-b border-gray-500 inline-block cursor-pointer hover:border-confirmation hover:text-confirmation"
+              className="relative tap-area text-[14px] border-b border-gray-500 inline-block cursor-pointer hover:border-confirmation hover:text-confirmation"
               onClick={toggleCoupon}
             >
               {showCoupon ? "Cancel" : "Add Coupon"}
@@ -851,7 +851,7 @@ const OrderSummary = () => {
             type="button"
             disabled={shippingCostLoading || loadingDetectCountry || requoting}
             onClick={handleProceedToCheckout}
-            className="w-full h-[39px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+            className="w-full h-[44px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-white rounded-[4px] mt-2 transition"
           >
             Check out
           </button>

@@ -181,7 +181,7 @@ const SigninPage = () => {
                 <button
                   type="button"
                   onClick={togglePassword}
-                  className="absolute right-3 top-[40px] text-text-secondary hover:text-text-secondary"
+                  className="absolute tap-area right-3 top-[40px] text-text-secondary hover:text-text-secondary"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

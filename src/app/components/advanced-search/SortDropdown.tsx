@@ -35,7 +35,7 @@ export default function SortDropdown({ filters, setFilters }: any) {
                 onClick={() => setOpen((prev) => !prev)}
                 className={`
           appearance-none w-full
-          px-3 py-[8px] pr-9
+          px-3 py-[8px] pointer-coarse:min-h-[44px] pr-9
           text-[12px] font-normal tracking-wide text-left
           border border-border-strong bg-white cursor-pointer
           transition-all

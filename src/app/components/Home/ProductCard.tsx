@@ -176,7 +176,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 value={quantity}
                 min={minQty}
                 onChange={handleQuantityChange}
-                className="w-12 h-[42px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-[44px] h-[44px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
 
               <button
@@ -226,7 +226,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="flex-1 h-[44px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 ADD TO CART
               </button>

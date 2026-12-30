@@ -48,10 +48,10 @@ const ProductCardGridSkeleton = () => (
           barClass="h-[14px] w-16"
         />
 
-        {/* Qty input + Add to Cart: 42px row, pb-[11px] */}
+        {/* Qty input + Add to Cart: 44px row, pb-[11px] */}
         <div className="flex items-center pb-[11px]">
-          <Bar className="w-12 h-[42px] rounded-none" />
-          <Bar className="flex-1 h-[42px] rounded-none ml-px" />
+          <Bar className="w-[44px] h-[44px] rounded-none" />
+          <Bar className="flex-1 h-[44px] rounded-none ml-px" />
         </div>
       </div>
     </div>

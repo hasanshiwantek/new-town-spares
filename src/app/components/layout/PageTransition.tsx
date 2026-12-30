@@ -39,6 +39,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef } from "react";
+import { MAIN_CONTENT_ID } from "./SkipLink";
 
 export default function PageTransition({
   children,
@@ -57,7 +58,9 @@ export default function PageTransition({
     // wrapper, then in the new one), so every request on the page ran twice
     <motion.div
       key={pathname}
-      className={`grow ${
+      id={MAIN_CONTENT_ID}
+      tabIndex={-1} // so the skip link can move focus here
+      className={`grow outline-none ${
         pathname === "/" ||
         [
           "/auth",

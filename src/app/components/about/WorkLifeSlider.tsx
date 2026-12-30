@@ -128,12 +128,12 @@ const WorkLifeSlider = () => {
         </div>
 
         {/* Dot Indicators */}
-        <div className="flex items-center justify-center mt-6 gap-2">
+        <div className="flex items-center justify-center mt-6 gap-2 pointer-coarse:gap-[20px]">
           {Array.from({ length: count }).map((_, index) => (
             <button
               key={index}
               onClick={() => api?.scrollTo(index)}
-              className={`transition-all duration-300 rounded-full ${
+              className={`relative pointer-coarse:tap-area transition-all duration-300 rounded-full ${
                 index === current
                   ? "w-8 h-2 bg-white"
                   : "w-8 h-2 bg-gray-500"
