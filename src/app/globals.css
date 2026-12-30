@@ -1519,12 +1519,7 @@ overview description */
   background: var(--color-text-secondary);
 }
 
-/* Touch targets: 44px is the smallest size a finger hits reliably.
-   The root font size is 12px, so w-10 is 30px: give sizes in px. */
 
-/* Grows the clickable area of a small control to 44px without changing its
-   look. The element must be positioned (relative or absolute), with no other
-   control inside that area. */
 @utility tap-area {
   &::after {
     content: "";
