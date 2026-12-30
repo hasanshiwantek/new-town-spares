@@ -1,5 +1,6 @@
 "use client";
 import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import {
   PURCHASING_DISABLED_MESSAGE,
@@ -62,6 +63,7 @@ const ProductRight = ({
     minQty,
     maxQty,
   } = getProductInfo(product);
+  const contactInfo = useContactInfo();
   const settings = useInventorySettings();
   const stock = productPageStock(product, settings);
   // As the quantity changes: what would be backordered, or why it can't be bought
@@ -228,7 +230,7 @@ const ProductRight = ({
         ) : (
           <div className="border border-gray-300 rounded-lg w-full p-7 ">
             <Link
-              href={callForPricingTel}
+              href={callForPricingTel ?? contactInfo.phone.href}
               className="w-full block text-center py-3 bg-brand-orange hover:bg-brand-orange-deep text-white font-semibold text-[15px] transition-colors"
             >
               CALL FOR PRICE
@@ -272,7 +274,7 @@ const ProductRight = ({
             </a>
           </div>
           <p className="text-center text-text-secondary! text-[14px]! mt-4">
-            <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
+            <a href={contactInfo.phone.href}>{contactInfo.phone.display}</a>
           </p>
           <button
             type="button"

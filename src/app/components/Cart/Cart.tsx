@@ -5,6 +5,7 @@ import {
   useDraftCustomItems,
 } from "@/hooks/useDraftCustomItems";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { StatusMessage } from "@/components/common/statusMessage";
 import { cn } from "@/lib/utils";
 import { customerLogout, logout } from "@/redux/slices/authSlice";
 import { fetchCartList, setDraftAddress } from "@/redux/slices/cartsSlice";
@@ -24,7 +25,6 @@ import {
   fetchShippingRate,
 } from "@/redux/slices/shippingSlice";
 import { RootState } from "@/redux/store";
-import { errorMessage } from "@/utils/message";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -60,6 +60,7 @@ const Cart = () => {
     draftCustomItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
   const toCartRate = useCartRate();
   const [quoteLoading, setQuoteLoading] = useState(shouldLoadQuote);
+  const [quoteUnavailable, setQuoteUnavailable] = useState(false);
 
   // load-saved-quote returns the draft's shipping method without saving it on
   // the cart, so checkout would fall back to the first rate
@@ -114,14 +115,9 @@ const Cart = () => {
         if (response?.isCustomOnly === true) router.push("/checkout");
       })
       .catch((error) => {
-        // A deleted (or already ordered) draft: say so and stay here. Only
-        // "sign in first" (401/403) goes to login; that used to happen for
-        // every failure, then sign-in loaded the dead link again.
-        const status = error?.status;
-        if (status !== 401 && status !== 403) {
-          errorMessage(
-            "This quote is no longer available. Please contact us for a new one.",
-          );
+        // A deleted, wrong or already ordered draft: say so and stay here
+        if (!error?.needsSignIn) {
+          setQuoteUnavailable(true);
           window.history.replaceState(null, "", "/cart");
           return;
         }
@@ -162,6 +158,13 @@ const Cart = () => {
               : `Your Cart (${totalItems} ${totalItems === 1 ? "item" : "items"})`}
           </p>
         </div>
+
+        {quoteUnavailable && (
+          <StatusMessage
+            message="This quote is no longer available. Please contact us for a new one."
+            variant="error"
+          />
+        )}
 
         <div className="flex flex-col min-[801px]:items-end min-[1261px]:items-start min-[1261px]:flex-row w-full gap-6 min-[1261px]:gap-[21px]">
           <div

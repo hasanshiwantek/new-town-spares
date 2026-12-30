@@ -1,5 +1,4 @@
 "use client";
-import { DateTimeFormat } from "@/const/appConstants";
 import {
   apiErrorMessage,
   fetchMyReturns,
@@ -7,7 +6,7 @@ import {
   returnImageSrc,
   ReturnsPage,
 } from "@/lib/api/returns";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatStoreDate } from "@/lib/utils";
 import { pathHref } from "@/utils/href";
 import Image from "next/image";
 import Link from "next/link";
@@ -130,9 +129,9 @@ const ReturnOrder = () => {
               <div className={cellClass}>
                 <span className={labelClass}>Return Requested</span>
                 <span className={valueClass}>
-                  {formatDateTime(
+                  {formatStoreDate(
+                    ret.createdAtFormatted,
                     ret.createdAtIso || ret.createdAt,
-                    DateTimeFormat.ORDINAL_DATE,
                   )}
                 </span>
               </div>

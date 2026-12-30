@@ -3,9 +3,10 @@ import React from "react";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import { RootState } from "@/redux/store";
 import Link from "next/link";
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 const AccountInfoBar = () => {
   const auth = useAppSelector((state: RootState) => state?.auth);
+  const contactInfo = useContactInfo();
   const isLoggedIn = Boolean(auth?.isAuthenticated);
   if (!isLoggedIn) return null;
 
@@ -55,10 +56,11 @@ const AccountInfoBar = () => {
         </svg>
         <div>
           <p className={labelClass}>Need help?</p>
-          <Link href="tel:2096516864" className={linkClass}>
-            Call us:{" "}
-            <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
-          </Link>
+          {contactInfo.phone.display && (
+            <a href={contactInfo.phone.href} className={linkClass}>
+              Call us: {contactInfo.phone.display}
+            </a>
+          )}
         </div>
       </div>
 

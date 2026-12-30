@@ -3,19 +3,18 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateTimeFormat } from "@/const/appConstants";
 import { HttpStatusEnum } from "@/const/httpStatus";
-import { useAppDispatch } from "@/hooks/useReduxHooks";
-import {
-  fetchOrderRefunds,
-  fetchReturnForm,
-  OrderRefunds,
-  ReturnForm,
-} from "@/lib/api/returns";
+import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import { fetchOrderShipping } from "@/lib/api/order";
+import { fetchOrderRefunds, OrderRefunds } from "@/lib/api/returns";
 import axiosInstance from "@/lib/axiosInstance";
 import { formatAmount } from "@/lib/money";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime, formatStoreDate } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
+import { fetchAccountOrders } from "@/redux/slices/myaccountSlice";
 import { orderDetailById } from "@/redux/slices/OrderMessage";
+import { RootState } from "@/redux/store";
 import type { CartError } from "@/utils/cartError";
+import { pathHref } from "@/utils/href";
 import { errorMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
@@ -163,9 +162,20 @@ const SingleOrder = () => {
   // Shipments of this order with tracking (web/orders/order-detail)
   const [shipments, setShipments] = useState<OrderShipment[]>([]);
 
-  // GET web/returns/order/{n}: the "Return Items" button shows only when
-  // isReturnable. GET web/refunds/order/{n}: how many of each item were refunded.
-  const [returnForm, setReturnForm] = useState<ReturnForm | null>(null);
+  // This order in web/customers/my-orders: isReturnable, returnRequest and
+  // createdAtFormatted (store time) are only there, not in order-detail
+  const { order: accountOrders, error: accountOrdersError } = useAppSelector(
+    (state: RootState) => state.myaccount,
+  );
+  const accountOrder = accountOrders?.orders?.find(
+    (item: any) => String(item?.orderNumber) === String(orderNumber),
+  );
+  const returnRequest = accountOrder?.returnRequest;
+  useEffect(() => {
+    dispatch(fetchAccountOrders());
+  }, [dispatch]);
+
+  // GET web/refunds/order/{n}: how many of each item were refunded
   const [refunds, setRefunds] = useState<OrderRefunds | null>(null);
   const [returnModalOpen, setReturnModalOpen] = useState(false);
   const [returnSubmitted, setReturnSubmitted] = useState(false);
@@ -173,26 +183,12 @@ const SingleOrder = () => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [reordering, setReordering] = useState(false);
 
-  const loadReturnForm = React.useCallback(() => {
-    if (!orderNumber) return;
-    fetchReturnForm(orderNumber)
-      .then(setReturnForm)
-      .catch(() => setReturnForm(null)); // no button: the order still shows
-  }, [orderNumber]);
-
   useEffect(() => {
     if (!orderNumber) return;
     fetchOrderRefunds(orderNumber)
       .then(setRefunds)
       .catch(() => setRefunds(null));
   }, [orderNumber]);
-
-  // Returns are offered on Completed orders only: no form request otherwise
-  const orderStatus = order?.status;
-  useEffect(() => {
-    if (orderStatus === "Completed") loadReturnForm();
-    else setReturnForm(null);
-  }, [orderStatus, loadReturnForm]);
 
   // The invoices endpoint takes the order's database id, not its order number
   const handlePrint = async (orderId: number | undefined) => {
@@ -286,13 +282,14 @@ const SingleOrder = () => {
 
       try {
         setLoading(true);
-        const res = await dispatch(
-          orderDetailById({ orderId: orderNumber }),
-        ).unwrap();
+        const [res, shipping] = await Promise.all([
+          dispatch(orderDetailById({ orderId: orderNumber })).unwrap(),
+          fetchOrderShipping(orderNumber).catch(() => null),
+        ]);
 
         const detail = res?.data;
         if (detail?.orderNumber) {
-          setOrder(orderFromDetail(detail));
+          setOrder(orderFromDetail(detail, shipping));
           setPaymentInstructions(paymentInstructionsOf(detail.paymentMethod));
           setShipments(Array.isArray(detail.shipments) ? detail.shipments : []);
         } else {
@@ -375,6 +372,14 @@ const SingleOrder = () => {
   const paymentMethodName =
     order.paymentMethod?.method || order.billingInformation?.paymentMethod;
 
+  // Blank until my-orders answers, not the browser's date first
+  const orderDate =
+    accountOrder || accountOrders || accountOrdersError
+      ? formatStoreDate(
+          accountOrder?.createdAtFormatted,
+          order.createdAtIso ?? order.createdAt,
+        )
+      : "";
   const shippingAddress = order.shippingDestinations?.[0]?.address;
   const billingAddress = order.billingInformation;
   // Multi-address order: one block per shipping address, with its tracking
@@ -404,7 +409,13 @@ const SingleOrder = () => {
           A bordered white card in a horizontal flex row on desktop, stacked
           full-width below 801 (matches live .order-details-sidebar). */}
       <div className="hidden print:block">
-        <Invoice ref={invoiceRef} order={order} />
+        <Invoice
+          ref={invoiceRef}
+          order={{
+            ...order,
+            createdAtFormatted: accountOrder?.createdAtFormatted,
+          }}
+        />
       </div>
       <div className="bg-card-bg border border-line mb-[21px] w-full min-[801px]:flex min-[801px]:flex-wrap min-[801px]:pb-[21px] min-[1261px]:flex-nowrap min-[1261px]:p-[21px]">
         {/* Order Details */}
@@ -412,13 +423,7 @@ const SingleOrder = () => {
           <h6 className={blockHeading}>Order Details</h6>
           <dl className="pr-[11px] overflow-hidden">
             <DetailRow label="Order status">{order.status}</DetailRow>
-            <DetailRow label="Order date">
-              {formatDateTime(
-                order?.createdAtIso ?? order?.createdAt,
-                DateTimeFormat.ORDINAL_DATE,
-                "",
-              )}
-            </DetailRow>
+            <DetailRow label="Order date">{orderDate}</DetailRow>
             <DetailRow label="Order total">
               <ProductPrice price={total} inline={true} {...currencyProps} />
             </DetailRow>
@@ -434,6 +439,30 @@ const SingleOrder = () => {
               </p>
             )}
           </dl>
+          {returnRequest && (
+            <dl className="mt-[15px] pr-[11px] overflow-hidden">
+              <DetailRow label="Return">
+                <Link
+                  href={pathHref("/my-account/returns/", returnRequest.id)}
+                  className="underline hover:text-confirmation"
+                >
+                  #{returnRequest.id}
+                </Link>
+              </DetailRow>
+              <DetailRow label="Return status">
+                {returnRequest.status || "Pending"}
+              </DetailRow>
+              <DetailRow label="Return reason">
+                {returnRequest.reason || "-"}
+              </DetailRow>
+              <DetailRow label="Return requested">
+                {formatStoreDate(
+                  returnRequest.createdAtFormatted,
+                  returnRequest.createdAtIso ?? returnRequest.createdAt,
+                )}
+              </DetailRow>
+            </dl>
+          )}
           {paymentInstructions && (
             <div className="clear-both mt-[15px] pr-[11px]">
               <p className="m-0 mb-[5px] text-confirmation">
@@ -456,6 +485,8 @@ const SingleOrder = () => {
                 </li>
               ))}
             </ul>
+          ) : !shippingAddress ? (
+            <p className="m-0">-</p>
           ) : (
             <ul className="list-none p-0 m-0">
               <li>
@@ -770,8 +801,7 @@ const SingleOrder = () => {
           >
             Print Invoice
           </button>
-          {/* Completed orders with something left to return */}
-          {order.status === "Completed" && returnForm?.isReturnable && (
+          {accountOrder?.isReturnable && (
             <button
               className="mt-[7px] w-full bg-card-bg text-text-secondary border border-line rounded-[4px] h-[39px] text-[14px] hover:border-confirmation hover:text-confirmation"
               onClick={() => setReturnModalOpen(true)}
@@ -796,7 +826,7 @@ const SingleOrder = () => {
         orderNumber={order.orderNumber || orderNumber}
         onSuccess={() => {
           setReturnSubmitted(true);
-          loadReturnForm(); // quantities left (or the button goes)
+          dispatch(fetchAccountOrders()); // its status (and the button goes)
         }}
       />
     </div>

@@ -19,6 +19,7 @@ import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
 import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
+import useContactInfo from "@/hooks/useContactInfo";
 import { getProductInfo } from "@/utils/product";
 import { removeFromStorage } from "@/utils/storage";
 import { ChevronRight, Menu, X } from "lucide-react";
@@ -47,6 +48,7 @@ const Navbar: React.FC = () => {
   const [burgerMenuOpen, setBurgerMenuOpen] = useState(false);
 
   const cart = useAppSelector((state: RootState) => state.carts.items);
+  const contactInfo = useContactInfo();
   const totalCartItems = cart.reduce(
     (sum: number, item: any) => sum + (item?.quantity || 0),
     0,
@@ -881,10 +883,14 @@ const Navbar: React.FC = () => {
               <FaHeadphones className="h-5 w-5 sm:w-6 sm:h-6" />
               <div className="flex flex-col leading-tight">
                 <p className="text-xs sm:text-sm font-semibold">
-                  orders@newtownspares.com
+                  <a href={contactInfo.email.href}>
+                    {contactInfo.email.display}
+                  </a>
                 </p>
                 <p className="text-xs sm:text-sm font-semibold">
-                  (209) 300 1234567
+                  <a href={contactInfo.phone.href}>
+                    {contactInfo.phone.display}
+                  </a>
                 </p>
               </div>
             </div>
