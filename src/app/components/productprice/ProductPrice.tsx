@@ -7,7 +7,6 @@ const ProductPrice: React.FC<{
   symbol?: string;
   showWas?: boolean;
   inline?: boolean;
-  textColor?: string;
   className?: string;
 }> = ({
   price,
@@ -15,7 +14,6 @@ const ProductPrice: React.FC<{
   symbol,
   showWas = false,
   inline = false,
-  textColor,
   className,
 }) => {
   const formatPrice = useFormatPrice();
@@ -33,10 +31,7 @@ const ProductPrice: React.FC<{
 
   if (inline) {
     return (
-      <span
-        className={combinedClasses}
-        style={textColor ? { color: textColor } : {}}
-      >
+      <span className={combinedClasses}>
         {showWas && "Was "}
         {formattedPrice}
       </span>
@@ -44,10 +39,7 @@ const ProductPrice: React.FC<{
   }
 
   return (
-    <h2
-      className={combinedClasses}
-      style={textColor ? { color: textColor } : {}}
-    >
+    <h2 className={combinedClasses}>
       {showWas && "Was "}
       {formattedPrice}
     </h2>

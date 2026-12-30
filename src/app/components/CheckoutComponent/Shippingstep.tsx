@@ -970,7 +970,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         <span className="shrink-0 ml-1">(Optional)</span>
                       )}
                     </label>
-                    {stateList.length > 0 ? (
+                    {stateList.length > 0 && requiresState ? (
                       <Controller
                         name="state"
                         disabled={!country?.trim()}

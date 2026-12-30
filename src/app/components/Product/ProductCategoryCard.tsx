@@ -205,7 +205,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 Add to Cart
               </button>

@@ -92,8 +92,7 @@ const ProductMiddle = ({ product }: any) => {
                   <ProductPrice
                     price={price}
                     inline={true}
-                    textColor="#FF482E"
-                    className="text-[20px]!"
+                    className="text-confirmation text-[20px]!"
                   />
                 )}
               </h2>
@@ -103,8 +102,7 @@ const ProductMiddle = ({ product }: any) => {
                   <ProductPrice
                     price={savings}
                     inline={true}
-                    textColor="#CC0000"
-                    className="text-[15px]!"
+                    className="text-danger-deep text-[15px]!"
                   />
                 </p>
               )}

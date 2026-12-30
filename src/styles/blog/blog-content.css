@@ -255,11 +255,11 @@
 }
 .h6-bold {
   font-weight: 700;
-  color: #f15939;
+  color: var(--primary-color);
 }
 .h6-medium {
   font-weight: 500;
-  color: #f15939;
+  color: var(--primary-color);
 }
 .h6-medium-color {
   font-weight: 500;
@@ -267,7 +267,7 @@
 }
 .h6-regular {
   font-weight: 400;
-  color: #f15939;
+  color: var(--primary-color);
 }
 .h6-18-px-medium {
   font-weight: 500;

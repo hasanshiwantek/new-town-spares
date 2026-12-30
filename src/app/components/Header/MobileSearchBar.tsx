@@ -34,7 +34,7 @@ const MobileSearchResultItem = ({
       onClick={() => onSelect(productUrl)}
       className="
             flex items-start gap-4 p-4 border-b border-gray/50
-            hover:bg-[var(--primary-color)] hover:text-white
+            hover:bg-brand-primary hover:text-white
             transition-colors cursor-pointer
           "
     >

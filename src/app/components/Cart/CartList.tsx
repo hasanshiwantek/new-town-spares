@@ -173,7 +173,7 @@ const CartList = () => {
         setItemToDelete(item);
         setIsDialogOpen(true);
       }}
-      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-brand-orange text-white flex items-center justify-center transition"
+      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-confirmation-hover-light text-white flex items-center justify-center transition"
       aria-label="Remove item"
     >
       <X size={14} strokeWidth={3} />
@@ -446,7 +446,7 @@ const CartList = () => {
           </p>
 
           <Link href="/products">
-            <button className="h-[40px] px-4 md:px-12 rounded-md bg-confirmation-bright hover:bg-confirmation-soft transition text-white text-[14px] font-light">
+            <button className="h-[40px] px-4 md:px-12 rounded-md bg-confirmation-bright hover:bg-confirmation-hover-light transition text-white text-[14px] font-light">
               Click here to continue shopping
             </button>
           </Link>

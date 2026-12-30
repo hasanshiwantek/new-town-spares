@@ -77,7 +77,7 @@ export default function SortDropdown({ filters, setFilters }: any) {
           cursor-default transition-colors
           ${
             (filters.sortBy || "") === opt.value
-              ? "bg-[var(--primary-color)] text-white"
+              ? "bg-brand-primary text-white"
               : "text-gray-800 hover:bg-gray-100"
           }
         `}

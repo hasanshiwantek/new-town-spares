@@ -45,7 +45,7 @@ const SearchResultItem = ({
   return (
     <div
       onClick={() => onSelect(productUrl)}
-      className="flex items-center px-4 py-2.5 border-b border-gray-200 last:border-b-0 hover:bg-(--primary-color) hover:**:text-white transition-colors cursor-pointer"
+      className="flex items-center px-4 py-2.5 border-b border-gray-200 last:border-b-0 hover:bg-brand-primary hover:**:text-white transition-colors cursor-pointer"
       style={{ zIndex: 300 }}
     >
       {/* Product Info */}
@@ -67,7 +67,7 @@ const SearchResultItem = ({
           </p>
           <p className="line-clamp-2">{productName}</p>
           {hasMsrp && <p>Price:{" "}{formatPrice(msrp)}</p>}
-          <p className="text-orange-600"> {formatPrice(displayPrice)}</p>
+          <p className="text-confirmation"> {formatPrice(displayPrice)}</p>
         
         </div>
       </div>
