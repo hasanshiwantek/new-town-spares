@@ -1,10 +1,9 @@
 "use client";
-import { cn } from "@/lib/utils";
+import { cn, formatStoreDate } from "@/lib/utils";
 import {
   apiErrorMessage,
   fetchReturn,
   formatOrderAmount,
-  formatReturnDate,
   ReturnRequest,
   returnImageSrc,
 } from "@/lib/api/returns";
@@ -99,7 +98,10 @@ const ReturnDetail = () => {
         <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-[14px] gap-y-[5px] text-[14px] leading-[21px]">
           <dt className={dtClass}>Return requested</dt>
           <dd className="m-0">
-            {formatReturnDate(ret.createdAtIso, ret.createdAt)}
+            {formatStoreDate(
+              ret.createdAtFormatted,
+              ret.createdAtIso || ret.createdAt,
+            )}
           </dd>
           <dt className={dtClass}>Return reason</dt>
           <dd className="m-0 break-words">{ret.reason || "-"}</dd>

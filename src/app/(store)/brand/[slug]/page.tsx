@@ -3,6 +3,7 @@ import ProductsPageContent from "@/app/components/Product/ProductsPageContent";
 import { REGEX } from "@/const/regex";
 import { fetchBrands } from "@/lib/api/brand";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 interface Props {
   params: Promise<{ slug: string }>; // 👈 same as ProductPage
@@ -70,9 +71,7 @@ export default async function BrandPage({ params }: Props) {
   const brands = await fetchBrands();
   const brand = findBrandBySlug(brands, slug);
 
-  if (!brand) {
-    return <div className="text-center py-10">❌ brand not found</div>;
-  }
+  if (!brand) notFound();
 
   return (
     <ProductsPageContent

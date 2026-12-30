@@ -3,9 +3,10 @@
 import React from "react";
 import { Phone, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 
 export default function ReachOutSection() {
+  const contactInfo = useContactInfo();
   return (
     <div className="w-full py-16 md:px-[7%] lg:px-[5.2%] xl:px-[5.2%] 2xl:px-[5.2%] px-[7%]">
       {/* Header */}
@@ -43,10 +44,10 @@ export default function ReachOutSection() {
               <div>
                 <p className="h6-medium !text-text-faint mb-1">Call us:</p>
                 <a
-                  href={CONTACT_INFO.phone.href}
+                  href={contactInfo.phone.href}
                   className="h4-medium !text-text-dark-alt hover:text-brand-orange transition-colors"
                 >
-                  {CONTACT_INFO.phone.display}
+                  {contactInfo.phone.display}
                 </a>
               </div>
             </div>

@@ -74,6 +74,7 @@ export interface Refund {
   currencyCode: string;
   createdAt: string;
   createdAtIso?: string | null;
+  createdAtFormatted?: string | null; // store time, when sent
   items: RefundItem[];
   payments: RefundPayment[];
 }
@@ -122,6 +123,7 @@ export interface ReturnRequest {
   refunds: Refund[];
   createdAt: string;
   createdAtIso?: string | null;
+  createdAtFormatted?: string | null; // store time, when sent
   updatedAtIso?: string | null;
 }
 
@@ -235,22 +237,6 @@ export const returnImageSrc = (image: string | null | undefined) =>
   image && /^(https?:)?\/\//i.test(image)
     ? image
     : "/default-product-image.svg";
-
-/** "Dec 18, 2026" from createdAtIso, else createdAt */
-export const formatReturnDate = (
-  iso: string | null | undefined,
-  fallback?: string | null,
-) => {
-  const raw = iso || fallback?.replace(" ", "T");
-  const date = raw ? new Date(raw) : null;
-  return date && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : "-";
-};
 
 /** "Credit Card (via Stripe)", "Store credit" … for a refund's payments */
 export const refundMethodsLabel = (refund: Refund) =>

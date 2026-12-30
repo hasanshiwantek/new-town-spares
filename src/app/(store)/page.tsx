@@ -44,8 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [ogImage],
     },
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
       nocache: false,
       googleBot: {
         index: true,

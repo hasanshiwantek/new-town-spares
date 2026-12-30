@@ -7,7 +7,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { CONTACT_INFO } from "@/const/contact";
 import { errorMessage } from "@/utils/message";
 import { ENV_CONFIG } from "@/config/envConfig";
 import useContactInfo from "@/hooks/useContactInfo";

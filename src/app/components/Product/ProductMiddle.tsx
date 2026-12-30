@@ -1,5 +1,5 @@
 "use client";
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { fetchReviews, fetchStats } from "@/redux/slices/homeSlice";
 import { fetchProductReviews } from "@/redux/slices/storeFrontSlice";
@@ -29,6 +29,7 @@ const ProductMiddle = ({ product }: any) => {
     availableForSale,
     hasMsrp,
   } = getProductInfo(product);
+  const contactInfo = useContactInfo();
   const hasBothPrices = price > 0 && retailPrice > 0;
 
   useEffect(() => {
@@ -112,7 +113,7 @@ const ProductMiddle = ({ product }: any) => {
           ) : (
             <div className="flex flex-col items-start">
               <Link
-                href={callForPricingTel}
+                href={callForPricingTel ?? contactInfo.phone.href}
                 className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
                 CALL FOR PRICE
@@ -214,7 +215,7 @@ const ProductMiddle = ({ product }: any) => {
               <span className="leading-none">Customer Help</span>
             </span>
             <span className="text-[14px] font-normal leading-[21px] text-text-gray ml-[24px]">
-              <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
+              <a href={contactInfo.phone.href}>{contactInfo.phone.display}</a>
             </span>
           </div>
           {/* Secure Payment */}

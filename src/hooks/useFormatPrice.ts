@@ -8,6 +8,7 @@ import {
   formatExact,
   money,
   rateMoney,
+  roundUnitPrice,
   toMajor,
 } from "@/lib/money";
 import { RootState } from "@/redux/store";
@@ -125,7 +126,7 @@ export function useFormatPrice() {
 }
 
 // Formats a cart line (default-currency unit price × qty) the same way as the
-// order totals: the exact unit price × qty.
+// order totals: the converted unit price, rounded, × qty.
 export function useFormatLine() {
   const { toDisplayExact, baseCurrency } = useMoney();
 
@@ -135,7 +136,10 @@ export function useFormatLine() {
         amount: Number(unitBase || 0),
         currency: baseCurrency,
       };
-      return formatExact({ ...unit, amount: unit.amount * (qty || 1) });
+      return formatExact({
+        ...unit,
+        amount: roundUnitPrice(unit.amount, unit.currency) * (qty || 1),
+      });
     },
     [toDisplayExact, baseCurrency],
   );
@@ -280,8 +284,8 @@ type OrderTotalsInput = {
 };
 
 // Builds the order summary in one currency, the way the backend does
-// (order-calculate): every amount converted at full precision, then the
-// total rounded once to the minor unit.
+// (order-calculate): unit prices rounded once converted, the other amounts at
+// full precision, then the total rounded once to the minor unit.
 const buildTotals = (
   input: OrderTotalsInput,
   currency: string,
@@ -291,10 +295,12 @@ const buildTotals = (
 ): OrderTotals | null => {
   const lines: number[] = [];
   for (const item of input.cart) {
-    // The exact unit price × qty — matches the line shown
+    // Matches the line shown (useFormatLine)
     const unitPrice = conv(Number(item.price) || 0, base);
     if (unitPrice === null) return null;
-    lines.push(unitPrice * (Number(item.quantity) || 1));
+    lines.push(
+      roundUnitPrice(unitPrice, currency) * (Number(item.quantity) || 1),
+    );
   }
   const manual = conv(input.manualDiscountUsd, base);
   const coupon = conv(input.couponDiscountUsd, base);

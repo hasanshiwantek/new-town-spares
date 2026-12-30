@@ -6,6 +6,9 @@ export enum StockLevelDisplay {
   DONT_SHOW = "Don’t show stock levels",
 }
 
+/** The live store's domains: the only ones search engines may index */
+export const LIVE_HOSTS = ["newtownspares.com", "www.newtownspares.com"];
+
 export enum DateTimeFormat {
   /** Example: 1st Jan 2024 @ 2:30 PM */
   ORDINAL_DATE_TIME = "Do MMM YYYY [@] h:mm A",
