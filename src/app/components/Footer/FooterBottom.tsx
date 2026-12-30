@@ -91,7 +91,7 @@ const FooterBottom = () => {
   return (
     <React.Fragment>
       <div className="w-full">
-        <footer className="bg-text-secondary text-white w-full mx-auto">
+        <div className="bg-text-secondary text-white w-full mx-auto">
           {/* 🔹 Newsletter Section */}
           <section className="bg-surface-charcoal flex justify-center items-center h-auto min-h-[7.91rem]">
             <div
@@ -346,7 +346,7 @@ const FooterBottom = () => {
               &copy; {new Date().getFullYear()} New Town Spares Inc.
             </p>
           </div>
-        </footer>
+        </div>
         <ConfirmationModal
           open={showLogoutModal}
           onOpenChange={setShowLogoutModal}

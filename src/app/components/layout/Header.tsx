@@ -4,11 +4,11 @@ import Navbar from "../Header/Navbar";
 import LinkHeader from "../Header/LinkHeader";
 const Header = () => {
   return (
-    <div>
+    <header>
       {/* <TopHeader /> */}
       <Navbar />
       <LinkHeader/>
-    </div>
+    </header>
   );
 };
 

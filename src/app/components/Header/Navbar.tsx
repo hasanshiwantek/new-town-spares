@@ -272,7 +272,7 @@ const Navbar: React.FC = () => {
     };
   }, [burgerMenuOpen]);
   return (
-    <header className="text-white z-50 border-b-2 border-brand-primary">
+    <div className="text-white z-50 border-b-2 border-brand-primary">
       <nav className="relative w-full max-w-[1684px] mx-auto">
         <div
           className="
@@ -906,7 +906,7 @@ const Navbar: React.FC = () => {
         description="Are you sure you want to logout?"
         onConfirm={handleConfirmLogout}
       />
-    </header>
+    </div>
   );
 };
 
