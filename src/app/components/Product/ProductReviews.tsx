@@ -22,7 +22,9 @@ const ProductReviews = () => {
   return (
     <React.Fragment>
       <div className="flex  items-center   text-text-primary justify-between mb-5">
-        <h3 className="text-[20px] font-medium ">{reviewCount || 0} Reviews</h3>
+        <h3 className="text-[20px] font-medium ">
+          {reviewCount} {reviewCount === 1 ? "Review" : "Reviews"}
+        </h3>
       </div>
 
       <div>
