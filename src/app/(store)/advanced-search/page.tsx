@@ -2,8 +2,9 @@
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchBrands } from "@/lib/api/brand";
 import { fetchCategories } from "@/lib/api/category";
-import { getFromStorage } from "@/utils/storage";
+import { readSearchFilters } from "@/lib/searchUrl";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdvancedSearchForm from "@/app/components/advanced-search/AdvancedSearchForm";
 import BrandsSection from "@/app/components/advanced-search/BrandsSection";
@@ -18,17 +19,10 @@ export default function ProductPage() {
   const { loading, pagination, categories, brands, productCount } =
     useAppSelector((state: any) => state?.advanceSearch);
 
-  const [query, setQuery] = useState("");
+  const searchParams = useSearchParams();
+  const query = readSearchFilters(searchParams).q;
   const [category, setCategory] = useState([]);
   const [brand, setBrand] = useState([]);
-
-  useEffect(() => {
-    const stored = getFromStorage("advancedSearchFilters");
-    if (stored) {
-      const parsed = stored;
-      setQuery(parsed.q || "");
-    }
-  }, []);
 
   useEffect(() => {
     const loadData = async () => {
@@ -88,7 +82,7 @@ export default function ProductPage() {
             </div>
             <div>
               <h1 className="text-[28px] text-text-secondary">
-                {productCount || 0} results for {query}
+                {productCount || 0} results{query && ` for ${query}`}
               </h1>
             </div>
             <div>
@@ -111,7 +105,8 @@ export default function ProductPage() {
               />
             </div>
             
-            {productCount === 0 && (
+            {/* Only once a search has answered, not while it loads */}
+            {hasSearched && !loading && productCount === 0 && (
               <div className="w-full border-t border-gray-200">
                 <div className="px-1 py-5">
                   <p className="text-[14px] leading-6 text-text-secondary">
@@ -172,7 +167,8 @@ export default function ProductPage() {
                 </div>
               )}
               <div>
-                <ProductsClientWrapper />
+                {/* A new search starts again from page 1 */}
+                <ProductsClientWrapper key={searchParams.toString()} />
               </div>
             </div>
           </article>

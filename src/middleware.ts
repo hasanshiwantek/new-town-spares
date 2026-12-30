@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRedirectTarget } from "@/lib/api/redirect";
+import { SEARCH_PATH } from "@/lib/searchUrl";
 import { fetchAllowPurchasing } from "@/lib/api/storeSetting";
 import { ENV_CONFIG } from "@/config/envConfig";
 
@@ -66,6 +67,9 @@ const STATIC_FILES = new Set<string>([
   "/robots.txt",
 ]);
 
+// BigCommerce's search URLs (?search_query=…) → the search results page
+const OLD_SEARCH_PATHS = new Set(["/search", "/search.php"]);
+
 const shouldCheckRedirect = (request: NextRequest) => {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
   // Client-side navigations / RSC fetches are handled by the full request below
@@ -103,7 +107,13 @@ export async function middleware(request: NextRequest) {
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
   if (shouldCheckRedirect(request)) {
-    const target = await getRedirectTarget(request.nextUrl.pathname);
+    const { pathname } = request.nextUrl;
+    // A redirect set in admin wins
+    const target =
+      (await getRedirectTarget(pathname)) ??
+      (OLD_SEARCH_PATHS.has(pathname.replace(/\/+$/, "").toLowerCase())
+        ? SEARCH_PATH
+        : null);
     if (target) {
       // Not request.url: under `next start` Next builds it from the server's
       // own hostname + port (https://localhost:3002/...), not the Host header.

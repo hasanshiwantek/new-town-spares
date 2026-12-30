@@ -3,10 +3,10 @@ import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { globalSearch } from "@/redux/slices/homeSlice";
 import { getProductInfo, ProductInfoSource } from "@/utils/product";
-import { setInStorage } from "@/utils/storage";
+import { searchUrl } from "@/lib/searchUrl";
 import { X } from "lucide-react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FaSearch } from "react-icons/fa";
 
@@ -93,7 +93,6 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
   const abortRef = useRef<AbortController | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
   const debouncedQuery = useDebounce(query, 300);
 
   // Auto-fetch search results after debounce delay with cache check
@@ -171,14 +170,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
     const q = query.trim();
     if (!q) return;
 
-    setInStorage("advancedSearchFilters", { q });
-    window.dispatchEvent(new Event("searchFiltersUpdated"));
-
-    if (pathname === "/advanced-search") {
-      window.location.reload();
-    } else {
-      router.push("/advanced-search");
-    }
+    handleSelect(searchUrl({ q }));
   };
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -186,7 +178,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       handleAdvancedSearch();
     }
   };
-  // Navigate to selected category
+  // Close the dropdown (and the mobile menu) and open a page
   const handleSelect = (url: string) => {
     setQuery("");
     setShowDropdown(false);

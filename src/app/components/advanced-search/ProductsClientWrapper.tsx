@@ -2,7 +2,7 @@
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { advancedSearch } from "@/redux/slices/advanceSearchSlice";
 import { ProductFilterPayload } from "@/types/types";
-import { getFromStorage } from "@/utils/storage";
+import { readSearchFilters } from "@/lib/searchUrl";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ProductList from "./ProductList";
@@ -23,7 +23,6 @@ export default function ProductsClientWrapper({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
-  const query = searchParams.get("q");
 
   // Detect if we're on brand or category page
   const isBrandPage = pathname?.startsWith("/brand/");
@@ -189,38 +188,34 @@ export default function ProductsClientWrapper({
   // }, [filters, searchParams]);
   // Generate breadcrumb items based on page type
   useEffect(() => {
+    // An answer that comes back after a newer search must not replace it
+    let cancelled = false;
     const fetchData = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
-        const stored = getFromStorage("advancedSearchFilters");
-        const parsed = stored ? stored : {};
-
-        const q = parsed.q || "";
-        const categoriesIds = parsed.categories || "";
-        const brandId = parsed.brands || "";
-        const priceFrom = parsed.price_from || "";
-        const priceTo = parsed.price_to || "";
-        const featured = parsed.featured || "";
-        const freeShipping = parsed.free_shipping || "";
-        const searchSubcategories = parsed.search_subcategories ?? "";
+        const search = readSearchFilters(searchParams);
 
         const res: any = await dispatch(
           advancedSearch({
-            q,
+            q: search.q,
             perPage: filters.pageSize,
             page: filters.page,
             sortBy: filters.sortBy,
-            categoriesIds,
-            brandId,
-            priceFrom,
-            priceTo,
-            featured,
-            freeShipping,
-            searchSubcategories,
+            categoriesIds: search.categories,
+            brandId: search.brands,
+            priceFrom: search.price_from,
+            priceTo: search.price_to,
+            featured: search.featured,
+            freeShipping: search.free_shipping,
+            // Means something only with categories picked
+            searchSubcategories: search.categories
+              ? String(search.search_subcategories)
+              : "",
           }),
         );
+        if (cancelled) return;
 
         const payloadRes = res?.payload?.data;
         setProducts(
@@ -235,14 +230,17 @@ export default function ProductsClientWrapper({
         };
         setPagination(pagination || null);
       } catch (err: any) {
-        setError("Failed to load products");
+        if (!cancelled) setError("Failed to load products");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchData();
-  }, [filters]);
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, searchParams, dispatch]);
 
   if (!isLoading && !products?.length) return <></>;
 

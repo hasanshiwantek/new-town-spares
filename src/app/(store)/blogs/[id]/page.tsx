@@ -229,7 +229,7 @@ export default async function BlogPostPage({
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${BASE_URL}/search?q={search_term_string}`,
+        urlTemplate: `${BASE_URL}/advanced-search?search_query={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
