@@ -100,7 +100,7 @@ export default function SortingBar({
             aria-label="Grid view"
             className={`transition-colors ${
               view === "grid"
-                ? "text-[var(--primary-color)]"
+                ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"
             }`}
           >
@@ -111,7 +111,7 @@ export default function SortingBar({
             aria-label="List view"
             className={`transition-colors ${
               view === "list"
-                ? "text-[var(--primary-color)]"
+                ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"
             }`}
           >

@@ -45,7 +45,7 @@ export async function generateMetadata({
 
   const product = await fetchProductBySlugAndUrl(pathname);
   const webPages = await fetchWebPages(pathname);
-  const title = `${formattedCategory} | NewTown Spares`;
+  const title = `${formattedCategory} | New Town Spares`;
   const description = `Browse our collection of ${formattedCategory}. Genuine components, affordable prices, and fast shipping.`;
   if (!product && !webPages && !category) {
     notFound();
@@ -79,7 +79,7 @@ export async function generateMetadata({
     };
   } else if (category) {
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: {
         canonical: url,

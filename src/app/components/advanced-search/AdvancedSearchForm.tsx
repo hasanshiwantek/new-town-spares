@@ -5,11 +5,7 @@ import { useState, useEffect } from "react";
 import CategoryTree from "./CategoryTree";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import {
-  getFromStorage,
-  removeFromStorage,
-  setInStorage,
-} from "@/utils/storage";
+import { readSearchFilters, searchUrl } from "@/lib/searchUrl";
 interface AdvancedSearchFormProps {
   initialKeyword?: string;
   onSearch?: (filters: any) => void;
@@ -46,7 +42,7 @@ export default function AdvancedSearchForm({
   };
 
   const handleSearch = () => {
-    if (!keyword) return;
+    if (!keyword.trim()) return;
 
     const catIds = Array.from(selectedCategories);
 
@@ -61,36 +57,34 @@ export default function AdvancedSearchForm({
       search_subcategories: autoSearchSub,
     };
 
-    setInStorage("advancedSearchFilters", searchFilters);
-    router.push(`/advanced-search`);
-    window.location.reload();
+    router.push(searchUrl(searchFilters));
     onSearch?.(searchFilters);
   };
+  // Fills the form from a search URL's parameters
+  const fillForm = (params: { get: (name: string) => string | null }) => {
+    const filters = readSearchFilters(params);
+    // The category tree keeps its ids as numbers
+    const categoryIds: any = new Set(
+      filters.categories.split(",").filter(Boolean).map(Number),
+    );
+    setKeyword(filters.q);
+    setSelectedCategories(categoryIds);
+    setSelectedBrand(filters.brands);
+    setPriceFrom(filters.price_from);
+    setPriceTo(filters.price_to);
+    setFeatured(filters.featured);
+    setFreeShipping(filters.free_shipping);
+    setAutoSearchSub(filters.search_subcategories);
+  };
+
   const handleReset = () => {
-    if (!keyword) return;
-    removeFromStorage("advancedSearchFilters");
-    window.location.reload();
+    fillForm(new URLSearchParams());
+    router.push(searchUrl({}));
   };
 
   useEffect(() => {
-    const stored = getFromStorage("advancedSearchFilters");
-    if (!stored) return;
-
-    const parsed = stored;
-
-    setKeyword(parsed.q || "");
-    const cats = parsed.categories;
-    const catsSet: any = cats
-      ? new Set(cats.split(",").map(Number))
-      : new Set<number>();
-    setSelectedCategories(catsSet);
-    setSelectedBrand(parsed.brands || "");
-    setPriceFrom(parsed.price_from || "");
-    setPriceTo(parsed.price_to || "");
-    setFeatured(parsed.featured || "");
-    setFreeShipping(parsed.free_shipping || "");
-    setAutoSearchSub(parsed.search_subcategories !== false);
-  }, []);
+    fillForm(searchParams);
+  }, [searchParams]);
   return (
     <div className="py-6">
       <h3 className="text-[15px] text-text-primary mb-4">Advanced Search</h3>

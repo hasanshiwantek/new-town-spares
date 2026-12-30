@@ -94,8 +94,7 @@ const ProductRight = ({
                 <ProductPrice
                   price={price}
                   inline
-                  textColor="#FF482E"
-                  className="!text-[20px] !font-normal"
+                  className="text-confirmation !text-[20px] !font-normal"
                 />
               )}
             </div>

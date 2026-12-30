@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ENV_CONFIG } from "@/config/envConfig";
 
 export const metadata: Metadata = {
-  title: "404 - Page Not Found | New Town Spares",
+  title: { absolute: "404 - Page Not Found | New Town Spares" },
   description:
     "The page you're looking for doesn't exist. Return to New Town Spares homepage or browse our electronics, connectors, cables, and computer accessories.",
   robots: {

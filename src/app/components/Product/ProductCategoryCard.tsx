@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ProductPrice from "../productprice/ProductPrice";
 import ListingStockText from "./ListingStockText";
 interface Product extends ProductStock {
@@ -110,6 +111,11 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             {productName}
           </p>
         </Link>
+        <CompareCheckbox
+          productId={id}
+          productName={productName}
+          className="mt-2"
+        />
       </div>
 
       {/* Pricing & CTA (Right) */}
@@ -207,7 +213,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 Add to Cart
               </button>

@@ -142,7 +142,7 @@ const JourneyTimeline = () => {
             Journey Of Excellence
           </h1>
           <p className="h1-lg !text-white">
-            Shaping <span className="text-brand-orange">The Future</span> Of
+            Shaping <span className="text-brand-orange-on-dark">The Future</span> Of
             Customer Success
           </p>
         </div>
@@ -182,7 +182,7 @@ const JourneyTimeline = () => {
               <div className="lg:hidden">
                 {/* Content */}
                 <div className="w-full">
-                  <div className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange' : 'border-border-dark'} rounded-lg p-6 sm:p-8 mb-4`}>
+                  <div className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange-on-dark' : 'border-border-dark'} rounded-lg p-6 sm:p-8 mb-4`}>
                     <h3 className="h2-medium !text-white mb-4">
                       {milestone.title}
                     </h3>
@@ -217,7 +217,7 @@ const JourneyTimeline = () => {
                         ref={(el) => {
                           if (el) cardRefs.current[index] = el;
                         }}
-                        className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange' : 'border-border-dark'} rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10`}
+                        className={`bg-surface-dark border-3 ${index === 0 ? 'border-brand-orange-on-dark' : 'border-border-dark'} rounded-lg p-8 lg:w-[85.4%] xl:w-[85.4%] 2xl:w-[85.4%] h-[400px] relative z-10`}
                       >
                         <h3 className="h2-medium !text-white mb-4 w-full lg:max-w-[80%] xl:max-w-[80%] 2xl:max-w-2xl">
                           {milestone.title}

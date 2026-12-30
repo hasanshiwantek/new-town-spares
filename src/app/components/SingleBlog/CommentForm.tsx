@@ -69,7 +69,7 @@ const CommentForm = () => {
         <div className="w-full flex 2xl:justify-start xl:justify-start  justify-center ">
           <button
             type="submit"
-            className="bg-brand-orange text-white text-base font-medium py-[16.5px] w-[18.39%] min-w-[200px] rounded-full hover:bg-white hover:text-[var(--primary-color)] border hover:border-[var(--primary-color)] transition-colors 2xl:text-[22px]   xl:text-[16.5px] "
+            className="bg-brand-orange text-white text-base font-medium py-[16.5px] w-[18.39%] min-w-[200px] rounded-full hover:bg-white hover:text-brand-primary border hover:border-brand-primary transition-colors 2xl:text-[22px]   xl:text-[16.5px] "
           >
             Post comment
           </button>

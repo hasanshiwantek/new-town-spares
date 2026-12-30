@@ -90,7 +90,7 @@ const Banner = () => {
             </label>
             <input
               type="email"
-              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-(--primary-color)"
+              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("email", { required: "Email is required" })}
             />
 
@@ -99,7 +99,7 @@ const Banner = () => {
             </label>
             <input
               type="password"
-              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-(--primary-color)"
+              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("password", { required: "Password is required" })}
             />
 

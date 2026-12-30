@@ -10,7 +10,7 @@ import ProductServicesSection from "@/app/components/about/ProductServicesSectio
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us | New Town Spares",
+  title: "About Us",
   description:
     "Learn more about New Town Spares, our mission, values, and commitment to providing quality IT hardware and excellent customer service. Discover our story and how we serve our clients.",
   keywords: [

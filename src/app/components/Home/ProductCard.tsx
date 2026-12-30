@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import ListingStockText from "../Product/ListingStockText";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ProductPrice from "../productprice/ProductPrice";
 
 interface Brand {
@@ -127,8 +128,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                     <ProductPrice
                       price={price}
                       inline={true}
-                      className="text-[20px]!"
-                      textColor="#FF482E"
+                      className="text-confirmation text-[20px]!"
                     />
                   </span>
                 </>
@@ -137,8 +137,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   <ProductPrice
                     price={price}
                     inline={true}
-                    className="text-[20px]!"
-                    textColor="#FF482E"
+                    className="text-confirmation text-[20px]!"
                   />
                 </span>
               )}
@@ -161,6 +160,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <ListingStockText
             product={product}
             className="text-[14px] text-text-secondary pt-[11px] mb-[10px]"
+          />
+          <CompareCheckbox
+            productId={id}
+            productName={productName}
+            className="mb-[10px]"
           />
 
           {/* Quantity + Add to Cart Row */}
@@ -222,7 +226,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 ADD TO CART
               </button>

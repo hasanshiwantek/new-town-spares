@@ -274,7 +274,7 @@ const AddressForm = () => {
         <div className="flex justify-end items-center gap-[11px] mt-[4px]">
           <button
             type="submit"
-            className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light hover:bg-danger transition-colors"
+            className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light hover:bg-confirmation-hover-light transition-colors"
           >
             {loading ? "Saving..." : "Save Address"}
           </button>

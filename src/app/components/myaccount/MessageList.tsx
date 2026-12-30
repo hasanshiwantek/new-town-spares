@@ -65,12 +65,11 @@ const MessageList = () => {
       : "left-[-40px] md:left-[21px] bottom-[10px] min-[801px]:bottom-auto min-[801px]:-left-[55px] min-[801px]:top-1/2 min-[801px]:-translate-y-1/2"
   }`}
             >
-              {/* live sprite #icon-user (Font Awesome fa-user, solid), 20px, #ff482e */}
+              {/* live sprite #icon-user (Font Awesome fa-user, solid), 20px */}
               {isCustomer ? (
                 <svg
                   viewBox="0 0 448 512"
-                  className="h-[20px] w-[20px]"
-                  fill="#ff482e"
+                  className="h-[20px] w-[20px] fill-confirmation"
                   aria-hidden="true"
                 >
                   <path d="M224 256a128 128 0 1 0 0-256 128 128 0 0 0 0 256zm89.6 32h-16.7a174.3 174.3 0 0 1-145.8 0h-16.7A134.4 134.4 0 0 0 0 422.4V464a48 48 0 0 0 48 48h352a48 48 0 0 0 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z" />

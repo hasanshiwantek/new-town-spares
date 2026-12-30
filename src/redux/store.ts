@@ -6,6 +6,7 @@ import advanceSearchReducer from "./slices/advanceSearchSlice";
 import authReducer from "./slices/authSlice";
 import cartQuoteReducer from "./slices/cartQuoteSlice";
 import cartsSliceReducer from "./slices/cartsSlice";
+import compareReducer from "./slices/compareSlice";
 import configReducer from "./slices/configSlice";
 import contactReducer from "./slices/contactSlice";
 import couponReducer from "./slices/couponSlice";
@@ -47,6 +48,12 @@ const orderPersistConfig = {
   storage,
 };
 
+// Products ticked for comparison
+const comparePersistConfig = {
+  key: "compare",
+  storage,
+};
+
 // ✅ only order persist hoga
 const couponPersistConfig = {
   key: "coupon",
@@ -75,6 +82,7 @@ const rootReducer = combineReducers({
   config: configReducer,
   recent: persistReducer(recentPersistConfig, recentReducer),
   order: persistReducer(orderPersistConfig, orderReducer),
+  compare: persistReducer(comparePersistConfig, compareReducer),
   coupon: couponReducer,
   storeCredit: storeCreditReducer,
   storeFront: storeFrontReducer,
