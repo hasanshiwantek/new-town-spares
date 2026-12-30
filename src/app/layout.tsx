@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LayoutWrapper from "./components/layout/LayoutWrapper";
+import SkipLink from "./components/layout/SkipLink";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import "../styles/blog/api-content.css";
@@ -69,6 +70,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.className} antialiased`}>
+        <SkipLink />
         <LayoutWrapper>{children}</LayoutWrapper>
       </body>
     </html>

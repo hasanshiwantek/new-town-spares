@@ -1,4 +1,5 @@
 import StoreLogo from "@/app/components/Header/StoreLogo";
+import { MAIN_CONTENT_ID } from "@/app/components/layout/SkipLink";
 import { Toaster } from "@/components/ui/sonner";
 
 // /checkout and everything under it: only the logo, no store header, footer
@@ -18,7 +19,13 @@ export default function CheckoutLayout({
         </div>
       </header>
       {/* The checkout pages drop their own side padding from lg up */}
-      <main className="grow w-full pt-3 pb-10 lg:px-6">{children}</main>
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1} // so the skip link can move focus here
+        className="grow w-full pt-3 pb-10 outline-none lg:px-6"
+      >
+        {children}
+      </main>
       <Toaster position="top-center" />
     </>
   );
