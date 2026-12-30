@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { couponLabelText } from "@/hooks/useCouponLabel";
 import Image from "next/image";
 import React, { useState } from "react";
@@ -103,7 +105,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
               <div className="w-20 h-20 shrink-0">
                 <Image
                   src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
-                  alt={item.name}
+                  alt={imageAltOf(item.image?.[0], item.name)}
                   width={80}
                   height={80}
                   className="w-full h-full object-contain rounded"
@@ -115,6 +117,7 @@ const OrderInformationSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] font-normal line-clamp-2 mb-1 text-text-primary roboto-font">
                   {item.quantity} x {item.name}
                 </p>
+                <LineDetails item={item} />
                 {backorderDetails && <OrderStockLines product={item} colored />}
 
                 <p className="text-base font-semibold text-gray-900">

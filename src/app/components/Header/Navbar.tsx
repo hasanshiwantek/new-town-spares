@@ -1,4 +1,5 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
@@ -475,7 +476,7 @@ const Navbar: React.FC = () => {
                     {cart.length > 0 && (
                       <div className="relative max-h-[420px] overflow-y-auto overflow-x-hidden">
                         {cart.map((item) => {
-                          const { productName, sku, imageSrc, price } =
+                          const { productName, sku, imageSrc, imageAlt, price } =
                             getProductInfo(item);
 
                           return (
@@ -486,7 +487,7 @@ const Navbar: React.FC = () => {
                               <div className="shrink-0">
                                 <Image
                                   src={imageSrc}
-                                  alt={productName}
+                                  alt={imageAlt}
                                   width={56}
                                   height={56}
                                   className="object-contain w-18 h-18"
@@ -501,6 +502,7 @@ const Navbar: React.FC = () => {
                                 <p className="text-text-secondary text-[14px] mt-1 truncate">
                                   {sku}
                                 </p>
+                                <LineDetails item={item} />
                                 <StockPositionLines
                                   stockPosition={item.stockPosition}
                                   quantity={item.quantity}

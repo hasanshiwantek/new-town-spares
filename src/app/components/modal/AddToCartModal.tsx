@@ -46,8 +46,15 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
   const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
   // Subtotal = sum of the unit prices shown × qty (same as cart/checkout)
   const { display: cartTotals } = useOrderTotals({ cart, shippingRates: [] });
-  const productQtyInCart =
-    cart.find((item) => item.id === product.id)?.quantity ?? 0;
+  // A product with choices can have several lines: one price only for one line
+  const cartLines = cart.filter(
+    (item) => (item.catalogProductId ?? item.id) === product.id,
+  );
+  const cartLine = cartLines.length === 1 ? cartLines[0] : undefined;
+  const productQtyInCart = cartLines.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -86,7 +93,11 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
               )}
               <p className="text-[14px] text-text-secondary flex items-center gap-1">
                 {productQtyInCart} ×{" "}
-                <ProductPrice price={product.price} inline />
+                <ProductPrice
+                  // A bulk tier can lower it once the item is in the cart
+                  price={cartLine ? Number(cartLine.price) : product.price}
+                  inline
+                />
               </p>
             </div>
           </div>

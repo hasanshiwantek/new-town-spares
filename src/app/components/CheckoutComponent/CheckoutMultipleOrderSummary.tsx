@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import Image from "next/image";
 import Link from "next/link";
@@ -97,6 +99,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
       price: number;
       quantity: number;
       image: any[];
+      line?: any;
       destLabel: string;
       isAllocated: boolean;
     }[] = [];
@@ -130,6 +133,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           price: Number(cartItem.price),
           quantity: qty,
           image: cartItem.image || [],
+          line: cartItem,
           destLabel,
           isAllocated: true,
         });
@@ -143,6 +147,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           price: Number(cartItem.price),
           quantity: unallocated,
           image: cartItem.image || [],
+          line: cartItem,
           destLabel: "",
           isAllocated: false,
         });
@@ -160,6 +165,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
         price: Number(item.price),
         quantity: item.quantity || 1,
         image: item.image || [],
+        line: item,
         destLabel: "",
         isAllocated: true,
       }));
@@ -213,16 +219,19 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                       src={
                         item.image?.[0]?.path || "/checkouticon/orderimg.png"
                       }
-                      alt={item.name}
+                      alt={imageAltOf(item.image?.[0], item.name)}
                       width={60}
                       height={60}
                       className="size-[60px] object-contain"
                     />
                   </div>
                   <div className="flex-1 flex min-w-0 gap-4">
-                    <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
-                      {item.quantity} x {item.name}
-                    </p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] leading-[19.5px] text-text-secondary">
+                        {item.quantity} x {item.name}
+                      </p>
+                      <LineDetails item={item.line} />
+                    </div>
                     <p className="text-[13px] text-text-secondary whitespace-nowrap">
                       {formatLine(item.price, item.quantity)}
                     </p>

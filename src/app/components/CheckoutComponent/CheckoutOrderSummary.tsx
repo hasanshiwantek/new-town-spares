@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { useCouponLabel } from "@/hooks/useCouponLabel";
 import {
   useDraftCustomItems,
@@ -151,7 +153,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             <div className="relative w-[60px] shrink-0">
               <Image
                 src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
-                alt={item.name}
+                alt={imageAltOf(item.image?.[0], item.name)}
                 width={60}
                 height={60}
                 className="size-[60px] object-contain"
@@ -162,6 +164,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] leading-[19.5px] text-text-secondary">
                   {item.quantity} x {item.name}
                 </p>
+                <LineDetails item={item} />
                 <StockPositionLines
                   stockPosition={positionOf(item)}
                   quantity={item.quantity}

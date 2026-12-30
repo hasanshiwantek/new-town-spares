@@ -38,19 +38,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .replace(REGEX?.HYPHEN, " ")
       .replace(REGEX?.WORDSTART, (char) => char.toUpperCase());
 
-  const title = `${formattedBrand} | NewTown Spares`;
+  const title = `${formattedBrand} | New Town Spares`;
   const description = `Browse our collection of ${formattedBrand}. Genuine components, affordable prices, and fast shipping.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
-      canonical: `https://newtownspares.com/brand/${slug}`,
+      canonical: `/brand/${slug}`,
     },
     openGraph: {
       title,
       description,
-      url: `https://newtownspares.com/brand/${slug}`,
+      url: `/brand/${slug}`,
       siteName: "NewTown Spares",
       images: [
         {

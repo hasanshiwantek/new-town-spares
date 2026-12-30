@@ -5,6 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -501,7 +503,7 @@ const AllocateModal: React.FC<{
                   {img ? (
                     <img
                       src={img}
-                      alt={item.name}
+                      alt={imageAltOf(item.image?.[0], item.name)}
                       className="w-[47px] h-[39px] object-contain flex-shrink-0"
                     />
                   ) : (
@@ -509,6 +511,7 @@ const AllocateModal: React.FC<{
                   )}
                   <span className="text-[13px] leading-[19.5px] font-medium text-slate">
                     {item.name}
+                    <LineDetails item={item} />
                   </span>
                 </div>
                 <div className="p-[13px] text-right text-[13px] text-text-secondary">

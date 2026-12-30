@@ -1,5 +1,6 @@
 "use client";
 
+import LineDetails from "@/app/components/Cart/LineDetails";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
@@ -196,7 +197,7 @@ export default function ProductListCartSidebar() {
         {cart.length > 0 && (
           <div className=" relative max-h-[420px] overflow-y-auto">
             {cart.map((item) => {
-              const { productName, sku, imageSrc, price } =
+              const { productName, sku, imageSrc, imageAlt, price } =
                 getProductInfo(item);
               return (
                 <div
@@ -206,7 +207,7 @@ export default function ProductListCartSidebar() {
                   <div className="shrink-0">
                     <Image
                       src={imageSrc}
-                      alt={productName}
+                      alt={imageAlt}
                       width={56}
                       height={56}
                       className="object-contain w-18 h-18"
@@ -220,6 +221,7 @@ export default function ProductListCartSidebar() {
                     <p className="text-text-secondary text-[14px] mt-1 truncate">
                       {sku}
                     </p>
+                    <LineDetails item={item} />
                     <StockPositionLines
                       stockPosition={item.stockPosition}
                       quantity={item.quantity}

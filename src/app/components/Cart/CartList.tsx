@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { getProductInfo, imageAltOf } from "@/utils/product";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   useDraftCustomItems,
@@ -167,6 +169,30 @@ const CartList = () => {
     </div>
   );
 
+  // Under the unit price: the price before the sale and what is saved
+  const salePrices = (item: any) => {
+    const { isOnSale, wasPrice, price } = getProductInfo(item);
+    if (!isOnSale) return null;
+    return (
+      <span className="block text-[12px] leading-[18px] text-text-subtle">
+        <span className="block">
+          Was{" "}
+          <s>
+            <ProductPrice price={wasPrice} inline className="text-[12px]!" />
+          </s>
+        </span>
+        <span className="block text-danger-deep">
+          You save{" "}
+          <ProductPrice
+            price={wasPrice - price}
+            inline
+            className="text-[12px]!"
+          />
+        </span>
+      </span>
+    );
+  };
+
   const removeButton = (item: any) => (
     <button
       onClick={() => {
@@ -215,7 +241,7 @@ const CartList = () => {
       ) : !isEmpty ? (
         <div className="relative">
           {cart.map((item, idx) => (
-            <div key={item?.id}>
+            <div key={item?.cartItemId}>
               <div
                 className={
                   idx === cart.length - 1 ? "" : "border-b border-line"
@@ -227,7 +253,7 @@ const CartList = () => {
                     width={167}
                     height={167}
                     src={item.image?.[0]?.path || "/default-product-image.svg"}
-                    alt={item.name}
+                    alt={imageAltOf(item.image?.[0], item.name)}
                     className="float-left size-[112px] min-[551px]:size-[167px] object-contain mr-5"
                   />
 
@@ -240,6 +266,7 @@ const CartList = () => {
                       {replaceNullWithPlaceholder(item.name, "N/A")}
                     </p>
                   </Link>
+                  <LineDetails item={item} />
 
                   <div className="clear-both pt-4">
                     <div className="flex items-center gap-3 py-1">
@@ -258,6 +285,7 @@ const CartList = () => {
                         </span>
                         <span className="text-[14px] text-text-secondary">
                           <ProductPrice price={item.price} inline={true} />
+                          {salePrices(item)}
                         </span>
                       </div>
 
@@ -280,7 +308,7 @@ const CartList = () => {
                         </span>
 
                         <strong className="text-[14px] font-bold text-text-secondary">
-                          {formatLine(item?.price, item?.quantity)}
+                          {formatLine(item?.price, item?.quantity, item?.lineTotal)}
                         </strong>
 
                         {removeButton(item)}
@@ -298,7 +326,7 @@ const CartList = () => {
                       src={
                         item.image?.[0]?.path || "/default-product-image.svg"
                       }
-                      alt={item.name}
+                      alt={imageAltOf(item.image?.[0], item.name)}
                       className="size-[84px] shrink-0 object-contain"
                     />
 
@@ -312,6 +340,7 @@ const CartList = () => {
                           {replaceNullWithPlaceholder(item.name, "N/A")}
                         </p>
                       </Link>
+                      <LineDetails item={item} />
                     </div>
                   </div>
 
@@ -321,6 +350,7 @@ const CartList = () => {
 
                   <p className="text-[14px] text-text-secondary text-right pr-[11px]">
                     <ProductPrice price={Number(item.price)} inline={true} />
+                    {salePrices(item)}
                   </p>
 
                   <div className="flex min-w-0 flex-col items-center px-1">
@@ -334,7 +364,7 @@ const CartList = () => {
 
                   <div className="flex items-center justify-end gap-[14px]">
                     <strong className="text-[14px] font-bold text-text-secondary">
-                      {formatLine(item.price, item.quantity)}
+                      {formatLine(item.price, item.quantity, item.lineTotal)}
                     </strong>
 
                     {removeButton(item)}

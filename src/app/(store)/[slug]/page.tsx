@@ -1,5 +1,6 @@
 import ProductCard from "@/app/components/Product/ProductCard";
 import { ENV_CONFIG } from "@/config/envConfig";
+import { REGEX } from "@/const/regex";
 import { fetchCategories } from "@/lib/api/category";
 import {
   fetchProductBySlugAndUrl,
@@ -28,13 +29,15 @@ const ProductExtras = dynamic(
 const ProductOverview = dynamic(
   () => import("@/app/components/Product/ProductOverview"),
 );
+// Products saved before the dashboard offered Open Graph types
+const PRODUCT_KINDS = ["physical", "digital"];
+const openGraphTypeOf = (objectType?: string | null) => {
+  const type = objectType?.trim().toLowerCase();
+  return !type || PRODUCT_KINDS.includes(type) ? "product" : type;
+};
+
 // ✅ Dynamic metadata for SEO
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
   const pathname: any = headersList.get("x-pathname");
 
@@ -45,13 +48,24 @@ export async function generateMetadata({
 
   const product = await fetchProductBySlugAndUrl(pathname);
   const webPages = await fetchWebPages(pathname);
-  const title = `${formattedCategory} | NewTown Spares`;
-  const description = `Browse our collection of ${formattedCategory}. Genuine components, affordable prices, and fast shipping.`;
+  const title =
+    category?.seo?.page_title?.trim() ||
+    `${formattedCategory} | New Town Spares`;
+  const description =
+    category?.seo?.meta_description?.trim() ||
+    `Browse our collection of ${formattedCategory}. Genuine components, affordable prices, and fast shipping.`;
   if (!product && !webPages && !category) {
     notFound();
   }
 
-  const url = `${ENV_CONFIG.siteURL}/${slug}`;
+  // The whole path: `slug` is only its first segment (/a/b/c is rewritten to
+  // /a), which gave every category below /categories the same canonical
+  const url = `${ENV_CONFIG.siteURL.replace(REGEX.TRAILING_SLASHES, "")}/${String(
+    webPages?.slugWithUrl ||
+      category?.slug ||
+      product?.productUrl ||
+      pathname,
+  ).replace(REGEX.LEADING_SLASHES, "")}`;
 
   if (webPages) {
     return {
@@ -79,8 +93,9 @@ export async function generateMetadata({
     };
   } else if (category) {
     return {
-      title,
+      title: { absolute: title },
       description,
+      keywords: category.seo?.meta_keywords?.trim() || undefined,
       alternates: {
         canonical: url,
       },
@@ -136,11 +151,12 @@ export async function generateMetadata({
           url: product.image?.[0]?.path || "/default-product-image.svg",
           width: 1200,
           height: 630,
-          alt: product.pageTitle || product.name,
+          alt: product.image?.[0]?.altText || product.name,
         },
       ],
-      type: "website",
     },
+    // Next only knows some Open Graph types; "product" isn't one of them
+    other: { "og:type": openGraphTypeOf(product.objectType) },
     twitter: {
       card: "summary_large_image",
       title: product.pageTitle || product.name,
@@ -179,11 +195,7 @@ export default async function ProductPage({
   //  Parallel data fetching
   const product = await fetchProductBySlugAndUrl(pathname);
   const webPages = await fetchWebPages(pathname);
-  const categoryId =
-    product?.categoryHierarchy?.at(-1)?.id ?? product?.categoryIds?.[0];
-  const products = product?.relatedProductsEnabled
-    ? await fetchRelatedProducts(product?.brandId, categoryId)
-    : [];
+  const products = product ? await fetchRelatedProducts(product.id) : [];
 
   if (!product && !webPages && !category) {
     notFound();
@@ -267,11 +279,9 @@ export default async function ProductPage({
                   </div>
                 }
               >
-                {product?.relatedProductsEnabled && (
-                  <ProductExtras
-                    products={products?.filter((p: any) => p.id !== product.id)}
-                  />
-                )}
+                <ProductExtras
+                  products={products?.filter((p: any) => p.id !== product.id)}
+                />
                 <ProductRecent />
               </Suspense>
             </article>

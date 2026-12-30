@@ -101,17 +101,19 @@ export default function ProductList({
     >
       {/* Headings */}
       <div className="mb-4">
-        <h1 className="flex flex-wrap items-baseline text-[28px] leading-[33.6px] font-normal text-text-secondary">
-          {initialCategorydescription?.name ||
-            filterMeta?.categoryName ||
-            filterMeta?.brandName ||
-            "Product Category"}
+        <div className="flex flex-wrap items-baseline text-text-secondary">
+          <h1 className="text-[28px] leading-[33.6px] font-normal">
+            {initialCategorydescription?.name ||
+              filterMeta?.categoryName ||
+              filterMeta?.brandName ||
+              "All Products"}
+          </h1>
           {!isLoading && (
             <span className="ml-[7px] text-[13px] leading-[19.5px]">
               (Showing {products?.length || 0} of {total || 0})
             </span>
           )}
-        </h1>
+        </div>
         <div className="mt-4">
           {initialCategorydescription && (
             <div className="my-6 border border-gray-600 bg-white py-5 px-4 max-h-[240px] overflow-y-auto custom-scrollbar">

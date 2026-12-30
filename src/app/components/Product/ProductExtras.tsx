@@ -31,7 +31,7 @@ export default function ProductExtras({ products }: Props) {
   return (
     <>
       <ProductReviews />
-      <RelatedProduct products={products} />
+      {products.length > 0 && <RelatedProduct products={products} />}
     </>
   );
 }

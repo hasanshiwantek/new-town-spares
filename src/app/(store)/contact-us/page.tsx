@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import ContactUs from '@/app/components/ContactUs/ContactUs'
 
 export const metadata: Metadata = {
-  title: 'Contact Us | New Town Spares',
+  title: 'Contact Us',
   description:
     'Get in touch with New Town Spares for product inquiries, customer support, sales questions, and technical assistance. Contact us via phone, email, or visit our website.',
   keywords: [
@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     'New Town Spares contact',
   ],
   alternates: {
-    canonical: 'https://newtownspares.advertsedge.com/contact-us',
+    canonical: '/contact-us',
   },
   openGraph: {
     title: 'Contact Us | New Town Spares',
     description:
       'Get in touch with New Town Spares for product inquiries, customer support, and sales questions.',
-    url: 'https://newtownspares.advertsedge.com/contact-us',
+    url: '/contact-us',
     siteName: 'New Town Spares',
     images: [
       {

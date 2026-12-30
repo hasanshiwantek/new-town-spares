@@ -7,6 +7,7 @@ import type { Refund } from "@/lib/api/returns";
 import { formatAmount } from "@/lib/money";
 import { formatStoreDate } from "@/lib/utils";
 import { fetchLogos } from "@/redux/slices/homeSlice";
+import type { ProductOption } from "@/utils/product";
 import Image from "next/image";
 import React, { useEffect } from "react";
 
@@ -390,6 +391,11 @@ export interface ConsignmentItem {
   total: number;
   // The matching `products[]` line, for its image and display price
   product: any | null;
+  // What the customer chose and the pre-order message (LineDetails)
+  productOptions?: ProductOption[] | null;
+  isPreOrder?: boolean | null;
+  releaseDate?: string | null;
+  preOrderMessage?: string | null;
 }
 
 export interface OrderConsignment {
@@ -457,6 +463,10 @@ export const orderConsignments = (order: any): OrderConsignment[] => {
         price,
         total: numOrNull(item?.total) ?? price * quantity,
         product,
+        productOptions: item?.productOptions ?? product?.productOptions,
+        isPreOrder: item?.isPreOrder ?? product?.isPreOrder,
+        releaseDate: item?.releaseDate ?? product?.releaseDate,
+        preOrderMessage: item?.preOrderMessage ?? product?.preOrderMessage,
       };
     });
 

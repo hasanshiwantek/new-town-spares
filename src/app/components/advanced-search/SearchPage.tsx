@@ -1,9 +1,13 @@
 "use client";
+import FilterPanel, {
+  MobileFilters,
+} from "@/app/components/Filters/FilterPanel";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchBrands } from "@/lib/api/brand";
 import { fetchCategories } from "@/lib/api/category";
-import { getFromStorage } from "@/utils/storage";
+import { useListingParams } from "@/hooks/useListingParams";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdvancedSearchForm from "@/app/components/advanced-search/AdvancedSearchForm";
 import BrandsSection from "@/app/components/advanced-search/BrandsSection";
@@ -12,23 +16,19 @@ import ProductsClientWrapper from "@/app/components/advanced-search/ProductsClie
 import ProductTabs from "@/app/components/advanced-search/ProductTabs";
 import ProductRecent from "@/app/components/Product/ProductRecent";
 
-export default function ProductPage() {
+const SEARCH_PAGE_SIZE = 12;
+
+export default function SearchPage() {
   const [currentTab, setCurrentTab] = useState(0);
   const [searchForm, setSearchForm] = useState(false);
-  const { loading, pagination, categories, brands, productCount } =
+  const { loading, pagination, categories, brands, productCount, filters } =
     useAppSelector((state: any) => state?.advanceSearch);
 
-  const [query, setQuery] = useState("");
+  const query = useSearchParams().get("q") ?? "";
+  const { listing, setListing, selected, setSelected } =
+    useListingParams(SEARCH_PAGE_SIZE);
   const [category, setCategory] = useState([]);
   const [brand, setBrand] = useState([]);
-
-  useEffect(() => {
-    const stored = getFromStorage("advancedSearchFilters");
-    if (stored) {
-      const parsed = stored;
-      setQuery(parsed.q || "");
-    }
-  }, []);
 
   useEffect(() => {
     const loadData = async () => {
@@ -62,8 +62,11 @@ export default function ProductPage() {
         <div className="flex flex-col md:flex-row gap-4 lg:gap-6">
           {/* Left Sidebar - Fixed 235px on desktop */}
           <aside className="hidden lg:block md:w-[20%] shrink-0">
-            {/* <CategoriesSidebar />
-                        <BrandsSidebar /> */}
+            <FilterPanel
+              filters={filters}
+              selected={selected}
+              onChange={setSelected}
+            />
           </aside>
 
           {/* Main Product Content - Fixed 912px max on desktop */}
@@ -88,7 +91,7 @@ export default function ProductPage() {
             </div>
             <div>
               <h1 className="text-[28px] text-text-secondary">
-                {productCount || 0} results for {query}
+                {productCount || 0} results{query && ` for ${query}`}
               </h1>
             </div>
             <div>
@@ -172,7 +175,17 @@ export default function ProductPage() {
                 </div>
               )}
               <div>
-                <ProductsClientWrapper />
+                <MobileFilters
+                  filters={filters}
+                  selected={selected}
+                  onChange={setSelected}
+                  className="lg:hidden"
+                />
+                <ProductsClientWrapper
+                  listing={listing}
+                  setListing={setListing}
+                  selected={selected}
+                />
               </div>
             </div>
           </article>

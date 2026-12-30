@@ -217,7 +217,7 @@ const OrderProduct = () => {
                         <div className="relative w-full h-full">
                           <Image
                             src={productImg}
-                            alt={productName}
+                            alt={product?.image?.[0]?.altText || productName}
                             fill
                             sizes="65px"
                             className="object-contain"

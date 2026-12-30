@@ -2,13 +2,13 @@ import { useState, useRef, useEffect } from "react";
 
 const sortOptions = [
     { value: "", label: "Sort By" },
-    { value: "BEST SELLING", label: "BEST SELLING" },
-    { value: "A TO Z", label: "A TO Z" },
-    { value: "Z TO A", label: "Z TO A" },
-    { value: "FEATURED ITEMS", label: "FEATURED ITEMS" },
-    { value: "NEWEST ITEMS", label: "NEWEST ITEMS" },
-    { value: "PRICE ASCENDING", label: "PRICE ASCENDING" },
-    { value: "PRICE DESCENDING", label: "PRICE DESCENDING" },
+    { value: "best selling", label: "BEST SELLING" },
+    { value: "a to z", label: "A TO Z" },
+    { value: "z to a", label: "Z TO A" },
+    { value: "featured item", label: "FEATURED ITEMS" },
+    { value: "newest items", label: "NEWEST ITEMS" },
+    { value: "price ascending", label: "PRICE ASCENDING" },
+    { value: "price descending", label: "PRICE DESCENDING" },
 ];
  const poppinsFont = "Poppins, sans-serif";
 export default function SortDropdown({ filters, setFilters }: any) {

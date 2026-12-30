@@ -4,7 +4,13 @@ import { useRef, useState } from "react";
 
 const ZOOM_MIN = 2;
 
-const ProductLeft = ({ selectedImage }: { selectedImage: string }) => {
+const ProductLeft = ({
+  selectedImage,
+  alt,
+}: {
+  selectedImage: string;
+  alt: string;
+}) => {
   const figureRef = useRef<HTMLElement>(null);
   const zoomImgRef = useRef<HTMLImageElement>(null);
   const [zooming, setZooming] = useState(false);
@@ -52,7 +58,7 @@ const ProductLeft = ({ selectedImage }: { selectedImage: string }) => {
         >
           <Image
             src={selectedImage || "/default-product-image.svg"}
-            alt="Main product image"
+            alt={alt}
             className="object-contain rounded-lg"
             width={500}
             height={500}

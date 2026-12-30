@@ -35,7 +35,7 @@ export const resolveBannerRequest = async (
 ): Promise<BannerRequest | null> => {
   const [section, rawSlug] = segments;
   if (!section) return { locationType: "homepage" };
-  if (section === "advanced-search") return { locationType: "search" };
+  if (section === "search") return { locationType: "search" };
   if (!rawSlug) return null;
 
   const slug = decodeURIComponent(rawSlug);

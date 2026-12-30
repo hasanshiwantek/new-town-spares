@@ -5,11 +5,6 @@ import { useState, useEffect } from "react";
 import CategoryTree from "./CategoryTree";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import {
-  getFromStorage,
-  removeFromStorage,
-  setInStorage,
-} from "@/utils/storage";
 interface AdvancedSearchFormProps {
   initialKeyword?: string;
   onSearch?: (filters: any) => void;
@@ -61,23 +56,14 @@ export default function AdvancedSearchForm({
       search_subcategories: autoSearchSub,
     };
 
-    setInStorage("advancedSearchFilters", searchFilters);
-    router.push(`/advanced-search`);
-    window.location.reload();
+    const params = new URLSearchParams();
+    Object.entries(searchFilters).forEach(([name, value]) => {
+      if (value !== "") params.set(name, String(value));
+    });
+    router.push(`/search?${params}`);
     onSearch?.(searchFilters);
   };
-  const handleReset = () => {
-    if (!keyword) return;
-    removeFromStorage("advancedSearchFilters");
-    window.location.reload();
-  };
-
-  useEffect(() => {
-    const stored = getFromStorage("advancedSearchFilters");
-    if (!stored) return;
-
-    const parsed = stored;
-
+  const fillForm = (parsed: Record<string, string>) => {
     setKeyword(parsed.q || "");
     const cats = parsed.categories;
     const catsSet: any = cats
@@ -89,8 +75,18 @@ export default function AdvancedSearchForm({
     setPriceTo(parsed.price_to || "");
     setFeatured(parsed.featured || "");
     setFreeShipping(parsed.free_shipping || "");
-    setAutoSearchSub(parsed.search_subcategories !== false);
-  }, []);
+    setAutoSearchSub(parsed.search_subcategories !== "false");
+  };
+
+  useEffect(() => {
+    fillForm(Object.fromEntries(searchParams));
+  }, [searchParams]);
+
+  const handleReset = () => {
+    // Fields typed but not searched aren't in the URL, so it may not change
+    fillForm({});
+    router.push("/search");
+  };
   return (
     <div className="py-6">
       <h3 className="text-[15px] text-text-primary mb-4">Advanced Search</h3>

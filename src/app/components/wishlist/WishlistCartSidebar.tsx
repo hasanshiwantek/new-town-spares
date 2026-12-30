@@ -1,5 +1,6 @@
 "use client";
 
+import LineDetails from "@/app/components/Cart/LineDetails";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useCartQuote } from "@/hooks/useCartQuote";
 import { useFormatPrice, useOrderTotals } from "@/hooks/useFormatPrice";
@@ -135,7 +136,7 @@ export default function WishlistCartSidebar() {
         {(loading || cartLoading) && <CartLoadingOverlay />}
         <div className="max-h-[390px] overflow-y-auto">
           {cart.map((item: any) => {
-            const { productName, sku, productUrl, imageSrc, price, minQty } =
+            const { productName, sku, productUrl, imageSrc, imageAlt, price, minQty } =
               getProductInfo(item);
             return (
               <div key={item.id} className="py-[14px] flex gap-[14px]">
@@ -145,7 +146,7 @@ export default function WishlistCartSidebar() {
                 >
                   <Image
                     src={imageSrc}
-                    alt={productName}
+                    alt={imageAlt}
                     width={54}
                     height={45}
                     className="object-contain w-[54px] h-[45px]"
@@ -161,6 +162,7 @@ export default function WishlistCartSidebar() {
                   <p className="text-text-secondary text-[14px] leading-[21px] mt-[4px]">
                     {sku}
                   </p>
+                  <LineDetails item={item} />
                   <StockPositionLines
                     stockPosition={item.stockPosition}
                     quantity={item.quantity}

@@ -5,9 +5,10 @@ import { ENV_CONFIG } from "@/config/envConfig";
 export const metadata: Metadata = {
   metadataBase: new URL(ENV_CONFIG.siteURL),
   title: {
-    default: "Blogs | New Town Spares",
+    default: "Blogs",
     template: "%s | Blogs | New Town Spares",
   },
+  alternates: { canonical: "/blogs" },
   description:
     "Read the latest articles and insights on electronics, connectors, cables, and computer accessories at New Town Spares. Stay informed with tech trends and product guides.",
   keywords: [

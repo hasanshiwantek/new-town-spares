@@ -193,3 +193,24 @@ export const formatDateTime = (
 
   return date.format(format);
 };
+
+// A category and all its subcategories, itself first
+export const getCategoryBranchIds = (
+  categories: any[],
+  categoryId?: number,
+): number[] => {
+  if (!categoryId) return [];
+  const idsOf = (category: any): number[] => [
+    category.id,
+    ...(category.subcategories ?? []).flatMap(idsOf),
+  ];
+  const find = (list: any[]): any => {
+    for (const category of list ?? []) {
+      if (Number(category.id) === Number(categoryId)) return category;
+      const found = find(category.subcategories);
+      if (found) return found;
+    }
+  };
+  const category = find(categories);
+  return category ? idsOf(category) : [categoryId];
+};

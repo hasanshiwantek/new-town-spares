@@ -12,7 +12,7 @@ export type ProductFilterPayload = {
   pageSize?: number;
   categoryIds?: number[]; // multiple categories allowed
   brandId?: number[]; // single brand
-  minPrice?: number;
-  maxPrice?: number;
+  // Values chosen in the filter panel, as query parameters
+  selected?: [name: string, value: string][];
   sortBy?: string; // "priceLowToHigh" etc.
 };

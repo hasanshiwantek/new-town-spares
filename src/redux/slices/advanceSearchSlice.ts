@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/lib/axiosInstance";
+import type { ListingFilter } from "@/app/components/Filters/FilterPanel";
 
 interface AdvanceState {
     loading: boolean;
@@ -9,7 +10,11 @@ interface AdvanceState {
     categories: any,
     brands: any,
     productCount: number,
-    pagination: any
+    pagination: any,
+    // Set up in the dashboard (Products > Filtering); empty while it's off
+    filters: ListingFilter[]
+    // The newest search: a late answer to an older one is ignored
+    requestId: string | null
 }
 
 const initialState: AdvanceState = {
@@ -20,46 +25,19 @@ const initialState: AdvanceState = {
     categories: [],
     brands: [],
     productCount: 0,
-    pagination: null
+    pagination: null,
+    filters: [],
+    requestId: null
 };
 
-interface SearchPayload {
-    // q: any;
-    // perPage?: number;
-    // page?: number;
-    // sortBy?: string;
-    q: any;
-    perPage?: number;
-    page?: number;
-    sortBy?: string;
-    categoriesIds?: string;
-    brandId?: string;
-    priceFrom?: string;
-    priceTo?: string;
-    featured?: string;
-    freeShipping?: string;
-    searchSubcategories?: string;
-}
 
 // Search thunk
 export const advancedSearch = createAsyncThunk(
     "advanceSearch/advancedSearch",
-    async ({ q, perPage = 12, page = 1, sortBy, categoriesIds, brandId, priceFrom, priceTo, featured, freeShipping, searchSubcategories }: SearchPayload, thunkAPI) => {
+    // The query string of `web/search`
+    async (query: string, thunkAPI) => {
         try {
-            const params = new URLSearchParams();
-            if (q) params.append("q", q);
-            params.append("perPage", perPage.toString());
-            params.append("page", page.toString());
-            if (sortBy) params.append("sortBy", sortBy);
-            if (categoriesIds) params.append("categories", categoriesIds);
-            if (brandId) params.append("brands", brandId);
-            if (priceFrom) params.append("price_from", priceFrom);
-            if (priceTo) params.append("price_to", priceTo);
-            if (featured) params.append("featured", featured);
-            if (freeShipping) params.append("free_shipping", freeShipping);
-            if (searchSubcategories) params.append("search_subcategories", searchSubcategories);
-
-            const res = await axiosInstance.get(`web/search?${params.toString().replace(/%2C/g, ",")}`);
+            const res = await axiosInstance.get(`web/search?${query.replace(/%2C/g, ",")}`);
             return res.data;
         } catch (err: any) {
             return thunkAPI.rejectWithValue(
@@ -80,12 +58,14 @@ const advanceSearchSlice = createSlice({
     extraReducers: (builder) => {
         builder
             // Search
-            .addCase(advancedSearch.pending, (state) => {
+            .addCase(advancedSearch.pending, (state, action) => {
+                state.requestId = action.meta.requestId;
                 state.loading = true;
                 // state.searchData = null;
                 state.error = null;
             })
             .addCase(advancedSearch.fulfilled, (state, action) => {
+                if (action.meta.requestId !== state.requestId) return;
                 const { data } = action.payload
                 state.loading = false;
                 state.products = data?.products?.items || [];
@@ -93,8 +73,10 @@ const advanceSearchSlice = createSlice({
                 state.brands = data?.brands?.items || [];
                 state.productCount = data?.products?.count;
                 state.pagination = data?.products?.pagination;
+                state.filters = data?.filteringEnabled ? data.filters ?? [] : [];
             })
             .addCase(advancedSearch.rejected, (state, action) => {
+                if (action.meta.requestId !== state.requestId) return;
                 state.loading = false;
                 state.error = action.payload as string;
             });

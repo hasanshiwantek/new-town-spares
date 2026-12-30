@@ -1,18 +1,24 @@
 "use client";
 import useContactInfo from "@/hooks/useContactInfo";
-import { useAppDispatch } from "@/hooks/useReduxHooks";
+import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchReviews, fetchStats } from "@/redux/slices/homeSlice";
 import { fetchProductReviews } from "@/redux/slices/storeFrontSlice";
 import { getProductInfo } from "@/utils/product";
+import { infoMessage } from "@/utils/message";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AddReviewModal from "../modal/AddReviewModal";
-import ProductPrice from "../productprice/ProductPrice";
+import PriceSummary, { SaleBadge } from "../productprice/PriceSummary";
 
 const ProductMiddle = ({ product }: any) => {
   const dispatch = useAppDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const info = getProductInfo(product);
   const {
     id,
     productName,
@@ -21,16 +27,12 @@ const ProductMiddle = ({ product }: any) => {
     brandName,
     brandUrl,
     imageSrc,
-    price,
-    msrp,
-    retailPrice,
-    savings,
+    isOnSale,
+    callForPricingLabel,
     callForPricingTel,
     availableForSale,
-    hasMsrp,
-  } = getProductInfo(product);
+  } = info;
   const contactInfo = useContactInfo();
-  const hasBothPrices = price > 0 && retailPrice > 0;
 
   useEffect(() => {
     dispatch(fetchReviews());
@@ -42,6 +44,16 @@ const ProductMiddle = ({ product }: any) => {
 
     dispatch(fetchProductReviews(id));
   }, [id, dispatch]);
+
+  // Only signed-in customers can review: ask before the form is filled in
+  const handleWriteReview = () => {
+    if (isAuthenticated) {
+      setIsReviewModalOpen(true);
+      return;
+    }
+    infoMessage("Please sign in to write a review.");
+    router.push(`/auth/login?redirect=${encodeURIComponent(pathname)}`);
+  };
 
   return (
     <section className=" product-middle  flex flex-col h-full w-full [grid-area:info]">
@@ -65,7 +77,7 @@ const ProductMiddle = ({ product }: any) => {
             <>
               <button
                 type="button"
-                onClick={() => setIsReviewModalOpen(true)}
+                onClick={handleWriteReview}
                 className="underline font-semibold"
               >
                 Write a Review
@@ -78,37 +90,8 @@ const ProductMiddle = ({ product }: any) => {
         <div className="flex flex-col 2xl:gap-[4px] xl:gap-[3.1px] mt-6 ">
           {availableForSale ? (
             <div className="hidden min-[1261px]:flex flex-col items-start">
-              {hasMsrp && (
-                <p className="text-[15px] text-text-secondary">
-                  Price:{" "}
-                  <ProductPrice
-                    price={msrp}
-                    inline={true}
-                    className="text-[15px]! text-text-secondary"
-                  />
-                </p>
-              )}
-              <h2 className="text-[20px] text-confirmation">
-                {price > 0 && (
-                  <ProductPrice
-                    price={price}
-                    inline={true}
-                    textColor="#FF482E"
-                    className="text-[20px]!"
-                  />
-                )}
-              </h2>
-              {savings > 0 && (
-                <p className="text-[15px] text-danger-deep">
-                  You save{" "}
-                  <ProductPrice
-                    price={savings}
-                    inline={true}
-                    textColor="#CC0000"
-                    className="text-[15px]!"
-                  />
-                </p>
-              )}
+              <PriceSummary info={info} />
+              {isOnSale && <SaleBadge className="mt-1" />}
             </div>
           ) : (
             <div className="flex flex-col items-start">
@@ -116,7 +99,7 @@ const ProductMiddle = ({ product }: any) => {
                 href={callForPricingTel ?? contactInfo.phone.href}
                 className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
-                CALL FOR PRICE
+                {callForPricingLabel}
               </Link>
             </div>
           )}

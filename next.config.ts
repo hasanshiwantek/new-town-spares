@@ -234,12 +234,22 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    // Search moved; its old links keep their query string
+    return [
+      { source: "/advanced-search", destination: "/search", permanent: true },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
         {
           source: "/robots.txt",
           destination: "/api/robots",
+        },
+        {
+          source: "/sitemap.xml",
+          destination: "/xmlsitemap",
         },
       ],
       afterFiles: [

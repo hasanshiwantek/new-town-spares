@@ -360,6 +360,17 @@ const cartsSlice = createSlice({
         state.items =
           action.payload?.data?.map((item: any) => ({
             ...item.product,
+            // The variant bought; links and reviews use catalogProductId
+            id: item.productId ?? item.product?.id,
+            catalogProductId: item.catalogProductId ?? item.product?.id,
+            productOptions: item.productOptions ?? [],
+            // Priced by the API (sale, bulk tier, price list): the price
+            // every cart view and total uses, not the product's list price
+            price: item.unitPrice ?? item.product?.price,
+            calculatedPrice: item.unitPrice ?? item.product?.calculatedPrice,
+            // The choice is made: one price, not the product's range
+            priceRange: null,
+            lineTotal: item.lineTotal ?? null,
             cartItemId: item.id,
             quantity: item.quantity,
             stockPosition: item.stockPosition ?? null,

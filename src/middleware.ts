@@ -12,7 +12,7 @@ import { isIndexingAllowed, publicOriginOf } from "@/lib/publicOrigin";
 const APP_ROUTES = new Set([
   "about-us",
   "action",
-  "advanced-search",
+  "search",
   "api",
   "auth",
   "brands",
@@ -32,7 +32,7 @@ const APP_ROUTES = new Set([
 // Pages for one shopper, never in search results on any domain
 const PRIVATE_ROUTES = new Set([
   "action",
-  "advanced-search",
+  "search",
   "cart",
   "checkout",
   "my-account",
@@ -47,6 +47,7 @@ const STATIC_FILES = new Set<string>([
   ...JSON.parse(process.env.PUBLIC_FILE_PATHS || "[]"),
   "/favicon.ico",
   "/robots.txt",
+  "/sitemap.xml",
 ]);
 
 const shouldCheckRedirect = (request: NextRequest) => {

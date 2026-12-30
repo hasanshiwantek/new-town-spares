@@ -20,6 +20,19 @@ interface SigninFormValues {
   password: string;
 }
 
+// The page to go back to after signing in. Only a path on this store: the link
+// must not be able to send a customer to another site.
+const localPathOf = (path: string | null) => {
+  if (!path?.startsWith("/")) return null;
+  try {
+    const base = window.location.origin;
+    const url = new URL(path, base);
+    return url.origin === base ? url.pathname + url.search : null;
+  } catch {
+    return null;
+  }
+};
+
 const SigninPage = () => {
   const {
     register,
@@ -33,6 +46,7 @@ const SigninPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const action = searchParams.get("action");
   const quoteToken = searchParams.get("quoteToken");
+  const redirect = localPathOf(searchParams.get("redirect"));
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
   const togglePassword = () => setShowPassword((prev) => !prev);
   const { loginloading } = useAppSelector((state: RootState) => state?.auth);
@@ -49,6 +63,9 @@ const SigninPage = () => {
           reset();
           if (shouldLoadQuote || quoteToken) {
             window.location.href = `/cart?action=loadSavedQuote&quoteToken=${encodeURIComponent(quoteToken)}`;
+          } else if (redirect) {
+            dispatch(fetchCartList());
+            router.push(redirect);
           } else {
             await dispatch(fetchCartList())
               .unwrap()
