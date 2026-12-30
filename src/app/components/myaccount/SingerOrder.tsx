@@ -593,7 +593,7 @@ const SingleOrder = () => {
             type="button"
             onClick={handleReorder}
             disabled={reordering}
-            className="h-[40px] w-full rounded-[4px] bg-confirmation text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:cursor-not-allowed! disabled:opacity-50"
+            className="font-button h-[40px] w-full rounded-[4px] bg-confirmation text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:cursor-not-allowed! disabled:opacity-50"
           >
             {reordering ? "Adding..." : "Reorder"}
           </button>

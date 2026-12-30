@@ -66,7 +66,7 @@ export default function AppAlertDialog({
               onConfirm?.();
               onClose();
             }}
-            className="bg-confirmation text-white h-[38px] px-[22px] text-[14px]!"
+            className="font-button bg-confirmation text-text-on-brand h-[38px] px-[22px] text-[14px]!"
           >
             {confirmText}
           </AlertDialogAction>

@@ -1,5 +1,6 @@
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { formatAmount } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 const ProductPrice: React.FC<{
   price: number;
@@ -25,9 +26,7 @@ const ProductPrice: React.FC<{
     ? formatAmount(Number(price) || 0, currency, symbol)
     : formatPrice(price);
   const baseClasses = "xl:text-[13.3px] 2xl:text-[16.6px] font-normal";
-  const combinedClasses = className
-    ? `${baseClasses} ${className}`
-    : baseClasses;
+  const combinedClasses = cn(baseClasses, className);
 
   if (inline) {
     return (

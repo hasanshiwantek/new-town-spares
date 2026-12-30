@@ -15,6 +15,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
 
 @theme inline {
   --font-poppins: "Poppins", sans-serif;
+  --font-button: var(--font-montserrat), Arial, Helvetica, sans-serif; /* buttons, as on newtownspares.com */
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -213,7 +214,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
 }
 
 :root {
-  --primary-color: #fd5430; /* 5.07:1 with white (WCAG AA) */
+  --primary-color: #fd5430; /* newtownspares.com: hovers, links, Call for price */
   --font-color: #323232;
   --border-color: #f2f2f2;
   --header-bg: rgb(3, 16, 51);
@@ -250,7 +251,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --confirmation-color: #ff482e; /* 5.07:1 with white (WCAG AA) */
+  --confirmation-color: #ff482e; /* newtownspares.com: buttons and prices */
   --confirmation-hover: #b81a1a;
   --confirmation-text: #2d2d2d;
   --color-text-primary: #545454;
@@ -272,14 +273,14 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --line: #ebebeb; /* card and table borders */
   --input-focus: #999999; /* input border on focus */
   --surface-muted: #f5f5f5; /* table heads, notes */
-  --confirmation-hover-light: #b5230e; /* primary button hover */
+  --confirmation-hover-light: #fd5430; /* primary button hover */
   --confirmation-tint: #fff4f2; /* error box background */
   --skeleton: #d1d5db; /* loading placeholders */
   --overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
   --icon-muted: #b5b5b5; /* no-image placeholder icon */
-  --confirmation-soft: #f15939; /* link and button hover */
-  --confirmation-hover-dark: #e04f33; /* checkout button hover */
-  --confirmation-bright: #ff4f2f; /* empty cart button */
+  --confirmation-soft: #fd5430; /* link and button hover */
+  --confirmation-hover-dark: #fd5430; /* checkout button hover */
+  --confirmation-bright: #ff482e; /* empty cart button */
   --line-strong: #8b8b8b; /* checkout step dividers */
   --line-field: #cac9c9; /* saved address dropdown */
   --line-radio: #d9d9d9; /* radio border */
@@ -292,19 +293,19 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   /* Extended palette (see @theme inline) */
   /* Brand / orange */
 
-  --brand-orange: #f15939;
-  --brand-orange-on-dark: #f15939;
-  --brand-orange-alt: #f15b3a;
-  --brand-orange-dark: #e04a2a;
-  --brand-orange-deep: #e04d2e;
-  --brand-orange-muted: #e04f33;
-  --brand-orange-darker: #d94d30;
+  --brand-orange: #fd5430;
+  --brand-orange-on-dark: #fd5430; /* orange text on dark backgrounds */
+  --brand-orange-alt: #f15b3a; /* newtownspares.com checkout buttons */
+  --brand-orange-dark: #fd5430;
+  --brand-orange-deep: #fd5430;
+  --brand-orange-muted: #fd5430;
+  --brand-orange-darker: #fd5430;
   --brand-tint: #fef7f5;
   --brand-brown: #4d2017;
-  --confirmation-light: #d42a11;
-  --confirmation-bright: #d42a11;
-  --confirmation-strong: #b5230e;
-  --confirmation-pressed: #b5230e;
+  --confirmation-light: #ff482e;
+  --confirmation-bright: #ff482e;
+  --confirmation-strong: #fd5430;
+  --confirmation-pressed: #fd5430;
   --warning: #ffa439;
   --backorder: #b35309; /* backordered items in checkout's summary */
   /* Danger / error */
@@ -472,7 +473,7 @@ button {
 }
 
 .btn-outline-primary {
-  @apply text-text-secondary border border-text-secondary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
+  @apply font-button text-text-secondary border border-text-secondary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
   background-color: transparent;
 }
 
@@ -481,7 +482,7 @@ button {
 }
 
 .btn-primary {
-  @apply text-white border border-brand-primary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
+  @apply font-button text-white border border-brand-primary font-medium rounded-md px-4 py-[6px] text-xl transition-all my-1 duration-200 cursor-pointer;
   background-color: var(--primary-color);
 }
 

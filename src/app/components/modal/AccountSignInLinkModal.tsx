@@ -147,7 +147,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
                 type="button"
                 onClick={handleSend}
                 disabled={loading}
-                className="h-[36px] min-w-[88px] px-[18px] rounded-[2px] bg-brand-primary hover:bg-confirmation-hover-light text-white text-[13px]! font-medium tracking-[0.04em]"
+                className="font-button h-[36px] min-w-[88px] px-[18px] rounded-[2px] bg-brand-primary hover:bg-confirmation-hover-light text-text-on-brand text-[13px]! font-medium tracking-[0.04em]"
               >
                 {loading ? "SENDING..." : "SEND"}
               </Button>

@@ -274,7 +274,7 @@ const ContactUs = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full min-[551px]:w-auto h-[39px] px-[32px] bg-confirmation text-white text-[14px]! font-light rounded-[4px] hover:bg-confirmation-pressed transition-colors disabled:opacity-70"
+                      className="font-button w-full min-[551px]:w-auto h-[39px] px-[32px] bg-confirmation text-text-on-brand text-[14px]! font-light rounded-[4px] hover:bg-confirmation-pressed transition-colors disabled:opacity-70"
                     >
                       {loading ? "Loading..." : "Submit Form"}
                     </button>

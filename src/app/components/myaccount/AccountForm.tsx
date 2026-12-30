@@ -236,7 +236,7 @@ const AccountForm = () => {
         <div className="flex justify-end mt-[28px]">
           <button
             type="submit"
-            className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light"
+            className="font-button h-[39px] px-[32px] rounded-[4px] bg-confirmation text-text-on-brand text-[14px] font-light"
           >
             {loading ? "Loading..." : "Update Details"}
           </button>

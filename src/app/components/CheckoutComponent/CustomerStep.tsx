@@ -95,7 +95,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                   <button
                     type="button"
                     onClick={onContinue}
-                    className="h-[45px] w-1/3 bg-brand-primary text-[13px] text-white rounded-sm px-[6.5px]"
+                    className="font-button h-[45px] w-1/3 bg-brand-primary text-[13px] text-text-on-brand rounded-sm px-[6.5px]"
                   >
                     CONTINUE
                   </button>

@@ -400,7 +400,7 @@ const OrderSummary = () => {
   }, []);
 
   return (
-    <div className="shadow-[0_0_1px_0_var(--overlay)] 2xl:w-full">
+    <div className="bg-card-bg shadow-[0_0_1px_0_var(--overlay)] 2xl:w-full">
       <div className="p-[21px]">
         <div className="flex justify-between items-center py-[14px] border-b border-line">
           <span className="text-[14px] font-bold text-text-secondary">
@@ -798,7 +798,7 @@ const OrderSummary = () => {
             <button
               type="submit"
               disabled={couponLoading}
-              className="text-[14px] text-white bg-confirmation-soft border border-confirmation-soft px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
+              className="font-button text-[14px] text-text-on-brand bg-confirmation-soft border border-confirmation-soft px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
             >
               {couponLoading ? "..." : "Apply"}
             </button>
@@ -851,7 +851,7 @@ const OrderSummary = () => {
             type="button"
             disabled={shippingCostLoading || loadingDetectCountry || requoting}
             onClick={handleProceedToCheckout}
-            className="w-full h-[39px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+            className="font-button w-full h-[39px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-text-on-brand rounded-[4px] mt-2 transition"
           >
             Check out
           </button>

@@ -278,7 +278,7 @@ const ProductRight = ({
                   !!quantityError ||
                   selection.updating
                 }
-                className="w-full mt-8 py-3 bg-brand-orange hover:bg-brand-brown text-white text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-brand-orange"
+                className="font-button w-full mt-8 py-3 bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 {isPreOrder ? "PRE-ORDER NOW" : "ADD TO CART"}
               </button>

@@ -273,7 +273,7 @@ export default function WishlistCartSidebar() {
       <div className="flex gap-[9px]">
         <Link
           href="/cart"
-          className="flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-line bg-white text-text-secondary text-[14px] font-light hover:bg-gray-50"
+          className="font-button flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
         >
           View Cart
         </Link>
@@ -287,7 +287,7 @@ export default function WishlistCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light"
+          className="font-button flex-1 h-[37px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
         >
           Check out
         </button>

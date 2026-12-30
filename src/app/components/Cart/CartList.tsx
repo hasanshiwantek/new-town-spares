@@ -222,8 +222,8 @@ const CartList = () => {
     <div
       className={
         isEmpty
-          ? "w-full border border-line-soft 2xl:w-full p-7 flex items-center min-h-[259px]"
-          : "w-full 2xl:w-full shadow-[0_0_1px_0_var(--overlay)] p-[21px]"
+          ? "w-full bg-card-bg border border-line-soft 2xl:w-full p-7 flex items-center min-h-[259px]"
+          : "w-full bg-card-bg 2xl:w-full shadow-[0_0_1px_0_var(--overlay)] p-[21px]"
       }
     >
       {!isEmpty && (
@@ -476,7 +476,7 @@ const CartList = () => {
           </p>
 
           <Link href="/products">
-            <button className="h-[40px] px-4 md:px-12 rounded-md bg-confirmation-bright hover:bg-confirmation-hover-light transition text-white text-[14px] font-light">
+            <button className="font-button h-[40px] px-4 md:px-12 rounded-md bg-confirmation-bright hover:bg-confirmation-hover-light transition text-text-on-brand text-[14px] font-light">
               Click here to continue shopping
             </button>
           </Link>
@@ -489,7 +489,7 @@ const CartList = () => {
           <button
             onClick={() => dispatch(clearAllCart())}
             disabled={!hasCartItems}
-            className="w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
+            className="font-button w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
           >
             Empty Cart
           </button>
@@ -516,14 +516,14 @@ const CartList = () => {
             <button
               type="button"
               onClick={confirmDelete}
-              className="rounded-[4px] border-[0.667px] border-line bg-transparent py-[8px] px-[32px] text-[14px] text-text-secondary outline-none transition-colors hover:border-confirmation focus:border-confirmation focus:ring-1 focus:ring-confirmation"
+              className="font-button rounded-[4px] border-[0.667px] border-line bg-transparent py-[8px] px-[32px] text-[14px] text-text-secondary outline-none transition-colors hover:border-confirmation focus:border-confirmation focus:ring-1 focus:ring-confirmation"
             >
               OK
             </button>
             <button
               type="button"
               onClick={() => setIsDialogOpen(false)}
-              className="ml-[11px] rounded-[4px] border-[0.667px] border-confirmation bg-confirmation py-[8px] px-[32px] text-[14px] text-white transition-colors hover:bg-confirmation-hover-light"
+              className="font-button ml-[11px] rounded-[4px] border-[0.667px] border-confirmation bg-confirmation py-[8px] px-[32px] text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
             >
               Cancel
             </button>

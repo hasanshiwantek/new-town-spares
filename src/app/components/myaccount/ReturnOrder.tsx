@@ -90,7 +90,7 @@ const ReturnOrder = () => {
           <p className="text-confirmation text-lg font-medium">{error}</p>
           <button
             onClick={() => load(page)}
-            className="mt-4 px-6 py-2 bg-confirmation text-text-on-brand rounded hover:bg-confirmation-hover-light transition"
+            className="font-button mt-4 px-6 py-2 bg-confirmation text-text-on-brand rounded hover:bg-confirmation-hover-light transition"
           >
             Retry
           </button>

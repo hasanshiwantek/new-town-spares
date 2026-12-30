@@ -118,7 +118,7 @@ const PriceAndActions = ({
       <div className="border-t-[0.667px] border-line pt-[22px]">
         <Link
           href={item.href}
-          className="block w-full text-center bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] leading-[14px] font-light py-[14px] px-[11px] rounded-[4px] mb-[11px] transition-colors"
+          className="font-button block w-full text-center bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] leading-[14px] font-light py-[14px] px-[11px] rounded-[4px] mb-[11px] transition-colors"
         >
           Choose Options
         </Link>
@@ -271,7 +271,7 @@ const WishlistView = () => {
             type="button"
             onClick={handleCopy}
             aria-label="Copy share link"
-            className="h-[42px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-white rounded-r-[4px] flex items-center justify-center transition-colors"
+            className="font-button h-[42px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand rounded-r-[4px] flex items-center justify-center transition-colors"
           >
             <Files className="w-[18px] h-[18px]" />
           </button>

@@ -550,7 +550,7 @@ const SignupPage = () => {
             ) : (
               <Button
                 type="submit"
-                className="w-full min-[551px]:w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                className="font-button w-full min-[551px]:w-[174px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
               >
                 Create Account
               </Button>

@@ -293,7 +293,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
 
                 <Button
                   type="submit"
-                  className="bg-confirmation hover:bg-confirmation-hover-light h-[39px] px-[32px] text-white !text-[14px] font-light rounded-[4px] transition-colors duration-200"
+                  className="font-button bg-confirmation hover:bg-confirmation-hover-light h-[39px] px-[32px] text-text-on-brand !text-[14px] font-light rounded-[4px] transition-colors duration-200"
                 >
                   {loading ? "Submitting..." : "Submit Review"}
                 </Button>

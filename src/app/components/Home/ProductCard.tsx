@@ -147,7 +147,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {availableForSale && canPurchase && hasOptions && (
             <Link
               href={productUrl}
-              className="mb-[11px] flex h-[42px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
+              className="font-button mb-[11px] flex h-[42px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
             >
               CHOOSE OPTIONS
             </Link>
@@ -210,7 +210,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="font-button flex-1 h-[42px] bg-confirmation text-text-on-brand text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 {isPreOrder ? "PRE-ORDER NOW" : "ADD TO CART"}
               </button>

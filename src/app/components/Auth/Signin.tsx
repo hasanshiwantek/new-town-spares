@@ -145,7 +145,7 @@ const SigninPage = () => {
             </ul>
             <Button
               asChild
-              className="w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+              className="font-button w-[174px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
             >
               <Link href="/auth/signup">Create Account</Link>
             </Button>
@@ -223,7 +223,7 @@ const SigninPage = () => {
                 ) : (
                   <Button
                     type="submit"
-                    className="w-full xs:w-[186px] min-[551px]:w-[114px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                    className="font-button w-full xs:w-[186px] min-[551px]:w-[114px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
                   >
                     Sign in
                   </Button>

@@ -434,7 +434,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           <button
             type="submit"
             disabled={disabled}
-            className="mt-4 h-[52px] w-full rounded-[10px] bg-brand-primary text-[16px] font-semibold text-white transition-colors hover:bg-confirmation-hover-light disabled:opacity-60 disabled:cursor-not-allowed!"
+            className="font-button mt-4 h-[52px] w-full rounded-[10px] bg-brand-primary text-[16px] font-semibold text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:opacity-60 disabled:cursor-not-allowed!"
           >
             {isProcessing ? "Processing..." : "Place order"}
           </button>

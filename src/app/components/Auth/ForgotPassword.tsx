@@ -120,7 +120,7 @@ const ForgotPasswordPage = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full mt-8 min-[801px]:mt-0 min-[801px]:w-[176px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[42px] rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] text-[14px] shrink-0"
+              className="font-button w-full mt-8 min-[801px]:mt-0 min-[801px]:w-[176px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[42px] rounded-[4px] min-[801px]:rounded-l-none min-[801px]:rounded-r-[4px] text-[14px] shrink-0"
             >
               {loading ? "Loading..." : "Reset Password"}
             </Button>

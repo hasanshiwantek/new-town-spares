@@ -181,7 +181,7 @@ export default function ProductListCartSidebar() {
   };
 
   return (
-   <div className="hidden xl:block w-full max-w-[28%] border border-gray-200 shrink-0 p-4.5 sticky top-4 self-start max-h-[calc(100vh-2rem)] overflow-hidden">
+   <div className="hidden xl:block w-full max-w-[28%] border border-line bg-card-bg shrink-0 p-4.5 sticky top-4 self-start max-h-[calc(100vh-2rem)] overflow-hidden">
       <h2 className="text-text-secondary text-2xl lg:text-[22px] text-center pb-4 border-b border-gray-200">
         Your Cart
       </h2>
@@ -280,7 +280,7 @@ export default function ProductListCartSidebar() {
             type="button"
             onClick={handleSkuCart}
             disabled={loading}
-            className="h-[42px] bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] shrink-0 px-4 disabled:opacity-70"
+            className="h-[42px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] shrink-0 px-4 disabled:opacity-70"
           >
             {loading ? "loading" : "Add"}
           </button>
@@ -318,10 +318,10 @@ export default function ProductListCartSidebar() {
         </div>
       </div>
 
-      <div className="flex gap-2 bg-gray-50">
+      <div className="flex gap-2">
         <Link
           href="/cart"
-          className="flex-1 h-[37.58px] flex items-center justify-center rounded border border-gray-300 bg-white text-gray-700 text-[14px] font-medium hover:bg-gray-50"
+          className="font-button flex-1 h-[37.58px] flex items-center justify-center rounded-[4px] border border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
         >
           View Cart
         </Link>
@@ -335,7 +335,7 @@ export default function ProductListCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
+          className="font-button flex-1 h-[37.58px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
         >
           Check out
         </button>

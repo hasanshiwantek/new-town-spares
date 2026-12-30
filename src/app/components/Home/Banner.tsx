@@ -81,7 +81,7 @@ const Banner = () => {
             onSubmit={handleSubmit(onSubmit)}
             className="w-full min-[801px]:w-[34.1%] min-[1025px]:w-[23.7%] h-auto py-[30px] min-[801px]:py-0 min-[801px]:h-[417px] min-[1640px]:h-[400px] bg-line flex flex-col justify-center px-[21px]"
           >
-            <h2 className="text-[20px] leading-[24px] text-text-secondary mb-[11px] text-center">
+            <h2 className="text-[20px] font-normal leading-[24px] text-text-secondary mb-[11px] text-center">
               Sign in
             </h2>
 
@@ -107,7 +107,7 @@ const Banner = () => {
               <button
                 disabled={loginloading}
                 type="submit"
-                className="bg-confirmation text-white text-[14px] font-light h-[39px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
+                className="font-button bg-confirmation text-text-on-brand text-[14px] font-light h-[39px] rounded-[4px] min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-confirmation-hover-light transition"
               >
                 {loginloading ? "Loading..." : "Sign in"}
               </button>

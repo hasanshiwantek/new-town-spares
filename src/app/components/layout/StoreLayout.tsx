@@ -16,14 +16,14 @@ const StoreLayout = ({
   topBanner,
   bottomBanner,
 }: StoreLayoutProps) => (
-  <>
+  <div className="flex grow flex-col bg-store-bg">
     {topBanner}
     <Header />
     <PageTransition>{children}</PageTransition>
     {bottomBanner}
     <Footer />
     <CompareBar />
-  </>
+  </div>
 );
 
 export default StoreLayout;

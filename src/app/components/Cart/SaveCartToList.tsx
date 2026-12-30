@@ -149,7 +149,7 @@ export default function SaveCartToList() {
               <button
                 type="button"
                 onClick={handleCreate}
-                className="h-[39px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light rounded-[4px] transition-colors"
+                className="font-button h-[39px] px-[32px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light rounded-[4px] transition-colors"
               >
                 Create New List
               </button>

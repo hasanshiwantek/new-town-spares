@@ -84,7 +84,7 @@ const JourneyTimeline = () => {
         const containerRect = containerRef.current.getBoundingClientRect();
         
         // Get border color
-        const borderColor = i === 0 ? '#F15939' : '#444444';
+        const borderColor = i === 0 ? 'var(--brand-orange-on-dark)' : 'var(--border-dark)';
         
         // Determine which side to start from (even index = left side, odd index = right side)
         const isEven = i % 2 === 0;

@@ -390,7 +390,7 @@ const MyAddress = () => {
               <Button
                 onClick={handleUpdate}
                 disabled={loading}
-                className="h-[39px] px-[32px] rounded-[4px] bg-confirmation text-white text-[14px] font-light hover:bg-confirmation-hover-light transition-colors w-full sm:w-auto"
+                className="font-button h-[39px] px-[32px] rounded-[4px] bg-confirmation text-text-on-brand text-[14px] font-light hover:bg-confirmation-hover-light transition-colors w-full sm:w-auto"
               >
                 {loading ? "UPDATING..." : "UPDATING ADDRESS"}
               </Button>

@@ -133,7 +133,7 @@ const FooterBottom = () => {
                 <button
                   type="submit"
                   disabled={newsletterLoading}
-                  className="btn-primary md:bg-brand-primary! rounded-none! h-[44px] text-[14px] font-light! px-4 py-3 hover:bg-brand-primary! text-white!"
+                  className="btn-primary md:bg-brand-primary! rounded-none! h-[44px] text-[14px]! font-light! px-4 py-3 hover:bg-brand-primary! text-text-on-brand!"
                 >
                   {newsletterLoading ? "Loading" : "Subscribe"}
                 </button>

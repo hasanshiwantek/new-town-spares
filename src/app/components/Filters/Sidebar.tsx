@@ -98,7 +98,7 @@ export default function Sidebar({
   return (
     <aside
       className="
-      flex flex-col w-full bg-white rounded-xl pr-[11px] p-0 transition-all duration-300"
+      flex flex-col w-full pr-[11px] p-0 transition-all duration-300"
     >
       <div>
         {/* Category Section */}

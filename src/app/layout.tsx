@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
 import LayoutWrapper from "./components/layout/LayoutWrapper";
-import { Poppins } from "next/font/google";
+import { Montserrat, Poppins } from "next/font/google";
 import "./globals.css";
 import "../styles/blog/api-content.css";
 import { ENV_CONFIG } from "@/config/envConfig";
+import { cn } from "@/lib/utils";
 
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300"],
   display: "swap",
   preload: true,
+});
+
+// Button text only (font-button), as on newtownspares.com
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  variable: "--font-montserrat",
 });
 
 export const metadata: Metadata = {
@@ -68,7 +77,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${poppins.className} antialiased`}>
+      <body className={cn(poppins.className, montserrat.variable, "antialiased")}>
         <LayoutWrapper>{children}</LayoutWrapper>
       </body>
     </html>

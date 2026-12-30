@@ -171,7 +171,7 @@ export default function ProductsClientWrapper({
     <>
       <div className="flex flex-col min-[801px]:flex-row gap-2 py-4 w-full">
         {/* Sidebar: Filters */}
-        <aside className="min-w-[270px] bg-white rounded hidden min-[801px]:block">
+        <aside className="min-w-[270px] hidden min-[801px]:block">
           <Sidebar
             categories={categories}
             activeCategoryId={categoryId}

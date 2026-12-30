@@ -111,7 +111,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
                 onClose();
                 router.push("/checkout");
               }}
-              className="w-full h-[42px] bg-confirmation hover:bg-brand-orange-muted text-white text-[14px] rounded-[4px] transition-colors"
+              className="font-button w-full h-[42px] bg-confirmation hover:bg-brand-orange-muted text-text-on-brand text-[14px] rounded-[4px] transition-colors"
             >
               Proceed to checkout
             </button>

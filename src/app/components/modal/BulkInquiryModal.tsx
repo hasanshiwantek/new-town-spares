@@ -175,7 +175,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
               <Button
                 type="submit"
-                className="w-full h-[39px] bg-confirmation !text-[14px] font-light text-white rounded-[4px] hover:bg-brand-orange-darker transition-colors duration-200 !mt-[30px]"
+                className="font-button w-full h-[39px] bg-confirmation !text-[14px] font-light text-text-on-brand rounded-[4px] hover:bg-brand-orange-darker transition-colors duration-200 !mt-[30px]"
               >
                 Submit Form
               </Button>

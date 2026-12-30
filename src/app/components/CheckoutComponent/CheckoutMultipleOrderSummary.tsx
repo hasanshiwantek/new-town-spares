@@ -247,7 +247,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAllItems((prev) => !prev)}
-                className=" flex items-center justify-end gap-2 py-3 p-2 text-sm font-bold text-white bg-brand-primary hover:bg-confirmation-hover-light uppercase"
+                className="font-button flex items-center justify-end gap-2 py-3 p-2 text-sm font-bold text-text-on-brand bg-brand-primary hover:bg-confirmation-hover-light uppercase"
               >
                 {showAllItems ? (
                   <>
@@ -313,7 +313,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                   />
                   <button
                     type="button"
-                    className="bg-brand-primary text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
+                    className="font-button bg-brand-primary text-text-on-brand px-4 py-1 rounded-none border-b-2 border-black text-2xl"
                     onClick={onApplyCoupon}
                   >
                     Apply

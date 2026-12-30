@@ -273,7 +273,7 @@ const Navbar: React.FC = () => {
     };
   }, [burgerMenuOpen]);
   return (
-    <header className="text-white z-50 border-b-2 border-brand-primary">
+    <header className="bg-card-bg text-text-on-brand z-50 border-b-2 border-brand-primary">
       <nav className="relative w-full max-w-[1684px] mx-auto">
         <div
           className="
@@ -612,7 +612,7 @@ const Navbar: React.FC = () => {
                         <Link
                           href="/cart"
                           onClick={() => setIsCartOpen(false)}
-                          className="flex-1 h-[37.58px] flex items-center justify-center rounded border border-gray-300 bg-white text-gray-700 text-[14px] font-medium hover:bg-gray-50"
+                          className="font-button flex-1 h-[37.58px] flex items-center justify-center rounded-[4px] border border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
                         >
                           View Cart
                         </Link>
@@ -627,7 +627,7 @@ const Navbar: React.FC = () => {
                               setIsCartOpen(false);
                               router.push("/checkout");
                             }}
-                            className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
+                            className="font-button flex-1 h-[37.58px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
                           >
                             Check out
                           </button>

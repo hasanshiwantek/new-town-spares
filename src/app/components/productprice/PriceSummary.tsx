@@ -54,7 +54,7 @@ const PriceSummary = ({
           <ProductPrice
             price={price}
             inline
-            className="text-[20px]! text-confirmation"
+            className="text-[20px]! font-light text-confirmation"
           />
           {!!maxPrice && maxPrice > price && (
             <>
@@ -62,7 +62,7 @@ const PriceSummary = ({
               <ProductPrice
                 price={maxPrice}
                 inline
-                className="text-[20px]! text-confirmation"
+                className="text-[20px]! font-light text-confirmation"
               />
             </>
           )}

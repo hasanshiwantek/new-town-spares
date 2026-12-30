@@ -372,7 +372,7 @@ const AddressModal: React.FC<{
             <button
               type="button"
               onClick={handleSave}
-              className="h-[42px] px-[29.25px] uppercase bg-brand-primary text-[13px] text-white rounded-sm "
+              className="font-button h-[42px] px-[29.25px] uppercase bg-brand-primary text-[13px] text-text-on-brand rounded-sm "
             >
               Save Address
             </button>

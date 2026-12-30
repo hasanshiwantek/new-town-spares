@@ -233,7 +233,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               />
               <button
                 type="button"
-                className="bg-brand-primary text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
+                className="font-button bg-brand-primary text-text-on-brand px-4 py-1 rounded-none border-b-2 border-black text-2xl"
                 onClick={onApplyCoupon}
               >
                 Apply
