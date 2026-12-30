@@ -1,8 +1,7 @@
 "use client";
-import { cn } from "@/lib/utils";
+import { cn, formatStoreDate } from "@/lib/utils";
 import {
   formatOrderAmount,
-  formatReturnDate,
   Refund,
   refundItemLabel,
   refundMethodsLabel,
@@ -37,7 +36,10 @@ const RefundList = ({
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-[21px] gap-y-[5px]">
               <span>
-                {formatReturnDate(refund.createdAtIso, refund.createdAt)}
+                {formatStoreDate(
+                  refund.createdAtFormatted,
+                  refund.createdAtIso || refund.createdAt,
+                )}
               </span>
               <span className="font-semibold">
                 {format(refund.totalAmount)}

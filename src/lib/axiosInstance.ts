@@ -11,6 +11,13 @@ import {
 import axios from "axios";
 import { HttpStatusEnum } from "@/const/httpStatus";
 
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    // A 401 of this request doesn't sign the shopper out: the caller handles it
+    keepSignedIn?: boolean;
+  }
+}
+
 const currentToken = () => getPersistedAuth()?.token ?? getFromStorage("token");
 
 // Clears the signed-in state. Set by Providers.tsx: the store imports this file,
@@ -90,7 +97,8 @@ axiosInstance.interceptors.response.use(
     // login (no token yet) doesn't trigger a logout.
     if (
       error.response?.status === HttpStatusEnum.UNAUTHORIZED &&
-      error.config?.headers?.Authorization
+      error.config?.headers?.Authorization &&
+      !error.config.keepSignedIn
     ) {
       handleUnauthenticated(String(error.config.headers.Authorization));
       return Promise.reject(error);

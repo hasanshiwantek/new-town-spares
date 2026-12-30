@@ -8,6 +8,7 @@ import { RootState } from "@/redux/store";
 import { REGEX } from "@/regex/regex";
 import { showCartError } from "@/utils/cartError";
 import { errorMessage, successMessage } from "@/utils/message";
+import useContactInfo from "@/hooks/useContactInfo";
 import { getProductInfo } from "@/utils/product";
 import type { ProductStock } from "@/utils/stock";
 import Image from "next/image";
@@ -66,6 +67,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     minQty,
     maxQty,
   } = getProductInfo(product);
+  const contactInfo = useContactInfo();
   const [quantity, setQuantity] = useState<number | string>(minQty);
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -143,7 +145,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           ) : (
             <div className="flex flex-col items-start mb-2">
               <Link
-                href={callForPricingTel}
+                href={callForPricingTel ?? contactInfo.phone.href}
                 className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
                 CALL FOR PRICE

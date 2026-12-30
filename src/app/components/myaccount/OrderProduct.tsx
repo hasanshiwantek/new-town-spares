@@ -1,8 +1,7 @@
 "use client";
-import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import axiosInstance from "@/lib/axiosInstance";
-import { formatDateTime } from "@/lib/utils";
+import { formatStoreDate } from "@/lib/utils";
 import { fetchAccountOrders } from "@/redux/slices/myaccountSlice";
 import { RootState } from "@/redux/store";
 import { pathHref } from "@/utils/href";
@@ -136,9 +135,9 @@ const OrderProduct = () => {
                   >
                     <span className={labelClass}>Order Placed</span>
                     <span className={valueClass}>
-                      {formatDateTime(
+                      {formatStoreDate(
+                        item?.createdAtFormatted,
                         item?.createdAtIso ?? item?.createdAt,
-                        DateTimeFormat.MEDIUM_DATE,
                       )}
                     </span>
                   </div>
@@ -189,9 +188,7 @@ const OrderProduct = () => {
                       >
                         Invoice
                       </button>
-                      {/* Completed orders only; the form still says why
-                          when nothing can be returned */}
-                      {item?.isReturnable && item?.status === "Completed" && (
+                      {item?.isReturnable && (
                         <button
                           onClick={(e) => handleReturnClick(e, item)}
                           className="border-l border-line pl-[5px] ml-[3px] hover:text-confirmation"

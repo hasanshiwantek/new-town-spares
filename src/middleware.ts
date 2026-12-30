@@ -1,39 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { pageExists } from "@/lib/api/pageExists";
 import { getRedirectTarget } from "@/lib/api/redirect";
 import { SEARCH_PATH } from "@/lib/searchUrl";
 import { fetchAllowPurchasing } from "@/lib/api/storeSetting";
-import { ENV_CONFIG } from "@/config/envConfig";
-
-const isLocalHost = (host: string) =>
-  /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?$/i.test(host);
-
-// The origin the shopper actually used: the forwarded / Host header, then
-// NEXT_PUBLIC_SITE_URL on a production build behind a proxy that hides the
-// host, then request.url (local dev, Vercel). Must stay absolute: Next's
-// middleware adapter fails with a 500 on a relative Location.
-const publicOriginOf = (request: NextRequest): string => {
-  const requestURL = new URL(request.url);
-  let siteURL: URL | null = null;
-  try {
-    siteURL = ENV_CONFIG.siteURL ? new URL(ENV_CONFIG.siteURL) : null;
-  } catch {}
-
-  const firstOf = (name: string) =>
-    request.headers.get(name)?.split(",")[0].trim() || "";
-  const host = firstOf("x-forwarded-host") || firstOf("host");
-  if (host && !isLocalHost(host)) {
-    const proto =
-      firstOf("x-forwarded-proto") ||
-      (siteURL?.host === host ? siteURL.protocol : requestURL.protocol).replace(
-        ":",
-        "",
-      );
-    return `${proto}://${host}`;
-  }
-  if (process.env.NODE_ENV === "production" && siteURL) return siteURL.origin;
-  return requestURL.origin;
-};
+import { HttpStatusEnum } from "@/const/httpStatus";
+import { isIndexingAllowed, publicOriginOf } from "@/lib/publicOrigin";
 
 // Top-level app routes that never have redirects. Redirects exist for
 // product, category, page, brand and blog URLs, so /brand/* and /blogs/*
@@ -57,6 +29,17 @@ const APP_ROUTES = new Set([
   "sitemap",
   "wishlist",
   "xmlsitemap",
+]);
+
+// Pages for one shopper, never in search results on any domain
+const PRIVATE_ROUTES = new Set([
+  "action",
+  "advanced-search",
+  "cart",
+  "checkout",
+  "my-account",
+  "order-success",
+  "wishlist",
 ]);
 
 // Real files served from /public (listed in next.config.ts) plus files Next
@@ -88,7 +71,28 @@ const shouldCheckRedirect = (request: NextRequest) => {
   return !APP_ROUTES.has(firstSegment);
 };
 
+// Shows the page, with noindex unless it may be in search results
+const showPage = (
+  request: NextRequest,
+  requestHeaders: Headers,
+  status?: number,
+) => {
+  const response = NextResponse.next({
+    status,
+    request: { headers: requestHeaders },
+  });
+  const firstSegment = request.nextUrl.pathname.split("/")[1];
+  if (PRIVATE_ROUTES.has(firstSegment) || !isIndexingAllowed(request)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+};
+
 export async function middleware(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-full-url", request.url);
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
+
   // Store ne purchasing band ki hai to checkout nahi khulta: real 307 to /cart
   // before any HTML, for page loads and client-side navigations alike.
   if (
@@ -110,8 +114,16 @@ export async function middleware(request: NextRequest) {
   if (shouldCheckRedirect(request)) {
     const { pathname } = request.nextUrl;
     // A redirect set in admin wins
+
+    // In-app navigations ("empty") have no status to show: the page itself
+    // answers them with the 404 page
+    const isPageLoad = request.headers.get("sec-fetch-dest") !== "empty";
+    const [redirectTarget, exists] = await Promise.all([
+      getRedirectTarget(pathname),
+      !isPageLoad || pageExists(pathname),
+    ]);
     const target =
-      (await getRedirectTarget(pathname)) ??
+      redirectTarget ??
       (OLD_SEARCH_PATHS.has(pathname.replace(/\/+$/, "").toLowerCase())
         ? SEARCH_PATH
         : null);
@@ -128,13 +140,15 @@ export async function middleware(request: NextRequest) {
       response.headers.set("Cache-Control", "no-store");
       return response;
     }
+    // A real 404 status for the page, which shows the 404 page. Its own
+    // notFound() comes too late for that: PersistGate renders nothing on the
+    // server, so the response has already started with a 200.
+    if (!exists) {
+      return showPage(request, requestHeaders, HttpStatusEnum.NOT_FOUND);
+    }
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-full-url", request.url);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
-
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  return showPage(request, requestHeaders);
 }
 
 export const config = {

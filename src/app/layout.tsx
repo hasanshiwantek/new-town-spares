@@ -14,7 +14,8 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL(ENV_CONFIG.siteURL),
-  robots: { index: false, follow: false },
+  // Other domains and private pages: X-Robots-Tag noindex in middleware.ts
+  robots: { index: true, follow: true },
   title: {
     default: "New Town Spares",
     template: "%s | New Town Spares",

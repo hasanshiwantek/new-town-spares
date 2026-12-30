@@ -39,6 +39,9 @@ export const REGEX = {
   // CSS overflow values that make an element scroll
   SCROLLABLE_OVERFLOW: /(auto|scroll|overlay)/,
 
+  // The API's message for a missing or dead sign-in
+  UNAUTHENTICATED: /unauthenticated/i,
+
   //Email
   EMAIL_LOCAL_PART: /^[^\s@]+$/,
 

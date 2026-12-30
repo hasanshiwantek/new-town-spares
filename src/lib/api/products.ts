@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/apiFetch";
 import { removeTrailingSlash } from "../utils";
+import { HttpStatusEnum } from "@/const/httpStatus";
 import { REGEX } from "@/const/regex";
 
 export const fetchProducts = async () => {
@@ -126,12 +127,14 @@ export async function fetchFilteredProducts(filters: {
   return data; // {status, message, data: []}
 }
 
+// null: no such post
 export const getBlogByIdServer = async (id: string) => {
   try {
     const res = await apiFetch(`web/blogs/blog-posts/${id}`, {
       next: { revalidate: 3600 }, // Example: revalidate every hour
     });
 
+    if (res.status === HttpStatusEnum.NOT_FOUND) return null;
     if (!res.ok) {
       throw new Error("Failed to fetch blog with id");
     }

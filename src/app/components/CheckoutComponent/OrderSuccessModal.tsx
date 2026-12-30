@@ -4,6 +4,7 @@ import { useFormatPrice } from "@/hooks/useFormatPrice";
 import React, { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { clearLastOrder } from "@/redux/slices/orderslice";
+import { formatStoreDate } from "@/lib/utils";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -28,7 +29,10 @@ export default function OrderSuccessPage() {
   }
 
   const orderData = {
-    date: new Date(localOrder.createdAt).toLocaleDateString(),
+    date: formatStoreDate(
+      localOrder.createdAtFormatted,
+      localOrder.createdAtIso ?? localOrder.createdAt,
+    ),
     orderNumber: localOrder.orderNumber,
     paymentMethod:
       localOrder.paymentMethodDisplay ||
