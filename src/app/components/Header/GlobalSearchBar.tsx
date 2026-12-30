@@ -231,7 +231,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
                   setResults([]);
                   setShowDropdown(false);
                 }}
-                className="mr-3 flex items-center justify-center text-black"
+                className="w-[44px] h-[42px] flex items-center justify-center text-black"
               >
                 <X className="w-5 h-5" />
               </button>

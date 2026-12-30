@@ -152,7 +152,7 @@ const CartList = () => {
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
-    <div className="w-[50px] h-[40px] border border-line overflow-hidden bg-white shrink-0">
+    <div className="w-[50px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getMinQty(item)}
@@ -164,7 +164,7 @@ const CartList = () => {
         onChange={(e) => handleChange(getQtyKey(item), e.target.value)}
         onKeyDown={handleQtyKeyDown}
         onBlur={() => handleQtyCommit(item)}
-        className="w-[50px] h-[40px] text-center py-2 outline-none !text-[15px] !font-bold text-text-secondary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-[50px] h-[44px] text-center py-2 outline-none !text-[15px] !font-bold text-text-secondary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
     </div>
   );
@@ -199,7 +199,7 @@ const CartList = () => {
         setItemToDelete(item);
         setIsDialogOpen(true);
       }}
-      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-confirmation-hover-light text-white flex items-center justify-center transition"
+      className="relative tap-area shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation hover:bg-confirmation-hover-light text-white flex items-center justify-center transition"
       aria-label="Remove item"
     >
       <X size={14} strokeWidth={3} />
@@ -489,7 +489,7 @@ const CartList = () => {
           <button
             onClick={() => dispatch(clearAllCart())}
             disabled={!hasCartItems}
-            className="font-button w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
+            className="font-button relative tap-area w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
           >
             Empty Cart
           </button>

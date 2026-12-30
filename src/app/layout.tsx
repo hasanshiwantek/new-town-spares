@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LayoutWrapper from "./components/layout/LayoutWrapper";
+import SkipLink from "./components/layout/SkipLink";
 import { Montserrat, Poppins } from "next/font/google";
 import "./globals.css";
 import "../styles/blog/api-content.css";
@@ -78,6 +79,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={cn(poppins.className, montserrat.variable, "antialiased")}>
+        <SkipLink />
         <LayoutWrapper>{children}</LayoutWrapper>
       </body>
     </html>

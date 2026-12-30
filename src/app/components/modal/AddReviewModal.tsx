@@ -133,7 +133,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
           </DialogTitle>
           <button
             onClick={onClose}
-            className="text-heading hover:opacity-70 transition-opacity"
+            className="relative tap-area text-heading hover:opacity-70 transition-opacity"
             aria-label="Close"
           >
             <X className="w-[22px] h-[22px]" />

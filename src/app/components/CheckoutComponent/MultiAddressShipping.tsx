@@ -888,7 +888,7 @@ const MultiAddressShipping = ({
                         ]),
                       )
                 }
-                className="text-text-disabled hover:text-text-secondary"
+                className="relative tap-area text-text-disabled hover:text-text-secondary"
               >
                 <X size={20} />
               </button>

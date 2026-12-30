@@ -233,7 +233,7 @@ const ReturnItemsModal: React.FC<ReturnItemsModalProps> = ({
             onClick={onClose}
             disabled={submitting}
             aria-label="Close"
-            className="text-text-subtle hover:text-confirmation transition disabled:opacity-50"
+            className="relative tap-area text-text-subtle hover:text-confirmation transition disabled:opacity-50"
           >
             <X size={20} />
           </button>

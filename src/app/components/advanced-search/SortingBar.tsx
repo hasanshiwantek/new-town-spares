@@ -98,7 +98,7 @@ export default function SortingBar({
           <button
             onClick={() => setView("grid")}
             aria-label="Grid view"
-            className={`transition-colors ${
+            className={`pointer-coarse:p-[10px] transition-colors ${
               view === "grid"
                 ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"
@@ -109,7 +109,7 @@ export default function SortingBar({
           <button
             onClick={() => setView("list")}
             aria-label="List view"
-            className={`transition-colors ${
+            className={`pointer-coarse:p-[10px] transition-colors ${
               view === "list"
                 ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"

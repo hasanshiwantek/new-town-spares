@@ -14,11 +14,11 @@ export default function ScriptInjector() {
   }, []);
 
   const getCurrentLocation = (): string => {
+    if (pathname?.startsWith("/checkout/order-information"))
+      return "orderConfirmation";
     if (pathname?.startsWith("/checkout")) return "checkout";
-    if (pathname?.startsWith("/order-success")) return "orderConfirmation";
     return "storefront";
   };
-
   const currentLocation = getCurrentLocation();
 
   const activeScripts =
@@ -49,7 +49,7 @@ export default function ScriptInjector() {
         try {
           const scriptEl = document.createElement("script");
           scriptEl.id = `injected-script-${script.id}`;
-          const srcMatch = script.script_content.match(/src=["']([^"']+)["']/i);
+          const srcMatch = script.scriptContent.match(/src=["']([^"']+)["']/i);
           if (srcMatch) {
             scriptEl.src = srcMatch[1];
             scriptEl.async = true;

@@ -178,7 +178,7 @@ const ProductRight = ({
                     setQuantity(val === "" ? "" : Number(val));
                   }
                 }}
-                className="font-bold! w-[50px] h-[40px] text-center text-[14px] border border-line rounded bg-white text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="font-bold! w-[50px] h-[44px] text-center text-[14px] border border-line rounded bg-white text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Quantity"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -239,7 +239,7 @@ const ProductRight = ({
 
                   if (remainingQty <= 0) {
                     errorMessage(
-                      `Cannot add more than ${maximum} units of ${productName} to cart.`,
+                      `Cannot add more than ${maximum} ${maximum === 1 ? "unit" : "units"} of ${productName} to cart.`,
                     );
                     return;
                   }
@@ -278,7 +278,7 @@ const ProductRight = ({
                   !!quantityError ||
                   selection.updating
                 }
-                className="font-button w-full mt-8 py-3 bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="font-button w-full min-h-[44px] mt-8 py-3 bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 {isPreOrder ? "PRE-ORDER NOW" : "ADD TO CART"}
               </button>
@@ -309,7 +309,7 @@ const ProductRight = ({
           <div className="w-full flex gap-2 justify-between items-center flex-nowrap mt-4">
             <a
               href="mailto:support@newtownspares.com"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Email
             </a>
@@ -317,7 +317,7 @@ const ProductRight = ({
               href={`https://wa.me/${CONTACT_INFO.phone.number}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               WhatsApp
             </a>
@@ -325,7 +325,7 @@ const ProductRight = ({
               href=""
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Teams
             </a>
@@ -336,7 +336,7 @@ const ProductRight = ({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="w-full mt-4 py-3 bg-white border border-text-secondary text-text-secondary font-normal text-[14px] hover:bg-text-secondary hover:text-white transition-colors"
+            className="w-full min-h-[44px] mt-4 py-3 bg-white border border-text-secondary text-text-secondary font-normal text-[14px] hover:bg-text-secondary hover:text-white transition-colors"
           >
             Request A Bulk Quote
           </button>

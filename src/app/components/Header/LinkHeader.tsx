@@ -166,7 +166,7 @@ const LinkHeader = () => {
   const visibleCategories = categories.slice(0, 7); // same count as before
 
   return (
-    <header className="hidden lg:block border-b bg-card-bg">
+    <div className="hidden lg:block border-b bg-card-bg">
       <nav
         className="w-full max-w-[1684px] mx-auto flex items-center justify-between 
        px-7 xl:px-28 relative h-[54.5px] lg:h-[66.67px]"
@@ -301,7 +301,7 @@ const LinkHeader = () => {
           )}
         </div>
       </nav>
-    </header>
+    </div>
   );
 };
 

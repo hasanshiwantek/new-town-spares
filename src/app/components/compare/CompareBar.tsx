@@ -24,7 +24,7 @@ export default function CompareBar() {
       {ids.length > 1 ? (
         <Link
           href={compareUrl(ids)}
-          className="font-button bg-confirmation px-5 py-2 text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
+          className="font-button relative tap-area bg-confirmation px-5 py-2 text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
         >
           Compare ({ids.length})
         </Link>
@@ -34,7 +34,7 @@ export default function CompareBar() {
       <button
         type="button"
         onClick={() => dispatch(clearCompare())}
-        className="underline"
+        className="relative tap-area underline"
       >
         Clear
       </button>

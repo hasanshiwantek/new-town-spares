@@ -22,7 +22,7 @@ export default function CompareCheckbox({
 
   return (
     <label
-      className={`inline-flex w-fit items-center gap-2 text-[14px] text-text-secondary cursor-pointer ${className}`}
+      className={`inline-flex w-fit items-center gap-2 pointer-coarse:min-h-[44px] text-[14px] text-text-secondary cursor-pointer ${className}`}
     >
       <input
         type="checkbox"

@@ -181,7 +181,7 @@ const Navbar: React.FC = () => {
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
+    <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -273,7 +273,7 @@ const Navbar: React.FC = () => {
     };
   }, [burgerMenuOpen]);
   return (
-    <header className="bg-card-bg text-text-on-brand z-50 border-b-2 border-brand-primary">
+    <div className="bg-card-bg text-text-on-brand z-50 border-b-2 border-brand-primary">
       <nav className="relative w-full max-w-[1684px] mx-auto">
         <div
           className="
@@ -289,7 +289,7 @@ const Navbar: React.FC = () => {
             <button
               aria-label="burger-menu"
               onClick={() => setBurgerMenuOpen(!burgerMenuOpen)}
-              className="lg:hidden flex items-center justify-center w-10 h-10"
+              className="lg:hidden flex items-center justify-center w-[44px] h-[44px] -mx-[7px]"
             >
               {burgerMenuOpen ? (
                 <X className="w-10 h-10 text-black" />
@@ -444,7 +444,7 @@ const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCartOpen((s) => !s)}
-                className="flex items-center gap-3"
+                className="relative tap-area flex items-center gap-3"
                 aria-label="Open cart"
               >
                 <div className="w-10 h-10 flex items-center justify-center rounded">
@@ -509,7 +509,7 @@ const Navbar: React.FC = () => {
                                 />
 
                                 <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
-                                  <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+                                  <div className="w-[44px] h-[44px] border border-gray-300 overflow-hidden bg-white shrink-0">
                                     {qtyInput(item)}
                                   </div>
 
@@ -524,7 +524,7 @@ const Navbar: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => confirmDelete(item)}
-                                    className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
+                                    className="relative tap-area shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
                                     aria-label="Remove item"
                                   >
                                     <X size={14} strokeWidth={3} />
@@ -908,7 +908,7 @@ const Navbar: React.FC = () => {
         description="Are you sure you want to logout?"
         onConfirm={handleConfirmLogout}
       />
-    </header>
+    </div>
   );
 };
 

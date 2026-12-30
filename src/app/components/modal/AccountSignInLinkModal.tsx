@@ -71,7 +71,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-text-gray-soft hover:text-text-secondary transition-colors -mt-[2px]"
+            className="relative tap-area text-text-gray-soft hover:text-text-secondary transition-colors -mt-[2px]"
             aria-label="Close"
           >
             <X className="w-[18px] h-[18px]" strokeWidth={1.75} />

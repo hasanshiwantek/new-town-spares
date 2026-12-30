@@ -79,7 +79,7 @@ const ProductMiddle = ({ product }: any) => {
               <button
                 type="button"
                 onClick={handleWriteReview}
-                className="underline font-semibold"
+                className="relative tap-area underline font-semibold"
               >
                 Write a Review
               </button>

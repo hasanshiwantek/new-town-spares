@@ -248,7 +248,7 @@ const SignupPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-3 top-[45px] text-gray-500 hover:text-gray-700"
+                className="absolute tap-area right-3 top-[45px] text-gray-500 hover:text-gray-700"
                 aria-label="Toggle password"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -286,7 +286,7 @@ const SignupPage = () => {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((p) => !p)}
-                className="absolute right-3 top-[45px] text-gray-500 hover:text-gray-700"
+                className="absolute tap-area right-3 top-[45px] text-gray-500 hover:text-gray-700"
                 aria-label="Toggle password"
               >
                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
