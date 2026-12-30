@@ -10,6 +10,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AddReviewModal from "../modal/AddReviewModal";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import PriceSummary, { SaleBadge } from "../productprice/PriceSummary";
 
 const ProductMiddle = ({ product }: any) => {
@@ -82,6 +83,7 @@ const ProductMiddle = ({ product }: any) => {
               >
                 Write a Review
               </button>
+              <CompareCheckbox productId={id} productName={productName} />
             </>
           </div>
         </div>

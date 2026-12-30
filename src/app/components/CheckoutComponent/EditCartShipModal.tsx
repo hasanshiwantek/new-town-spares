@@ -10,7 +10,7 @@ import {
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { resetMultiAddress, setIsMultiAddress } from "@/redux/slices/multiAddressSlice";
 import { resetShippingRates } from "@/redux/slices/shippingSlice";
-import { CHECKOUT_STORAGE_KEY } from "./CheckoutComponent";
+import { CHECKOUT_STORAGE_KEY } from "@/const/checkout";
 import { useRouter } from "next/navigation";
 import { removeFromStorage } from "@/utils/storage";
 

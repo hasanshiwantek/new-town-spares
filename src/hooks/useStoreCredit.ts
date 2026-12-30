@@ -29,7 +29,7 @@ export function useStoreCredit() {
     (state: RootState) => state.storeCredit.balance,
   );
   const currency = useAppSelector(
-    (state: RootState) => state.currency.baseCurrency,
+    (state: RootState) => state.currency?.baseCurrency,
   );
   if (!usable || !(balance > 0)) return null;
   return { amount: formatAmount(balance, currency), currency };

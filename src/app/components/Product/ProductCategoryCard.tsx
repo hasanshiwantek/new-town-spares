@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ListingStockText from "./ListingStockText";
 interface Product extends ProductStock {
   id: number;
@@ -116,6 +117,11 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             {productName}
           </p>
         </Link>
+        <CompareCheckbox
+          productId={id}
+          productName={productName}
+          className="mt-2"
+        />
       </div>
 
       {/* Pricing & CTA (Right) */}
@@ -140,7 +146,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
           {availableForSale && canPurchase && hasOptions && (
             <Link
               href={productUrl}
-              className="mb-[11px] flex h-[42px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-danger"
+              className="mb-[11px] flex h-[42px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
             >
               Choose options
             </Link>
@@ -203,7 +209,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
                 {isPreOrder ? "Pre-Order Now" : "Add to Cart"}
               </button>

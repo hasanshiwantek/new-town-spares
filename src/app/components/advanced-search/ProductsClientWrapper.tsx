@@ -1,23 +1,11 @@
 "use client";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import type { useListingParams } from "@/hooks/useListingParams";
+import { readSearchFilters } from "@/lib/searchUrl";
 import { advancedSearch } from "@/redux/slices/advanceSearchSlice";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ProductList from "./ProductList";
-
-// What the search form and the header search put in the URL (/search?q=lamp),
-// named as `web/search` expects it
-export const SEARCH_FIELDS = [
-  "q",
-  "categories",
-  "brands",
-  "price_from",
-  "price_to",
-  "featured",
-  "free_shipping",
-  "search_subcategories",
-];
 
 export default function ProductsClientWrapper({
   listing,
@@ -36,10 +24,13 @@ export default function ProductsClientWrapper({
 
   const request = useMemo(() => {
     const params = new URLSearchParams();
-    for (const name of SEARCH_FIELDS) {
-      const value = searchParams.get(name);
-      if (value && value !== "false") params.set(name, value);
-    }
+    const { search_subcategories, ...search } = readSearchFilters(searchParams);
+    Object.entries(search).forEach(([name, value]) => {
+      if (value) params.set(name, value);
+    });
+    // Means something only with categories picked
+    if (search.categories)
+      params.set("search_subcategories", String(search_subcategories));
     params.set("perPage", String(listing.pageSize));
     params.set("page", String(listing.page));
     if (listing.sortBy) params.set("sortBy", listing.sortBy);

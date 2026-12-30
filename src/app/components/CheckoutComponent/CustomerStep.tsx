@@ -128,7 +128,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowLogin(true)}
-                    className="text-[var(--primary-color)]  "
+                    className="text-brand-primary  "
                   >
                     Sign in now
                   </button>

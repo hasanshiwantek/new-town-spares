@@ -128,8 +128,7 @@ const AddToCartModal: React.FC<AddToCartModalProps> = ({
                   <ProductPrice
                     price={subtotal}
                     inline
-                    textColor="#FF482E"
-                    className="!text-[20px]"
+                    className="text-confirmation !text-[20px]"
                   />
                 )}
               </p>

@@ -3,6 +3,7 @@ import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { globalSearch } from "@/redux/slices/homeSlice";
 import { getProductInfo, ProductInfoSource } from "@/utils/product";
+import { searchUrl } from "@/lib/searchUrl";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -45,7 +46,7 @@ const SearchResultItem = ({
   return (
     <div
       onClick={() => onSelect(productUrl)}
-      className="flex items-center px-4 py-2.5 border-b border-gray-200 last:border-b-0 hover:bg-(--primary-color) hover:**:text-white transition-colors cursor-pointer"
+      className="flex items-center px-4 py-2.5 border-b border-gray-200 last:border-b-0 hover:bg-brand-primary hover:**:text-white transition-colors cursor-pointer"
       style={{ zIndex: 300 }}
     >
       {/* Product Info */}
@@ -67,7 +68,7 @@ const SearchResultItem = ({
           </p>
           <p className="line-clamp-2">{productName}</p>
           {hasMsrp && <p>Price:{" "}{formatPrice(msrp)}</p>}
-          <p className="text-orange-600"> {formatPrice(displayPrice)}</p>
+          <p className="text-confirmation"> {formatPrice(displayPrice)}</p>
         
         </div>
       </div>
@@ -170,9 +171,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
     const q = query.trim();
     if (!q) return;
 
-    setShowDropdown(false);
-    router.push(`/search?q=${encodeURIComponent(q)}`);
-    onHideMenu?.();
+    handleSelect(searchUrl({ q }));
   };
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -180,7 +179,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       handleAdvancedSearch();
     }
   };
-  // Navigate to selected category
+  // Close the dropdown (and the mobile menu) and open a page
   const handleSelect = (url: string) => {
     setQuery("");
     setShowDropdown(false);

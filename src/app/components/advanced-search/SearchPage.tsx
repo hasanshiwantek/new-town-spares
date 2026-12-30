@@ -6,6 +6,7 @@ import { useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchBrands } from "@/lib/api/brand";
 import { fetchCategories } from "@/lib/api/category";
 import { useListingParams } from "@/hooks/useListingParams";
+import { readSearchFilters } from "@/lib/searchUrl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,7 +25,7 @@ export default function SearchPage() {
   const { loading, pagination, categories, brands, productCount, filters } =
     useAppSelector((state: any) => state?.advanceSearch);
 
-  const query = useSearchParams().get("q") ?? "";
+  const query = readSearchFilters(useSearchParams()).q;
   const { listing, setListing, selected, setSelected } =
     useListingParams(SEARCH_PAGE_SIZE);
   const [category, setCategory] = useState([]);
@@ -114,7 +115,8 @@ export default function SearchPage() {
               />
             </div>
             
-            {productCount === 0 && (
+            {/* Only once a search has answered, not while it loads */}
+            {hasSearched && !loading && productCount === 0 && (
               <div className="w-full border-t border-gray-200">
                 <div className="px-1 py-5">
                   <p className="text-[14px] leading-6 text-text-secondary">

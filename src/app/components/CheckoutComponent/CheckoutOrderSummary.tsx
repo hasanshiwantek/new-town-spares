@@ -227,13 +227,13 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               <input
                 type="text"
                 placeholder="Enter code"
-                className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)]"
+                className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value)}
               />
               <button
                 type="button"
-                className="bg-[var(--primary-color)] text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
+                className="bg-brand-primary text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
                 onClick={onApplyCoupon}
               >
                 Apply

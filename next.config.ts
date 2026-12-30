@@ -26,11 +26,14 @@ if (missingEnv.length) {
 const isDev = process.env.NODE_ENV !== "production";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL!).origin;
 
-// Third-party origins the storefront loads from. Keep in sync when adding an
-// integration; violations show up in /api/csp-report (Vercel logs).
+// Third-party origins the storefront loads from. The browser blocks anything
+// not listed, so add the origin here with each new integration, including a
+// script from a new host in the dashboard's script manager. What gets blocked
+// shows up in /api/csp-report (Vercel logs).
 const CSP_SOURCES = {
   script: [
     "https://js.stripe.com",
+    "https://*.js.stripe.com",
     "https://www.google.com", // reCAPTCHA
     "https://www.gstatic.com", // reCAPTCHA
     "https://widget.trustpilot.com",
@@ -38,23 +41,31 @@ const CSP_SOURCES = {
     "https://www.googletagmanager.com",
     "https://www.google-analytics.com",
     "https://connect.facebook.net",
-    "https://www.clarity.ms",
-    "https://static.hotjar.com",
+    "https://*.clarity.ms",
+    "https://*.hotjar.com",
   ],
-  style: ["https://cdnjs.cloudflare.com"], // Font Awesome for banners
-  font: ["https://cdnjs.cloudflare.com"],
   connect: [
     apiOrigin,
     "https://api.stripe.com",
     "https://widget.advertsedge.com", // reviews/stats widget
     "https://www.google.com",
+    "https://www.googletagmanager.com",
     "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://www.facebook.com",
+    "https://connect.facebook.net",
     "https://*.clarity.ms",
+    "https://*.hotjar.com",
+    "https://*.hotjar.io",
+    "wss://*.hotjar.com",
   ],
   frame: [
     "https://js.stripe.com",
+    "https://*.js.stripe.com",
     "https://hooks.stripe.com", // 3D Secure
     "https://www.google.com", // reCAPTCHA, Maps embeds
+    "https://recaptcha.google.com",
+    "https://www.googletagmanager.com", // its <noscript> frame
     "https://widget.trustpilot.com",
     "https://www.youtube.com",
     "https://www.youtube-nocookie.com",
@@ -62,43 +73,51 @@ const CSP_SOURCES = {
   ],
 };
 
-// Enforced: directives that can't break existing features.
-const CSP_ENFORCED = [
-  "frame-ancestors 'self'", // clickjacking: no framing by other sites
-  "base-uri 'self'",
-  "object-src 'none'",
-].join("; ");
-
-// Report-only: the full policy. Browsers report what it *would* block without
-// blocking anything. Once the reports are clean, move it to
-// Content-Security-Policy. 'unsafe-inline' stays until Next.js inline scripts
-// get nonces (needs middleware + dynamic rendering).
-const CSP_REPORT_ONLY = [
+// 'unsafe-inline' stays until Next.js inline scripts get nonces (needs
+// middleware + dynamic rendering); scripts from other hosts are blocked.
+const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${CSP_SOURCES.script.join(" ")}`,
-  `style-src 'self' 'unsafe-inline' ${CSP_SOURCES.style.join(" ")}`,
-  `font-src 'self' data: ${CSP_SOURCES.font.join(" ")}`,
-  // Product images come from many supplier hosts (see images.remotePatterns)
+  // Banners and pages written in the dashboard bring their own stylesheets,
+  // fonts, pictures and videos from any host
+  "style-src 'self' 'unsafe-inline' https:",
+  "font-src 'self' data: https:",
   "img-src 'self' data: blob: https: http://3.12.69.112 http://backend.sparemicro.com",
+  "media-src 'self' data: blob: https:",
+  "worker-src 'self' blob:",
   `connect-src 'self'${isDev ? " ws:" : ""} ${CSP_SOURCES.connect.join(" ")}`,
-  `frame-src ${CSP_SOURCES.frame.join(" ")}`,
-  "frame-ancestors 'self'",
+  `frame-src 'self' ${CSP_SOURCES.frame.join(" ")}`,
+  "frame-ancestors 'self'", // clickjacking: no framing by other sites
   "base-uri 'self'",
   "object-src 'none'",
   "form-action 'self'",
   "report-uri /api/csp-report",
 ].join("; ");
 
+// Browser features no page uses. payment is left out: Stripe's Apple Pay /
+// Google Pay need it.
+const PERMISSIONS_POLICY = [
+  "camera",
+  "microphone",
+  "geolocation",
+  "display-capture",
+  "usb",
+  "serial",
+  "hid",
+  "midi",
+]
+  .map((feature) => `${feature}=()`)
+  .join(", ");
+
 const SECURITY_HEADERS = [
-  { key: "Content-Security-Policy", value: CSP_ENFORCED },
-  { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
   // HTTPS only for 2 years. No includeSubDomains/preload until every
   // subdomain of the production domain is confirmed to serve HTTPS.
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" }, // older browsers; CSP frame-ancestors above
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // payment is left open: Stripe's Apple Pay / Google Pay need it
 ];
 
 // ---------------------------------------------------------------- public files

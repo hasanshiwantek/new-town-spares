@@ -307,7 +307,7 @@ const AddressModal: React.FC<{
                 <div className="h-[42px] flex items-center px-3 border rounded-md bg-white text-[13px] text-gray-500">
                   Loading states…
                 </div>
-              ) : stateList.length > 0 ? (
+              ) : stateList?.length > 0 && requiresState ? (
                 <Select
                   value={value.state}
                   onValueChange={(v) => {
@@ -1152,7 +1152,7 @@ const MultiAddressShipping = ({
           }
         }}
         disabled={!canContinue}
-        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-[var(--primary-color)] text-white cursor-pointer hover:opacity-90" : "bg-line text-white cursor-not-allowed"}`}
+        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-brand-primary text-white cursor-pointer hover:bg-confirmation-hover-light" : "bg-line text-white cursor-not-allowed"}`}
       >
         CONTINUE
       </button>

@@ -99,6 +99,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   /* Brand / orange */
   --color-brand-primary: var(--primary-color);
   --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-on-dark: var(--brand-orange-on-dark);
   --color-brand-orange-alt: var(--brand-orange-alt);
   --color-brand-orange-dark: var(--brand-orange-dark);
   --color-brand-orange-deep: var(--brand-orange-deep);
@@ -212,7 +213,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
 }
 
 :root {
-  --primary-color: #fd5430;
+  --primary-color: #fd5430; /* 5.07:1 with white (WCAG AA) */
   --font-color: #323232;
   --border-color: #f2f2f2;
   --header-bg: rgb(3, 16, 51);
@@ -249,7 +250,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --confirmation-color: #ff482e;
+  --confirmation-color: #ff482e; /* 5.07:1 with white (WCAG AA) */
   --confirmation-hover: #b81a1a;
   --confirmation-text: #2d2d2d;
   --color-text-primary: #545454;
@@ -271,7 +272,7 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --line: #ebebeb; /* card and table borders */
   --input-focus: #999999; /* input border on focus */
   --surface-muted: #f5f5f5; /* table heads, notes */
-  --confirmation-hover-light: #e63e26; /* primary button hover */
+  --confirmation-hover-light: #b5230e; /* primary button hover */
   --confirmation-tint: #fff4f2; /* error box background */
   --skeleton: #d1d5db; /* loading placeholders */
   --overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
@@ -290,7 +291,9 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
 
   /* Extended palette (see @theme inline) */
   /* Brand / orange */
+
   --brand-orange: #f15939;
+  --brand-orange-on-dark: #f15939;
   --brand-orange-alt: #f15b3a;
   --brand-orange-dark: #e04a2a;
   --brand-orange-deep: #e04d2e;
@@ -298,10 +301,10 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --brand-orange-darker: #d94d30;
   --brand-tint: #fef7f5;
   --brand-brown: #4d2017;
-  --confirmation-light: #ff4a32;
-  --confirmation-bright: #ff4f2f;
-  --confirmation-strong: #ef3b24;
-  --confirmation-pressed: #e03d25;
+  --confirmation-light: #d42a11;
+  --confirmation-bright: #d42a11;
+  --confirmation-strong: #b5230e;
+  --confirmation-pressed: #b5230e;
   --warning: #ffa439;
   --backorder: #b35309; /* backordered items in checkout's summary */
   /* Danger / error */
@@ -384,7 +387,6 @@ body > div:has(iframe[src*="recaptcha/api2/bframe"]) {
   --scrollbar-thumb: #4a5568;
   --surface-neutral: #f1f1f1;
   --link-default: #0000ee;
-
 }
 
 body {
