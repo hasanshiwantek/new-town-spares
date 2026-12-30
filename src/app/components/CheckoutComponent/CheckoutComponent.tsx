@@ -2651,8 +2651,8 @@ const CheckoutForm = () => {
               )}
               {(pendingLinkOrder || isProcessing) && <PlacingOrderOverlay />}
 
-              {/* order-calculate's stock and address checks */}
-              {(stockWarnings.length > 0 || addressWarnings.length > 0) && (
+              {/* order-calculate's stock checks (address ones: Shipping step) */}
+              {stockWarnings.length > 0 && (
                 <div
                   role="alert"
                   className="mb-4 rounded-[4px] border border-confirmation bg-card-bg p-4 text-[13px] leading-[19.5px] text-text-secondary"
@@ -2665,9 +2665,6 @@ const CheckoutForm = () => {
                       >
                         {w.message}
                       </li>
-                    ))}
-                    {addressWarnings.map((w) => (
-                      <li key={`address-${w}`}>{w}</li>
                     ))}
                   </ul>
                 </div>
@@ -2758,6 +2755,7 @@ const CheckoutForm = () => {
                   watchedShippingMethod={watchedShippingMethod}
                   shippingError={error}
                   shippingExpectationMessage={shippingExpectationMessage}
+                  addressWarnings={addressWarnings}
                 />
               </div>
 

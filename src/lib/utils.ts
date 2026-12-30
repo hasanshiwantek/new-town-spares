@@ -169,6 +169,16 @@ export function removeTrailingSlash(url: string): string {
   return url?.endsWith("/") ? url?.slice(0, -1) : url;
 }
 
+// The date of the API's `createdAtFormatted` ("Dec 29th 2026 @ 3:27 PM"), which
+// is in the store's time zone like the dashboard. `fallback` is in the
+// browser's: only for responses without it.
+export const formatStoreDate = (
+  formatted?: string | null,
+  fallback?: string | null,
+): string =>
+  formatted?.split("@")[0].trim() ||
+  formatDateTime(fallback, DateTimeFormat.ORDINAL_DATE);
+
 export const formatDateTime = (
   value?: string | number | Date | null,
   format: DateTimeFormat | string = DateTimeFormat.ORDINAL_DATE_TIME,

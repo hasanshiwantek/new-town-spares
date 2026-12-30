@@ -1,4 +1,3 @@
-import { CONTACT_INFO } from "@/const/contact";
 import { getMaxQty, getMinQty, isAvailableForSale } from "@/lib/utils";
 import { pathHref } from "@/utils/href";
 import { isSellable, type ProductStock } from "@/utils/stock";
@@ -75,10 +74,9 @@ export function getProductInfo(product?: ProductInfoSource | null) {
   const callForPricingLabel =
     product?.callForPricingLabel?.trim() || "Call for pricing";
   const callForPricingPhone =
-    product?.callForPricingPhone?.trim() || CONTACT_INFO.phone.display;
-  const callForPricingTel = `tel:${
-    product?.callForPricingPhone?.trim() || CONTACT_INFO.phone.number
-  }`;
+    product?.callForPricingPhone?.trim() || undefined;
+  // Not set on the product: callers use the store's phone (useContactInfo)
+  const callForPricingTel = callForPricingPhone && `tel:${callForPricingPhone}`;
 
   // availability
   const availabilityText = product?.availabilityText || undefined;

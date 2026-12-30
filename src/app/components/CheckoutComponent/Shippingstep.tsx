@@ -64,6 +64,18 @@ const rateRowCls = (selected: boolean, enabled: boolean) =>
 const rateRadioCls =
   "appearance-none shrink-0 w-[24px] h-[24px] rounded-full border border-border-muted bg-white checked:border-2 checked:border-confirmation checked:bg-confirmation checked:shadow-[inset_0_0_0_4px_white]";
 
+const AddressWarnings = ({ warnings }: { warnings: string[] }) =>
+  warnings.length > 0 && (
+    <ul
+      role="alert"
+      className="m-0 mt-3 list-none space-y-1 rounded-[4px] border border-confirmation bg-card-bg p-3 text-[13px] leading-[19.5px] text-text-secondary"
+    >
+      {warnings.map((warning) => (
+        <li key={warning}>{warning}</li>
+      ))}
+    </ul>
+  );
+
 interface ShippingStepProps {
   register: UseFormRegister<any>;
   errors: FieldErrors;
@@ -98,6 +110,8 @@ interface ShippingStepProps {
   shippingError?: string | null;
   // When backordered items ship; null when nothing is backordered
   shippingExpectationMessage?: string | null;
+  // e.g. "ZIP code 90210 is not in NY. Check the address."
+  addressWarnings?: string[];
   onAddressSelect?: (address: any) => void;
 }
 
@@ -185,6 +199,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
   onAddressSelect,
   shippingError,
   shippingExpectationMessage,
+  addressWarnings = [],
 }) => {
   const { shippingRates, ratesLoader } = useAppSelector(
     (state) => state.shippingZone,
@@ -447,6 +462,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
           >
             Edit
           </button>
+          <AddressWarnings warnings={addressWarnings} />
           {completedDestinations?.map((dest: any, index: number) => {
             const grouped: Record<string, number> = {};
             dest.allocatedItems?.forEach((slot: string) => {
@@ -539,6 +555,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
             {shippingInfo?.city}, {shippingInfo?.state} {shippingInfo?.zip}{" "}
             {shippingInfo?.country ? ` / ${shippingInfo.country}` : ""}{" "}
           </p>
+          <AddressWarnings warnings={addressWarnings} />
           {ratesLoader || shippingCostLoading ? (
             // Collapsed step: re-quoting (e.g. after a currency switch)
             <p className="mt-3 pt-3 border-t border-card-border text-[13px] text-text-primary flex items-center gap-2">
@@ -748,6 +765,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
               )}
             </div>
           )}
+        {isMultiAddress && <AddressWarnings warnings={addressWarnings} />}
         {isMultiAddress ? (
           <MultiAddressShipping
             cart={cart}
@@ -1066,6 +1084,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                 )}
               </>
             )}
+            <AddressWarnings warnings={addressWarnings} />
             <div className="flex items-center gap-2 mt-4">
               <input
                 type="checkbox"

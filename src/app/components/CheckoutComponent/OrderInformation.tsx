@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { formatAmount } from "@/lib/money";
 import { orderDetailById } from "@/redux/slices/OrderMessage";
@@ -36,6 +36,7 @@ const OFFLINE_PAYMENT_CODES = new Set([
 
 const CheckoutForm = () => {
   const dispatch = useAppDispatch();
+  const contactInfo = useContactInfo();
   const params = useParams();
   const orderId = params?.orderId;
   const router = useRouter();
@@ -262,8 +263,8 @@ const CheckoutForm = () => {
                     </a>{" "}
                     or call us at{" "}
                     <span className="font-semibold text-brand-primary">
-                      <a href={CONTACT_INFO.phone.href}>
-                        {CONTACT_INFO.phone.display}
+                      <a href={contactInfo.phone.href}>
+                        {contactInfo.phone.display}
                       </a>
                     </span>
                     .

@@ -1,6 +1,6 @@
 "use client";
 
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { fetchCategories } from "@/lib/api/category";
 import { cn } from "@/lib/utils";
@@ -123,6 +123,7 @@ const DropdownColumn = ({
 };
 
 const LinkHeader = () => {
+  const contactInfo = useContactInfo();
   const [isOpen, setIsOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [open, setOpen] = useState(false);
@@ -290,12 +291,14 @@ const LinkHeader = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <TfiHeadphoneAlt className=" w-8 h-8" />
-            <span className="text-sm sm:text-base md:text-lg lg:text-xl">
-              <a href={CONTACT_INFO.phone.href}>{CONTACT_INFO.phone.display}</a>
-            </span>
-          </div>
+          {contactInfo.phone.display && (
+            <div className="flex items-center gap-2">
+              <TfiHeadphoneAlt className=" w-8 h-8" />
+              <span className="text-sm sm:text-base md:text-lg lg:text-xl">
+                <a href={contactInfo.phone.href}>{contactInfo.phone.display}</a>
+              </span>
+            </div>
+          )}
         </div>
       </nav>
     </header>

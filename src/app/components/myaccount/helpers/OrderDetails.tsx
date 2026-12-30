@@ -1,11 +1,11 @@
 "use client";
 
 import navlogo from "@/assets/navlogoreal.webp";
-import { DateTimeFormat } from "@/const/appConstants";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
+import type { OrderShipping } from "@/lib/api/order";
 import type { Refund } from "@/lib/api/returns";
 import { formatAmount } from "@/lib/money";
-import { formatDateTime } from "@/lib/utils";
+import { formatStoreDate } from "@/lib/utils";
 import { fetchLogos } from "@/redux/slices/homeSlice";
 import Image from "next/image";
 import React, { useEffect } from "react";
@@ -252,10 +252,13 @@ export const orderSubtotal = (order: any, linesTotal: number, tax = 0) => {
 };
 
 // web/orders/order-detail's order in the shape the order page and invoice use.
-// It has one address (`billingAddress`: a full `name`, no company on card
-// orders) and no shipping address; the backend's older order-details endpoint
-// filled the shipping address from the billing one too.
-export const orderFromDetail = (data: any): any => {
+// It has only the billing address (`billingAddress`: a full `name`, no company
+// on card orders); where it ships comes from fetchOrderShipping. Without that,
+// the shipping address stays empty: the billing one may be wrong.
+export const orderFromDetail = (
+  data: any,
+  shipping?: OrderShipping | null,
+): any => {
   const billing = data?.billingAddress ?? {};
   const address = {
     ...billing,
@@ -278,10 +281,11 @@ export const orderFromDetail = (data: any): any => {
       ...data?.paymentMethod,
       method: data?.paymentMethod?.name ?? null,
     },
-    shippingMethod: data?.shippingMethod ?? { method: null },
+    shippingMethod: data?.shippingMethod ??
+      shipping?.shippingMethod ?? { method: null },
     shippingDestinations: data?.shippingDestinations ?? [
       {
-        address,
+        address: shipping?.address ?? null,
         products: products.map((p: any) => ({
           productId: p.id,
           quantity: p.quantity,
@@ -493,10 +497,6 @@ export const addressLine = (a: ConsignmentAddress | null | undefined) =>
     .filter(Boolean)
     .join(", ");
 
-// The invoice date: the order's, else today's
-const formatDate = (iso?: string) =>
-  formatDateTime(iso || Date.now(), DateTimeFormat.MEDIUM_DATE);
-
 export const paymentLabel = (method: string) => {
   const map: Record<string, string> = {
     credit_card: "Credit Card",
@@ -528,7 +528,7 @@ interface InvoiceProps {
 export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
   ({ order }, ref) => {
     const bill = order.billingInformation;
-    const ship = order?.shippingDestinations?.[0]?.address ?? bill;
+    const ship = order?.shippingDestinations?.[0]?.address;
     // Multi-address order: every address, in order
     const consignments = isMultiAddressOrder(order)
       ? orderConsignments(order)
@@ -680,6 +680,8 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                       {addressLine(c.address)}
                     </div>
                   ))
+                ) : !ship ? (
+                  <div>-</div>
                 ) : (
                   <div>
                     <span className="font-bold">
@@ -763,7 +765,12 @@ export const Invoice = React.forwardRef<HTMLDivElement, InvoiceProps>(
                       >
                         Order Date:
                       </td>
-                      <td>{formatDate()}</td>
+                      <td>
+                        {formatStoreDate(
+                          order.createdAtFormatted,
+                          order.createdAtIso ?? order.createdAt,
+                        )}
+                      </td>
                     </tr>
                     <tr>
                       <td

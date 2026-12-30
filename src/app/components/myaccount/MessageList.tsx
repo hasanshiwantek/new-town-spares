@@ -1,34 +1,10 @@
 "use client";
 
 import { useAppSelector } from "@/hooks/useReduxHooks";
+import { formatDateTime } from "@/lib/utils";
 import { RootState } from "@/redux/store";
 import Image from "next/image";
 import { MessageSkeleton } from "../loader/MessageSkeleton";
-
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr);
-  const day = date.getDate();
-
-  const suffix =
-    day % 10 === 1 && day !== 11
-      ? "st"
-      : day % 10 === 2 && day !== 12
-        ? "nd"
-        : day % 10 === 3 && day !== 13
-          ? "rd"
-          : "th";
-
-  const month = date.toLocaleString("en-US", { month: "short" });
-  const year = date.getFullYear();
-
-  const time = date.toLocaleString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-  return `${day}${suffix} ${month} ${year} @ ${time}`;
-};
 
 const MessageList = () => {
   const { faviconUrl } = useAppSelector((state: any) => state?.home);
@@ -67,7 +43,7 @@ const MessageList = () => {
               />
 
               <p className="text-[14px] leading-[21px] text-confirmation">
-                {formatDate(msg.createdAt)}
+                {msg.createdAtFormatted || formatDateTime(msg.createdAt)}
               </p>
 
               <h3 className="mt-2 text-[15px] leading-[18px] font-light text-text-secondary">

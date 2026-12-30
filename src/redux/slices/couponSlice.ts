@@ -1,4 +1,6 @@
 // store/slices/couponSlice.ts
+import { HttpStatusEnum } from "@/const/httpStatus";
+import { REGEX } from "@/const/regex";
 import axiosInstance from "@/lib/axiosInstance";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { RootState } from "../store";
@@ -247,19 +249,27 @@ export const fetchLoadSavedQuote = createAsyncThunk(
   "cart/fetchLoadSavedQuote",
   async (quoteToken: string, thunkAPI) => {
     try {
-      const res = await axiosInstance.post(`web/cart/load-saved-quote`, {
-        quoteToken,
-      });
+      const res = await axiosInstance.post(
+        `web/cart/load-saved-quote`,
+        { quoteToken },
+        { keepSignedIn: true },
+      );
       const state = thunkAPI.getState() as RootState;
       const currentUserId = state.auth?.user?.id;
       const userId = res?.data?.data?.customer?.id;
       return res?.data;
     } catch (err: any) {
-      // The status tells "sign in first" (401/403) from a draft that no
-      // longer exists (deleted, already ordered)
+      // needsSignIn tells "sign in first" from a draft that no longer exists.
+      // A deleted or wrong link is a 401 too ("Invalid or expired quote
+      // token"), so the status alone can't: a missing sign-in says
+      // "Unauthenticated."
+      const status = err.response?.status as number | undefined;
       return thunkAPI.rejectWithValue({
+        needsSignIn:
+          status === HttpStatusEnum.FORBIDDEN ||
+          (status === HttpStatusEnum.UNAUTHORIZED &&
+            REGEX.UNAUTHENTICATED.test(err.response?.data?.message ?? "")),
         message: err.response?.data?.message || "Failed to load saved quote",
-        status: err.response?.status as number | undefined,
       });
     }
   },

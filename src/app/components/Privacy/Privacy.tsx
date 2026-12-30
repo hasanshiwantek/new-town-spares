@@ -4,8 +4,9 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 import banner from "@/assets/privacy-banner.png";
 import Link from "next/link";
-import { CONTACT_INFO } from "@/const/contact";
+import useContactInfo from "@/hooks/useContactInfo";
 const Privacy = () => {
+  const contactInfo = useContactInfo();
   // Enable smooth scroll globally
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
@@ -263,8 +264,8 @@ const Privacy = () => {
             <ul className="list-disc pl-6 h5-regular space-y-[14px] mb-6">
               <li>
                 Phone:{" "}
-                <a href={CONTACT_INFO.phone.href}>
-                  {CONTACT_INFO.phone.display}
+                <a href={contactInfo.phone.href}>
+                  {contactInfo.phone.display}
                 </a>
               </li>
               <li>Website: www.newtownspares.com</li>

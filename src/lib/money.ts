@@ -167,6 +167,16 @@ const roundTo = (value: number, places: number) => {
     : Number(`${Math.round(Number(shifted))}e-${places}`);
 };
 
+// A converted unit price at the decimal places the store shows the currency
+// with. order-calculate rounds it this way before multiplying by the quantity.
+export const roundUnitPrice = (amount: number, currency: string) => {
+  const code = currency.toUpperCase();
+  return roundTo(
+    amount,
+    currencyFormats[code]?.decimalPlaces ?? decimalsFor(code),
+  );
+};
+
 // A major-unit amount as the store displays the currency: its dashboard
 // decimal places, symbol and separators. `symbol` is used when the currency
 // has no dashboard format (e.g. an order placed in a currency that has since
