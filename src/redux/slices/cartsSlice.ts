@@ -1,5 +1,5 @@
 // src/redux/slices/cartsSlice.ts
-import { CHECKOUT_STORAGE_KEY } from "@/app/components/CheckoutComponent/CheckoutComponent";
+import { CHECKOUT_STORAGE_KEY } from "@/const/checkout";
 import axiosInstance from "@/lib/axiosInstance";
 import { rejectedMessage } from "@/redux/rejectedMessage";
 import { cartErrorOf, hasFieldErrors } from "@/utils/cartError";
