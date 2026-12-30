@@ -1537,15 +1537,15 @@ overview description */
   }
 }
 
-/* A list of links: 44px rows on touch screens, unchanged with a mouse */
 @utility tap-list {
   @media (pointer: coarse) {
     & > li {
       margin-block: 0;
     }
     & > li > * {
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      vertical-align: top;
       min-height: 44px;
     }
   }
