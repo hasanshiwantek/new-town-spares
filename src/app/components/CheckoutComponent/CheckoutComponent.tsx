@@ -120,7 +120,6 @@ import ShippingStep, {
 import { stripeInstanceFor, type StripeConfirm } from "./StripeCheckoutSection";
 import { stripeAppearance, stripeFonts } from "./stripeElementStyles";
 
-export const CHECKOUT_STORAGE_KEY = "checkoutFormData";
 // The payment method code of an order paid entirely with store credit
 const STORE_CREDIT_METHOD = "store_credit";
 function splitName(fullName: string) {
