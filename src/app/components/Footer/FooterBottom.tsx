@@ -294,6 +294,7 @@ const FooterBottom = () => {
                   {/* Facebook */}
                   <Link
                     href="https://www.facebook.com/NTSNewtownspares"
+                    aria-label="Facebook"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"
@@ -309,6 +310,7 @@ const FooterBottom = () => {
                   {/* LinkedIn */}
                   <Link
                     href="https://www.linkedin.com/company/newtownspares/"
+                    aria-label="LinkedIn"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"
@@ -324,6 +326,7 @@ const FooterBottom = () => {
                   {/* Pinterest */}
                   <Link
                     href="https://www.pinterest.com/newtownspares/"
+                    aria-label="Pinterest"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-[44px] h-[44px] bg-white rounded flex items-center justify-center"

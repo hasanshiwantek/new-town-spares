@@ -775,6 +775,7 @@ const Navbar: React.FC = () => {
               <div className="hidden md:flex items-center gap-3">
                 <Link
                   href="/cart"
+                  aria-label="Cart"
                   className="w-10 h-10 flex items-center justify-center rounded"
                 >
                   <FaShoppingCart className="text-black w-7 h-6" />
