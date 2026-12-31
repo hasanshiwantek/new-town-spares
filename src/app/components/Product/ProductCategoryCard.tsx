@@ -158,6 +158,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
           {availableForSale && canPurchase && (
             <div className="w-full flex items-center">
               <input
+                aria-label={`Quantity of ${productName}`}
                 type="number"
                 value={quantity}
                 min={minQty}

@@ -101,11 +101,12 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
         {/* First + Last Name Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="w-full">
-            <label className="block text-[14px] text-text-primary mb-2">
+            <label htmlFor="signup-first-name" className="block text-[14px] text-text-primary mb-2">
               First Name
             </label>
 
             <Input
+              id="signup-first-name"
               className="w-full h-15 max-w-full py-[15px]"
               placeholder="First Name"
               required
@@ -120,11 +121,12 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
           </div>
 
           <div className="w-full">
-            <label className="block text-[14px] text-text-primary mb-2">
+            <label htmlFor="signup-last-name" className="block text-[14px] text-text-primary mb-2">
               Last Name
             </label>
 
             <Input
+              id="signup-last-name"
               className="w-full h-15 max-w-full py-[15px]"
               placeholder="Last Name"
               required
@@ -139,11 +141,12 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
         {/* Email Full Width */}
         <div className="w-full block">
-          <label className="block text-[14px] text-text-primary mb-2">
+          <label htmlFor="signup-email" className="block text-[14px] text-text-primary mb-2">
             Email Address
           </label>
 
           <Input
+            id="signup-email"
             type="email"
             className="w-full h-15 max-w-full py-[15px] !foucs:outline-none"
             placeholder="Email Address"
@@ -158,11 +161,12 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
         {/* Password Full Width */}
         <div className="!w-full block">
-          <label className="block text-[14px] text-text-primary mb-2">
+          <label htmlFor="signup-password" className="block text-[14px] text-text-primary mb-2">
             Password
           </label>
 
           <Input
+            id="signup-password"
             type="password"
             className="w-full h-15 max-w-full py-[15px] mb-3 rounded-none"
             placeholder="Password"

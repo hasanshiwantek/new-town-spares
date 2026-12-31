@@ -68,6 +68,7 @@ export default function CategoryTree({ categories, selectedCategories, setSelect
                     )}
 
                     <input
+                        aria-label={cat.name}
                         type="checkbox"
                         checked={selectedCategories.has(cat.id)}
                         onChange={() => toggleCategory(cat.id)}

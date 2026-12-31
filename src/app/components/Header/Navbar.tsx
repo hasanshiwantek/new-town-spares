@@ -182,6 +182,7 @@ const Navbar: React.FC = () => {
   const qtyInput = (item: any) => (
     <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
+        aria-label={`Quantity of ${item.name || "item"}`}
         type="number"
         min={getProductInfo(item).minQty}
         value={
@@ -309,6 +310,7 @@ const Navbar: React.FC = () => {
             {canPurchase && (
               <div className="relative flex items-center justify-end xl:max-w-[300px]">
                 <input
+                  aria-label="Add SKU to Cart"
                   type="text"
                   value={skuInput}
                   onChange={(e) => {
@@ -321,6 +323,7 @@ const Navbar: React.FC = () => {
 
                 <div className="w-[30px] xl:w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
                   <input
+                    aria-label="SKU quantity"
                     type="number"
                     min={1}
                     value={qty}
@@ -648,6 +651,7 @@ const Navbar: React.FC = () => {
           {canPurchase && (
             <div className="flex items-center">
               <input
+                aria-label="Add SKU to Cart"
                 type="text"
                 value={skuInput}
                 onChange={(e) => setSkuInput(e.target.value)}
@@ -657,6 +661,7 @@ const Navbar: React.FC = () => {
 
               <div className="w-[48px] h-[42px] text-black flex items-center justify-center border-y border-r border-gray-300">
                 <input
+                  aria-label="SKU quantity"
                   type="number"
                   value={qty}
                   min={1}
@@ -841,7 +846,7 @@ const Navbar: React.FC = () => {
               <div className="flex flex-col">
                 <span className="text-xs text-gray-300">Currency</span>
                 <button
-                  aria-label="currency"
+                  aria-label={`Currency: ${selectedCurrency}`}
                   onClick={() => setCurrencyOpen(!currencyOpen)}
                   className="flex items-center gap-1 text-sm font-semibold hover:text-blue-300"
                 >

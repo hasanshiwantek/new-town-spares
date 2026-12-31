@@ -27,6 +27,7 @@ const CategoriesSidebar = () => {
       {/* Search Box */}
       <div className="flex items-center rounded-md overflow-hidden w-full h-[55px] xl:h-[48.75px] 2xl:h-[65px]">
         <Input
+          aria-label="Search"
           type="text"
           placeholder="Search..."
           className="!max-w-full h-full flex-1 border border-gray-300"

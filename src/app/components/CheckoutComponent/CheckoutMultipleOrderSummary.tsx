@@ -296,6 +296,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
               <div className="mt-4 flex flex-col gap-2">
                 <div className="flex gap-2">
                   <input
+                    aria-label="Promo code or gift certificate"
                     type="text"
                     placeholder="Enter code"
                     className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"

@@ -123,6 +123,7 @@ const FooterBottom = () => {
                 className="w-full max-w-[400px] mx-auto lg:mx-0 flex flex-col lg:flex-row items-center mt-4 lg:mt-0"
               >
                 <input
+                  aria-label="Newsletter email address"
                   type="email"
                   name="email"
                   value={email}

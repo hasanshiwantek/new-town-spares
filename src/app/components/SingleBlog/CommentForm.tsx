@@ -15,10 +15,11 @@ const CommentForm = () => {
         {/* Input Fields */}
         <div className="flex flex-wrap gap-[3%]">
           <div className="flex flex-col  w-[29.26%]">
-            <label className="h5-20px-regular mb-1">
+            <label htmlFor="comment-name" className="h5-20px-regular mb-1">
               Name<span className="text-red-500">*</span>
             </label>
             <input
+              id="comment-name"
               type="text"
               className="2xl:h-[60px] border xl:h-[45.5px] border-border-input rounded-[6px] px-[5%] text-sm"
               required
@@ -26,10 +27,11 @@ const CommentForm = () => {
           </div>
 
           <div className="flex flex-col  w-[29.26%]">
-            <label className="h5-20px-regular mb-1">
+            <label htmlFor="comment-email" className="h5-20px-regular mb-1">
               Email<span className="text-red-500">*</span>
             </label>
             <input
+              id="comment-email"
               type="email"
               className="2xl:h-[60px] border xl:h-[45.5px] border-border-input rounded-[6px] px-[5%] text-sm"
               required
@@ -37,8 +39,9 @@ const CommentForm = () => {
           </div>
 
           <div className="flex flex-col   w-[29.26%]">
-            <label className="h5-20px-regular mb-1">Website</label>
+            <label htmlFor="comment-website" className="h5-20px-regular mb-1">Website</label>
             <input
+              id="comment-website"
               type="url"
               className="2xl:h-[60px] xl:h-[45.5px] border border-border-input rounded-[6px] px-[5%] text-sm"
             />
@@ -47,10 +50,11 @@ const CommentForm = () => {
 
         {/* Comment Box */}
         <div className="flex flex-col w-[94.6%]">
-          <label className="h5-20px-regular mb-1">
+          <label htmlFor="comment-text" className="h5-20px-regular mb-1">
             Comment<span className="text-red-500">*</span>
           </label>
           <textarea
+            id="comment-text"
             className="w-full 2xl:h-[120px] xl:h-[92.5px]  border border-border-input rounded-[6px] px-[2.5%] py-[2%] text-sm resize-none"
             required
           />
@@ -58,11 +62,11 @@ const CommentForm = () => {
 
         {/* Save Info Checkbox */}
         <div className="flex items-center gap-2 h5-20px-regular">
-          <Checkbox className="mt-1" />
-          <span>
+          <Checkbox id="comment-save-info" className="mt-1" />
+          <label htmlFor="comment-save-info">
             Save my name, email, and website in this browser for the next time I
             comment.
-          </span>
+          </label>
         </div>
 
         {/* Submit Button */}

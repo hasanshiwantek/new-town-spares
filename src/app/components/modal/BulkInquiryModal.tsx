@@ -117,6 +117,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
 
             <form onSubmit={handleSubmit} className="space-y-[10px]">
               <Input
+                aria-label="Full Name"
                 type="text"
                 name="fullName"
                 placeholder="Full Name"
@@ -127,6 +128,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
 
               <Input
+                aria-label="Email"
                 type="email"
                 name="email"
                 placeholder="Email"
@@ -137,6 +139,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
 
               <Input
+                aria-label="Phone"
                 type="tel"
                 name="phone"
                 placeholder="Phone"
@@ -147,6 +150,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
 
               <Input
+                aria-label="Quantity"
                 type="number"
                 name="quantity"
                 placeholder="Quantity"
@@ -158,6 +162,7 @@ const BulkInquiryModal: React.FC<BulkInquiryModalProps> = ({
               />
 
               <Textarea
+                aria-label="Comments"
                 name="comments"
                 placeholder="Comments"
                 value={formData.comments}

@@ -210,6 +210,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       <div className="relative">
         <div>
           <input
+            aria-label="Search by keyword, brand or SKU"
             type="search"
             placeholder="Search by keyword, brand or SKU"
             value={query}
