@@ -31,6 +31,8 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useStoreCreditUsable } from "@/hooks/useStoreCredit";
 import type { StripeCheckoutConfig } from "@/hooks/useStorefrontPaymentMethods";
+import { HttpStatusEnum } from "@/const/httpStatus";
+import { apiFetch } from "@/lib/apiFetch";
 import axiosInstance from "@/lib/axiosInstance";
 import { formatAmount, money, rateCurrency, toMajor } from "@/lib/money";
 import {
@@ -349,6 +351,8 @@ const CheckoutForm = () => {
   const router = useRouter();
   const emptyCartWarningShownRef = useRef(false);
   const skipEmptyCartCheckRef = useRef(false);
+  // The email already subscribed at the Customer step, not sent again
+  const subscribedEmailRef = useRef("");
   const user: any = localStorage.getItem("persist:auth");
   const parsedAuth = auth ? JSON.parse(user) : null;
   const token = parsedAuth?.token ? JSON.parse(parsedAuth.token) : null;
@@ -1323,19 +1327,31 @@ const CheckoutForm = () => {
   const handleContinueToShipping = async () => {
     const isValid = await trigger(["email", "newsletter"]);
     if (isValid) {
-      const email = getValues("email");
+      const email = getValues("email").trim();
       const newsletter = getValues("newsletter");
 
-      // API call - apni endpoint laga lo
-      // try {
-      //   await fetch("/api/checkout/customer", {
-      //     method: "POST",
-      //     headers: { "Content-Type": "application/json" },
-      //     body: JSON.stringify({ email, newsletter: !!newsletter }),
-      //   });
-      // } catch (error) {
-      //
-      // }
+      // Guests: save the email as soon as it's entered, so a cart left at
+      // this step still gets the abandoned cart email. The newsletter box is
+      // the consent the store's "Require Consent" setting checks. Not awaited,
+      // and apiFetch, not axios (which shows errors as toasts): a failure must
+      // never hold up or disturb checkout.
+      if (!auth?.isAuthenticated) {
+        apiFetch("web/abandoned-cart/guest-email", {
+          method: "POST",
+          json: { email, acceptsAbandonedCartEmails: !!newsletter },
+        }).catch(() => {});
+      }
+      // Like BigCommerce: subscribed here, not only once an order is placed.
+      // A 422 means the email is subscribed already.
+      if (newsletter && subscribedEmailRef.current !== email) {
+        apiFetch("web/newsletters", { method: "POST", json: { email } })
+          .then((res) => {
+            if (res.ok || res.status === HttpStatusEnum.UNPROCESSABLE_ENTITY)
+              subscribedEmailRef.current = email;
+          })
+          .catch(() => {});
+      }
+
       setCompletedSteps((prev) => [...new Set([...prev, 1])]);
       setCurrentStep(2);
     }
@@ -1449,7 +1465,7 @@ const CheckoutForm = () => {
   // The order is placed: clear the cart and checkout state, open the order
   const finishOrder = (orderData: any, data: CheckoutFormValues) => {
     skipEmptyCartCheckRef.current = true;
-    if (data?.newsletter) {
+    if (data?.newsletter && subscribedEmailRef.current !== data.email.trim()) {
       dispatch(subscribeNewsletter({ email: data.email.trim() }));
     }
 
