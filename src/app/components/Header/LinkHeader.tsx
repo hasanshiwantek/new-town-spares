@@ -246,7 +246,7 @@ const LinkHeader = () => {
           <div className="flex flex-col leading-tight relative">
             {currencies?.length > 1 && (
               <button
-                aria-label="currency"
+                aria-label={`Currency: ${selectedCurrency}`}
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
                 className={cn(

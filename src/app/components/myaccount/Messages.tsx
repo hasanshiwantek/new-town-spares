@@ -97,7 +97,7 @@ const Messages = () => {
           {/* Order Dropdown */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-text-secondary">Order:</label>
+              <label htmlFor="message-order" className="text-[14px] text-text-secondary">Order:</label>
               <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
@@ -105,6 +105,7 @@ const Messages = () => {
 
             <div className="relative">
               <select
+                id="message-order"
                 {...register("order_id", { required: true })}
                 className={`h-[42px] w-full appearance-none rounded-[4px] border bg-white py-[10.5px] pl-[14px] pr-[42px] !text-[14px] text-text-secondary outline-none transition-colors ${
                   errors.order_id ? "border-red-500" : "border-line"
@@ -136,7 +137,7 @@ const Messages = () => {
           {/* Subject */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-text-secondary">Subject</label>
+              <label htmlFor="message-subject" className="text-[14px] text-text-secondary">Subject</label>
               <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
@@ -144,6 +145,7 @@ const Messages = () => {
 
             <div className="relative">
               <input
+                id="message-subject"
                 {...register("subject", { required: "You must enter a subject" })}
                 className={`h-[42px] w-full rounded-[4px] border px-[14px] pr-10 !text-[14px] text-text-secondary outline-none ${
                   errors.subject
@@ -170,13 +172,14 @@ const Messages = () => {
           {/* Message */}
           <div className="mb-[28px]">
             <div className="mb-[7px] flex justify-between items-baseline">
-              <label className="text-[14px] text-text-secondary">Message</label>
+              <label htmlFor="message-body" className="text-[14px] text-text-secondary">Message</label>
               <span className="text-[10px] uppercase tracking-wider text-text-secondary">
                 Required
               </span>
             </div>
 
             <textarea
+              id="message-body"
               rows={6}
               {...register("message", { required: "You must enter a message" })}
               className={`w-full rounded-[4px] border px-[14px] py-[10.5px] !text-[14px] text-text-secondary resize-none outline-none transition-colors ${

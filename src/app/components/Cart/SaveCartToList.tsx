@@ -77,6 +77,7 @@ export default function SaveCartToList() {
           </span>
           <div className="relative mt-[1px]">
             <select
+              aria-label="Save this cart to a list"
               value={selected}
               onChange={(e) => setSelected(Number(e.target.value))}
               className="h-[42px] w-[263px] max-w-[70vw] border-[0.667px] border-line rounded-[4px] pl-[14px] pr-[42px] !text-[14px] text-text-secondary bg-white appearance-none outline-none focus:ring-1 focus:ring-confirmation"

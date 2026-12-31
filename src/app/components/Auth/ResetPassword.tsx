@@ -113,7 +113,7 @@ const ResetPassword = () => {
         {/* New Password Field */}
         <div className="mb-6 ">
           <div className="flex items-center justify-between mb-1">
-            <label className="text-text-secondary text-[14px] font-normal">
+            <label htmlFor="password" className="text-text-secondary text-[14px] font-normal">
               New Password
             </label>
             <span className="text-text-disabled text-[12px] uppercase tracking-wide">
@@ -150,7 +150,7 @@ const ResetPassword = () => {
         {/* Confirm Password Field */}
         <div className="mb-10">
           <div className="flex items-center justify-between mb-1">
-            <label className="text-text-secondary text-[14px] font-normal">
+            <label htmlFor="password_confirmation" className="text-text-secondary text-[14px] font-normal">
               Confirm Password
             </label>
             <span className="text-text-disabled text-[12px] uppercase tracking-wide">

@@ -474,7 +474,7 @@ const OrderSummary = () => {
           >
             {/* Country */}
             <div className="flex flex-col justify-between gap-4">
-              <label className="w-full text-[14px]">Country</label>
+              <label htmlFor="estimate-country" className="w-full text-[14px]">Country</label>
 
               <Select
                 value={shippingData.country}
@@ -489,6 +489,7 @@ const OrderSummary = () => {
                 }}
               >
                 <SelectTrigger
+                  id="estimate-country"
                   className="w-full outline-none max-w-none  !h-[var(--select-height,32px)] "
                   disabled={countriesLoading}
                 >
@@ -510,7 +511,7 @@ const OrderSummary = () => {
 
             {/* State */}
             <div className="flex flex-col gap-4">
-              <label className="w-full text-[14px]">State/Province</label>
+              <label htmlFor="estimate-state" className="w-full text-[14px]">State/Province</label>
               {statesLoading || stateList.length > 0 ? (
                 <Select
                   value={shippingData.state}
@@ -519,6 +520,7 @@ const OrderSummary = () => {
                   }
                 >
                   <SelectTrigger
+                    id="estimate-state"
                     className="w-full  max-w-none outline-none !h-[var(--select-height,32px)]  "
                     disabled={statesLoading}
                   >
@@ -538,6 +540,7 @@ const OrderSummary = () => {
                 </Select>
               ) : (
                 <Input
+                  id="estimate-state"
                   className="w-full !h-[30px]  max-w-none"
                   value={shippingData.state || ""}
                   onChange={(e) =>
@@ -549,8 +552,9 @@ const OrderSummary = () => {
 
             {/* City */}
             <div className="flex flex-col gap-4">
-              <label className="w-full text-[14px]">Suburb/City</label>
+              <label htmlFor="estimate-city" className="w-full text-[14px]">Suburb/City</label>
               <Input
+                id="estimate-city"
                 value={shippingData.city}
                 className="w-full !h-[30px]  max-w-none"
                 onChange={(e) =>
@@ -561,8 +565,9 @@ const OrderSummary = () => {
 
             {/* Zip */}
             <div className="flex flex-col gap-4">
-              <label className="w-full text-[14px]">Zip/Postcode</label>
+              <label htmlFor="estimate-zip" className="w-full text-[14px]">Zip/Postcode</label>
               <Input
+                id="estimate-zip"
                 className="w-full !h-[30px] max-w-none"
                 value={shippingData.zip}
                 onChange={(e) =>

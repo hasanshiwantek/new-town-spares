@@ -233,7 +233,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
           />
           <span
             aria-hidden
-            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-text-secondary/40 ${
+            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-text-secondary ${
               isSelected ? "border-text-secondary" : "border-border-muted"
             }`}
           >

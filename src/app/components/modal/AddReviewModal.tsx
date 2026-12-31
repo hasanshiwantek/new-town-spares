@@ -168,7 +168,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
               <form onSubmit={handleSubmit}>
                 <div className="mb-[28px]">
                   <label
-                    htmlFor="rating"
+                    htmlFor="review-rating"
                     className="flex items-baseline justify-between mb-[5px]"
                   >
                     <span className="text-[14px] leading-[21px] font-light text-text-secondary">
@@ -180,6 +180,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
                   </label>
                   <div className="relative">
                     <select
+                      id="review-rating"
                       name="rating"
                       value={formData.rating}
                       onChange={handleChange}
@@ -199,12 +200,13 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
 
                 <div className="mb-[28px]">
                   <label
-                    htmlFor="name"
+                    htmlFor="review-name"
                     className="block text-[14px] leading-[21px] font-light text-text-secondary mb-[5px]"
                   >
                     Name
                   </label>
                   <Input
+                    id="review-name"
                     type="text"
                     name="name"
                     placeholder="Name"
@@ -216,7 +218,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
 
                 <div className="mb-[28px]">
                   <label
-                    htmlFor="email"
+                    htmlFor="review-email"
                     className="flex items-baseline justify-between mb-[5px]"
                   >
                     <span className="text-[14px] leading-[21px] font-light text-text-secondary">
@@ -227,6 +229,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
                     </span>
                   </label>
                   <Input
+                    id="review-email"
                     type="email"
                     name="email"
                     placeholder="Email"
@@ -239,7 +242,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
 
                 <div className="mb-[28px]">
                   <label
-                    htmlFor="subject"
+                    htmlFor="review-subject"
                     className="flex items-baseline justify-between mb-[5px]"
                   >
                     <span className="text-[14px] leading-[21px] font-light text-text-secondary">
@@ -250,6 +253,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
                     </span>
                   </label>
                   <Input
+                    id="review-subject"
                     type="text"
                     name="subject"
                     placeholder="Review Subject"
@@ -262,7 +266,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
 
                 <div className="mb-[28px]">
                   <label
-                    htmlFor="comment"
+                    htmlFor="review-comment"
                     className="flex items-baseline justify-between mb-[5px]"
                   >
                     <span className="text-[14px] leading-[21px] font-light text-text-secondary">
@@ -273,6 +277,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({
                     </span>
                   </label>
                   <Textarea
+                    id="review-comment"
                     name="comment"
                     placeholder="Comments"
                     value={formData.comment}

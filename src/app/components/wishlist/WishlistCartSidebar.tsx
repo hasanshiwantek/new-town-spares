@@ -214,6 +214,7 @@ export default function WishlistCartSidebar() {
       <div className="py-[14px] border-b border-line">
         <div className="flex gap-0 border-[0.667px] border-line rounded-[4px] overflow-hidden h-[42px]">
           <input
+            aria-label="Add SKU to Cart"
             type="text"
             value={skuInput}
             onChange={(e) => setSkuInput(e.target.value)}
@@ -222,6 +223,7 @@ export default function WishlistCartSidebar() {
           />
           <div className="flex items-center justify-center text-center w-[52px] h-full border-0 border-r-[0.667px] border-line bg-white">
             <input
+              aria-label="SKU quantity"
               type="number"
               min={1}
               value={qty}

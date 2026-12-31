@@ -154,6 +154,7 @@ const CartList = () => {
   const qtyInput = (item: any) => (
     <div className="w-[50px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
+        aria-label={`Quantity of ${item.name || "item"}`}
         type="number"
         min={getMinQty(item)}
         value={

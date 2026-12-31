@@ -5,7 +5,7 @@ import { fetchCategories } from "@/lib/api/category";
 import {
   fetchProductBySlugAndUrl,
   fetchRelatedProducts,
-  fetchWebPages,
+  fetchWebPage,
 } from "@/lib/api/products";
 import { toJsonLd } from "@/lib/jsonLd";
 import { canonicalListingUrl } from "@/lib/listingUrl";
@@ -23,6 +23,9 @@ import ProductsPageContent from "@/app/components/Product/ProductsPageContent";
 
 const DynamicWebPage = dynamic(
   () => import("@/app/components/Product/DynamicWebPage"),
+);
+const RestrictedWebPage = dynamic(
+  () => import("@/app/components/Product/RestrictedWebPage"),
 );
 const ProductExtras = dynamic(
   () => import("@/app/components/Product/ProductExtras"),
@@ -53,7 +56,8 @@ export async function generateMetadata({
   const formattedCategory = category?.name;
 
   const product = await fetchProductBySlugAndUrl(pathname);
-  const webPages = await fetchWebPages(pathname);
+  const webPage = await fetchWebPage(pathname).catch(() => null);
+  const webPages = webPage?.page;
   const title =
     category?.seo?.page_title?.trim() ||
     `${formattedCategory} | New Town Spares`;
@@ -73,7 +77,12 @@ export async function generateMetadata({
       pathname,
   ).replace(REGEX.LEADING_SLASHES, "")}`;
 
-  if (webPages) {
+  if (webPage?.requiresLogin) {
+    return {
+      title: { absolute: webPages.pageName },
+      robots: { index: false, follow: true },
+    };
+  } else if (webPages) {
     return {
       title: {
         absolute: webPages.pageTitle || webPages.pageName, // ← changed
@@ -200,7 +209,8 @@ export default async function ProductPage({
   const category = findCategoryBySlug(categories, categorySlug);
   //  Parallel data fetching
   const product = await fetchProductBySlugAndUrl(pathname);
-  const webPages = await fetchWebPages(pathname);
+  const webPage = await fetchWebPage(pathname).catch(() => null);
+  const webPages = webPage?.page;
   const products = product ? await fetchRelatedProducts(product.id) : [];
 
   if (!product && !webPages && !category) {
@@ -211,7 +221,9 @@ export default async function ProductPage({
   return (
     <>
       {/* ✅ Structured Data (SEO safe) */}
-      {webPages ? (
+      {webPage?.requiresLogin ? (
+        <RestrictedWebPage pathname={pathname} pageName={webPages.pageName} />
+      ) : webPages ? (
         <DynamicWebPage webPages={webPages} />
       ) : category ? (
         <ProductsPageContent

@@ -211,6 +211,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
       <div className="relative">
         <div>
           <input
+            aria-label="Search by keyword, brand or SKU"
             type="search"
             placeholder="Search by keyword, brand or SKU"
             value={query}
@@ -219,7 +220,7 @@ const GlobalSearchBar = ({ onHideMenu }: { onHideMenu?: () => void }) => {
               setQuery(e.target.value);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full pl-[14px] pr-[92px] border-border-muted border rounded-sm py-[10.5px] bg-white text-text-secondary text-[14px]! focus:outline-none focus:border-confirmation focus:ring-1 focus:ring-confirmation h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full pl-[14px] pr-[92px] placeholder-shown:pr-[48px] border-border-muted border rounded-sm py-[10.5px] bg-white text-text-secondary text-[14px]! focus:outline-none focus:border-confirmation focus:ring-1 focus:ring-confirmation h-[42px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
             {query && (

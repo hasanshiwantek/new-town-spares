@@ -85,19 +85,21 @@ const Banner = () => {
               Sign in
             </h2>
 
-            <label className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
+            <label htmlFor="home-signin-email" className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
               Email Address:
             </label>
             <input
+              id="home-signin-email"
               type="email"
               className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("email", { required: "Email is required" })}
             />
 
-            <label className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
+            <label htmlFor="home-signin-password" className="text-[14px] font-light leading-[21px] text-text-secondary mb-[7px]">
               Password:
             </label>
             <input
+              id="home-signin-password"
               type="password"
               className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("password", { required: "Password is required" })}

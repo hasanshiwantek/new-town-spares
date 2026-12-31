@@ -305,6 +305,7 @@ const CheckoutForm = () => {
   const [isCheckoutReady, setIsCheckoutReady] = useState(false);
 
   const [promoCode, setPromoCode] = useState("");
+  const [promoError, setPromoError] = useState("");
 
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -893,15 +894,17 @@ const CheckoutForm = () => {
 
   // ADD COUPON HANDLERS
   const handleApplyCoupon = async () => {
-    if (!promoCode.trim()) {
-      errorMessage("Please enter a promo code");
+    const code = promoCode.trim();
+    if (!code) {
+      setPromoError("Please enter a promo code");
       return;
     }
+    setPromoError("");
 
     try {
       await dispatch(
         applyCoupon({
-          couponCode: promoCode,
+          couponCode: code,
           total: totalBeforeDiscount,
           cart,
 
@@ -914,13 +917,14 @@ const CheckoutForm = () => {
       successMessage("Promo code applied successfully!");
       setPromoCode("");
     } catch (err: any) {
-      errorMessage(err || "Failed to apply coupon");
+      setPromoError(err || "Failed to apply coupon");
     }
   };
 
   const handleRemoveCoupon = () => {
     dispatch(removeCoupon());
     setPromoCode("");
+    setPromoError("");
     infoMessage("Coupon removed");
   };
 
@@ -2921,7 +2925,11 @@ const CheckoutForm = () => {
               manualDiscount={manualDiscount}
               discountTotal={discountTotal}
               promoCode={promoCode}
-              setPromoCode={setPromoCode}
+              setPromoCode={(code) => {
+                setPromoCode(code);
+                setPromoError("");
+              }}
+              promoError={promoError}
               onApplyCoupon={handleApplyCoupon}
               onRemoveCoupon={handleRemoveCoupon}
             />

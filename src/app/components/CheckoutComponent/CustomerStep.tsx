@@ -80,6 +80,7 @@ const CustomerStep: React.FC<CustomerStepProps> = ({
                 <div className="flex gap-6">
                   <Input
                     id="email"
+                    autoComplete="email"
                     type="email"
                     className={`flex-1 h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                       errors.email ? "border-red-500" : ""
