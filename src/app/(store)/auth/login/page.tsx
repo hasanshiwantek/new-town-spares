@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "account access",
     "order tracking"
   ],
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: false },
 };
 
 

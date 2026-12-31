@@ -35,6 +35,7 @@ const APP_ROUTES = new Set([
 const PRIVATE_ROUTES = new Set([
   "action",
   "advanced-search",
+  "auth",
   "cart",
   "checkout",
   "my-account",

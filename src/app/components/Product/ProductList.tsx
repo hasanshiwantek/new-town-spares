@@ -12,8 +12,9 @@ import CategoryPagination from "./CategoryPagination";
 import ProductCategoryCard from "./ProductCategoryCard";
 import ProductListCartSidebar from "./ProductListCartSidebar";
 import SortingBar from "./SortingBar";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useProductView } from "@/hooks/useProductView";
+import { listingUrl } from "@/lib/listingUrl";
 
 const MotionDiv = motion.div;
 interface ProductListProps {
@@ -37,7 +38,7 @@ export default function ProductList({
   filterMeta,
   initialCategorydescription,
 }: ProductListProps) {
-  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const total = pagination?.total || 0;
   const { view, setView } = useProductView();
@@ -157,7 +158,7 @@ export default function ProductList({
             }`}
           >
             {Array.from({
-              length: Math.min(filters?.pageSize || 10, 12),
+              length: Math.min(filters?.pageSize || 12, 12),
             }).map((_, idx) =>
               view === "grid" ? (
                 <ProductCardGridSkeleton key={idx} />
@@ -218,6 +219,12 @@ export default function ProductList({
                   <CategoryPagination
                     currentPage={filters.page}
                     totalPages={pagination?.lastPage || 1}
+                    pageHref={(page) =>
+                      listingUrl(pathname, searchParams.toString(), {
+                        page,
+                        pageSize: filters.pageSize,
+                      })
+                    }
                     onPageChange={(page) =>
                       setFilters((prev: any) => ({
                         ...prev,
