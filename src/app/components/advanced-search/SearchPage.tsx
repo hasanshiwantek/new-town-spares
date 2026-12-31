@@ -193,7 +193,7 @@ export default function SearchPage() {
             </div>
           </article>
         </div>
-        <ProductRecent headingClassName="text-[25px] leading-[30px] font-normal text-text-secondary text-center sm:text-start w-full my-[26px]" />
+        <ProductRecent />
       </main>
     </>
   );

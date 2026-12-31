@@ -94,9 +94,8 @@ const PRICE_PARAMS: Record<string, { search: string; list: string }> = {
 };
 
 // The products of a category, a brand or the whole store. `web/search` also
-// returns sale prices, options and the dashboard's filters, but it finds
-// nothing without a category or brand, so the full list has its own endpoint.
-// That one is also the faster of the two (`basic`).
+// returns sale prices, options and the dashboard's filters; the older endpoint
+// is only for lookups that don't need them (`basic`), as it's faster.
 export async function fetchFilteredProducts(filters: {
   page?: number;
   pageSize?: number;
@@ -108,15 +107,17 @@ export async function fetchFilteredProducts(filters: {
   // Only the products' basic fields are needed
   basic?: boolean;
 }) {
-  const categoryIds = filters.categoryIds?.join(",");
-  const isSearch = !filters.basic && !!(categoryIds || filters.brandId);
+  const isSearch = !filters.basic;
   const params = new URLSearchParams();
   const set = (name: string, value?: { toString(): string }) =>
     value && params.set(name, value.toString());
 
   set("page", filters.page);
   set(isSearch ? "perPage" : "pageSize", filters.pageSize);
-  set(isSearch ? "categories" : "categoryIds", categoryIds);
+  set(
+    isSearch ? "categories" : "categoryIds",
+    filters.categoryIds?.join(","),
+  );
   set(isSearch ? "brands" : "brandId", filters.brandId);
   set("sortBy", filters.sortBy);
   filters.selected?.forEach(([name, value]) => {
