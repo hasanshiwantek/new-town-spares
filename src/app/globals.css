@@ -545,6 +545,23 @@ img {
   }
 }
 
+/* Keyboard focus (WCAG 2.4.7). Outside every @layer, so it wins over the
+   outline-none / ring utilities on single controls. Two colours, so one of them
+   stands out on any background: dark on white and orange, white on the footer.
+   Not on containers that only receive focus from code. */
+:focus-visible:where(
+    :not(#main-content, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])
+  ) {
+  outline: 2px solid var(--surface-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Fields fill boxes that hide what is outside them (quantity, search) */
+:is(input:not([type="radio"], [type="checkbox"]), select, textarea):focus-visible {
+  outline-offset: -2px;
+}
+
 /* Responsive Typography */
 @media (max-width: 768px) {
   .h1-primary {

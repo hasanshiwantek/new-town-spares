@@ -85,6 +85,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             src={imageSrc}
             alt={productName}
             fill
+            sizes="(max-width: 550px) calc(100vw - 84px), 340px"
             className="object-contain"
           />
         </div>
