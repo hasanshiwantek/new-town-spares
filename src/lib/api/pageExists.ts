@@ -1,6 +1,7 @@
 import { ENV_CONFIG } from "@/config/envConfig";
 import { HttpStatusEnum } from "@/const/httpStatus";
 import { REGEX } from "@/const/regex";
+import { webPagePath } from "@/lib/api/webPagePath";
 import { getStoreHeaders } from "@/lib/apiFetch";
 import {
   findCategoryBySlug,
@@ -11,7 +12,7 @@ import {
 // Edge-safe (used from middleware): plain fetch only.
 
 const LOOKUP_TIMEOUT_MS = 3000;
-// A new category, web page or brand is found within this time
+// A new category or brand is found within this time
 const LIST_CACHE_MS = 60_000;
 
 const request = (path: string) =>
@@ -43,15 +44,16 @@ const fetchList = async (path: string): Promise<any[]> => {
 const slugPageExists = async (pathname: string) => {
   const path = removeTrailingSlash(pathname);
   const htmlPath = path.replace(REGEX.PATH_FILE_EXTENSION, ".html");
-  const [product, categories, webPages] = await Promise.all([
+  const [product, categories, webPage] = await Promise.all([
     recordExists(`products/get-product-by-url${path}`),
     fetchList("categories/get-categories"),
-    fetchList("webpages/web-pages?page=1&perPage=100"),
+    // A customers-only page answers 403 here, so it exists
+    recordExists(webPagePath(path)),
   ]);
   return (
     product ||
     !!findCategoryBySlug(categories, getCategorySlugFromPath(path)) ||
-    webPages.some((page) => removeTrailingSlash(page?.slugWithUrl) === path) ||
+    webPage ||
     (htmlPath !== path &&
       (await recordExists(`products/get-product-by-url${htmlPath}`)))
   );

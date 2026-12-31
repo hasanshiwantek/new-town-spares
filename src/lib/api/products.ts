@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/apiFetch";
 import { removeTrailingSlash } from "../utils";
+import { webPagePath } from "./webPagePath";
 import { HttpStatusEnum } from "@/const/httpStatus";
 import { REGEX } from "@/const/regex";
 
@@ -157,17 +158,28 @@ export const fetchAllWebPages = async (): Promise<any[]> => {
   return data?.data || [];
 };
 
-export const fetchWebPages = async (slug?: string) => {
-  if (!slug) return;
-  try {
-    const pages = await fetchAllWebPages();
-    return (
-      pages.find(
-        (page) =>
-          removeTrailingSlash(page?.slugWithUrl) === removeTrailingSlash(slug),
-      ) ?? null
-    );
-  } catch (err) {
-    return null; // always return null, not throw
-  }
+export type WebPageResult = {
+  // Only pageName and pageUrl when requiresLogin
+  page: any;
+  requiresLogin: boolean;
+};
+
+// One web page by its URL; null: hidden or no such page. `token` is the signed-in
+// customer's, needed for "Restrict to customers only" pages.
+export const fetchWebPage = async (
+  pathname: string,
+  token: string | null = null,
+): Promise<WebPageResult | null> => {
+  const res = await apiFetch(`web/${webPagePath(pathname)}`, {
+    cache: "no-store",
+    token,
+  });
+  if (res.status === HttpStatusEnum.NOT_FOUND) return null;
+
+  const data = await res.json().catch(() => null);
+  const requiresLogin =
+    res.status === HttpStatusEnum.FORBIDDEN && !!data?.requiresLogin;
+  if (!res.ok && !requiresLogin) throw new Error("Failed to fetch web page");
+
+  return data?.data ? { page: data.data, requiresLogin } : null;
 };
