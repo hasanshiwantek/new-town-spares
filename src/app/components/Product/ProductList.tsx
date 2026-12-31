@@ -158,7 +158,7 @@ export default function ProductList({
             }`}
           >
             {Array.from({
-              length: Math.min(filters?.pageSize || 10, 12),
+              length: Math.min(filters?.pageSize || 12, 12),
             }).map((_, idx) =>
               view === "grid" ? (
                 <ProductCardGridSkeleton key={idx} />

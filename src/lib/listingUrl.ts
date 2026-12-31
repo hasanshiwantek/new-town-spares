@@ -1,7 +1,7 @@
 // Category, brand and product lists keep the page and the "Show" size in the
 // URL, so a page can be bookmarked, shared, crawled and reached with Back.
 
-export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_PAGE_SIZE = 12; // one of PAGE_SIZES, like the API's default
 export const PAGE_SIZES = [12, 24, 36, 48, 96];
 
 export type ListingPaging = { page: number; pageSize: number };
