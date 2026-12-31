@@ -156,7 +156,7 @@ const ProductCarousel = ({ children }: { children: React.ReactNode }) => {
   }, [active, page, pages, goTo]);
 
   const arrowClass =
-    "absolute top-1/2 -mt-[15px] -translate-y-1/2 z-[1] w-10 h-[61px] p-[10px] flex items-center justify-center cursor-pointer transition-opacity";
+    "absolute top-1/2 -mt-[15px] -translate-y-1/2 z-[1] w-10 h-[61px] tap-area p-[10px] flex items-center justify-center cursor-pointer transition-opacity";
 
   return (
     <div
@@ -225,14 +225,14 @@ const ProductCarousel = ({ children }: { children: React.ReactNode }) => {
           </button>
 
           {/* .slick-dots */}
-          <ul className="mt-[11px] h-[26px] text-center leading-[21px] list-none p-0">
+          <ul className="mt-[11px] h-[26px] pointer-coarse:h-auto text-center leading-[21px] list-none p-0">
             {Array.from({ length: pages }).map((_, i) => (
-              <li key={i} className="inline-block w-[17px] h-[17px]">
+              <li key={i} className="inline-block w-[17px] h-[17px] pointer-coarse:w-[44px] pointer-coarse:h-[44px] pointer-coarse:leading-[44px]">
                 <button
                   type="button"
                   aria-label={`Go to slide ${i + 1}`}
                   onClick={() => goTo(i)}
-                  className="relative w-[10px] h-[10px] p-0 rounded-full border border-text-secondary bg-transparent cursor-pointer"
+                  className="relative pointer-coarse:tap-area w-[10px] h-[10px] p-0 rounded-full border border-text-secondary bg-transparent cursor-pointer"
                 >
                   <span
                     className={`absolute -left-px -top-px w-[10px] h-[10px] rounded-full ${

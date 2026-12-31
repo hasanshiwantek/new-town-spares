@@ -189,7 +189,7 @@ const ResetPassword = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-[140px] h-[46px] bg-brand-primary hover:bg-brand-orange-dark text-white font-medium rounded-md text-[14px]"
+              className="font-button w-[140px] h-[46px] bg-brand-primary hover:bg-brand-orange-dark text-text-on-brand font-medium rounded-md text-[14px]"
             >
               Continue
             </Button>

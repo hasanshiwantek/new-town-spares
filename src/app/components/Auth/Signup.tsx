@@ -12,6 +12,7 @@ import { REGEX } from "@/const/regex";
 import { useAlert } from "@/hooks/useAlert";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { transferCart } from "@/lib/api/transferCart";
+import { fieldErrorId, fieldErrorProps } from "@/lib/fieldError";
 import { registerUser } from "@/redux/slices/authSlice";
 import { fetchCartList } from "@/redux/slices/cartsSlice";
 import { addCustomerAddress } from "@/redux/slices/myaccountSlice";
@@ -203,12 +204,18 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="email"
+                {...fieldErrorProps("email", errors.email)}
                 type="email"
                 className={inputClass}
                 {...register("email", { required: true })}
               />
               {errors.email && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("email")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
             <div className="relative">
@@ -217,6 +224,7 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="password"
+                {...fieldErrorProps("password", errors.password)}
                 type={showPassword ? "text" : "password"}
                 className={`${inputClass} pr-10`}
                 {...register("password", {
@@ -240,13 +248,16 @@ const SignupPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-3 top-[45px] text-gray-500 hover:text-gray-700"
+                className="absolute tap-area right-3 top-[45px] text-gray-500 hover:text-gray-700"
                 aria-label="Toggle password"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
               {errors.password && (
-                <p className="text-[10px] text-red-500 mt-0.5">
+                <p
+                  id={fieldErrorId("password")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
                   {errors.password.message || "Required"}
                 </p>
               )}
@@ -261,6 +272,10 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="confirmPassword"
+                {...fieldErrorProps(
+                  "confirmPassword",
+                  errors.password_confirmation,
+                )}
                 type={showConfirmPassword ? "text" : "password"}
                 className={`${inputClass} pr-10`}
                 {...register("password_confirmation", {
@@ -271,13 +286,16 @@ const SignupPage = () => {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((p) => !p)}
-                className="absolute right-3 top-[45px] text-gray-500 hover:text-gray-700"
+                className="absolute tap-area right-3 top-[45px] text-gray-500 hover:text-gray-700"
                 aria-label="Toggle password"
               >
                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
               {errors.password_confirmation && (
-                <p className="text-[10px] text-red-500 mt-0.5">
+                <p
+                  id={fieldErrorId("confirmPassword")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
                   {errors.password_confirmation.message || "Required"}
                 </p>
               )}
@@ -288,11 +306,17 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="firstName"
+                {...fieldErrorProps("firstName", errors.firstName)}
                 className={inputClass}
                 {...register("firstName", { required: true })}
               />
               {errors.firstName && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("firstName")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
           </div>
@@ -305,11 +329,17 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="lastName"
+                {...fieldErrorProps("lastName", errors.lastName)}
                 className={inputClass}
                 {...register("lastName", { required: true })}
               />
               {errors.lastName && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("lastName")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
             <div>
@@ -339,11 +369,17 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="address1"
+                {...fieldErrorProps("address1", errors.addressLine1)}
                 className={inputClass}
                 {...register("addressLine1", { required: true })}
               />
               {errors.addressLine1 && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("address1")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
           </div>
@@ -364,11 +400,17 @@ const SignupPage = () => {
               </FieldLabel>
               <Input
                 id="city"
+                {...fieldErrorProps("city", errors.suburb)}
                 className={inputClass}
                 {...register("suburb", { required: true })}
               />
               {errors.suburb && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("city")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
           </div>
@@ -381,6 +423,7 @@ const SignupPage = () => {
               </FieldLabel>
               <select
                 id="country"
+                {...fieldErrorProps("country", errors.country)}
                 className={`${inputClass} cursor-pointer`}
                 {...register("country", {
                   required: true,
@@ -404,7 +447,12 @@ const SignupPage = () => {
                 ))}
               </select>
               {errors.country && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("country")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
             <div>
@@ -417,6 +465,7 @@ const SignupPage = () => {
                 <select
                   key="state-select"
                   id="state"
+                  {...fieldErrorProps("state", errors.state)}
                   className={`${inputClass} cursor-pointer`}
                   {...register("state", { required: true })}
                 >
@@ -431,12 +480,18 @@ const SignupPage = () => {
                 <Input
                   key="state-input"
                   id="state"
+                  {...fieldErrorProps("state", errors.state)}
                   className={inputClass}
                   {...register("state", { required: false })}
                 />
               )}
               {errors.state && (
-                <p className="text-[10px] text-red-500 mt-0.5">Required</p>
+                <p
+                  id={fieldErrorId("state")}
+                  className="text-[10px] text-red-500 mt-0.5"
+                >
+                  Required
+                </p>
               )}
             </div>
           </div>
@@ -449,6 +504,7 @@ const SignupPage = () => {
 
             <Input
               id="zip"
+              {...fieldErrorProps("zip", errors.zip)}
               className={inputClass}
               {...register("zip", {
                 validate: (value) => {
@@ -462,7 +518,10 @@ const SignupPage = () => {
             />
 
             {errors.zip && (
-              <p className="text-[10px] text-red-500 mt-0.5">
+              <p
+                id={fieldErrorId("zip")}
+                className="text-[10px] text-red-500 mt-0.5"
+              >
                 {errors.zip.message}
               </p>
             )}
@@ -491,7 +550,7 @@ const SignupPage = () => {
             ) : (
               <Button
                 type="submit"
-                className="w-full min-[551px]:w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                className="font-button w-full min-[551px]:w-[174px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
               >
                 Create Account
               </Button>

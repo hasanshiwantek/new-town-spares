@@ -1,5 +1,6 @@
 "use client";
 
+import LineDetails from "@/app/components/Cart/LineDetails";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
@@ -126,7 +127,7 @@ export default function ProductListCartSidebar() {
   };
 
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
+    <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -180,7 +181,7 @@ export default function ProductListCartSidebar() {
   };
 
   return (
-   <div className="hidden xl:block w-full max-w-[28%] border border-gray-200 shrink-0 p-4.5 sticky top-4 self-start max-h-[calc(100vh-2rem)] overflow-hidden">
+   <div className="hidden xl:block w-full max-w-[28%] border border-line bg-card-bg shrink-0 p-4.5 sticky top-4 self-start max-h-[calc(100vh-2rem)] overflow-hidden">
       <h2 className="text-text-secondary text-2xl lg:text-[22px] text-center pb-4 border-b border-gray-200">
         Your Cart
       </h2>
@@ -196,17 +197,17 @@ export default function ProductListCartSidebar() {
         {cart.length > 0 && (
           <div className=" relative max-h-[420px] overflow-y-auto">
             {cart.map((item) => {
-              const { productName, sku, imageSrc, price } =
+              const { productName, sku, imageSrc, imageAlt, price } =
                 getProductInfo(item);
               return (
                 <div
                   key={item.id}
-                  className=" px-5 py-4  border-gray-200 flex gap-4"
+                  className="py-[14px] pr-[14px] flex gap-3"
                 >
                   <div className="shrink-0">
                     <Image
                       src={imageSrc}
-                      alt={productName}
+                      alt={imageAlt}
                       width={56}
                       height={56}
                       className="object-contain w-18 h-18"
@@ -220,24 +221,24 @@ export default function ProductListCartSidebar() {
                     <p className="text-text-secondary text-[14px] mt-1 truncate">
                       {sku}
                     </p>
+                    <LineDetails item={item} />
                     <StockPositionLines
                       stockPosition={item.stockPosition}
                       quantity={item.quantity}
                     />
 
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+                    <div className="mt-2 flex flex-wrap items-center gap-1">
+                      <div className="w-[44px] h-[44px] border border-gray-300 overflow-hidden bg-white shrink-0">
                         {qtyInput(item)}
                       </div>
-                      <span className="text-text-secondary">×</span>
-                      <span className="text-brand-primary text-[14px] min-w-0 flex-1 truncate">
+                      <span className="text-brand-primary text-[14px] whitespace-nowrap">
+                        <span className="text-text-secondary">×</span>{" "}
                         <ProductPrice price={price} inline={true} />
                       </span>
-                      <div className="flex-1" />
                       <button
                         type="button"
                         onClick={() => confirmDelete(item)}
-                        className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
+                        className="relative tap-area ml-auto shrink-0 w-6 h-6 rounded-full bg-confirmation text-text-on-brand flex items-center justify-center"
                         aria-label="Remove item"
                       >
                         <X size={14} strokeWidth={3} />
@@ -278,7 +279,7 @@ export default function ProductListCartSidebar() {
             type="button"
             onClick={handleSkuCart}
             disabled={loading}
-            className="h-[42px] bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] shrink-0 px-4 disabled:opacity-70"
+            className="h-[42px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] shrink-0 px-4 disabled:opacity-70"
           >
             {loading ? "loading" : "Add"}
           </button>
@@ -316,10 +317,10 @@ export default function ProductListCartSidebar() {
         </div>
       </div>
 
-      <div className="flex gap-2 bg-gray-50">
+      <div className="flex gap-2">
         <Link
           href="/cart"
-          className="flex-1 h-[37.58px] flex items-center justify-center rounded border border-gray-300 bg-white text-gray-700 text-[14px] font-medium hover:bg-gray-50"
+          className="font-button flex-1 h-[37.58px] flex items-center justify-center rounded-[4px] border border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
         >
           View Cart
         </Link>
@@ -333,7 +334,7 @@ export default function ProductListCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
+          className="font-button flex-1 h-[37.58px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
         >
           Check out
         </button>

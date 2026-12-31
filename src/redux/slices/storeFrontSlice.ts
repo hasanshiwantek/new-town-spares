@@ -154,6 +154,8 @@ const initialState = {
   storeProfileLoading: false,
   // null = not loaded yet (treated as allowed so buttons don't flicker)
   allowPurchasing: null as boolean | null,
+  // Settings > Display > Enable Product Comparisons; off until it loads
+  compareEnabled: false,
 };
 
 // 3. Slice
@@ -245,10 +247,12 @@ const storeFrontSlice = createSlice({
         state.loading = false;
         state.error = (action.payload as string) || "Failed to fetch reviews";
       })
-      // store settings: only allowPurchasing is used for now
+      // store settings: only these two are used for now
       .addCase(getStoreSetting.fulfilled, (state, action) => {
         const value = action.payload?.data?.[0]?.miscellaneous?.allowPurchasing;
         state.allowPurchasing = value !== false;
+        state.compareEnabled =
+          action.payload?.data?.[0]?.display?.enableProductComparisons === true;
       })
       .addCase(getStoreSetting.rejected, (state) => {
         // setting nahi mili to purchase block mat karo; backend khud 403 deta hai

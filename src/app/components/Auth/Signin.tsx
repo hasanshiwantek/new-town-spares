@@ -20,6 +20,19 @@ interface SigninFormValues {
   password: string;
 }
 
+// The page to go back to after signing in. Only a path on this store: the link
+// must not be able to send a customer to another site.
+const localPathOf = (path: string | null) => {
+  if (!path?.startsWith("/")) return null;
+  try {
+    const base = window.location.origin;
+    const url = new URL(path, base);
+    return url.origin === base ? url.pathname + url.search : null;
+  } catch {
+    return null;
+  }
+};
+
 const SigninPage = () => {
   const {
     register,
@@ -33,6 +46,7 @@ const SigninPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const action = searchParams.get("action");
   const quoteToken = searchParams.get("quoteToken");
+  const redirect = localPathOf(searchParams.get("redirect"));
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
   const togglePassword = () => setShowPassword((prev) => !prev);
   const { loginloading } = useAppSelector((state: RootState) => state?.auth);
@@ -49,6 +63,9 @@ const SigninPage = () => {
           reset();
           if (shouldLoadQuote || quoteToken) {
             window.location.href = `/cart?action=loadSavedQuote&quoteToken=${encodeURIComponent(quoteToken)}`;
+          } else if (redirect) {
+            dispatch(fetchCartList());
+            router.push(redirect);
           } else {
             await dispatch(fetchCartList())
               .unwrap()
@@ -128,7 +145,7 @@ const SigninPage = () => {
             </ul>
             <Button
               asChild
-              className="w-[174px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+              className="font-button w-[174px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
             >
               <Link href="/auth/signup">Create Account</Link>
             </Button>
@@ -181,7 +198,7 @@ const SigninPage = () => {
                 <button
                   type="button"
                   onClick={togglePassword}
-                  className="absolute right-3 top-[40px] text-text-secondary hover:text-text-secondary"
+                  className="absolute tap-area right-3 top-[40px] text-text-secondary hover:text-text-secondary"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -206,7 +223,7 @@ const SigninPage = () => {
                 ) : (
                   <Button
                     type="submit"
-                    className="w-full xs:w-[186px] min-[551px]:w-[114px] bg-confirmation hover:bg-brand-orange-dark text-white font-light h-[40px] rounded-[4px] text-[14px]"
+                    className="font-button w-full xs:w-[186px] min-[551px]:w-[114px] bg-confirmation hover:bg-brand-orange-dark text-text-on-brand font-light h-[40px] rounded-[4px] text-[14px]"
                   >
                     Sign in
                   </Button>

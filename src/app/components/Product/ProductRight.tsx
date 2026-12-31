@@ -1,4 +1,5 @@
 "use client";
+import PriceSummary, { SaleBadge } from "../productprice/PriceSummary";
 import { CONTACT_INFO } from "@/const/contact";
 import useContactInfo from "@/hooks/useContactInfo";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -6,6 +7,7 @@ import {
   PURCHASING_DISABLED_MESSAGE,
   useAllowPurchasing,
 } from "@/hooks/useAllowPurchasing";
+import type { ProductSelection } from "@/hooks/useProductSelection";
 import { useInventorySettings } from "@/hooks/useInventorySettings";
 import { clampQty, getQtyError } from "@/lib/utils";
 import { addCart, fetchCartList } from "@/redux/slices/cartsSlice";
@@ -20,7 +22,9 @@ import Link from "next/link";
 import { useState } from "react";
 import AddToCartModal from "../modal/AddToCartModal";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
-import ProductPrice from "../productprice/ProductPrice";
+import BulkPricing from "./BulkPricing";
+import PreOrderNote from "./PreOrderNote";
+import ProductChoices from "./ProductChoices";
 import {
   FaCcAmex,
   FaCcDiscover,
@@ -29,6 +33,16 @@ import {
   FaCcVisa,
 } from "react-icons/fa";
 interface ProductRightProps {
+  selection: Pick<
+    ProductSelection,
+    | "choices"
+    | "picked"
+    | "pick"
+    | "uploadFile"
+    | "selections"
+    | "missing"
+    | "updating"
+  >;
   product: ProductInfoSource;
   quantity: number | string;
   setQuantity: (value: number | "") => void;
@@ -41,6 +55,7 @@ const ProductRight = ({
   product,
   quantity,
   setQuantity,
+  selection,
 }: ProductRightProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCartModalOpen, setIsCartModalOpen] = useState(false);
@@ -48,6 +63,7 @@ const ProductRight = ({
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const dispatch = useAppDispatch();
   const { allowed: canPurchase } = useAllowPurchasing();
+  const info = getProductInfo(product);
   const {
     id,
     productName,
@@ -56,13 +72,17 @@ const ProductRight = ({
     hasBrand,
     brandName,
     price,
+    isOnSale,
+    isPreOrder,
+    priceTiers,
+    callForPricingLabel,
     callForPricingTel,
     availableForSale,
     isOutOfStock,
     disabledAddToCart,
     minQty,
     maxQty,
-  } = getProductInfo(product);
+  } = info;
   const contactInfo = useContactInfo();
   const settings = useInventorySettings();
   const stock = productPageStock(product, settings);
@@ -89,15 +109,16 @@ const ProductRight = ({
         {/* Top: Price, Stock, Quantity, Add to Cart */}
         {availableForSale ? (
           <div className="border border-line w-full p-7 ">
-            <div className="text-[20px] font-semibold text-confirmation mb-[16px]">
-              {price > 0 && (
-                <ProductPrice
-                  price={price}
-                  inline
-                  textColor="#FF482E"
-                  className="!text-[20px] !font-normal"
-                />
-              )}
+            {/* Below 1261px the price column next to the image is hidden */}
+            <div className="mb-[16px] min-[1261px]:hidden">
+              <PriceSummary info={info} />
+              {isOnSale && <SaleBadge className="mt-1" />}
+            </div>
+            <div className="hidden min-[1261px]:block text-[20px] font-semibold text-confirmation mb-[16px]">
+              <PriceSummary
+                info={{ ...info, hasMsrp: false, isOnSale: false }}
+                showSavings={false}
+              />
             </div>
             {(stock.status || stock.level !== null || stock.prompt) && (
               <div className="text-text-secondary text-[14px] mt-[8px] font-light">
@@ -132,6 +153,10 @@ const ProductRight = ({
               )}
             </div>
 
+            <PreOrderNote product={product} className="mt-2" />
+            <BulkPricing tiers={priceTiers} />
+            <ProductChoices selection={selection} />
+
             {!canPurchase && (
               <p className="mt-4 text-text-secondary text-[14px] font-light">
                 {PURCHASING_DISABLED_MESSAGE}.
@@ -153,7 +178,7 @@ const ProductRight = ({
                     setQuantity(val === "" ? "" : Number(val));
                   }
                 }}
-                className="font-bold! w-[50px] h-[40px] text-center text-[14px] border border-line rounded bg-white text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="font-bold! w-[50px] h-[44px] text-center text-[14px] border border-line rounded bg-white text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Quantity"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -176,28 +201,52 @@ const ProductRight = ({
               <button
                 aria-label={`Add ${quantity} ${productName} to cart`}
                 onClick={() => {
+                  if (selection.missing.length > 0) {
+                    errorMessage(
+                      `Please choose: ${selection.missing.map((choice) => choice.displayName).join(", ")}.`,
+                    );
+                    return;
+                  }
                   const qtyError = getQtyError(quantity, product);
                   if (qtyError) {
                     errorMessage(qtyError);
                     setQuantity(clampQty(quantity, product));
                     return;
                   }
-                  const existingItem = cart.find((item: any) => item.id === id);
-                  const currentQty = existingItem ? existingItem.quantity : 0;
                   const desiredQty = clampQty(quantity, product);
-                  const remainingQty =
-                    maxQty !== undefined ? maxQty - currentQty : desiredQty;
+                  const lines = cart.filter(
+                    (item) => (item.catalogProductId ?? item.id) === id,
+                  );
+                  const quantityOf = (items: typeof lines) =>
+                    items.reduce((sum, item) => sum + item.quantity, 0);
+                  // Every choice of the product counts towards its purchase
+                  // limit, but only the chosen variant towards its own stock
+                  // (stock the variants share is checked by the API)
+                  const limit = Number(product.maxPurchaseQuantity) || Infinity;
+                  const stock =
+                    product.availableToSell == null
+                      ? Infinity
+                      : Number(product.availableToSell) || 0;
+                  const variantId = String(product.variantId ?? id);
+                  const limitLeft = limit - quantityOf(lines);
+                  const stockLeft =
+                    stock -
+                    quantityOf(
+                      lines.filter((item) => String(item.id) === variantId),
+                    );
+                  const remainingQty = Math.min(limitLeft, stockLeft);
+                  const maximum = limitLeft <= stockLeft ? limit : stock;
 
                   if (remainingQty <= 0) {
                     errorMessage(
-                      `Cannot add more than ${maxQty} units of ${productName} to cart.`,
+                      `Cannot add more than ${maximum} ${maximum === 1 ? "unit" : "units"} of ${productName} to cart.`,
                     );
                     return;
                   }
 
                   if (desiredQty > remainingQty) {
                     errorMessage(
-                      `You can add only ${remainingQty} more of ${productName} (maximum ${maxQty}).`,
+                      `You can add only ${remainingQty} more of ${productName} (maximum ${maximum}).`,
                     );
                     return;
                   }
@@ -209,6 +258,9 @@ const ProductRight = ({
                       data: {
                         productId: id,
                         quantity: quantityToAdd,
+                        ...(selection.selections.length > 0 && {
+                          selections: selection.selections,
+                        }),
                       },
                     }),
                   )
@@ -220,10 +272,15 @@ const ProductRight = ({
                     })
                     .finally(() => setIsAdding(false));
                 }}
-                disabled={disabledAddToCart || isAdding || !!quantityError}
-                className="w-full mt-8 py-3 bg-brand-orange hover:bg-brand-brown text-white text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-brand-orange"
+                disabled={
+                  disabledAddToCart ||
+                  isAdding ||
+                  !!quantityError ||
+                  selection.updating
+                }
+                className="font-button w-full min-h-[44px] mt-8 py-3 bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] transition-colors font-light! disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
-                ADD TO CART
+                {isPreOrder ? "PRE-ORDER NOW" : "ADD TO CART"}
               </button>
             )}
           </div>
@@ -233,7 +290,7 @@ const ProductRight = ({
               href={callForPricingTel ?? contactInfo.phone.href}
               className="w-full block text-center py-3 bg-brand-orange hover:bg-brand-orange-deep text-white font-semibold text-[15px] transition-colors"
             >
-              CALL FOR PRICE
+              {callForPricingLabel}
             </Link>
 
             <p className="mt-8">
@@ -252,7 +309,7 @@ const ProductRight = ({
           <div className="w-full flex gap-2 justify-between items-center flex-nowrap mt-4">
             <a
               href="mailto:support@newtownspares.com"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Email
             </a>
@@ -260,7 +317,7 @@ const ProductRight = ({
               href={`https://wa.me/${CONTACT_INFO.phone.number}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               WhatsApp
             </a>
@@ -268,7 +325,7 @@ const ProductRight = ({
               href=""
               target="_blank"
               rel="noopener noreferrer"
-              className="px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
+              className="relative tap-area px-[6px] py-[5px] bg-surface-charcoal text-white text-[12.6px] leading-[18.9px] font-medium shadow-sm transition-colors w-full text-center"
             >
               Teams
             </a>
@@ -279,7 +336,7 @@ const ProductRight = ({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="w-full mt-4 py-3 bg-white border border-text-secondary text-text-secondary font-normal text-[14px] hover:bg-text-secondary hover:text-white transition-colors"
+            className="w-full min-h-[44px] mt-4 py-3 bg-white border border-text-secondary text-text-secondary font-normal text-[14px] hover:bg-text-secondary hover:text-white transition-colors"
           >
             Request A Bulk Quote
           </button>

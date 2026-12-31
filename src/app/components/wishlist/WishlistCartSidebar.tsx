@@ -1,5 +1,6 @@
 "use client";
 
+import LineDetails from "@/app/components/Cart/LineDetails";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useCartQuote } from "@/hooks/useCartQuote";
 import { useFormatPrice, useOrderTotals } from "@/hooks/useFormatPrice";
@@ -135,7 +136,7 @@ export default function WishlistCartSidebar() {
         {(loading || cartLoading) && <CartLoadingOverlay />}
         <div className="max-h-[390px] overflow-y-auto">
           {cart.map((item: any) => {
-            const { productName, sku, productUrl, imageSrc, price, minQty } =
+            const { productName, sku, productUrl, imageSrc, imageAlt, price, minQty } =
               getProductInfo(item);
             return (
               <div key={item.id} className="py-[14px] flex gap-[14px]">
@@ -145,7 +146,7 @@ export default function WishlistCartSidebar() {
                 >
                   <Image
                     src={imageSrc}
-                    alt={productName}
+                    alt={imageAlt}
                     width={54}
                     height={45}
                     className="object-contain w-[54px] h-[45px]"
@@ -161,6 +162,7 @@ export default function WishlistCartSidebar() {
                   <p className="text-text-secondary text-[14px] leading-[21px] mt-[4px]">
                     {sku}
                   </p>
+                  <LineDetails item={item} />
                   <StockPositionLines
                     stockPosition={item.stockPosition}
                     quantity={item.quantity}
@@ -182,7 +184,7 @@ export default function WishlistCartSidebar() {
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-[35px] h-[24px] border-[0.667px] border-line rounded-[2px] bg-white text-center outline-none !text-[15px] text-text-secondary shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[44px] h-[44px] border-[0.667px] border-line rounded-[2px] bg-white text-center outline-none !text-[15px] text-text-secondary shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       aria-label="Quantity"
                     />
                     <span className="text-text-secondary text-[14px] leading-[21px]">
@@ -195,7 +197,7 @@ export default function WishlistCartSidebar() {
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      className="shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation text-white flex items-center justify-center"
+                      className="relative tap-area shrink-0 w-[18px] h-[18px] rounded-full bg-confirmation text-white flex items-center justify-center"
                       aria-label="Remove item"
                     >
                       <X size={11} strokeWidth={3} />
@@ -271,7 +273,7 @@ export default function WishlistCartSidebar() {
       <div className="flex gap-[9px]">
         <Link
           href="/cart"
-          className="flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-line bg-white text-text-secondary text-[14px] font-light hover:bg-gray-50"
+          className="font-button flex-1 h-[37px] flex items-center justify-center rounded-[4px] border-[0.667px] border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
         >
           View Cart
         </Link>
@@ -285,7 +287,7 @@ export default function WishlistCartSidebar() {
             }
             router.push("/checkout");
           }}
-          className="flex-1 h-[37px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-white text-[14px] font-light"
+          className="font-button flex-1 h-[37px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
         >
           Check out
         </button>

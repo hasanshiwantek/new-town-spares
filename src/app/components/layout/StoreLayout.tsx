@@ -1,4 +1,5 @@
 import React from "react";
+import CompareBar from "../compare/CompareBar";
 import Footer from "./Footer";
 import Header from "./Header";
 import PageTransition from "./PageTransition";
@@ -15,13 +16,14 @@ const StoreLayout = ({
   topBanner,
   bottomBanner,
 }: StoreLayoutProps) => (
-  <>
+  <div className="flex grow flex-col bg-store-bg">
     {topBanner}
     <Header />
     <PageTransition>{children}</PageTransition>
     {bottomBanner}
     <Footer />
-  </>
+    <CompareBar />
+  </div>
 );
 
 export default StoreLayout;

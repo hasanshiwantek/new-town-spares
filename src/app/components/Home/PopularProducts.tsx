@@ -40,6 +40,7 @@ const PopularProductCard = ({
     brandName,
     brandUrl,
     imageSrc,
+    imageAlt,
     price,
     disabledAddToCart,
   } = getProductInfo(product);
@@ -60,7 +61,7 @@ const PopularProductCard = ({
         >
           <Image
             src={imageSrc}
-            alt={productName}
+            alt={imageAlt}
             width={200}
             height={100}
             className="object-contain h-full w-auto  xl:h-[185px] lg:h-[185px] md:h-[185px]"
@@ -195,7 +196,7 @@ const PopularProducts = () => {
                 onClick={() => setActiveTab(brandName)}
                 className={`inline-block py-3 px-4 h4-medium  transition-colors duration-200 ${
                   brandName === activeTab
-                    ? "!text-[var(--primary-color)] border-b-2 border-[var(--primary-color)]"
+                    ? "!text-brand-primary border-b-2 border-brand-primary"
                     : "text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300"
                 }`}
                 // style={{ minWidth: "80px" }}

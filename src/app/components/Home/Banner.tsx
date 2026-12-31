@@ -81,7 +81,7 @@ const Banner = () => {
             onSubmit={handleSubmit(onSubmit)}
             className="w-full min-[801px]:w-[34.1%] min-[1025px]:w-[23.7%] h-auto py-[30px] min-[801px]:py-0 min-[801px]:h-[417px] min-[1640px]:h-[400px] bg-line flex flex-col justify-center px-[21px]"
           >
-            <h2 className="text-[20px] leading-[24px] text-text-secondary mb-[11px] text-center">
+            <h2 className="text-[20px] font-normal leading-[24px] text-text-secondary mb-[11px] text-center">
               Sign in
             </h2>
 
@@ -90,7 +90,7 @@ const Banner = () => {
             </label>
             <input
               type="email"
-              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-(--primary-color)"
+              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("email", { required: "Email is required" })}
             />
 
@@ -99,7 +99,7 @@ const Banner = () => {
             </label>
             <input
               type="password"
-              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-(--primary-color)"
+              className="bg-white border border-gray-300 rounded h-[42px] px-[14px] mb-[21px] focus:outline-none focus:ring-2 focus:ring-brand-primary"
               {...register("password", { required: "Password is required" })}
             />
 
@@ -107,7 +107,7 @@ const Banner = () => {
               <button
                 disabled={loginloading}
                 type="submit"
-                className="bg-confirmation text-white text-[14px] font-light h-[39px] rounded min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-orange-700 transition"
+                className="font-button bg-confirmation text-text-on-brand text-[14px] font-light h-[44px] rounded-[4px] min-[551px]:w-[230px] min-[801px]:w-full min-[801px]:mb-[21px] hover:bg-confirmation-hover-light transition"
               >
                 {loginloading ? "Loading..." : "Sign in"}
               </button>
@@ -115,13 +115,13 @@ const Banner = () => {
               <div className="flex flex-row gap-5 min-[801px]:flex-col min-[801px]:items-center min-[801px]:gap-0 min-[801px]:justify-center">
                 <Link
                   href="/auth/forgot-password"
-                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline pointer-coarse:flex pointer-coarse:min-h-[44px] pointer-coarse:items-center"
                 >
                   Forgot your password?
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline"
+                  className="cursor-pointer text-[14px] leading-[21px] text-text-secondary underline pointer-coarse:flex pointer-coarse:min-h-[44px] pointer-coarse:items-center"
                 >
                   Create Account
                 </Link>

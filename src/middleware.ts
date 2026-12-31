@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { pageExists } from "@/lib/api/pageExists";
 import { getRedirectTarget } from "@/lib/api/redirect";
+import { SEARCH_PATH } from "@/lib/searchUrl";
 import { fetchAllowPurchasing } from "@/lib/api/storeSetting";
 import { HttpStatusEnum } from "@/const/httpStatus";
 import { isIndexingAllowed, publicOriginOf } from "@/lib/publicOrigin";
@@ -12,12 +13,13 @@ import { isIndexingAllowed, publicOriginOf } from "@/lib/publicOrigin";
 const APP_ROUTES = new Set([
   "about-us",
   "action",
-  "advanced-search",
+  "search",
   "api",
   "auth",
   "brands",
   "cart",
   "checkout",
+  "compare",
   "contact-us",
   "my-account",
   "order-success",
@@ -32,7 +34,8 @@ const APP_ROUTES = new Set([
 // Pages for one shopper, never in search results on any domain
 const PRIVATE_ROUTES = new Set([
   "action",
-  "advanced-search",
+  "auth",
+  "search",
   "cart",
   "checkout",
   "my-account",
@@ -47,7 +50,12 @@ const STATIC_FILES = new Set<string>([
   ...JSON.parse(process.env.PUBLIC_FILE_PATHS || "[]"),
   "/favicon.ico",
   "/robots.txt",
+  "/sitemap.xml",
 ]);
+
+// BigCommerce's search URLs (?search_query=…), in any letter case → the search
+// results page. /search itself is an app route and never gets this far.
+const OLD_SEARCH_PATHS = new Set(["/search", "/search.php"]);
 
 const shouldCheckRedirect = (request: NextRequest) => {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
@@ -108,13 +116,20 @@ export async function middleware(request: NextRequest) {
   // client-side after it has already painted.
   if (shouldCheckRedirect(request)) {
     const { pathname } = request.nextUrl;
+    // A redirect set in admin wins
+
     // In-app navigations ("empty") have no status to show: the page itself
     // answers them with the 404 page
     const isPageLoad = request.headers.get("sec-fetch-dest") !== "empty";
-    const [target, exists] = await Promise.all([
+    const [redirectTarget, exists] = await Promise.all([
       getRedirectTarget(pathname),
       !isPageLoad || pageExists(pathname),
     ]);
+    const target =
+      redirectTarget ??
+      (OLD_SEARCH_PATHS.has(pathname.replace(/\/+$/, "").toLowerCase())
+        ? SEARCH_PATH
+        : null);
     if (target) {
       // Not request.url: under `next start` Next builds it from the server's
       // own hostname + port (https://localhost:3002/...), not the Host header.

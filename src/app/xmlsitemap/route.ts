@@ -1,6 +1,15 @@
 import { NextRequest } from 'next/server';
 import { apiFetch } from '@/lib/apiFetch';
 import { HttpStatusEnum } from "@/const/httpStatus";
+import { ENV_CONFIG } from "@/config/envConfig";
+
+// The backend writes its own idea of the store's domain. Search engines ignore
+// URLs on another domain than the sitemap's, so use the one canonicals use.
+const withSiteOrigin = (xml: string) => {
+    if (!ENV_CONFIG.siteURL) return xml;
+    const { origin } = new URL(ENV_CONFIG.siteURL);
+    return xml.replace(/(<loc>\s*)https?:\/\/[^/<\s]+/g, (_, tag) => tag + origin);
+};
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -35,7 +44,7 @@ export async function GET(request: NextRequest) {
                 xml = xml.replace(/&(?!(amp|lt|gt|quot|apos);)/g, '&amp;');
             }
 
-            return new Response(xml, {
+            return new Response(withSiteOrigin(xml), {
                 headers: {
                     'Content-Type': 'application/xml; charset=utf-8',
                     'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',   // ← Updated
@@ -63,7 +72,7 @@ export async function GET(request: NextRequest) {
 
         const xml = await res.text();
 
-        return new Response(xml, {
+        return new Response(withSiteOrigin(xml), {
             headers: {
                 'Content-Type': 'application/xml; charset=utf-8',
                 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',

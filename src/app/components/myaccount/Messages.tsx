@@ -200,7 +200,7 @@ const Messages = () => {
             <Button
               type="submit"
               disabled={sendLoading}
-              className="h-[39px] w-full min-[551px]:w-auto rounded-[4px] bg-confirmation px-[32px] text-[14px] font-light text-white hover:bg-confirmation-strong"
+              className="font-button h-[39px] w-full min-[551px]:w-auto rounded-[4px] bg-confirmation px-[32px] text-[14px] font-light text-text-on-brand hover:bg-confirmation-strong"
             >
               {sendLoading ? "Loading..." : "Send Message"}
             </Button>

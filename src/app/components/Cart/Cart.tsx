@@ -96,7 +96,7 @@ const Cart = () => {
         const destinations = destinationsFromQuote(
           response,
           rows.map((row) => ({
-            id: row?.product?.id ?? row?.productId,
+            id: row?.productId ?? row?.product?.id,
             quantity: Number(row?.quantity) || 0,
           })),
         );

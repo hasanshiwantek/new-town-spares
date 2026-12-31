@@ -6,6 +6,8 @@ interface Props {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  // The page's own URL: real links, which can be crawled and opened in a new tab
+  pageHref?: (page: number) => string;
 }
 
 // Live (Cornerstone) pagination: window of current ±5 pages, clamped to
@@ -15,8 +17,37 @@ export default function CategoryPagination({
   currentPage,
   totalPages,
   onPageChange,
+  pageHref,
 }: Props) {
   if (totalPages <= 1) return null;
+
+  const pageLink = (
+    page: number,
+    className: string,
+    children: React.ReactNode,
+  ) =>
+    pageHref ? (
+      <a
+        href={pageHref(page)}
+        onClick={(e) => {
+          // New tab / new window / download: leave it to the browser
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onPageChange(page);
+        }}
+        className={className}
+      >
+        {children}
+      </a>
+    ) : (
+      <button
+        type="button"
+        onClick={() => onPageChange(page)}
+        className={className}
+      >
+        {children}
+      </button>
+    );
 
   const start = Math.max(1, currentPage - 5);
   const end = Math.min(totalPages, currentPage + 5);
@@ -24,17 +55,17 @@ export default function CategoryPagination({
   for (let p = start; p <= end; p++) pages.push(p);
 
   return (
-    <ul className="flex items-center justify-center gap-[7px] my-[21px] text-[14px] leading-none text-text-secondary">
+    <ul className="flex flex-wrap items-center justify-center gap-[7px] my-[21px] text-[14px] leading-none text-text-secondary">
       {currentPage > 1 && (
         <li>
-          <button
-            type="button"
-            onClick={() => onPageChange(currentPage - 1)}
-            className="underline flex items-center px-[7px] hover:text-confirmation"
-          >
-            <ChevronLeft size={20} strokeWidth={1.5} />
-            Previous
-          </button>
+          {pageLink(
+            currentPage - 1,
+            "underline flex items-center px-[7px] pointer-coarse:h-[44px] hover:text-confirmation",
+            <>
+              <ChevronLeft size={20} strokeWidth={1.5} />
+              Previous
+            </>,
+          )}
         </li>
       )}
       {pages.map((p) =>
@@ -44,26 +75,24 @@ export default function CategoryPagination({
           </li>
         ) : (
           <li key={p}>
-            <button
-              type="button"
-              onClick={() => onPageChange(p)}
-              className="px-[7px] hover:text-confirmation"
-            >
-              {p}
-            </button>
+            {pageLink(
+              p,
+              "inline-flex items-center justify-center px-[7px] pointer-coarse:min-w-[44px] pointer-coarse:h-[44px] hover:text-confirmation",
+              p,
+            )}
           </li>
         ),
       )}
       {currentPage < totalPages && (
         <li>
-          <button
-            type="button"
-            onClick={() => onPageChange(currentPage + 1)}
-            className="underline flex items-center px-[7px] hover:text-confirmation"
-          >
-            Next
-            <ChevronRight size={20} strokeWidth={1.5} />
-          </button>
+          {pageLink(
+            currentPage + 1,
+            "underline flex items-center px-[7px] pointer-coarse:h-[44px] hover:text-confirmation",
+            <>
+              Next
+              <ChevronRight size={20} strokeWidth={1.5} />
+            </>,
+          )}
         </li>
       )}
     </ul>

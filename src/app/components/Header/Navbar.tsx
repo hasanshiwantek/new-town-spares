@@ -1,4 +1,5 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
 import TotalSpinner from "@/app/components/Cart/TotalSpinner";
 import { useAddProductBySku } from "@/hooks/useAddProductBySku";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
@@ -180,7 +181,7 @@ const Navbar: React.FC = () => {
 
   // Shared qty <input> so mobile + desktop stay identical in behaviour.
   const qtyInput = (item: any) => (
-    <div className="w-[35px] h-8 border border-line overflow-hidden bg-white shrink-0">
+    <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
         type="number"
         min={getProductInfo(item).minQty}
@@ -272,7 +273,7 @@ const Navbar: React.FC = () => {
     };
   }, [burgerMenuOpen]);
   return (
-    <header className="text-white z-50 border-b-2 border-brand-primary">
+    <div className="bg-card-bg text-text-on-brand z-50 border-b-2 border-brand-primary">
       <nav className="relative w-full max-w-[1684px] mx-auto">
         <div
           className="
@@ -288,7 +289,7 @@ const Navbar: React.FC = () => {
             <button
               aria-label="burger-menu"
               onClick={() => setBurgerMenuOpen(!burgerMenuOpen)}
-              className="lg:hidden flex items-center justify-center w-10 h-10"
+              className="lg:hidden flex items-center justify-center w-[44px] h-[44px] -mx-[7px]"
             >
               {burgerMenuOpen ? (
                 <X className="w-10 h-10 text-black" />
@@ -443,7 +444,7 @@ const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCartOpen((s) => !s)}
-                className="flex items-center gap-3"
+                className="relative tap-area flex items-center gap-3"
                 aria-label="Open cart"
               >
                 <div className="w-10 h-10 flex items-center justify-center rounded">
@@ -475,7 +476,7 @@ const Navbar: React.FC = () => {
                     {cart.length > 0 && (
                       <div className="relative max-h-[420px] overflow-y-auto overflow-x-hidden">
                         {cart.map((item) => {
-                          const { productName, sku, imageSrc, price } =
+                          const { productName, sku, imageSrc, imageAlt, price } =
                             getProductInfo(item);
 
                           return (
@@ -486,7 +487,7 @@ const Navbar: React.FC = () => {
                               <div className="shrink-0">
                                 <Image
                                   src={imageSrc}
-                                  alt={productName}
+                                  alt={imageAlt}
                                   width={56}
                                   height={56}
                                   className="object-contain w-18 h-18"
@@ -501,13 +502,14 @@ const Navbar: React.FC = () => {
                                 <p className="text-text-secondary text-[14px] mt-1 truncate">
                                   {sku}
                                 </p>
+                                <LineDetails item={item} />
                                 <StockPositionLines
                                   stockPosition={item.stockPosition}
                                   quantity={item.quantity}
                                 />
 
                                 <div className="mt-2 flex items-center gap-2 min-w-0 w-full">
-                                  <div className="w-[35px] h-8 border border-gray-300 overflow-hidden bg-white shrink-0">
+                                  <div className="w-[44px] h-[44px] border border-gray-300 overflow-hidden bg-white shrink-0">
                                     {qtyInput(item)}
                                   </div>
 
@@ -522,7 +524,7 @@ const Navbar: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => confirmDelete(item)}
-                                    className="shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
+                                    className="relative tap-area shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
                                     aria-label="Remove item"
                                   >
                                     <X size={14} strokeWidth={3} />
@@ -610,7 +612,7 @@ const Navbar: React.FC = () => {
                         <Link
                           href="/cart"
                           onClick={() => setIsCartOpen(false)}
-                          className="flex-1 h-[37.58px] flex items-center justify-center rounded border border-gray-300 bg-white text-gray-700 text-[14px] font-medium hover:bg-gray-50"
+                          className="font-button flex-1 h-[37.58px] flex items-center justify-center rounded-[4px] border border-line bg-card-bg text-text-secondary text-[14px] font-light hover:bg-surface-soft"
                         >
                           View Cart
                         </Link>
@@ -625,7 +627,7 @@ const Navbar: React.FC = () => {
                               setIsCartOpen(false);
                               router.push("/checkout");
                             }}
-                            className="flex-1 h-[37.58px] rounded bg-brand-primary hover:bg-brand-orange-dark text-white text-[14px] font-medium"
+                            className="font-button flex-1 h-[37.58px] rounded-[4px] bg-confirmation hover:bg-confirmation-hover-light text-text-on-brand text-[14px] font-light"
                           >
                             Check out
                           </button>
@@ -906,7 +908,7 @@ const Navbar: React.FC = () => {
         description="Are you sure you want to logout?"
         onConfirm={handleConfirmLogout}
       />
-    </header>
+    </div>
   );
 };
 

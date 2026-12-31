@@ -1,5 +1,5 @@
 // src/redux/slices/cartsSlice.ts
-import { CHECKOUT_STORAGE_KEY } from "@/app/components/CheckoutComponent/CheckoutComponent";
+import { CHECKOUT_STORAGE_KEY } from "@/const/checkout";
 import axiosInstance from "@/lib/axiosInstance";
 import { rejectedMessage } from "@/redux/rejectedMessage";
 import { cartErrorOf, hasFieldErrors } from "@/utils/cartError";
@@ -360,6 +360,17 @@ const cartsSlice = createSlice({
         state.items =
           action.payload?.data?.map((item: any) => ({
             ...item.product,
+            // The variant bought; links and reviews use catalogProductId
+            id: item.productId ?? item.product?.id,
+            catalogProductId: item.catalogProductId ?? item.product?.id,
+            productOptions: item.productOptions ?? [],
+            // Priced by the API (sale, bulk tier, price list): the price
+            // every cart view and total uses, not the product's list price
+            price: item.unitPrice ?? item.product?.price,
+            calculatedPrice: item.unitPrice ?? item.product?.calculatedPrice,
+            // The choice is made: one price, not the product's range
+            priceRange: null,
+            lineTotal: item.lineTotal ?? null,
             cartItemId: item.id,
             quantity: item.quantity,
             stockPosition: item.stockPosition ?? null,

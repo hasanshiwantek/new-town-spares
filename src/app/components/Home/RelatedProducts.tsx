@@ -31,7 +31,7 @@ const RelatedProducts = ({ products = [] }: { products?: RelatedProductItem[] })
 
       {productsData.length > 0 && (
         <ProductCarousel>
-          {productsData.slice(0, 5).map((product: any) => (
+          {productsData.map((product: any) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </ProductCarousel>

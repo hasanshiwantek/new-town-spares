@@ -1,5 +1,6 @@
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { formatAmount } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 const ProductPrice: React.FC<{
   price: number;
@@ -7,7 +8,6 @@ const ProductPrice: React.FC<{
   symbol?: string;
   showWas?: boolean;
   inline?: boolean;
-  textColor?: string;
   className?: string;
 }> = ({
   price,
@@ -15,7 +15,6 @@ const ProductPrice: React.FC<{
   symbol,
   showWas = false,
   inline = false,
-  textColor,
   className,
 }) => {
   const formatPrice = useFormatPrice();
@@ -27,16 +26,11 @@ const ProductPrice: React.FC<{
     ? formatAmount(Number(price) || 0, currency, symbol)
     : formatPrice(price);
   const baseClasses = "xl:text-[13.3px] 2xl:text-[16.6px] font-normal";
-  const combinedClasses = className
-    ? `${baseClasses} ${className}`
-    : baseClasses;
+  const combinedClasses = cn(baseClasses, className);
 
   if (inline) {
     return (
-      <span
-        className={combinedClasses}
-        style={textColor ? { color: textColor } : {}}
-      >
+      <span className={combinedClasses}>
         {showWas && "Was "}
         {formattedPrice}
       </span>
@@ -44,10 +38,7 @@ const ProductPrice: React.FC<{
   }
 
   return (
-    <h2
-      className={combinedClasses}
-      style={textColor ? { color: textColor } : {}}
-    >
+    <h2 className={combinedClasses}>
       {showWas && "Was "}
       {formattedPrice}
     </h2>

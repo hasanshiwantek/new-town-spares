@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     title: "Reset Password",
     description:
         "Reset your New Town Spares account password via email.",
-    robots: { index: false, follow: true },
+    robots: { index: false, follow: false },
 };
 
 export default function ResetPasswordPage() {

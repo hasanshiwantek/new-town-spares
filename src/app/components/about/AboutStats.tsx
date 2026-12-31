@@ -66,7 +66,7 @@ const AboutStats = () => {
                         <br />
                         Empowering
                         <br />
-                        <span className="text-brand-orange">Connectivity</span>
+                        <span className="text-brand-orange-on-dark">Connectivity</span>
                       </h1>
                     </div>
                   </div>

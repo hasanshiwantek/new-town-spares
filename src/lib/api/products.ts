@@ -1,3 +1,4 @@
+import type { ListingFilter } from "@/app/components/Filters/FilterPanel";
 import { apiFetch } from "@/lib/apiFetch";
 import { removeTrailingSlash } from "../utils";
 import { HttpStatusEnum } from "@/const/httpStatus";
@@ -17,17 +18,12 @@ export const fetchProducts = async () => {
   }
 };
 
-export const fetchRelatedProducts = async (
-  brandId?: number,
-  categoryId?: number,
-) => {
+// The products picked in the dashboard, or automatic ones when none are
+// picked by hand, in the order to show them
+export const fetchRelatedProducts = async (productId: number | string) => {
   try {
-    const params = new URLSearchParams();
-    if (brandId) params.set("brandId", String(brandId));
-    if (categoryId) params.set("categoryId", String(categoryId));
-
     const res = await apiFetch(
-      `web/products/related-products?${params.toString()}`,
+      `web/products/related-products?productId=${productId}`,
       { next: { revalidate: 10 } },
     );
 
@@ -91,30 +87,49 @@ export const fetchProductBySlug = async (slug: string) => {
   }
 };
 
-// lib/api/products.ts
+// The price range of the filter panel, as each endpoint names it
+const PRICE_PARAMS: Record<string, { search: string; list: string }> = {
+  "filters[price][min]": { search: "price_from", list: "minPrice" },
+  "filters[price][max]": { search: "price_to", list: "maxPrice" },
+};
+
+// The products of a category, a brand or the whole store. `web/search` also
+// returns sale prices, options and the dashboard's filters; the older endpoint
+// is only for lookups that don't need them (`basic`), as it's faster.
 export async function fetchFilteredProducts(filters: {
   page?: number;
   pageSize?: number;
+  // With their subcategories: `web/search` leaves deeper ones out
   categoryIds?: number[];
   brandId?: number[];
-  minPrice?: number;
-  maxPrice?: number;
+  selected?: [name: string, value: string][];
   sortBy?: string;
+  // Only the products' basic fields are needed
+  basic?: boolean;
 }) {
+  const isSearch = !filters.basic;
   const params = new URLSearchParams();
+  const set = (name: string, value?: { toString(): string }) =>
+    value && params.set(name, value.toString());
 
-  if (filters.page) params.append("page", filters.page.toString());
-  if (filters.pageSize) params.append("pageSize", filters.pageSize.toString());
-  if (filters.categoryIds && filters.categoryIds.length > 0)
-    params.append("categoryIds", filters.categoryIds.join(","));
-  if (filters.brandId) params.append("brandId", filters.brandId.toString());
-  if (filters.minPrice) params.append("minPrice", filters.minPrice.toString());
-  if (filters.maxPrice) params.append("maxPrice", filters.maxPrice.toString());
-  if (filters.sortBy) params.append("sortBy", filters.sortBy);
+  set("page", filters.page);
+  set(isSearch ? "perPage" : "pageSize", filters.pageSize);
+  set(
+    isSearch ? "categories" : "categoryIds",
+    filters.categoryIds?.join(","),
+  );
+  set(isSearch ? "brands" : "brandId", filters.brandId);
+  set("sortBy", filters.sortBy);
+  filters.selected?.forEach(([name, value]) => {
+    // Ignored while filtering is off in the dashboard; the price's own
+    // parameter always works
+    if (isSearch) params.append(name, value);
+    const price = PRICE_PARAMS[name];
+    if (price) params.set(isSearch ? price.search : price.list, value);
+  });
 
-  const url = `web/categories/category-filter?${params.toString()}`;
-
-  const res = await apiFetch(url, {
+  const path = isSearch ? "web/search" : "web/categories/category-filter";
+  const res = await apiFetch(`${path}?${params.toString()}`, {
     cache: "no-store", // or "no-cache" for fresh data
   });
 
@@ -122,9 +137,15 @@ export async function fetchFilteredProducts(filters: {
     throw new Error("Failed to fetch filtered products");
   }
 
-  const data = await res.json();
-
-  return data; // {status, message, data: []}
+  const { data, pagination } = await res.json();
+  const products: any[] = (isSearch ? data?.products?.items : data) ?? [];
+  return {
+    products,
+    pagination: (isSearch ? data?.products?.pagination : pagination) ?? null,
+    // Set up in the dashboard (Products > Filtering); empty while it's off
+    filters: ((isSearch && data?.filteringEnabled && data.filters) ||
+      []) as ListingFilter[],
+  };
 }
 
 // null: no such post

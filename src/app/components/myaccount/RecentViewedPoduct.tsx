@@ -12,12 +12,10 @@ import { RootState } from "@/redux/store";
 
 interface RecentViewedProductProps {
   hideHeading?: boolean;
-  headingClassName?: string;
 }
 
 const RecentViewedProduct = ({
   hideHeading = false,
-  headingClassName = "text-[25px] leading-[30px] font-normal text-text-secondary text-center w-full my-[26px]",
 }: RecentViewedProductProps) => {
   const dispatch = useAppDispatch();
   // Get recent viewed products from Redux
@@ -53,7 +51,9 @@ const RecentViewedProduct = ({
   return (
     <>
       {!hideHeading && products?.length > 0 && (
-        <h2 className={headingClassName}>Recently Viewed</h2>
+        <h2 className="text-[25px] leading-[30px] font-normal text-text-secondary text-center w-full my-[26px]">
+          Recently Viewed
+        </h2>
       )}
       {products.length > 0 && (
         <ProductCarousel>

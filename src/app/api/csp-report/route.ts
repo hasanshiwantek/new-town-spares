@@ -1,7 +1,7 @@
 // app/api/csp-report/route.ts
 // Receives Content-Security-Policy violation reports (report-uri in
-// next.config.ts) and logs a one-line summary, so the report-only policy can be
-// tuned from the Vercel logs before it's enforced.
+// next.config.ts) and logs a one-line summary: the Vercel logs show what the
+// policy blocked.
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatusEnum } from "@/const/httpStatus";
 

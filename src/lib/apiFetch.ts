@@ -33,6 +33,10 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}) {
   const isBrowser = typeof window !== "undefined";
 
   const finalHeaders = new Headers(getStoreHeaders());
+  // Free ngrok tunnels answer browser GETs with an HTML warning page without this
+  if (ENV_CONFIG.baseURL.includes("ngrok")) {
+    finalHeaders.set("ngrok-skip-browser-warning", "true");
+  }
 
   if (isBrowser) {
     const sessionId = getSessionId();

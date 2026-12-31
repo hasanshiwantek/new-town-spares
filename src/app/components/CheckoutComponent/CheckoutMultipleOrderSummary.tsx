@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import Image from "next/image";
 import Link from "next/link";
@@ -97,6 +99,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
       price: number;
       quantity: number;
       image: any[];
+      line?: any;
       destLabel: string;
       isAllocated: boolean;
     }[] = [];
@@ -130,6 +133,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           price: Number(cartItem.price),
           quantity: qty,
           image: cartItem.image || [],
+          line: cartItem,
           destLabel,
           isAllocated: true,
         });
@@ -143,6 +147,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
           price: Number(cartItem.price),
           quantity: unallocated,
           image: cartItem.image || [],
+          line: cartItem,
           destLabel: "",
           isAllocated: false,
         });
@@ -160,6 +165,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
         price: Number(item.price),
         quantity: item.quantity || 1,
         image: item.image || [],
+        line: item,
         destLabel: "",
         isAllocated: true,
       }));
@@ -213,16 +219,19 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                       src={
                         item.image?.[0]?.path || "/checkouticon/orderimg.png"
                       }
-                      alt={item.name}
+                      alt={imageAltOf(item.image?.[0], item.name)}
                       width={60}
                       height={60}
                       className="size-[60px] object-contain"
                     />
                   </div>
                   <div className="flex-1 flex min-w-0 gap-4">
-                    <p className="flex-1 text-[13px] leading-[19.5px] text-text-secondary">
-                      {item.quantity} x {item.name}
-                    </p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] leading-[19.5px] text-text-secondary">
+                        {item.quantity} x {item.name}
+                      </p>
+                      <LineDetails item={item.line} />
+                    </div>
                     <p className="text-[13px] text-text-secondary whitespace-nowrap">
                       {formatLine(item.price, item.quantity)}
                     </p>
@@ -238,7 +247,7 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAllItems((prev) => !prev)}
-                className=" flex items-center justify-end gap-2 py-3 p-2 text-sm font-bold text-white bg-[var(--primary-color)] hover:opacity-90 uppercase"
+                className="font-button flex items-center justify-end gap-2 py-3 p-2 text-sm font-bold text-text-on-brand bg-brand-primary hover:bg-confirmation-hover-light uppercase"
               >
                 {showAllItems ? (
                   <>
@@ -298,13 +307,13 @@ const CheckoutMultipleOrderSummary: React.FC<OrderSummaryProps> = ({
                   <input
                     type="text"
                     placeholder="Enter code"
-                    className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)]"
+                    className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
                   />
                   <button
                     type="button"
-                    className="bg-[var(--primary-color)] text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
+                    className="font-button bg-brand-primary text-text-on-brand px-4 py-1 rounded-none border-b-2 border-black text-2xl"
                     onClick={onApplyCoupon}
                   >
                     Apply

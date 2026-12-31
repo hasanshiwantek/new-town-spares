@@ -21,6 +21,7 @@ import {
   type OrderTotals,
 } from "@/hooks/useFormatPrice";
 import { useCartQuote } from "@/hooks/useCartQuote";
+import { fieldErrorId, fieldErrorProps } from "@/lib/fieldError";
 import { useCouponLabel } from "@/hooks/useCouponLabel";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
@@ -88,6 +89,8 @@ const OrderSummary = () => {
   const [showCoupon, setShowCoupon] = useState(false);
   const [showShipping, setShowShipping] = useState(false);
   const [couponCode, setCouponCode] = useState("");
+  // Why the code was refused, shown under the field
+  const [couponError, setCouponError] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDetectCountry, setLoadingDetectCountry] = useState(false);
   const [fedexShow, setFedexShow] = useState(false);
@@ -261,17 +264,26 @@ const OrderSummary = () => {
       });
   };
 
+  const toggleCoupon = () => {
+    setShowCoupon((prev) => !prev);
+    setCouponCode("");
+    setCouponError("");
+  };
+
   const handleCouponSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!couponCode.trim()) {
-      errorMessage("Please enter a coupon code");
+    if (couponLoading) return;
+    const code = couponCode.trim();
+    if (!code) {
+      setCouponError("Please enter a coupon code");
       return;
     }
+    setCouponError("");
 
     try {
       await dispatch(
         applyCoupon({
-          couponCode,
+          couponCode: code,
           total: totalBeforeDiscount,
           cart,
           // Only the shipping saved on the cart, like BigCommerce: what is
@@ -285,7 +297,7 @@ const OrderSummary = () => {
       setCouponCode("");
       setShowCoupon(false); // Close coupon form after success
     } catch (err: any) {
-      errorMessage(err || "Failed to apply coupon");
+      setCouponError(err || "Failed to apply coupon");
     }
   };
 
@@ -388,7 +400,7 @@ const OrderSummary = () => {
   }, []);
 
   return (
-    <div className="shadow-[0_0_1px_0_var(--overlay)] 2xl:w-full">
+    <div className="bg-card-bg shadow-[0_0_1px_0_var(--overlay)] 2xl:w-full">
       <div className="p-[21px]">
         <div className="flex justify-between items-center py-[14px] border-b border-line">
           <span className="text-[14px] font-bold text-text-secondary">
@@ -442,7 +454,7 @@ const OrderSummary = () => {
               className={
                 showShipping
                   ? " text-[14px]  border-b hover:border-orange-500 border-gray-500 inline-block cursor-pointer italic hover:text-orange-500"
-                  : "hover:border-orange-500 hover:text-orange-500 text-[14px] border-b border-gray-500 inline-block cursor-pointer"
+                  : "hover:border-orange-500 hover:text-orange-500 relative tap-area text-[14px] border-b border-gray-500 inline-block cursor-pointer"
               }
               onClick={() => setShowShipping(!showShipping)}
             >
@@ -733,18 +745,23 @@ const OrderSummary = () => {
               )}
             </span>
           ) : (
-            <span
-              className="text-[14px] border-b border-gray-500 inline-block cursor-pointer"
-              onClick={() => setShowCoupon(!showCoupon)}
+            <button
+              type="button"
+              aria-expanded={showCoupon}
+              aria-controls="cartCouponForm"
+              className="relative tap-area text-[14px] border-b border-gray-500 inline-block cursor-pointer hover:border-confirmation hover:text-confirmation"
+              onClick={toggleCoupon}
             >
               {showCoupon ? "Cancel" : "Add Coupon"}
-            </span>
+            </button>
           )}
         </div>
         {/* Show applied coupon details */}
         {appliedCoupon && (
           <div className="flex  items-center rounded">
             <button
+              type="button"
+              aria-label={`Remove coupon ${appliedCoupon.couponCode}`}
               onClick={handleRemoveCoupon}
               className=" text-[14px] underline text-red-600 hover:text-red-700"
             >
@@ -755,25 +772,45 @@ const OrderSummary = () => {
         {/* Coupon input - only show if no coupon applied */}
         {showCoupon && !appliedCoupon && (
           <form
+            id="cartCouponForm"
             onSubmit={handleCouponSubmit}
-            className="flex flex-col md:flex-row  my-2"
+            className="flex flex-col md:flex-row md:flex-wrap my-2"
           >
+            <label htmlFor="cartCouponCode" className="sr-only">
+              Coupon code
+            </label>
             <Input
-              id="discountCode"
+              id="cartCouponCode"
+              {...fieldErrorProps("cartCouponCode", couponError)}
               type="text"
+              autoFocus
+              autoComplete="off"
               placeholder="Enter your coupon code"
               value={couponCode}
-              onChange={(e) => setCouponCode(e.target.value)}
-              disabled={couponLoading}
+              onChange={(e) => {
+                setCouponCode(e.target.value);
+                setCouponError("");
+              }}
+              // Not disabled: that would drop the keyboard focus
+              readOnly={couponLoading}
               className="flex-1 h-10 border border-gray-300 text-[14px] text-text-secondary rounded-none rounded-l!"
             />
             <button
               type="submit"
               disabled={couponLoading}
-              className="text-[14px] text-white bg-confirmation-soft border border-confirmation-soft px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
+              className="font-button text-[14px] text-text-on-brand bg-confirmation-soft border border-confirmation-soft px-[11px] rounded-r h-10 shrink-0 disabled:opacity-60"
             >
               {couponLoading ? "..." : "Apply"}
             </button>
+            {couponError && (
+              <p
+                id={fieldErrorId("cartCouponCode")}
+                role="alert"
+                className="mt-1 w-full text-[13px] text-red-500"
+              >
+                {couponError}
+              </p>
+            )}
           </form>
         )}
 
@@ -814,7 +851,7 @@ const OrderSummary = () => {
             type="button"
             disabled={shippingCostLoading || loadingDetectCountry || requoting}
             onClick={handleProceedToCheckout}
-            className="w-full h-[39px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-white rounded-[4px] mt-2 transition"
+            className="font-button w-full h-[44px] bg-confirmation hover:bg-confirmation-hover-dark text-[14px] font-light text-text-on-brand rounded-[4px] mt-2 transition"
           >
             Check out
           </button>

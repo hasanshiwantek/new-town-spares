@@ -5,6 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -305,7 +307,7 @@ const AddressModal: React.FC<{
                 <div className="h-[42px] flex items-center px-3 border rounded-md bg-white text-[13px] text-gray-500">
                   Loading states…
                 </div>
-              ) : stateList.length > 0 ? (
+              ) : stateList?.length > 0 && requiresState ? (
                 <Select
                   value={value.state}
                   onValueChange={(v) => {
@@ -370,7 +372,7 @@ const AddressModal: React.FC<{
             <button
               type="button"
               onClick={handleSave}
-              className="h-[42px] px-[29.25px] uppercase bg-brand-primary text-[13px] text-white rounded-sm "
+              className="font-button h-[42px] px-[29.25px] uppercase bg-brand-primary text-[13px] text-text-on-brand rounded-sm "
             >
               Save Address
             </button>
@@ -501,7 +503,7 @@ const AllocateModal: React.FC<{
                   {img ? (
                     <img
                       src={img}
-                      alt={item.name}
+                      alt={imageAltOf(item.image?.[0], item.name)}
                       className="w-[47px] h-[39px] object-contain flex-shrink-0"
                     />
                   ) : (
@@ -509,6 +511,7 @@ const AllocateModal: React.FC<{
                   )}
                   <span className="text-[13px] leading-[19.5px] font-medium text-slate">
                     {item.name}
+                    <LineDetails item={item} />
                   </span>
                 </div>
                 <div className="p-[13px] text-right text-[13px] text-text-secondary">
@@ -885,7 +888,7 @@ const MultiAddressShipping = ({
                         ]),
                       )
                 }
-                className="text-text-disabled hover:text-text-secondary"
+                className="relative tap-area text-text-disabled hover:text-text-secondary"
               >
                 <X size={20} />
               </button>
@@ -1149,7 +1152,7 @@ const MultiAddressShipping = ({
           }
         }}
         disabled={!canContinue}
-        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-[var(--primary-color)] text-white cursor-pointer hover:opacity-90" : "bg-line text-white cursor-not-allowed"}`}
+        className={`h-[43px] px-[29.25px] rounded-sm text-[13px] font-medium uppercase ${canContinue ? "bg-brand-primary text-white cursor-pointer hover:bg-confirmation-hover-light" : "bg-line text-white cursor-not-allowed"}`}
       >
         CONTINUE
       </button>

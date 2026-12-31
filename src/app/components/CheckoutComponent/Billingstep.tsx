@@ -499,7 +499,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   <span className="text-gray-400">(Optional)</span>
                 )}
               </label>
-              {stateList.length > 0 ? (
+              {stateList.length > 0 && requiresState ? (
                 <Controller
                   name="billingState"
                   control={control}

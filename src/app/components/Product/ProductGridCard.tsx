@@ -26,7 +26,7 @@ interface Product extends ProductStock {
 export default function ProductGridCard({ product }: { product: Product }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { allowed: canPurchase } = useAllowPurchasing();
-  const { productName, sku, skuUrl, imageSrc, price, disabledAddToCart } =
+  const { productName, sku, skuUrl, imageSrc, imageAlt, price, disabledAddToCart } =
     getProductInfo(product);
 
   return (
@@ -45,7 +45,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
       <div className="flex items-center justify-center w-[85%] h-[55%]">
         <Image
           src={imageSrc}
-          alt={productName}
+          alt={imageAlt}
           width={400}
           height={280}
           className="object-contain w-full h-full p-[3%]"

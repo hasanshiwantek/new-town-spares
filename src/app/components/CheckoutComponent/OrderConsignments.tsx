@@ -1,5 +1,6 @@
 "use client";
 
+import LineDetails from "@/app/components/Cart/LineDetails";
 import Image from "next/image";
 import {
   ConsignmentItem,
@@ -106,6 +107,7 @@ const OrderConsignments = ({
                     <div className="flex-1 min-w-0 text-[14px] leading-[20px]">
                       {item.quantity} × {item.sku ? `${item.sku} - ` : ""}
                       {item.name}
+                      <LineDetails item={item} />
                     </div>
                     <div className="shrink-0 text-[14px] text-confirmation">
                       {money(price * item.quantity)}

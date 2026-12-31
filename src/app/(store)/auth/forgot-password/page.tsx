@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import React from 'react'
 
 export const metadata: Metadata = {
-    title: "Forgot Password - New Town Spares",
+    title: "Forgot Password",
     description:
         "Reset your New Town Spares password to regain access to your account.",
     keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
         "account access",
         "order tracking"
     ],
-    robots: { index: true, follow: true },
+    robots: { index: false, follow: false },
 };
 
 

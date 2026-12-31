@@ -2,11 +2,13 @@
 import ProductsPageContent from "@/app/components/Product/ProductsPageContent";
 import { REGEX } from "@/const/regex";
 import { fetchBrands } from "@/lib/api/brand";
+import { canonicalListingUrl } from "@/lib/listingUrl";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 interface Props {
   params: Promise<{ slug: string }>; // 👈 same as ProductPage
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
 // function findCategoryBySlug(categories: any[], slug: string): any | undefined {
@@ -28,8 +30,13 @@ function findBrandBySlug(brands: any[], slug: string): any | undefined {
 }
 
 // ✅ Dynamic SEO metadata per category
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const { slug } = await params;
+  const { page } = await searchParams;
+  const url = canonicalListingUrl(`/brand/${slug}`, page);
   const brands = await fetchBrands();
   const brand = findBrandBySlug(brands, slug);
   const formattedBrand =
@@ -38,19 +45,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .replace(REGEX?.HYPHEN, " ")
       .replace(REGEX?.WORDSTART, (char) => char.toUpperCase());
 
-  const title = `${formattedBrand} | NewTown Spares`;
+  const title = `${formattedBrand} | New Town Spares`;
   const description = `Browse our collection of ${formattedBrand}. Genuine components, affordable prices, and fast shipping.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
-      canonical: `https://newtownspares.com/brand/${slug}`,
+      canonical: url,
     },
     openGraph: {
       title,
       description,
-      url: `https://newtownspares.com/brand/${slug}`,
+      url,
       siteName: "NewTown Spares",
       images: [
         {

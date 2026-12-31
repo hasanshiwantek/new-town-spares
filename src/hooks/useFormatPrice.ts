@@ -131,11 +131,19 @@ export function useFormatLine() {
   const { toDisplayExact, baseCurrency } = useMoney();
 
   return useCallback(
-    (unitBase: number | string | null | undefined, qty: number) => {
+    (
+      unitBase: number | string | null | undefined,
+      qty: number,
+      // The line as the API priced it, in the base currency. In another
+      // currency the backend rounds the converted unit price first, as below.
+      lineTotal?: number | string | null,
+    ) => {
       const unit = toDisplayExact(unitBase) ?? {
         amount: Number(unitBase || 0),
         currency: baseCurrency,
       };
+      if (lineTotal != null && unit.currency === baseCurrency)
+        return formatExact({ ...unit, amount: Number(lineTotal) || 0 });
       return formatExact({
         ...unit,
         amount: roundUnitPrice(unit.amount, unit.currency) * (qty || 1),

@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import CategoryFilter from "./CategoryFilter";
-import PriceFilter from "./PriceFilter";
 
 // Dynamically import only the motion.div wrapper
 const MotionDiv = dynamic(
@@ -18,24 +17,17 @@ const AnimatePresence = dynamic(
 );
 export default function Sidebar({
   categories,
-  brands,
-  filters,
-  setFilters,
-  products,
-  filterMeta,
-  setFilterMeta,
+  activeCategoryId,
+  onBrandCategory,
   isBrandPage,
-  isCategoryPage,
+  children,
 }: {
   categories: any;
-  brands: any;
-  filters: any;
-  setFilters: any;
-  products: any;
-  filterMeta: any;
-  setFilterMeta: any;
+  activeCategoryId?: number;
+  onBrandCategory: (categoryId: number) => void;
   isBrandPage?: boolean;
-  isCategoryPage?: boolean;
+  // The filter panel
+  children?: React.ReactNode;
 }) {
   const [expandedSection, setExpandedSection] = useState<string | null>(
     "Top Brands",
@@ -69,36 +61,10 @@ export default function Sidebar({
     setExpandedSection((prev) => (prev === section ? null : section));
   };
 
-  // ✅ Category click: update filter + URL (only if not on brand page)
-  const handleCategoryClick = (catId: number, name: string, slug?: string) => {
-    setFilters((prev: any) => ({
-      ...prev,
-      categoryIds: [catId],
-      page: 1,
-    }));
-    setFilterMeta((prev: any) => ({ ...prev, categoryName: name }));
-
-    // Only navigate if we're NOT on a brand page
-    // If on brand page, just update filters without changing URL
-    if (slug && !isBrandPage) {
-      router.push(`/${slug}`);
-    }
-  };
-
-  // user clicks a brand
-  const handleBrandClick = (brandId: number, name: string, slug?: string) => {
-    setFilters((prev: any) => ({
-      ...prev,
-      brandId,
-      page: 1,
-    }));
-    setFilterMeta((prev: any) => ({ ...prev, brandName: name }));
-
-    // Only navigate if we're NOT on a category page
-    // If on category page, just update filters without changing URL
-    if (slug && !isCategoryPage) {
-      router.push(`/brand/${slug}`);
-    }
+  // A brand page lists that category of the brand; elsewhere its page opens
+  const handleCategoryClick = (catId: number, _name: string, slug?: string) => {
+    if (isBrandPage) onBrandCategory(catId);
+    else if (slug) router.push(`/${slug}`);
   };
 
   // ✅ Utility: Find a category by slug and return its parent chain
@@ -132,7 +98,7 @@ export default function Sidebar({
   return (
     <aside
       className="
-      flex flex-col w-full bg-white rounded-xl pr-[11px] p-0 transition-all duration-300"
+      flex flex-col w-full pr-[11px] p-0 transition-all duration-300"
     >
       <div>
         {/* Category Section */}
@@ -228,21 +194,14 @@ export default function Sidebar({
           <CategoryFilter
             categories={categories}
             handleCategoryClick={handleCategoryClick}
-            activeCategoryId={filters?.categoryIds?.[0]}
+            activeCategoryId={activeCategoryId}
             expandedCategories={expandedCategories}
             onToggleExpand={handleToggleExpand}
           />
         </ul>
       </div>
       <hr className="my-[28px]" />
-      {/* Shop By Price - clean list UI */}
-      <div className="w-full">
-        <h2 className="text-text-secondary text-xl mb-3">Shop By Price</h2>
-        <PriceFilter filters={filters} setFilters={setFilters} />
-        {/* <div className="mt-4 text-sm text-gray-600">
-          {products?.length ?? 0} products
-        </div> */}
-      </div>
+      {children}
     </aside>
   );
 }

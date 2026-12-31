@@ -1,4 +1,6 @@
 "use client";
+import LineDetails from "@/app/components/Cart/LineDetails";
+import { imageAltOf } from "@/utils/product";
 import { useCouponLabel } from "@/hooks/useCouponLabel";
 import {
   useDraftCustomItems,
@@ -151,7 +153,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
             <div className="relative w-[60px] shrink-0">
               <Image
                 src={item.image?.[0]?.path || "/checkouticon/orderimg.png"}
-                alt={item.name}
+                alt={imageAltOf(item.image?.[0], item.name)}
                 width={60}
                 height={60}
                 className="size-[60px] object-contain"
@@ -162,6 +164,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                 <p className="text-[13px] leading-[19.5px] text-text-secondary">
                   {item.quantity} x {item.name}
                 </p>
+                <LineDetails item={item} />
                 <StockPositionLines
                   stockPosition={positionOf(item)}
                   quantity={item.quantity}
@@ -224,13 +227,13 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
               <input
                 type="text"
                 placeholder="Enter code"
-                className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)]"
+                className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value)}
               />
               <button
                 type="button"
-                className="bg-[var(--primary-color)] text-white px-4 py-1 rounded-none border-b-2 border-black text-2xl"
+                className="font-button bg-brand-primary text-text-on-brand px-4 py-1 rounded-none border-b-2 border-black text-2xl"
                 onClick={onApplyCoupon}
               >
                 Apply

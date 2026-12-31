@@ -71,7 +71,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-text-gray-soft hover:text-text-secondary transition-colors -mt-[2px]"
+            className="relative tap-area text-text-gray-soft hover:text-text-secondary transition-colors -mt-[2px]"
             aria-label="Close"
           >
             <X className="w-[18px] h-[18px]" strokeWidth={1.75} />
@@ -147,7 +147,7 @@ const AccountSignInLinkModal: React.FC<AccountSignInLinkModalProps> = ({
                 type="button"
                 onClick={handleSend}
                 disabled={loading}
-                className="h-[36px] min-w-[88px] px-[18px] rounded-[2px] bg-[var(--primary-color)] hover:bg-[var(--confirmation-color)] text-white text-[13px]! font-medium tracking-[0.04em]"
+                className="font-button h-[36px] min-w-[88px] px-[18px] rounded-[2px] bg-brand-primary hover:bg-confirmation-hover-light text-text-on-brand text-[13px]! font-medium tracking-[0.04em]"
               >
                 {loading ? "SENDING..." : "SEND"}
               </Button>

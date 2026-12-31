@@ -1,3 +1,4 @@
+import { PAGE_SIZES } from "@/lib/listingUrl";
 import SortDropdown from "./SortDropdown";
 
 const List = () => (
@@ -84,7 +85,7 @@ export default function SortingBar({
 
   // Live only renders a page-size link once the catalog exceeds that size
   // (e.g. 20 products → "12"; 30 → "12 24"; 100 → "12 24 36 48 96").
-  const pageSizeOptions = [12, 24, 36, 48, 96].filter((n) => total > n);
+  const pageSizeOptions = PAGE_SIZES.filter((n) => total > n);
 
   return (
     <div className="flex flex-col md:flex-row md:justify-end items-start md:items-center gap-3 py-4 w-full">
@@ -123,9 +124,9 @@ export default function SortingBar({
           <button
             onClick={() => setView("grid")}
             aria-label="Grid view"
-            className={`transition-colors ${
+            className={`pointer-coarse:p-[10px] transition-colors ${
               view === "grid"
-                ? "text-[var(--primary-color)]"
+                ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"
             }`}
           >
@@ -134,9 +135,9 @@ export default function SortingBar({
           <button
             onClick={() => setView("list")}
             aria-label="List view"
-            className={`transition-colors ${
+            className={`pointer-coarse:p-[10px] transition-colors ${
               view === "list"
-                ? "text-[var(--primary-color)]"
+                ? "text-brand-primary"
                 : "text-text-secondary hover:bg-gray-100"
             }`}
           >

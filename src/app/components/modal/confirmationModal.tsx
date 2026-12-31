@@ -85,7 +85,7 @@ export default function ConfirmationModal({
             <Button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="min-w-[123px] bg-confirmation hover:bg-confirmation px-10 py-3 h-auto text-xl font-bold text-white rounded-none border-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0"
+              className="font-button min-w-[123px] bg-confirmation hover:bg-confirmation px-10 py-3 h-auto text-xl font-bold text-text-on-brand rounded-none border-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0"
             >
               CANCEL
             </Button>
@@ -93,7 +93,7 @@ export default function ConfirmationModal({
               type="button"
               onClick={onConfirm}
               disabled={loading}
-              className="min-w-[85px] bg-confirmation hover:bg-confirmation px-10 py-3 h-auto text-xl font-bold text-white rounded-none border-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0"
+              className="font-button min-w-[85px] bg-confirmation hover:bg-confirmation px-10 py-3 h-auto text-xl font-bold text-text-on-brand rounded-none border-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0"
             >
               {loading ? "Please wait..." : c.confirmLabel}
             </Button>

@@ -1,4 +1,8 @@
 "use client";
+import {
+  useProductSelection,
+  type ChoiceSource,
+} from "@/hooks/useProductSelection";
 import { useAppDispatch } from "@/hooks/useReduxHooks";
 import { clampQty } from "@/lib/utils";
 import { addToCart } from "@/redux/slices/cartsSlice";
@@ -34,8 +38,12 @@ interface Product extends ProductStock {
   allowPurchase?: boolean;
 }
 
-const ProductCard = ({ product }: { product: Product }) => {
-  const { id, sku, productName, imageSrc, minQty } = getProductInfo(product);
+const ProductCard = ({ product }: { product: Product & ChoiceSource }) => {
+  const { id, sku, productName, minQty } = getProductInfo(product);
+  const selection = useProductSelection(product);
+  // The product as chosen: its price, SKU, photo and stock
+  const shown = selection.shown;
+  const { imageSrc, imageAlt } = getProductInfo(shown);
   const [quantity, setQuantity] = useState<number | string>(minQty);
 
   useEffect(() => {
@@ -74,16 +82,17 @@ const ProductCard = ({ product }: { product: Product }) => {
             min-[1261px]:[grid-template-columns:40%_37.4%_20%] min-[1261px]:[grid-template-rows:auto]
             min-[1261px]:[grid-template-areas:'image_info_buy']"
         >
-          <ProductLeft selectedImage={imageSrc} />
+          <ProductLeft selectedImage={imageSrc} alt={imageAlt} />
           <ProductMiddle
-            product={product}
+            product={shown}
             quantity={quantity}
             increment={increment}
             decrement={decrement}
             addtocart={addtocart}
           />
           <ProductRight
-            product={product}
+            product={shown}
+            selection={selection}
             quantity={quantity}
             setQuantity={setQuantity}
             increment={increment}

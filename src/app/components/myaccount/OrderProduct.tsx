@@ -13,6 +13,7 @@ import ProductPrice from "../productprice/ProductPrice";
 import AccountEmptyState from "./AccountEmptyState";
 import { orderTotal } from "./helpers/OrderDetails";
 import ReturnItemsModal from "./ReturnItemsModal"; // Import modal
+import { useStoreCredit } from "@/hooks/useStoreCredit";
 
 const OrderProduct = () => {
   const dispatch = useAppDispatch();
@@ -23,7 +24,7 @@ const OrderProduct = () => {
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
-
+  const storeCredit = useStoreCredit();
   useEffect(() => {
     dispatch(fetchAccountOrders());
   }, [dispatch]);
@@ -103,15 +104,13 @@ const OrderProduct = () => {
 
   return (
     <>
-      {/*
-        Order list — mirrors live (.account-product.account-orders).
-        Grid switches at 801 (Cornerstone breakpoint):
-          <801: single-column stack, each detail = full-width row with
-                label-left / value-right; order = Order#, Placed, Total, Status,
-                then product rows.
-          >=801: 5-col row [Placed | Total | Status(span 2) | Order#(right)]
-                 with label above value; product rows span full width below.
-      */}
+      {storeCredit && (
+        <p className="max-w-[800px] mx-auto mb-[26.25px] border border-line bg-card-bg px-[21px] py-[11px] text-center text-[14px] leading-[21px] text-text-secondary">
+          You have <strong>{storeCredit.amount}</strong> of store credit. To use
+          it, simply place your order and you will be able to choose store
+          credit as the payment method when it comes time to pay for your order.
+        </p>
+      )}
       <ul className="max-w-[800px] mx-auto list-none p-0 m-0">
         {order.orders.map((item: any) => {
           const products = item?.products ?? {};
@@ -121,7 +120,8 @@ const OrderProduct = () => {
             "border-b border-line p-[11px] flex justify-between items-baseline min-[801px]:block min-[801px]:pr-[21px]";
           const labelClass =
             "block text-[13px] leading-[15.6px] capitalize text-text-secondary min-[801px]:mb-[5px]";
-          const valueClass = "block text-[14px] leading-[21px] text-text-secondary";
+          const valueClass =
+            "block text-[14px] leading-[21px] text-text-secondary";
 
           return (
             <li key={item?.id} className="mb-[21px]">
@@ -217,7 +217,7 @@ const OrderProduct = () => {
                         <div className="relative w-full h-full">
                           <Image
                             src={productImg}
-                            alt={productName}
+                            alt={product?.image?.[0]?.altText || productName}
                             fill
                             sizes="65px"
                             className="object-contain"

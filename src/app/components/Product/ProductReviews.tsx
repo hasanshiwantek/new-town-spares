@@ -3,7 +3,7 @@ import React from "react";
 import { useAppSelector } from "@/hooks/useReduxHooks";
 import { RootState } from "@/redux/store";
 import { formatReviewDate } from "@/const/review";
-const Stars = ({ rating }: { rating: number }) => {
+export const Stars = ({ rating }: { rating: number }) => {
   const value = Math.max(0, Math.min(5, Number(rating) || 0));
 
   return (
@@ -22,7 +22,9 @@ const ProductReviews = () => {
   return (
     <React.Fragment>
       <div className="flex  items-center   text-text-primary justify-between mb-5">
-        <h3 className="text-[20px] font-medium ">{reviewCount || 0} Reviews</h3>
+        <h3 className="text-[20px] font-medium ">
+          {reviewCount} {reviewCount === 1 ? "Review" : "Reviews"}
+        </h3>
       </div>
 
       <div>

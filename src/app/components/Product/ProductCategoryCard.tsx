@@ -1,5 +1,6 @@
 "use client";
 
+import PriceSummary, { SaleBadge } from "../productprice/PriceSummary";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
@@ -15,7 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import BulkInquiryModal from "../modal/BulkInquiryModal";
-import ProductPrice from "../productprice/ProductPrice";
+import CompareCheckbox from "../compare/CompareCheckbox";
 import ListingStockText from "./ListingStockText";
 interface Product extends ProductStock {
   id: number;
@@ -44,6 +45,7 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const { allowed: canPurchase } = useAllowPurchasing();
+  const info = getProductInfo(product);
   const {
     id,
     productName,
@@ -52,15 +54,17 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
     hasBrand,
     brandName,
     imageSrc,
-    price,
-    msrp,
-    hasMsrp,
+    imageAlt,
+    isOnSale,
+    isPreOrder,
+    hasOptions,
+    callForPricingLabel,
     callForPricingTel,
     availableForSale,
     disabledAddToCart,
     minQty,
     maxQty,
-  } = getProductInfo(product);
+  } = info;
   const contactInfo = useContactInfo();
   const [quantity, setQuantity] = useState<number | string>(minQty);
 
@@ -78,15 +82,18 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
       <div className="flex items-center justify-center shrink-0 mx-auto w-full max-w-[150px] aspect-square">
         <Link
           href={productUrl}
-          className="flex items-center justify-center w-full h-full"
+          className="relative flex items-center justify-center w-full h-full"
         >
           <Image
             src={imageSrc}
-            alt={productName}
+            alt={imageAlt}
             width={150}
             height={150}
             className="object-contain w-full h-full"
           />
+          {isOnSale && availableForSale && (
+            <SaleBadge className="absolute left-0 top-0" />
+          )}
         </Link>
       </div>
 
@@ -110,38 +117,25 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             {productName}
           </p>
         </Link>
+        <CompareCheckbox
+          productId={id}
+          productName={productName}
+          className="mt-2"
+        />
       </div>
 
       {/* Pricing & CTA (Right) */}
       <div className="flex flex-col items-center sm:items-end justify-center gap-2 w-full shrink-0">
         <div className="flex flex-col items-start w-full max-w-[200px]">
           {availableForSale ? (
-            <>
-              {hasMsrp && (
-                <p className="text-text-secondary text-[14px] inline">
-                  Price:{" "}
-                  <ProductPrice
-                    price={msrp}
-                    inline
-                    className="text-text-secondary !text-[14px]"
-                  />
-                </p>
-              )}
-              <p className="text-brand-primary">
-                <ProductPrice
-                  price={price}
-                  inline
-                  className="text-brand-primary !font-normal !text-[20px]"
-                />
-              </p>
-            </>
+            <PriceSummary info={info} />
           ) : (
             // Call-for-price products: no prices, the CTA takes their place.
             <Link
               href={callForPricingTel ?? contactInfo.phone.href}
               className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
             >
-              CALL FOR PRICE
+              {callForPricingLabel}
             </Link>
           )}
           <div className="w-full border-t border-gray-200 my-2" />
@@ -149,14 +143,22 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
             product={product}
             className="text-text-secondary text-[14px] w-full text-left mb-2"
           />
-          {availableForSale && canPurchase && (
+          {availableForSale && canPurchase && hasOptions && (
+            <Link
+              href={productUrl}
+              className="font-button mb-[11px] flex h-[44px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
+            >
+              Choose options
+            </Link>
+          )}
+          {availableForSale && canPurchase && !hasOptions && (
             <div className="w-full flex items-center">
               <input
                 type="number"
                 value={quantity}
                 min={minQty}
                 onChange={handleQuantityChange}
-                className="w-12 h-[42px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-[44px] h-[44px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <button
                 onClick={() => {
@@ -207,9 +209,9 @@ export default function ProductCategoryCard({ product }: { product: Product }) {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="font-button flex-1 h-[44px] bg-confirmation text-text-on-brand text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
-                Add to Cart
+                {isPreOrder ? "Pre-Order Now" : "Add to Cart"}
               </button>
             </div>
           )}

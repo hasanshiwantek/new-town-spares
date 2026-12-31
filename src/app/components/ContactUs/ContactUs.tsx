@@ -47,6 +47,7 @@ const ContactUs = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const contactInfo = useContactInfo();
+  const { storeProfile } = useAppSelector((state: any) => state.storeFront);
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
@@ -89,36 +90,24 @@ const ContactUs = () => {
             <h1 className="text-3xl md:text-[28px] leading-[33.6px] text-text-secondary mt-[26.25px] mb-10 text-center">
               Contact Us
             </h1>
-            <div className="mt-10 space-y-6">
-              <div className="space-y-4 text-lg leading-relaxed">
-                <p className="text-[14px]">
-                  <span className="font-semibold text-[14px] block">
-                    Corporate Mailing Address:
-                  </span>
-                  1032 E BRANDON BLVD <br />
-                  Suite 1124 <br />
-                  BRANDON, FL 33511
+            <div className="mt-10 space-y-3">
+              <address className="not-italic  text-[10px]! mt-3 sm:mt-0">
+                <p className="mb-1">{storeProfile?.name}</p>
+                <p className="text-[10px] whitespace-pre-line! leading-4">
+                  {storeProfile?.storeAddressFull || ""}
                 </p>
-
-                {contactInfo.email.display && (
-                  <p className="text-[14px]">
-                    <span className="font-semibold text-[14px]">Email:</span>{" "}
-                    <a href={contactInfo.email.href}>
-                      {contactInfo.email.display}
-                    </a>
-                  </p>
-                )}
-
                 {contactInfo.phone.display && (
-                  <p className="text-[14px]!">
-                    <span className="font-semibold text-[14px]">PH:</span>
-                    <br />
-                    <a href={contactInfo.phone.href}>
+                  <p className="mt-1">
+                    Call us:{" "}
+                    <a
+                      href={contactInfo.phone.href}
+                      className="relative tap-area"
+                    >
                       {contactInfo.phone.display}
                     </a>
                   </p>
                 )}
-              </div>
+              </address>
             </div>
 
             {/* SMS Disclaimer */}
@@ -274,7 +263,7 @@ const ContactUs = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full min-[551px]:w-auto h-[39px] px-[32px] bg-confirmation text-white text-[14px]! font-light rounded-[4px] hover:bg-confirmation-pressed transition-colors disabled:opacity-70"
+                      className="font-button w-full min-[551px]:w-auto h-[39px] px-[32px] bg-confirmation text-text-on-brand text-[14px]! font-light rounded-[4px] hover:bg-confirmation-pressed transition-colors disabled:opacity-70"
                     >
                       {loading ? "Loading..." : "Submit Form"}
                     </button>

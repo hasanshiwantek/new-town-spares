@@ -1,5 +1,6 @@
 "use client";
 
+import PriceSummary, { SaleBadge } from "../productprice/PriceSummary";
 import { useAppDispatch, useAppSelector } from "@/hooks/useReduxHooks";
 import { useAllowPurchasing } from "@/hooks/useAllowPurchasing";
 import { clampQty, getQtyError } from "@/lib/utils";
@@ -15,7 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import ListingStockText from "../Product/ListingStockText";
-import ProductPrice from "../productprice/ProductPrice";
+import CompareCheckbox from "../compare/CompareCheckbox";
 
 interface Brand {
   id: number;
@@ -49,6 +50,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state: RootState) => state.carts?.items);
   const { allowed: canPurchase } = useAllowPurchasing();
+  const info = getProductInfo(product);
   const {
     id,
     productName,
@@ -57,15 +59,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     brandName,
     brandUrl,
     imageSrc,
-    price,
-    msrp,
-    hasMsrp,
+    imageAlt,
+    isOnSale,
+    isPreOrder,
+    hasOptions,
+    callForPricingLabel,
     callForPricingTel,
     availableForSale,
     disabledAddToCart,
     minQty,
     maxQty,
-  } = getProductInfo(product);
+  } = info;
   const contactInfo = useContactInfo();
   const [quantity, setQuantity] = useState<number | string>(minQty);
 
@@ -82,10 +86,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="relative w-full aspect-square">
           <Image
             src={imageSrc}
-            alt={productName}
+            alt={imageAlt}
             fill
+            sizes="(max-width: 550px) calc(100vw - 84px), 340px"
             className="object-contain"
           />
+          {isOnSale && availableForSale && (
+            <SaleBadge className="absolute left-0 top-0" />
+          )}
         </div>
       </Link>
 
@@ -110,46 +118,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="mt-auto flex flex-col">
           {/* Price Section */}
           {availableForSale ? (
-            <div className="flex flex-col items-start pb-[11px]">
-              {hasMsrp ? (
-                <>
-                  <span className="text-text-secondary text-[14px] leading-[21px]">
-                    Price:{" "}
-                    <span>
-                      <ProductPrice
-                        price={msrp}
-                        inline={true}
-                        className="text-[15px]! text-text-secondary"
-                      />
-                    </span>
-                  </span>
-                  <span className="text-[20px] leading-[20px] font-light text-confirmation">
-                    <ProductPrice
-                      price={price}
-                      inline={true}
-                      className="text-[20px]!"
-                      textColor="#FF482E"
-                    />
-                  </span>
-                </>
-              ) : (
-                <span className="text-[20px] leading-[20px] font-light text-confirmation">
-                  <ProductPrice
-                    price={price}
-                    inline={true}
-                    className="text-[20px]!"
-                    textColor="#FF482E"
-                  />
-                </span>
-              )}
-            </div>
+            <PriceSummary info={info} className="pb-[11px]" />
           ) : (
             <div className="flex flex-col items-start mb-2">
               <Link
                 href={callForPricingTel ?? contactInfo.phone.href}
                 className=" py-[6px] px-[20px] bg-brand-orange hover:bg-brand-orange-deep text-white font-light text-[18px] tracking-wide transition-colors"
               >
-                CALL FOR PRICE
+                {callForPricingLabel}
               </Link>
             </div>
           )}
@@ -162,9 +138,22 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             product={product}
             className="text-[14px] text-text-secondary pt-[11px] mb-[10px]"
           />
+          <CompareCheckbox
+            productId={id}
+            productName={productName}
+            className="mb-[10px]"
+          />
 
           {/* Quantity + Add to Cart Row */}
-          {availableForSale && canPurchase && (
+          {availableForSale && canPurchase && hasOptions && (
+            <Link
+              href={productUrl}
+              className="font-button mb-[11px] flex h-[44px] w-full items-center justify-center bg-confirmation text-[14px] font-light text-text-on-brand transition-colors hover:bg-confirmation-hover-light"
+            >
+              CHOOSE OPTIONS
+            </Link>
+          )}
+          {availableForSale && canPurchase && !hasOptions && (
             <div className="flex items-center pb-[11px]">
               {/* Quantity Input */}
               <input
@@ -172,7 +161,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 value={quantity}
                 min={minQty}
                 onChange={handleQuantityChange}
-                className="w-12 h-[42px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-[44px] h-[44px] border border-line bg-white text-center text-[14px] text-text-secondary focus:outline-none focus:border-confirmation [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
 
               <button
@@ -222,9 +211,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   }
                 }}
                 disabled={disabledAddToCart}
-                className="flex-1 h-[42px] bg-confirmation text-white text-[14px] font-light transition-colors hover:bg-danger disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
+                className="font-button flex-1 h-[44px] bg-confirmation text-text-on-brand text-[14px] font-light transition-colors hover:bg-confirmation-hover-light disabled:opacity-50 disabled:cursor-not-allowed! disabled:hover:bg-confirmation"
               >
-                ADD TO CART
+                {isPreOrder ? "PRE-ORDER NOW" : "ADD TO CART"}
               </button>
             </div>
           )}

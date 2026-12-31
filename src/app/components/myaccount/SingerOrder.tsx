@@ -1,5 +1,7 @@
 "use client";
 
+import type { ProductOption } from "@/utils/product";
+import LineDetails from "@/app/components/Cart/LineDetails";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateTimeFormat } from "@/const/appConstants";
 import { HttpStatusEnum } from "@/const/httpStatus";
@@ -92,6 +94,8 @@ interface OrderData {
     sku: string;
     price: string;
     msrp: string;
+    // What the customer chose
+    productOptions?: ProductOption[] | null;
     image: Array<{
       path: string;
       isPrimary: number;
@@ -247,6 +251,13 @@ const SingleOrder = () => {
     let added = 0;
     // One at a time: each request changes the same cart
     for (const item of items) {
+      // The order keeps the choices as text only: they have to be made again
+      if (item.productOptions?.length) {
+        errorMessage(
+          `${item.name}: open the product and choose its options to order it again.`,
+        );
+        continue;
+      }
       // One line per address; otherwise orderLine has the product's total
       const quantity = multiAddress
         ? lines
@@ -582,7 +593,7 @@ const SingleOrder = () => {
             type="button"
             onClick={handleReorder}
             disabled={reordering}
-            className="h-[40px] w-full rounded-[4px] bg-confirmation text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:cursor-not-allowed! disabled:opacity-50"
+            className="font-button h-[40px] w-full rounded-[4px] bg-confirmation text-[14px] text-text-on-brand transition-colors hover:bg-confirmation-hover-light disabled:cursor-not-allowed! disabled:opacity-50"
           >
             {reordering ? "Adding..." : "Reorder"}
           </button>
@@ -675,6 +686,7 @@ const SingleOrder = () => {
                           ({refunded} refunded)
                         </p>
                       )}
+                      <LineDetails item={item} />
                       <OrderStockLines product={item} className="mt-[7px]" />
                       <ProductPrice
                         price={price}
