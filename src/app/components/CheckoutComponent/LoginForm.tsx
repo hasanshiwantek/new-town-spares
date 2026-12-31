@@ -82,6 +82,7 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
             </label>
             <Input
               id="email"
+              autoComplete="email"
               type="email"
               className="w-full h-15 max-w-full py-[15px] "
               value={state.email}
@@ -109,6 +110,7 @@ const LoginForm = ({ onCancel }: LoginFormProps) => {
             </label>
             <Input
               id="password"
+              autoComplete="current-password"
               type={showPassword ? "text" : "password"} // toggle type
               className="w-full h-15 max-w-full py-[15px] pr-10" // add padding for icon
               value={state.password}

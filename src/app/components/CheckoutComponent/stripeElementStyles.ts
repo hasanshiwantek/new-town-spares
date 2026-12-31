@@ -28,6 +28,10 @@ export const stripeAppearance: Appearance = {
     spacingAccordionItem: "12px",
   },
   rules: {
+    // Below 16px iOS Safari zooms the page into the focused field
+    ".Input": {
+      fontSize: "16px",
+    },
     ".AccordionItem": {
       border: "1px solid #d9d9d9",
       boxShadow: "none",

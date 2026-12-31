@@ -9,7 +9,7 @@ const StoreLogo = ({ onClick }: { onClick?: () => void }) => {
   const { logoUrl, logoType } = useAppSelector((state: any) => state?.home);
 
   return (
-    <Link href="/" onClick={onClick}>
+    <Link href="/" onClick={onClick} aria-label="New Town Spares home">
       <div className="relative w-[250px] h-[70px]">
         {logoType == "upload" && (
           <Image

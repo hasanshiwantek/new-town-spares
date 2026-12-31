@@ -463,6 +463,7 @@ const BillingStep: React.FC<BillingStepProps> = ({
                   value={field.value}
                 >
                   <SelectTrigger
+                    id="billingCountry"
                     className={`w-full h-[45px] !max-w-full !text-[13px] bg-white rounded-[4px] border-line ${
                       errors.billingCountry ? "border-red-500" : ""
                     }`}

@@ -6,12 +6,18 @@ import AccountInfoBar from "@/app/components/Home/AccountInfoBar";
 import { fetchWebsiteSeo } from "@/lib/api/storeFront";
 
 // Lazy load below-the-fold components for better performance
-const AuthorizedSupplier = dynamic(() => import("@/app/components/Home/AuthorizedSupplier"), {
-  loading: () => <div className="h-64 animate-pulse bg-gray-200" />,
-});
-const Testimonials = dynamic(() => import("@/app/components/Home/Testimonials"), {
-  loading: () => <div className="h-64 animate-pulse bg-gray-200" />,
-});
+const AuthorizedSupplier = dynamic(
+  () => import("@/app/components/Home/AuthorizedSupplier"),
+  {
+    loading: () => <div className="h-64 animate-pulse bg-gray-200" />,
+  },
+);
+const Testimonials = dynamic(
+  () => import("@/app/components/Home/Testimonials"),
+  {
+    loading: () => <div className="h-64 animate-pulse bg-gray-200" />,
+  },
+);
 
 const BlogHome = dynamic(() => import("@/app/components/Home/BlogHome"), {
   loading: () => <div className="h-64 animate-pulse bg-gray-200" />,
@@ -58,10 +64,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 const Page = async () => {
-
   return (
     <>
       <main className="flex flex-col gap-5" role="main">
+        {/* The design has no visible page heading: for screen readers and search */}
+        <h1 className="sr-only">
+          New Town Spares: Computer, PC and Server Parts
+        </h1>
         <Banner />
         <AccountInfoBar />
         <FeaturedProducts
@@ -77,7 +86,7 @@ const Page = async () => {
           title="New Products"
         />
         <AuthorizedSupplier />
-        {/* <Testimonials /> */}  
+        {/* <Testimonials /> */}
         <BlogHome />
       </main>
     </>

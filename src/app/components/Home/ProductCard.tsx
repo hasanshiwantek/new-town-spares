@@ -173,6 +173,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="flex items-center pb-[11px]">
               {/* Quantity Input */}
               <input
+                aria-label={`Quantity of ${productName}`}
                 type="number"
                 value={quantity}
                 min={minQty}

@@ -952,6 +952,7 @@ const ShippingStep: React.FC<ShippingStepProps> = ({
                         value={field.value}
                       >
                         <SelectTrigger
+                          id="country"
                           className={`w-full max-w-full! h-[45px] text-[13px]! bg-white rounded-[4px] border-line ${
                             errors.country ? "border-red-500" : ""
                           }`}

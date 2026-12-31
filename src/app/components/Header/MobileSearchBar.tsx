@@ -111,6 +111,7 @@ const MobileSearchBar: React.FC = () => {
       <div className="relative">
         <div>
           <input
+            aria-label="Search products"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             type="text"

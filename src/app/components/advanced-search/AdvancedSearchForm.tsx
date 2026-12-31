@@ -94,12 +94,13 @@ export default function AdvancedSearchForm({
         {/* Left: Search Keyword + Brands */}
         <div className="flex-1">
           <div className="text-text-primary flex justify-between mb-2">
-            <label className="block text-[1rem] leading-[1.2]  ">
+            <label htmlFor="search-keyword" className="block text-[1rem] leading-[1.2]  ">
               Search Keyword
             </label>
             <span>*</span>
           </div>
           <input
+            id="search-keyword"
             type="text"
             value={keyword}
             required
@@ -109,10 +110,11 @@ export default function AdvancedSearchForm({
           />
 
           <div className="mt-6">
-            <label className="block text-[1rem] leading-[1.2] text-text-primary mb-2">
+            <label htmlFor="search-brand" className="block text-[1rem] leading-[1.2] text-text-primary mb-2">
               Brands
             </label>
             <select
+              id="search-brand"
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2 text-[1rem] focus:outline-none focus:border-gray-500 bg-white h-[3rem]"
@@ -162,6 +164,7 @@ export default function AdvancedSearchForm({
           <div className="mt-3 flex items-center gap-2">
             <span className="text-[1rem] text-text-primary ml-2">From</span>
             <input
+              aria-label="Price from"
               type="number"
               value={priceFrom}
               onChange={(e) => setPriceFrom(e.target.value)}
@@ -169,6 +172,7 @@ export default function AdvancedSearchForm({
             />
             <span className="text-[1rem] text-text-primary">to</span>
             <input
+              aria-label="Price to"
               type="number"
               value={priceTo}
               onChange={(e) => setPriceTo(e.target.value)}
@@ -183,10 +187,11 @@ export default function AdvancedSearchForm({
         <h4 className="text-[15px] text-text-primary mb-4">Search By Setting</h4>
         <div className="flex flex-col md:flex-row gap-4 ">
           <div className="flex-1">
-            <label className="block  text-[1rem] leading-[1.2] mb-2">
+            <label htmlFor="search-featured" className="block  text-[1rem] leading-[1.2] mb-2">
               Featured Products
             </label>
             <select
+              id="search-featured"
               value={featured}
               onChange={(e) => setFeatured(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2 text-[1rem] bg-white focus:outline-none h-[3rem]"
@@ -199,10 +204,11 @@ export default function AdvancedSearchForm({
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-[1rem] leading-[1.2] mb-2">
+            <label htmlFor="search-free-shipping" className="block text-[1rem] leading-[1.2] mb-2">
               Free Shipping
             </label>
             <select
+              id="search-free-shipping"
               value={freeShipping}
               onChange={(e) => setFreeShipping(e.target.value)}
               className="w-full border h-[3rem] border-gray-300 rounded px-3 py-2 text-[1rem] bg-white focus:outline-none"

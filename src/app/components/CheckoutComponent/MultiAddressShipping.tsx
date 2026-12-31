@@ -150,10 +150,11 @@ const AddressModal: React.FC<{
         <div className="space-y-4 pt-2 flex-1 min-h-0 overflow-y-auto pr-2 -mr-2">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[13px] text-gray-700 mb-1 block">
+              <label htmlFor="destination-first-name" className="text-[13px] text-gray-700 mb-1 block">
                 First Name <span className="text-red-500">*</span>
               </label>
               <Input
+                id="destination-first-name"
                 value={value.firstName}
                 onChange={(e) => {
                   onChange({ ...value, firstName: e.target.value });
@@ -166,10 +167,11 @@ const AddressModal: React.FC<{
               )}
             </div>
             <div>
-              <label className="text-[13px] text-gray-700 mb-1 block">
+              <label htmlFor="destination-last-name" className="text-[13px] text-gray-700 mb-1 block">
                 Last Name <span className="text-red-500">*</span>
               </label>
               <Input
+                id="destination-last-name"
                 value={value.lastName}
                 onChange={(e) => {
                   onChange({ ...value, lastName: e.target.value });
@@ -183,30 +185,33 @@ const AddressModal: React.FC<{
             </div>
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-company" className="text-[13px] text-gray-700 mb-1 block">
               Company Name <span>(Optional)</span>
             </label>
             <Input
+              id="destination-company"
               value={value.company}
               onChange={(e) => onChange({ ...value, company: e.target.value })}
               className="h-[42px] bg-white max-w-full"
             />
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-phone" className="text-[13px] text-gray-700 mb-1 block">
               Phone Number <span>(Optional)</span>
             </label>
             <Input
+              id="destination-phone"
               value={value.phone}
               onChange={(e) => onChange({ ...value, phone: e.target.value })}
               className="h-[42px] bg-white max-w-full"
             />
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-address1" className="text-[13px] text-gray-700 mb-1 block">
               Address Line 1 <span className="text-red-500">*</span>
             </label>
             <Input
+              id="destination-address1"
               value={value.address1}
               onChange={(e) => {
                 onChange({ ...value, address1: e.target.value });
@@ -219,20 +224,22 @@ const AddressModal: React.FC<{
             )}
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-address2" className="text-[13px] text-gray-700 mb-1 block">
               Address Line 2 <span>(Optional)</span>
             </label>
             <Input
+              id="destination-address2"
               value={value.address2}
               onChange={(e) => onChange({ ...value, address2: e.target.value })}
               className="h-[42px] bg-white max-w-full"
             />
           </div>
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-city" className="text-[13px] text-gray-700 mb-1 block">
               City <span className="text-red-500">*</span>
             </label>
             <Input
+              id="destination-city"
               value={value.city}
               onChange={(e) => {
                 onChange({ ...value, city: e.target.value });
@@ -254,7 +261,7 @@ const AddressModal: React.FC<{
 
                     </div> */}
           <div>
-            <label className="text-[13px] text-gray-700 mb-1 block">
+            <label htmlFor="destination-country" className="text-[13px] text-gray-700 mb-1 block">
               Country <span className="text-red-500">*</span>
             </label>
             <Select
@@ -271,7 +278,7 @@ const AddressModal: React.FC<{
               }}
               disabled={countriesLoading}
             >
-              <SelectTrigger className="h-[42px] bg-white max-w-full">
+              <SelectTrigger id="destination-country" className="h-[42px] bg-white max-w-full">
                 <SelectValue
                   placeholder={
                     countriesLoading ? "Loading countries…" : "Select a country"
@@ -292,7 +299,7 @@ const AddressModal: React.FC<{
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[13px] text-gray-700 mb-1 block">
+              <label htmlFor="destination-state" className="text-[13px] text-gray-700 mb-1 block">
                 State/Province{" "}
                 {requiresState ? (
                   <span className="text-red-500">*</span>
@@ -314,6 +321,7 @@ const AddressModal: React.FC<{
                   }}
                 >
                   <SelectTrigger
+                    id="destination-state"
                     className={`h-[42px] bg-white ${errors.state ? "border-red-500" : ""}`}
                   >
                     <SelectValue placeholder="Select a state" />
@@ -328,6 +336,7 @@ const AddressModal: React.FC<{
                 </Select>
               ) : (
                 <Input
+                  id="destination-state"
                   value={value.state}
                   onChange={(e) => {
                     onChange({ ...value, state: e.target.value });
@@ -341,7 +350,7 @@ const AddressModal: React.FC<{
               )}
             </div>
             <div>
-              <label className="text-[13px] text-gray-700 mb-1 block">
+              <label htmlFor="destination-zip" className="text-[13px] text-gray-700 mb-1 block">
                 Postal Code{" "}
                 {hasPostalCodes ? (
                   <span className="text-red-500">*</span>
@@ -350,6 +359,7 @@ const AddressModal: React.FC<{
                 )}
               </label>
               <Input
+                id="destination-zip"
                 value={value.zip}
                 onChange={(e) => onChange({ ...value, zip: e.target.value })}
                 className="h-[42px] bg-white"
@@ -516,6 +526,7 @@ const AllocateModal: React.FC<{
                 </div>
                 <div className="p-[13px] flex justify-end">
                   <input
+                    aria-label={`Quantity of ${item.name} for this destination`}
                     type="number"
                     min={0}
                     max={left}
@@ -1127,10 +1138,11 @@ const MultiAddressShipping = ({
         </p>
       )}
       <div className="flex flex-col">
-        <label className="text-[16px] font-medium text-gray-700 mb-1">
+        <label htmlFor="destination-order-comments" className="text-[16px] font-medium text-gray-700 mb-1">
           Order Comments
         </label>
         <textarea
+          id="destination-order-comments"
           rows={2}
           value={orderComment}
           onChange={(e) => dispatch(setOrderComment(e.target.value))}

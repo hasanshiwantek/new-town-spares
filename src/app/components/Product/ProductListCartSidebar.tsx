@@ -128,6 +128,7 @@ export default function ProductListCartSidebar() {
   const qtyInput = (item: any) => (
     <div className="w-[44px] h-[44px] border border-line overflow-hidden bg-white shrink-0">
       <input
+        aria-label={`Quantity of ${item.name || "item"}`}
         type="number"
         min={getProductInfo(item).minQty}
         value={
@@ -255,6 +256,7 @@ export default function ProductListCartSidebar() {
       <div className="space-y-4 bg-white">
         <div className="flex gap-0 border border-gray-300 rounded overflow-hidden mt-4.5">
           <input
+            aria-label="Add SKU to Cart"
             type="text"
             value={skuInput}
             onChange={(e) => setSkuInput(e.target.value)}
@@ -263,6 +265,7 @@ export default function ProductListCartSidebar() {
           />
           <div className="flex items-center justify-center mx-auto text-center w-16 h-[42px] border-0 border-r border-gray-300 bg-white">
             <input
+              aria-label="SKU quantity"
               type="number"
               min={1}
               value={qty}

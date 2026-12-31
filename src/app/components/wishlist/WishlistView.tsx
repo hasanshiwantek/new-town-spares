@@ -261,6 +261,7 @@ const WishlistView = () => {
         </h5>
         <div className="flex w-full max-w-[540px]">
           <input
+            aria-label="Link to this list"
             type="text"
             readOnly
             value={WISHLIST.shareUrl}
