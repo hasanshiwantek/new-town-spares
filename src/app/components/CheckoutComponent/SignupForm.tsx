@@ -107,6 +107,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
             <Input
               id="signup-first-name"
+              autoComplete="given-name"
               className="w-full h-15 max-w-full py-[15px]"
               placeholder="First Name"
               required
@@ -127,6 +128,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
             <Input
               id="signup-last-name"
+              autoComplete="family-name"
               className="w-full h-15 max-w-full py-[15px]"
               placeholder="Last Name"
               required
@@ -147,6 +149,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
           <Input
             id="signup-email"
+            autoComplete="email"
             type="email"
             className="w-full h-15 max-w-full py-[15px] !foucs:outline-none"
             placeholder="Email Address"
@@ -167,6 +170,7 @@ const SignupForm = ({ onCancel }: SignupFormProps) => {
 
           <Input
             id="signup-password"
+            autoComplete="new-password"
             type="password"
             className="w-full h-15 max-w-full py-[15px] mb-3 rounded-none"
             placeholder="Password"
