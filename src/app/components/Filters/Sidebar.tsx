@@ -71,34 +71,34 @@ export default function Sidebar({
 
   // ✅ Category click: update filter + URL (only if not on brand page)
   const handleCategoryClick = (catId: number, name: string, slug?: string) => {
+    // Only navigate if we're NOT on a brand page
+    // If on brand page, just update filters without changing URL
+    if (slug && !isBrandPage) {
+      router.push(`/${slug}`);
+      return;
+    }
     setFilters((prev: any) => ({
       ...prev,
       categoryIds: [catId],
       page: 1,
     }));
     setFilterMeta((prev: any) => ({ ...prev, categoryName: name }));
-
-    // Only navigate if we're NOT on a brand page
-    // If on brand page, just update filters without changing URL
-    if (slug && !isBrandPage) {
-      router.push(`/${slug}`);
-    }
   };
 
   // user clicks a brand
   const handleBrandClick = (brandId: number, name: string, slug?: string) => {
+    // Only navigate if we're NOT on a category page
+    // If on category page, just update filters without changing URL
+    if (slug && !isCategoryPage) {
+      router.push(`/brand/${slug}`);
+      return;
+    }
     setFilters((prev: any) => ({
       ...prev,
       brandId,
       page: 1,
     }));
     setFilterMeta((prev: any) => ({ ...prev, brandName: name }));
-
-    // Only navigate if we're NOT on a category page
-    // If on category page, just update filters without changing URL
-    if (slug && !isCategoryPage) {
-      router.push(`/brand/${slug}`);
-    }
   };
 
   // ✅ Utility: Find a category by slug and return its parent chain

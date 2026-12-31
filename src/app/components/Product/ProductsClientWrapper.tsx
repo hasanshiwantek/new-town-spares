@@ -1,12 +1,13 @@
 "use client";
 import { fetchFilteredProducts } from "@/lib/api/products";
+import { listingUrl, readPaging } from "@/lib/listingUrl";
 import {
   findCategoryBySlug,
   findCategoryPath,
   getCategorySlugFromPath,
 } from "@/lib/utils";
 import { ProductFilterPayload } from "@/types/types";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Sidebar from "../Filters/Sidebar";
 import Breadcrumb from "./Breadcrumb";
@@ -24,6 +25,7 @@ export default function ProductsClientWrapper({
 }: any) {
   const params = useParams(); // get slug param
   const pathname = usePathname(); // get current path
+  const searchParams = useSearchParams();
   const categorySlug = getCategorySlugFromPath(pathname);
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -36,14 +38,45 @@ export default function ProductsClientWrapper({
   const isCategoryPage = !isBrandPage && !!initialCategoryId;
 
   const [filters, setFilters] = useState<ProductFilterPayload>({
-    page: 1,
-    pageSize: 10,
+    ...readPaging(searchParams),
     categoryIds: initialCategoryId ? [initialCategoryId] : [],
     brandId: initialBrandId || null,
     minPrice: undefined,
     maxPrice: undefined,
     sortBy: "",
   });
+
+  // For the controls: also puts the page and the page size in the URL
+  const updateFilters = (
+    update: (prev: ProductFilterPayload) => ProductFilterPayload,
+  ) => {
+    const next = update(filters);
+    setFilters(next);
+
+    const { pathname: path, search } = window.location;
+    const url = listingUrl(path, search, {
+      page: next.page ?? 1,
+      pageSize: next.pageSize ?? filters.pageSize!,
+    });
+    if (url === listingUrl(path, search, readPaging(searchParams))) return;
+    // Back returns to the previous page of the list, but not to a page number
+    // from before a filter or sort change
+    const onlyPaging = (Object.keys(next) as (keyof ProductFilterPayload)[])
+      .filter((key) => key !== "page" && key !== "pageSize")
+      .every((key) => next[key] === filters[key]);
+    window.history[onlyPaging ? "pushState" : "replaceState"](null, "", url);
+  };
+
+  // Back / Forward, or a link to this list with another page
+  useEffect(() => {
+    // The address bar: searchParams can be a step behind after quick clicks
+    const paging = readPaging(new URLSearchParams(window.location.search));
+    setFilters((prev) =>
+      prev.page === paging.page && prev.pageSize === paging.pageSize
+        ? prev
+        : { ...prev, ...paging },
+    );
+  }, [searchParams]);
 
   // ✅ Sync filters when URL slug changes (for category pages)
   useEffect(() => {
@@ -53,7 +86,6 @@ export default function ProductsClientWrapper({
         setFilters((prev) => ({
           ...prev,
           categoryIds: [matched.id],
-          page: 1,
         }));
         setFilterMeta((prev) => ({
           ...prev,
@@ -71,7 +103,6 @@ export default function ProductsClientWrapper({
         setFilters((prev) => ({
           ...prev,
           brandId: matched.brand?.id,
-          page: 1,
         }));
         setFilterMeta((prev) => ({
           ...prev,
@@ -88,23 +119,30 @@ export default function ProductsClientWrapper({
   });
 
   useEffect(() => {
+    // An answer that comes back after a newer request must not replace it
+    let cancelled = false;
     const fetchData = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
         const res = await fetchFilteredProducts(filters);
+        if (cancelled) return;
         setProducts(res.data || []);
         setPagination(res.pagination || null);
       } catch (err: any) {
+        if (cancelled) return;
         console.error("Error fetching products:", err);
         setError("Failed to load products");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchData();
+    return () => {
+      cancelled = true;
+    };
   }, [filters]);
   // Generate breadcrumb items based on page type
 
@@ -161,7 +199,7 @@ export default function ProductsClientWrapper({
             categories={categories}
             brands={brands}
             filters={filters}
-            setFilters={setFilters}
+            setFilters={updateFilters}
             products={products}
             filterMeta={filterMeta}
             setFilterMeta={setFilterMeta}
@@ -179,7 +217,7 @@ export default function ProductsClientWrapper({
           )}
           <ProductList
             filters={filters}
-            setFilters={setFilters}
+            setFilters={updateFilters}
             products={products}
             pagination={pagination}
             isLoading={isLoading}
