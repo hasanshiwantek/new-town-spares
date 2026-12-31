@@ -34,6 +34,8 @@ const SigninPage = () => {
   const action = searchParams.get("action");
   const quoteToken = searchParams.get("quoteToken");
   const shouldLoadQuote = action === "loadSavedQuote" && !!quoteToken;
+  // Abandoned cart email link of a customer: the cart page restores the cart
+  const recoverToken = searchParams.get("recoverToken");
   const togglePassword = () => setShowPassword((prev) => !prev);
   const { loginloading } = useAppSelector((state: RootState) => state?.auth);
 
@@ -49,6 +51,8 @@ const SigninPage = () => {
           reset();
           if (shouldLoadQuote || quoteToken) {
             window.location.href = `/cart?action=loadSavedQuote&quoteToken=${encodeURIComponent(quoteToken)}`;
+          } else if (recoverToken) {
+            window.location.href = `/cart?recoverToken=${encodeURIComponent(recoverToken)}`;
           } else {
             await dispatch(fetchCartList())
               .unwrap()
@@ -107,6 +111,12 @@ const SigninPage = () => {
           <StatusMessage
             message="To purchase items in the cart, you'll need to sign in to your account prior to proceeding."
             variant="error"
+          />
+        )}
+        {recoverToken && (
+          <StatusMessage
+            message="Sign in to see the cart you saved."
+            variant="info"
           />
         )}
         {/* Two Cards */}

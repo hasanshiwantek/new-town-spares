@@ -109,6 +109,23 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
+  // "Complete Your Order" link of abandoned cart emails: the cart page itself
+  // restores the cart. The token is renamed because ?token= is a sign-in link
+  // on every page (SiteStartup). The coupon comes from the recover API.
+  if (/^\/cart\/recover\/?$/i.test(request.nextUrl.pathname)) {
+    const url = new URL("/cart", publicOriginOf(request));
+    url.search = request.nextUrl.search;
+    url.searchParams.delete("token");
+    url.searchParams.delete("couponCode");
+    url.searchParams.set(
+      "recoverToken",
+      request.nextUrl.searchParams.get("token") ?? "",
+    );
+    const response = NextResponse.redirect(url, 307);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   // Redirect moved URLs here, before any HTML is rendered, so the browser
   // (and crawlers) get a real HTTP redirect instead of a streamed page that redirects
   // client-side after it has already painted.
