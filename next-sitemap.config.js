@@ -6,6 +6,7 @@ const config = {
     generateRobotsTxt: true,
     changefreq: 'daily',
     priority: 0.7,
+    exclude: ['/auth/*'],
 };
 
 module.exports = config;

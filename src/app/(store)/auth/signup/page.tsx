@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     "Create your account at New Town Spares to access premium services.",
   keywords: ["signup", "register", "new town spares", "create account"],
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: false },
 };
 
 const page = () => {
