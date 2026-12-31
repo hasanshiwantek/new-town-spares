@@ -7,6 +7,7 @@ import {
 import type { OrderTotals } from "@/hooks/useFormatPrice";
 import { useInventorySettings } from "@/hooks/useInventorySettings";
 import type { QuoteStockPosition } from "@/hooks/useOrderCalculate";
+import { fieldErrorId, fieldErrorProps } from "@/lib/fieldError";
 import { Exact, formatShown, Money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -40,6 +41,8 @@ interface OrderSummaryProps {
   discountTotal: number;
   promoCode: string;
   setPromoCode: (code: string) => void;
+  // Why the code couldn't be applied, shown under the field
+  promoError?: string;
   onApplyCoupon: () => void;
   onRemoveCoupon: () => void;
 }
@@ -62,6 +65,7 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
   discountTotal,
   promoCode,
   setPromoCode,
+  promoError,
   onApplyCoupon,
   onRemoveCoupon,
 }) => {
@@ -222,11 +226,21 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
           <div className="mt-4 flex flex-col gap-2">
             <div className="flex gap-2">
               <input
+                id="checkoutPromoCode"
+                {...fieldErrorProps("checkoutPromoCode", promoError)}
                 type="text"
+                aria-label="Promo or gift certificate code"
                 placeholder="Enter code"
                 className="w-full border border-gray-300 rounded px-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value)}
+                onKeyDown={(e) => {
+                  // Apply the code instead of submitting the checkout form
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onApplyCoupon();
+                  }
+                }}
               />
               <button
                 type="button"
@@ -236,7 +250,15 @@ const CheckoutOrderSummary: React.FC<OrderSummaryProps> = ({
                 Apply
               </button>
             </div>
-
+            {promoError && (
+              <p
+                id={fieldErrorId("checkoutPromoCode")}
+                role="alert"
+                className="text-[13px] text-red-500"
+              >
+                {promoError}
+              </p>
+            )}
           </div>
         )}
 
