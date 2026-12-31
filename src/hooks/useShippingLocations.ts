@@ -55,6 +55,29 @@ export const useShippingCountries = () => {
   return { countries, loading, error };
 };
 
+// GET web/shipping/states, asked once per country and page load. Checkout needs
+// the same country's answer for the shipping address, the billing address and
+// the saved form, and each sent its own identical request. A failed request is
+// dropped, so the next call tries again.
+const statesRequests = new Map<string, Promise<any>>();
+
+const fetchShippingStates = (country: string): Promise<any> => {
+  const pending = statesRequests.get(country);
+  if (pending) return pending;
+  const request = axiosInstance
+    .get("web/shipping/states", {
+      params: { country },
+      headers: { Accept: "application/json" },
+    })
+    .then((res) => res.data)
+    .catch((error) => {
+      statesRequests.delete(country);
+      throw error;
+    });
+  statesRequests.set(country, request);
+  return request;
+};
+
 // Which address fields a country needs at checkout (GET web/shipping/states)
 export interface AddressRules {
   requiresState: boolean;
@@ -85,12 +108,8 @@ export const hasRequiredRegion = async (address: {
   const { country, state, zip } = address;
   if (!country) return false;
   if (state && zip) return true;
-  const rules = await axiosInstance
-    .get("web/shipping/states", {
-      params: { country },
-      headers: { Accept: "application/json" },
-    })
-    .then((res) => toRules(country, res.data))
+  const rules = await fetchShippingStates(country)
+    .then((body) => toRules(country, body))
     .catch(() => fallbackRules(country));
   return (!rules.requiresState || !!state) && (!rules.hasPostalCodes || !!zip);
 };
@@ -113,15 +132,11 @@ export const useShippingStates = (country: string | null | undefined) => {
     if (!country) return;
     let cancelled = false;
     setLoading(true);
-    axiosInstance
-      .get("web/shipping/states", {
-        params: { country },
-        headers: { Accept: "application/json" },
-      })
-      .then((res) => {
+    fetchShippingStates(country)
+      .then((body) => {
         if (cancelled) return;
-        setStates(toOptions(res.data?.data));
-        setLoaded({ country, ...toRules(country, res.data) });
+        setStates(toOptions(body?.data));
+        setLoaded({ country, ...toRules(country, body) });
       })
       .catch((err) => {
         if (cancelled) return;
