@@ -543,6 +543,16 @@ img {
     @apply bg-background text-foreground;
     /* font-family: "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; */
   }
+
+  /* iOS Safari zooms the page into any focused field smaller than 16px. Kept
+     in this layer: here !important also beats the fields' own text-[14px]! */
+  @media (pointer: coarse), (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
 /* Keyboard focus (WCAG 2.4.7). Outside every @layer, so it wins over the
