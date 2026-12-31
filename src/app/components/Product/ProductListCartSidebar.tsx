@@ -202,7 +202,7 @@ export default function ProductListCartSidebar() {
               return (
                 <div
                   key={item.id}
-                  className=" px-5 py-4  border-gray-200 flex gap-4"
+                  className="py-[14px] pr-[14px] flex gap-3"
                 >
                   <div className="shrink-0">
                     <Image
@@ -227,19 +227,18 @@ export default function ProductListCartSidebar() {
                       quantity={item.quantity}
                     />
 
-                    <div className="mt-2 flex items-center gap-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-1">
                       <div className="w-[44px] h-[44px] border border-gray-300 overflow-hidden bg-white shrink-0">
                         {qtyInput(item)}
                       </div>
-                      <span className="text-text-secondary">×</span>
-                      <span className="text-brand-primary text-[14px] min-w-0 flex-1 truncate">
+                      <span className="text-brand-primary text-[14px] whitespace-nowrap">
+                        <span className="text-text-secondary">×</span>{" "}
                         <ProductPrice price={price} inline={true} />
                       </span>
-                      <div className="flex-1" />
                       <button
                         type="button"
                         onClick={() => confirmDelete(item)}
-                        className="relative tap-area shrink-0 w-6 h-6 rounded-full bg-brand-primary text-white flex items-center justify-center"
+                        className="relative tap-area ml-auto shrink-0 w-6 h-6 rounded-full bg-confirmation text-text-on-brand flex items-center justify-center"
                         aria-label="Remove item"
                       >
                         <X size={14} strokeWidth={3} />

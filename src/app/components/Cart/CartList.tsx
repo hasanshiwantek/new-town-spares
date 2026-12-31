@@ -489,7 +489,7 @@ const CartList = () => {
           <button
             onClick={() => dispatch(clearAllCart())}
             disabled={!hasCartItems}
-            className="font-button relative tap-area w-full md:w-[117px] py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
+            className="font-button relative tap-area w-full md:w-auto whitespace-nowrap py-[6px] px-[21px] text-[13px] font-light text-text-secondary border border-line rounded-[4px] hover:bg-surface-muted transition"
           >
             Empty Cart
           </button>
