@@ -34,6 +34,7 @@ const APP_ROUTES = new Set([
 // Pages for one shopper, never in search results on any domain
 const PRIVATE_ROUTES = new Set([
   "action",
+  "auth",
   "search",
   "cart",
   "checkout",

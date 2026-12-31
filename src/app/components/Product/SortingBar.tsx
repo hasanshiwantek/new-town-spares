@@ -1,3 +1,4 @@
+import { PAGE_SIZES } from "@/lib/listingUrl";
 import SortDropdown from "./SortDropdown";
 
 const List = () => (
@@ -84,7 +85,7 @@ export default function SortingBar({
 
   // Live only renders a page-size link once the catalog exceeds that size
   // (e.g. 20 products → "12"; 30 → "12 24"; 100 → "12 24 36 48 96").
-  const pageSizeOptions = [12, 24, 36, 48, 96].filter((n) => total > n);
+  const pageSizeOptions = PAGE_SIZES.filter((n) => total > n);
 
   return (
     <div className="flex flex-col md:flex-row md:justify-end items-start md:items-center gap-3 py-4 w-full">

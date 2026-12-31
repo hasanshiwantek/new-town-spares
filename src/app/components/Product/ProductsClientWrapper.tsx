@@ -1,5 +1,6 @@
 "use client";
 import { fetchFilteredProducts } from "@/lib/api/products";
+import { DEFAULT_PAGE_SIZE } from "@/lib/listingUrl";
 import {
   findCategoryBySlug,
   findCategoryPath,
@@ -21,7 +22,6 @@ import Breadcrumb from "./Breadcrumb";
 import ProductList from "./ProductList";
 import ProductRecent from "./ProductRecent";
 
-const LISTING_PAGE_SIZE = 10;
 
 export default function ProductsClientWrapper({
   categories,
@@ -46,7 +46,7 @@ export default function ProductsClientWrapper({
   const isCategoryPage = !isBrandPage && !!initialCategoryId;
 
   const { listing, setListing, selected, setSelected } =
-    useListingParams(LISTING_PAGE_SIZE);
+    useListingParams(DEFAULT_PAGE_SIZE);
   const [apiFilters, setApiFilters] = useState<ListingFilter[]>([]);
 
   // The URL decides which category or brand is listed

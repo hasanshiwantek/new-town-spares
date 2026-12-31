@@ -8,6 +8,7 @@ import {
   fetchWebPages,
 } from "@/lib/api/products";
 import { toJsonLd } from "@/lib/jsonLd";
+import { canonicalListingUrl } from "@/lib/listingUrl";
 import { findCategoryBySlug, getCategorySlugFromPath } from "@/lib/utils";
 import { pathHref } from "@/utils/href";
 import type { Metadata } from "next";
@@ -37,7 +38,12 @@ const openGraphTypeOf = (objectType?: string | null) => {
 };
 
 // ✅ Dynamic metadata for SEO
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}): Promise<Metadata> {
+  const { page } = await searchParams;
   const headersList = await headers();
   const pathname: any = headersList.get("x-pathname");
 
@@ -97,12 +103,12 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       keywords: category.seo?.meta_keywords?.trim() || undefined,
       alternates: {
-        canonical: url,
+        canonical: canonicalListingUrl(url, page),
       },
       openGraph: {
         title,
         description,
-        url: url,
+        url: canonicalListingUrl(url, page),
         siteName: "NewTown Spares",
         images: [
           {
